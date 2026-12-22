@@ -4,9 +4,9 @@
 
 全球 AI 安全的动态、治理与法规规则，一处看全。这个仓库是它的源代码：网站、手机版、只读接口，以及采集、筛选、合并和发布的程序。
 
-<p align="center"><a href="https://aisecsight.com"><img src="docs/graph.gif" width="720" alt="安全洞察图谱"></a><br><sub>安全洞察图谱：法规、问答、事件和动态按真实关联连在一起</sub></p>
+<p align="center"><a href="https://aisecsight.com"><img src="docs/graph.webp" width="100%" alt="安全洞察图谱"></a><br><sub>安全洞察图谱：法规、问答、事件和动态按真实关联连在一起</sub></p>
 
-<p align="center"><a href="https://aisecsight.com/laws"><img src="docs/globe.gif" width="720" alt="3D 地球：各国 AI 法规"></a><br><sub>法规与标准库的 3D 地球</sub></p>
+<p align="center"><a href="https://aisecsight.com/laws"><img src="docs/globe.webp" width="100%" alt="3D 地球：各国 AI 法规"></a><br><sub>法规与标准库的 3D 地球</sub></p>
 
 ## 有什么
 

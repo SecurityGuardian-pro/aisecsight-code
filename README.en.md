@@ -4,9 +4,9 @@
 
 AI security news, governance and regulation in one place. This repository contains the source code: the website, mobile pages, read-only API, and the programs that collect, filter, merge and publish news.
 
-<p align="center"><a href="https://aisecsight.com"><img src="docs/graph.gif" width="720" alt="Security insight graph"></a><br><sub>Security insight graph: laws, Q&A, incidents and news linked by real relations</sub></p>
+<p align="center"><a href="https://aisecsight.com"><img src="docs/graph.webp" width="100%" alt="Security insight graph"></a><br><sub>Security insight graph: laws, Q&A, incidents and news linked by real relations</sub></p>
 
-<p align="center"><a href="https://aisecsight.com/laws"><img src="docs/globe.gif" width="720" alt="3D globe of AI laws"></a><br><sub>3D globe of the law library</sub></p>
+<p align="center"><a href="https://aisecsight.com/laws"><img src="docs/globe.webp" width="100%" alt="3D globe of AI laws"></a><br><sub>3D globe of the law library</sub></p>
 
 ## Run it
 
