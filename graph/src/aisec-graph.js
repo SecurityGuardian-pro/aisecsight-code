@@ -76,12 +76,15 @@ const PAL = {
 const SEA = {
   arc: [0.663, 0.753, 1.0],                       // 轨道弧 #a9c0ff（画在背景里，见 BG_FS）
   fogA: [0.84, 0.24, 0.32, 0.16, '#5a3fb8'], fogB: [0.13, 0.76, 0.28, 0.12, '#2f4fb0'],   // 星云雾 [x, y(自下), 半径(画布高), 强度, 色]
-  planets: ['#d8b27a', '#6b86c9', '#5aa6b3', '#8a8fa3'],                                   // 装饰行星：带环的金、蓝、青、灰
-  // 装饰行星位置（画布比例，左上原点）、直径（CSS px）、是否带环；§17.7 定版位置
-  planetAt: [[0.07, 0.22, 34, 1], [0.925, 0.30, 14, 0], [0.92, 0.75, 19, 0], [0.075, 0.79, 9, 0]],
+  planets: ['#d8b27a', '#6b86c9', '#5aa6b3', '#8a8fa3', '#ffb066', '#9fb4ff', '#c9a8ff', '#d8704e', '#86c5ea'],   // 点缀的颜色：带环的金、蓝、青、灰、黑洞吸积盘、两个星系、红色岩石行星、带环的冰蓝
+  // 屏幕固定的点缀 [x, y（画布比例，左上原点）, 直径（CSS px）, 种类]：0 行星 / 1 带环行星 / 2 黑洞（直径指中间的黑影）/ 3 远处的旋涡星系
+  // 2026-12-22 SKY1222：行星都缩小，加一个黑洞、两个小星系；银河、星星、流星在 BG_FS
+  planetAt: [[0.07, 0.22, 20, 1], [0.925, 0.30, 10, 0], [0.92, 0.75, 13, 0], [0.075, 0.79, 7, 0], [0.105, 0.55, 17, 2], [0.285, 0.10, 46, 3], [0.80, 0.60, 30, 3], [0.169, 0.315, 24, 0], [0.892, 0.385, 19, 1]],
+  milky: 1.4, stars: 1,                                   // 银河、星星的亮度
+  meteorEvery: [5000, 10000], meteorMs: [2300, 3300],   // 流星群：隔多久一群、每颗多长时间（毫秒）
   planetTint: ['#d8b27a', '#6b86c9', '#5aa6b3', '#a99bd8', '#c99ab4', '#8fb3a0'],           // 话题小星球在类别色上略加的色调（按关联法规数从多到少）
   trails: 0.13,
-  polarisCore: '#fffaf0', polarisHalo: '#ffdf9e', polarisPx: 104, breathSec: 5,
+  polarisCore: '#fffaf0', polarisHalo: '#ffdf9e', polarisPx: 150, breathSec: 5,
   polarisRight: [150, 0.11], polarisTop: [64, 0.12],   // 北极星距右边 max(150px, 11% 宽)、距上边 max(64px, 12% 高)
   horizon: 0.155,                                       // 星海地平线高度（画布高的比例，自下而上）
   safe: { l: 12, r: 12, t: 12, b: 12 },                 // 画布四边留白（CSS px）；按钮和图例另按实际位置避开
@@ -297,6 +300,8 @@ uniform float uTrail, uTrailRot, uSea, uShimmer, uHorizon, uWarp, uWarpPh;
 uniform vec4 uGate;          // 星门光晕：圆心、半径（设备像素）、强度
 uniform vec4 uFogA, uFogB; uniform vec3 uFogColA, uFogColB;
 uniform sampler2D tNoise;
+uniform float uMilky, uStars, uTwk;   // 银河、星星亮度，星星是否闪（SKY1222）
+uniform vec4 uMet[5]; uniform vec2 uMetD; uniform float uMetN; // 流星群：每颗的头部位置（设备像素）、尾长、亮度；共同的方向；颗数
 // 轨道弧（2026-12-13 用户「黑色区域加圆弧」；GR1220 改冷蓝 #a9c0ff）：悬停 / 选中时调暗，开场渐入，不能点、不计数
 uniform float uDeco;
 uniform vec4 uArc[3]; uniform vec3 uArcB[3]; // 半长轴（设备像素）、扁率、转角、起点；弧长、亮度、线宽（设备像素）
@@ -312,6 +317,20 @@ float arcA(vec2 p, vec4 a, vec3 b) {
 }
 float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// 星星：每格最多一颗，位置、大小、颜色、闪烁相位都由格子的哈希定
+vec3 starLayer(vec2 p, float cell, float dens, float seed, float rad) {
+  vec2 g = p / cell, id = floor(g), f = (fract(g) - 0.5) * cell;
+  float h = h2(id + seed);
+  if (h > dens) return vec3(0.0);
+  float a = h2(id + seed + 17.3), b = h2(id + seed + 41.7), c = h2(id + seed + 73.1);
+  vec2 d = f - (vec2(a, b) - 0.5) * cell * 0.7;
+  float r = length(d), sz = rad * mix(0.55, 1.25, c * c);
+  float tw = 1.0 - uTwk * 0.55 * (0.5 + 0.5 * sin(uTime * (0.7 + 2.0 * a) + b * 6.28));
+  vec3 tc = c > 0.86 ? vec3(1.0, 0.80, 0.60) : mix(vec3(0.66, 0.78, 1.0), vec3(1.0, 0.98, 0.94), a);
+  float v = exp(-r * r / (sz * sz)) * mix(0.35, 1.0, c);
+  if (rad > 1.0 && c > 0.72) v += (exp(-abs(d.x) * 2.2) * exp(-abs(d.y) * 0.55) + exp(-abs(d.y) * 2.2) * exp(-abs(d.x) * 0.55)) * 0.30 * tw;   // 亮星带很小的十字光
+  return tc * v * tw;
+}
 vec3 fogs(vec2 fc) {
   vec2 a = (fc - uFogA.xy) / uFogA.z, b = (fc - uFogB.xy) / uFogB.z;
   float na = texture2D(tNoise, fc / uRes.y * 0.55 + vec2(0.13, 0.41)).g;
@@ -330,6 +349,31 @@ void main() {
   col *= 1.0 - 0.35 * smoothstep(0.55, 1.25, length((uv - vec2(0.5, 0.55)) * vec2(uRes.x / uRes.y, 1.0)));
   // 2. 星云雾（蓝紫）
   col += fogs(fc);
+  // 2b. 银河和星星（SKY1222）：一条从左上斜到右下的光带，中间有暗尘；星系（数据）所在的位置压暗，不和点、名字抢
+  {
+    float gq = length((fc - uGal.xy) / max(uGal.zw, vec2(1.0)));
+    float clear = mix(0.40, 1.0, smoothstep(0.45, 1.15, gq)) * smoothstep(uHorizon * 0.8, uHorizon * 1.7, fc.y);
+    vec2 md = normalize(vec2(uRes.x / uRes.y, -0.62)), mp = (fc - uRes * vec2(0.5, 0.60)) / uRes.y;
+    float mu = dot(mp, md), mv = dot(mp, vec2(-md.y, md.x));
+    vec2 w1 = texture2D(tNoise, vec2(mu * 0.33 + 0.2, mv * 0.6 + 0.3)).gr - 0.5;
+    mv += w1.x * 0.15;
+    float core = exp(-mv * mv / 0.0060), wide = exp(-mv * mv / 0.030);
+    if (uMilky > 0.0) {
+      // 三层噪声叠出云团；中间一条弯曲、断续的暗缝（尘埃带），这样才认得出是银河
+      float n1 = texture2D(tNoise, vec2(mu * 0.75, mv * 1.7 + 0.1)).r, n2 = texture2D(tNoise, vec2(mu * 1.9 + 0.37, mv * 3.8 + w1.y * 0.3)).g, n3 = texture2D(tNoise, vec2(mu * 4.3 + 0.11, mv * 8.5)).r;
+      float cloud = clamp((n1 * 0.5 + n2 * 0.32 + n3 * 0.18 - 0.28) * 2.3, 0.0, 1.35);
+      float lane = exp(-pow((mv - 0.010 - w1.y * 0.09) / (0.012 + 0.022 * n2), 2.0)) * smoothstep(0.30, 0.55, n1 * 0.6 + n3 * 0.4);
+      float dust = max(lane, smoothstep(0.50, 0.68, n2) * core * 0.6);
+      vec3 mc = mix(vec3(0.34, 0.44, 0.92), vec3(1.0, 0.84, 0.72), core * (0.25 + 0.75 * n1));
+      col += mc * (wide * 0.10 + core * 0.36) * (0.18 + cloud) * (1.0 - 0.86 * dust) * clear * uMilky;
+    }
+    if (uStars > 0.0) {
+      vec2 sp = fc / uDpr;
+      vec3 st = starLayer(sp, 34.0, 0.42, 3.0, 1.15) * 0.95 + starLayer(sp + 11.0, 13.0, 0.20, 9.0, 0.75) * 0.55;
+      st += starLayer(sp + 5.0, 5.0, 0.80 * wide * wide, 21.0, 0.62) * 0.75;      // 银河里的细碎星
+      col += st * clear * uStars;
+    }
+  }
   // 轨道弧：以画面中心为圆心的斜椭圆弧，不闭合、两端渐隐，比数据连线细、淡
   if (uDeco > 0.0) {
     vec2 p = fc - uRes * 0.5;
@@ -357,6 +401,15 @@ void main() {
         col += tc * line * tail * br * att * uTrail;
       }
     }
+  }
+  // 3b. 流星：头亮、尾巴渐隐（SKY1222）
+  if (uMetN > 0.5) for (int i = 0; i < 5; i++) {
+    vec4 M = uMet[i]; if (M.w < 0.001) continue;
+    vec2 q = (fc - M.xy) / uDpr; float al = -dot(q, uMetD), ac = abs(q.x * uMetD.y - q.y * uMetD.x), L = M.z;
+    float k = clamp(al / L, 0.0, 1.0);
+    float body = smoothstep(-1.5, 0.5, al) * pow(1.0 - k, 1.8) * exp(-ac * ac / mix(1.3, 0.35, k)) * step(al, L);
+    float hd = exp(-dot(q, q) / 5.0) + 0.22 * exp(-dot(q, q) / 60.0);
+    col += (mix(vec3(1.0, 0.97, 0.90), vec3(0.50, 0.68, 1.0), smoothstep(0.0, 0.6, k)) * body + vec3(1.0, 0.96, 0.88) * hd) * M.w * smoothstep(uHorizon, uHorizon * 1.5, fc.y);
   }
   // 4. 星海：贴着地平线的银河光带 + 下方粼粼波光，缓慢起伏
   if (uSea > 0.0) {
@@ -446,13 +499,49 @@ varying vec4 vP; varying vec3 vC; varying float vA;
 void main() {
   vP = aP; vC = aC; vA = aA;
   gl_Position = vec4(aP.x * 2.0 - 1.0, 1.0 - aP.y * 2.0, 0.0, 1.0);
-  gl_PointSize = aP.z * uDpr * (aP.w > 0.5 ? 2.3 : 1.25);
+  gl_PointSize = aP.z * uDpr * (aP.w > 2.5 ? 1.0 : aP.w > 1.5 ? 4.4 : aP.w > 0.5 ? 2.3 : 1.25);
 }`;
 const PLANET_FS = /* glsl */`
 precision highp float;
-uniform float uAlpha;
+uniform float uAlpha, uTime;
 varying vec4 vP; varying vec3 vC; varying float vA;
+// 黑洞：黑影 + 光子环 + 斜着的吸积盘（盘的背面被引力弯到上方，成一道拱；转向我们的一侧更亮）
+vec4 hole(vec2 q) {
+  float r = length(q);
+  vec2 p = vec2(q.x * 0.956 + q.y * 0.292, -q.x * 0.292 + q.y * 0.956);
+  float e = length(vec2(p.x, p.y * 4.6)), an = atan(p.y * 4.6, p.x);
+  float band = smoothstep(1.35, 1.7, e) * (1.0 - smoothstep(2.3, 4.0, e));
+  float streak = 0.78 + 0.22 * sin(e * 7.0 + an * 2.0 - uTime * 1.6) ;
+  float dop = 1.0 + 0.55 * (-p.x / 3.6);
+  float heat = 1.0 - smoothstep(1.4, 3.4, e);
+  vec3 dc = mix(vec3(0.80, 0.26, 0.10), mix(vC, vec3(1.0, 0.95, 0.84), heat * 0.8), heat);
+  float shadow = 1.0 - smoothstep(0.96, 1.06, r);
+  float photon = exp(-pow((r - 1.13) / 0.085, 2.0));
+  float arch = smoothstep(1.05, 1.25, r) * (1.0 - smoothstep(1.35, 1.95, r)) * smoothstep(-0.55, 0.5, p.y);
+  float back = p.y > 0.0 ? band * (1.0 - shadow) : 0.0, front = p.y > 0.0 ? 0.0 : band;
+  vec3 col = vC * exp(-r * r / 5.0) * 0.16 * (1.0 - smoothstep(3.2, 4.3, r));
+  col += dc * back * streak * dop * 0.85 + vec3(1.0, 0.74, 0.44) * arch * 0.62 * dop;
+  col *= 1.0 - shadow;
+  col += vec3(1.0, 0.90, 0.74) * photon * 0.80 * dop;
+  col += dc * front * streak * dop;
+  return vec4(col, max(shadow, max(front, back) * 0.6));
+}
+// 远处的旋涡星系：两条旋臂、偏暖的核，慢慢转
+vec4 spiral(vec2 q) {
+  float t = vP.x * 9.0, c = cos(t), s = sin(t);
+  vec2 p = vec2(c * q.x + s * q.y, (-s * q.x + c * q.y) * 1.9);
+  float r = length(p), an = atan(p.y, p.x);
+  float arm = pow(0.5 + 0.5 * cos(2.0 * an + 5.2 * log(r + 0.06) + uTime * 0.05), 1.6);
+  float fall = 1.0 - smoothstep(0.55, 0.98, r);
+  vec3 col = vC * (0.12 + 0.75 * arm) * exp(-r * 2.3) * fall * 0.85 + vec3(1.0, 0.88, 0.72) * (exp(-r * r / 0.012) * 0.85 + exp(-r * r / 0.05) * 0.28);
+  return vec4(col * (1.0 - smoothstep(0.85, 1.0, length(q))), 0.0);
+}
 void main() {
+  if (vP.w > 1.5) {
+    vec2 c = gl_PointCoord * 2.0 - 1.0; c.y = -c.y;
+    gl_FragColor = (vP.w > 2.5 ? spiral(c) : hole(c * 4.4)) * uAlpha * vA;
+    return;
+  }
   float ext = vP.w > 0.5 ? 2.3 : 1.25;
   vec2 q = (gl_PointCoord * 2.0 - 1.0) * ext; q.y = -q.y;
   float r = length(q);
@@ -460,6 +549,7 @@ void main() {
   vec3 n = vec3(q, sqrt(max(0.0, 1.0 - r * r)));
   float lit = clamp(dot(n, normalize(vec3(-0.55, 0.5, 0.65))), 0.0, 1.0);
   vec3 pc = vC * (0.10 + 0.95 * lit) + vec3(1.0) * pow(lit, 20.0) * 0.18;
+  if (vP.w < 0.5 && vP.z > 16.0) pc *= 0.86 + 0.20 * sin(q.y * 7.0 + sin(q.x * 4.0 + 1.0) * 1.3) * sin(q.x * 5.0 - q.y * 3.0 + 2.0) + 0.10 * sin(q.x * 11.0 + q.y * 9.0);   // 大一点的行星有明暗斑块
   float ringF = 0.0, ringB = 0.0;
   if (vP.w > 0.5) {
     pc *= 0.9 + 0.12 * sin(q.y * 13.0 + q.x * 2.0);
@@ -480,24 +570,34 @@ void main() {
 // 北极星：固定在画布右上角，全图唯一带十字星芒；缓慢呼吸
 const POLARIS_VS = /* glsl */`
 uniform float uDpr, uPx, uTime, uBreath; uniform vec2 uNdc;
-varying float vB;
+varying float vB; varying float vG; varying float vT;
 void main() {
   gl_Position = vec4(uNdc, 0.0, 1.0);
   float s = 0.5 + 0.5 * sin(uTime * 6.28318 / uBreath); s = s * s * (3.0 - 2.0 * s);
-  vB = 0.88 + 0.22 * s;
+  // 闪耀（SKY1222）：细小的明暗跳动 + 约每 4.5 秒一次光芒迸开
+  float tw = sin(uTime * 5.3) * sin(uTime * 3.1 + 1.0) * 0.5 + sin(uTime * 8.7) * 0.22;
+  float ph = fract(uTime / 4.5 + 0.35);
+  vG = smoothstep(0.0, 0.10, ph) * exp(-max(0.0, ph - 0.10) * 9.0) * step(0.0001, uTime);
+  vB = 0.90 + 0.18 * s + 0.12 * tw + 0.40 * vG; vT = uTime;
   gl_PointSize = uPx * uDpr * (0.97 + 0.06 * s);
 }`;
 const POLARIS_FS = /* glsl */`
 precision highp float;
 uniform vec3 uCore, uHalo; uniform float uAlpha;
-varying float vB;
+varying float vB; varying float vG; varying float vT;
 void main() {
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q);
-  float core = exp(-r * r / 0.0011), inner = exp(-r * r / 0.0075);
-  float halo = exp(-r * r / 0.045) * 0.42 + exp(-r / 0.30) * 0.10;
-  float sx = exp(-abs(q.y) * 95.0) * pow(max(0.0, 1.0 - abs(q.x)), 2.4);
-  float sy = exp(-abs(q.x) * 95.0) * pow(max(0.0, 1.0 - abs(q.y)), 2.4);
-  vec3 col = uCore * (core * 1.7 + inner * 0.75) + uHalo * (halo + (sx + sy) * 0.85);
+  float core = exp(-r * r / 0.0006), inner = exp(-r * r / 0.0040);
+  float halo = exp(-r * r / 0.024) * 0.42 + exp(-r / 0.21) * 0.10 * (1.0 + 0.8 * vG);
+  float pw = 3.6 - 1.7 * vG;   // 迸开时十字星芒变长
+  float sx = exp(-abs(q.y) * 120.0) * pow(max(0.0, 1.0 - abs(q.x)), pw);
+  float sy = exp(-abs(q.x) * 120.0) * pow(max(0.0, 1.0 - abs(q.y)), pw);
+  vec2 d = vec2(q.x + q.y, q.x - q.y) * 0.7071;   // 斜向的短星芒
+  float dg = (exp(-abs(d.y) * 120.0) * pow(max(0.0, 1.0 - abs(d.x)), 9.0 - 4.5 * vG) + exp(-abs(d.x) * 120.0) * pow(max(0.0, 1.0 - abs(d.y)), 9.0 - 4.5 * vG)) * (0.35 + 0.55 * vG);
+  float an = atan(q.y, q.x);
+  float rays = pow(0.5 + 0.5 * sin(an * 9.0 + vT * 0.35), 6.0) * pow(0.5 + 0.5 * sin(an * 5.0 - vT * 0.27), 2.0) * exp(-r / 0.17) * (0.10 + 0.45 * vG);
+  float rg = exp(-pow((r - 0.10 - 0.45 * (1.0 - vG)) / 0.03, 2.0)) * vG * vG * 0.10;   // 迸开时一圈很淡的光晕
+  vec3 col = uCore * (core * 1.8 + inner * 0.8) + uHalo * (halo + (sx + sy) * 0.95 + dg + rays) + vec3(0.7, 0.82, 1.0) * rg;
   gl_FragColor = vec4(col * vB * uAlpha * (1.0 - smoothstep(0.86, 1.0, r)), 1.0);
 }`;
 
@@ -877,6 +977,7 @@ export function mount(host, data, options = {}) {
     uPole: { value: [0, 0, 0] }, uGal: { value: [0, 0, 1, 1] }, uTrail: { value: 0 }, uTrailRot: { value: 0 },
     uSea: { value: 0 }, uShimmer: { value: 0 }, uHorizon: { value: 0 }, uWarp: { value: 0 }, uWarpPh: { value: 0 }, uGate: { value: [0, 0, 0, 0] },
     uFogA: { value: [0, 0, 1, 0] }, uFogB: { value: [0, 0, 1, 0] }, uFogColA: { value: new Color(SEA.fogA[4]) }, uFogColB: { value: new Color(SEA.fogB[4]) },
+    uMilky: { value: 0 }, uStars: { value: 0 }, uTwk: { value: 0 }, uMet: { value: new Float32Array(20) }, uMetD: { value: [1, 0] }, uMetN: { value: 0 },
     tNoise: { value: noiseTex } };
   const bgMat = new ShaderMaterial({
     uniforms: bgUni, depthTest: false, depthWrite: false,
@@ -890,15 +991,18 @@ export function mount(host, data, options = {}) {
 
   // 装饰行星（屏幕固定位置，一次绘制）；和话题小星球挤到一起时临时让位（nudgeDeco）
   const planetAt = SEA.planetAt.map((q) => q.slice());
-  const decoOff = new Float32Array(8); let decoT = 0;
+  const ND = planetAt.length;
+  // 点缀的可见半宽、半高（CSS px）：名字避让、和小星球让位都按它算
+  const decoHalf = (d, k) => (k > 2.5 ? [d * 0.36, d * 0.36] : k > 1.5 ? [d * 1.75, d * 0.95] : k > 0.5 ? [d * 1.05, d * 0.62] : [d * 0.5 + 2, d * 0.5 + 2]);
+  const decoOff = new Float32Array(ND * 2); let decoT = 0;
   const topicFade = new Float32Array(NC).fill(1); let tfT = 0, plD = 1;   // 话题小星球碰到北极星时的淡出系数；屏幕大小按不近于 plD 的距离算（GR1220b）
   const plGeo = new BufferGeometry();
-  plGeo.setAttribute('position', new BufferAttribute(new Float32Array(12), 3));
+  plGeo.setAttribute('position', new BufferAttribute(new Float32Array(ND * 3), 3));
   plGeo.setAttribute('aP', new BufferAttribute(new Float32Array(planetAt.flat()), 4));
-  const plCol = new BufferAttribute(new Float32Array(12), 3); plGeo.setAttribute('aC', plCol);
+  const plCol = new BufferAttribute(new Float32Array(ND * 3), 3); plGeo.setAttribute('aC', plCol);
   SEA.planets.forEach((c, i) => { const q = new Color(c); plCol.array.set([q.r, q.g, q.b], i * 3); });
-  const plA = new BufferAttribute(new Float32Array(4).fill(1), 1); plGeo.setAttribute('aA', plA);
-  const plUni = { uDpr: { value: 1 }, uAlpha: { value: 1 } };
+  const plA = new BufferAttribute(new Float32Array(ND).fill(1), 1); plGeo.setAttribute('aA', plA);
+  const plUni = { uDpr: { value: 1 }, uAlpha: { value: 1 }, uTime: { value: 0 } };
   const plMat = new ShaderMaterial({ vertexShader: PLANET_VS, fragmentShader: PLANET_FS, uniforms: plUni, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: NormalBlending });
   const planets = new Points(plGeo, plMat); planets.frustumCulled = false; planets.renderOrder = -9;
   scene.add(planets);
@@ -2197,9 +2301,9 @@ export function mount(host, data, options = {}) {
     if (backBtn.classList.contains('on')) { const sr = stage.getBoundingClientRect(), b = backBtn.getBoundingClientRect(); if (b.width) blk.push([b.left - sr.left - 6, b.top - sr.top - 6, b.right - sr.left + 6, b.bottom - sr.top + 6]); }
     {
       const A = plGeo.attributes.aP.array;
-      for (let j = 0; j < 4; j++) {
+      for (let j = 0; j < ND; j++) {
         if (plA.array[j] < 0.3) continue;
-        const d = A[j * 4 + 2], ring = A[j * 4 + 3] > 0.5, hw = ring ? d * 1.05 : d * 0.5 + 2, hv = ring ? d * 0.62 : d * 0.5 + 2;
+        const [hw, hv] = decoHalf(A[j * 4 + 2], A[j * 4 + 3]);
         blk.push([A[j * 4] * w - hw, A[j * 4 + 1] * hh - hv, A[j * 4] * w + hw, A[j * 4 + 1] * hh + hv]);
       }
     }
@@ -2547,16 +2651,45 @@ export function mount(host, data, options = {}) {
 
   /* ---------------- 4.20 主循环 ---------------- */
   // 星辰大海每帧（2026-12-20 GR1220）：北极星位置 → 星轨圆心；星系投影 → 星轨在星系里变淡；地平线随俯仰轻微移动；星门光晕；数据星云。
-  // 降级（交付包 §15.8、§17.4）：1 级关星轨和星海波光，2 级再停星云飘动；北极星、底色、星海光带、星云雾、行星始终保留。
-  // 系统开了「减少动态」：同 2026-12-13 的点缀规则，星海起伏、波光、星轨转动、北极星呼吸、星云飘动都停住
+  // 降级（交付包 §15.8、§17.4；SKY1222）：1 级关星轨和星海波光，2 级再停星云飘动、关银河和星星；北极星、底色、星海光带、星云雾、行星始终保留。
+  // 系统开了「减少动态」：波光、星轨转动、星云飘动停住；流星、星星、北极星闪耀照常（SKY1222）
   const _v = new Vector3(), UP = new Vector3(0, 1, 0), gateV = new Vector3(), gateT = new Vector3(), gateFace = new Quaternion();
   let curIntroS = 1;
+  // 流星群：隔 5–10 秒一群，每群 3–5 颗，同一个方向，前后错开、远近长短亮度不同，从画面一侧进、另一侧出，横穿整个图谱。
+  // 进场、选中内容时不放；系统开「减少动态」、降画质时也放（同地球仪自转的规矩）
+  let met = null, metN = 0, nextMet = performance.now() + 2500;
+  function stepMeteor(t, W, H, dpr, off) {
+    const U = bgUni.uMet.value;
+    const clear = () => { met = null; bgUni.uMetN.value = 0; U.fill(0); };
+    if (off) { clear(); nextMet = Math.max(nextMet, t + 1200); return; }
+    if (!met && t > nextMet) {
+      const r = (k) => h01('met' + k + metN), left = r('s') < 0.55, n = 3 + Math.floor(r('n') * 3); metN++;
+      const an = Math.atan2((0.26 + 0.22 * r('a')) * H, W), dir = [(left ? 1 : -1) * Math.cos(an), -Math.sin(an)];
+      met = { t0: t, dir, end: 0, list: [] };
+      for (let k = 0; k < n; k++) {
+        const q = (c) => h01('ms' + c + metN + '-' + k), ms = lerp(SEA.meteorMs[0], SEA.meteorMs[1], q('m')), at = k ? k * (260 + 220 * q('d')) : 0;
+        // 从画面一侧外面进、另一侧出，横穿整个图谱；高低错开，第一颗最亮
+        const back = 0.03 + 0.10 * q('x');
+        met.list.push({ at, ms, x: left ? -back : 1 + back, y: 1.02 - 0.085 * ((k * 2) % 5) - 0.05 * q('y'), run: 1.30 * W / dpr, len: 150 + 150 * q('t'), a: k ? 0.6 + 0.5 * q('b') : 1.15 });
+        met.end = Math.max(met.end, at + ms);
+      }
+    }
+    if (!met) return;
+    const e = t - met.t0;
+    if (e >= met.end) { clear(); nextMet = t + lerp(SEA.meteorEvery[0], SEA.meteorEvery[1], h01('mw' + metN)); return; }
+    met.list.forEach((m, k) => {
+      const p = (e - m.at) / m.ms, go = m.run * p;
+      if (p <= 0 || p >= 1) { U[k * 4 + 3] = 0; return; }
+      U.set([m.x * W + met.dir[0] * go * dpr, m.y * H + met.dir[1] * go * dpr, m.len * Math.min(1, 0.25 + p * 2), m.a * Math.min(1, p * 12, (1 - p) * 6)], k * 4);
+    });
+    bgUni.uMetN.value = met.list.length; bgUni.uMetD.value = met.dir;
+  }
   function stepLook(t, G) {
     const [W, H] = bgUni.uRes.value, dpr = bgUni.uDpr.value, rm = still();
     const fa = SEA.fogA, fb = SEA.fogB;
     bgUni.uFogA.value = [fa[0] * W, fa[1] * H, fa[2] * H, fa[3]];
     bgUni.uFogB.value = [fb[0] * W, fb[1] * H, fb[2] * H, fb[3]];
-    const tt = rm ? 0 : (t / 1000) % 3600;
+    const tt = (t / 1000) % 3600;   // 星星、北极星、黑洞、星海起伏在「减少动态」下也动（SKY1222）；星轨转动、波光、星云飘动仍停
     bgUni.uTime.value = tt;
     plUni.uAlpha.value = G.on ? G.land : 1; plUni.uDpr.value = dpr;
     const cw = stage.clientWidth, ch = stage.clientHeight;
@@ -2575,6 +2708,11 @@ export function mount(host, data, options = {}) {
     bgUni.uTrailRot.value = rm ? 0 : ((t / 600000) % 1) * Math.PI * 2;    // 星轨 10 分钟一圈
     bgUni.uTrail.value = S.quality >= 1 ? 0 : SEA.trails * (G.on ? G.land : 1) * (S.selected >= 0 ? 0.6 : 1);
     bgUni.uShimmer.value = S.quality >= 1 || rm ? 0 : 1;
+    // 银河、星星（SKY1222）：选中内容时调暗；降到 2 级时关掉
+    const sky = (G.on ? G.land : 1) * (S.selected >= 0 ? 0.6 : 1) * (S.quality >= 2 ? 0 : 1);
+    bgUni.uMilky.value = SEA.milky * sky; bgUni.uStars.value = SEA.stars * sky; bgUni.uTwk.value = 1;
+    plUni.uTime.value = tt;
+    stepMeteor(t, W, H, dpr, G.on || S.selected >= 0);
     bgUni.uSea.value = G.on ? 0.25 + 0.75 * G.land : 1;
     bgUni.uHorizon.value = (SEA.horizon + clamp((0.36 - cam.pitch) * 0.12, -0.06, 0.08)) * H;
     bgUni.uWarp.value = G.on ? G.warp : 0;
@@ -2638,9 +2776,8 @@ export function mount(host, data, options = {}) {
       T.push([proj[i * 3], proj[i * 3 + 1], pxRadius(i) * (pl.laws >= 9 ? 2 : 1.1)]);
     }
     let changed = false;
-    for (let j = 0; j < 4; j++) {
-      const q = planetAt[j], bx = q[0] * w, by = q[1] * hh, d = q[2], ring = q[3] > 0.5;
-      const hx = ring ? d * 1.05 : d * 0.5 + 2, hy = ring ? d * 0.62 : d * 0.5 + 2;   // 本体 + 环的可见半宽 / 半高
+    for (let j = 0; j < ND; j++) {
+      const q = planetAt[j], bx = q[0] * w, by = q[1] * hh, [hx, hy] = decoHalf(q[2], q[3]);
       let ox = 0, oy = 0;
       for (let it = 0; it < 3; it++) for (const [tx, ty, tr] of T) {
         const dx = bx + ox - tx, dy = by + oy - ty, nx = hx + tr + 6 - Math.abs(dx), ny = hy + tr + 6 - Math.abs(dy);
