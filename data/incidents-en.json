@@ -1,0 +1,1048 @@
+{
+ "updated": "2026-12-20",
+ "note": "AI 安全大事记的人工英译（2026-11-28）。h 是中文原文（标题、摘要、来源名、详情、注记）的 FNV-1a 指纹，与页面 icZhSig 一致；中文改动后需同步更新译文与 h，否则页面这一条显示中文。",
+ "items": {
+  "2023-03-20": {
+   "h": "8d0e92ac",
+   "t": "ChatGPT cache bug exposes some users’ chat titles and payment information",
+   "s": "A bug in an open-source Redis client let some users see other people’s chat titles. About 1.2% of ChatGPT Plus users active during a 9-hour window may have had their name, email, payment address, last four card digits and expiry date exposed; ChatGPT was taken offline to fix it.",
+   "src": [
+    "OpenAI incident report",
+    "Security Affairs: Italy blocks ChatGPT",
+    "Security Affairs: Garante fines OpenAI €15 million",
+    "Rome court judgment (case 4785/2025, 18 March 2026, annulling Garante decision No. 755)"
+   ],
+   "x": {
+    "how": [
+     "At 1 a.m. Pacific time on Monday, 20 March 2023, a server-side change deployed by OpenAI caused a sharp increase in cancelled Redis requests. ChatGPT uses a Redis cluster to cache user information, and its asyncio-based Python server accesses it through the open-source client library redis-py. The library had a bug in asyncio mode: if a request was cancelled after it had been sent but before the response was read, the connection became “misaligned”, and the next, unrelated request could read data left on the connection by the previous user. In most cases this only produced an error, but when the leftover data happened to match the expected format, the cache returned another user’s data as if it belonged to the current user.",
+     "As a result, some users saw other active users’ chat titles in the sidebar; if two users were active at the same time, the first message of a new conversation could also appear in someone else’s history. OpenAI took ChatGPT offline the same day to investigate, and on 24 March published an incident report disclosing that the same bug had also affected payment information."
+    ],
+    "hit": "According to OpenAI, for about 1.2% of ChatGPT Plus subscribers who were active during the 9 hours from 1 a.m. to 10 a.m. Pacific time on 20 March, payment-related information may have been visible to other people: name, email address, payment address, credit card type, the last four digits of the card number and the expiry date. Full card numbers were never exposed. This could happen in two ways: some subscription confirmation emails generated during that window were sent to the wrong users, or someone opened the “My account” → “Manage my subscription” page during that time. OpenAI said the number of users whose data was actually seen by someone else was “extremely low”, and that it may also have happened before 20 March, though this was not confirmed. The incident shows that a concurrency bug in a single low-level open-source component is enough to make a large-scale AI service mix up data between users.",
+    "resp": "OpenAI restored the service after fixing the bug and later restored chat history, although a few hours of history could not be recovered. It submitted a patch to the Redis maintainers, who quickly fixed and released it. OpenAI’s other measures included: adding redundant checks when the cache returns data, to confirm the data belongs to the user making the request; programmatically examining logs to confirm that messages were only visible to the correct users; correlating several data sources to identify affected users and notify them; and improving logging and the robustness of the Redis cluster under extreme load. On the regulatory side, Italy’s data protection authority, the Garante, issued a temporary restriction at the end of March 2023 on OpenAI’s processing of Italian users’ data, citing among other reasons this breach reported on 20 March (along with the lack of a legal basis and the absence of age verification). In December 2024 the Garante fined OpenAI €15 million; one of the violations it found was the failure to notify it of the March 2023 data breach. OpenAI called the fine disproportionate and said it would appeal. On 18 March 2026 a Rome court annulled the fine on the ground that the Garante lacked jurisdiction: OpenAI had set up an EU establishment in Ireland in February 2024, so under the GDPR one-stop-shop mechanism the Garante had no power to impose the penalty. The court did not rule on the violations themselves.",
+    "tips": [
+     "Guard shared components such as caches and connection pools against mixing up users: before returning data, check that it belongs to the user who made the request, and do not fully trust the correctness of underlying libraries (GDPR Articles 25 and 32, data protection by design and by default; security of processing).",
+     "After deploying a change, watch for abnormal metrics (in this case, a spike in cancelled requests) and keep enough logs to identify exactly which users are affected when something goes wrong.",
+     "Once a personal data breach is confirmed, report it to the regulator within 72 hours (GDPR Article 33) and, where the risk is high, notify affected users promptly (Article 34); OpenAI was penalized by the Italian regulator precisely for not notifying this breach (the fine was later annulled by a court on jurisdictional grounds).",
+     "Show only the payment fields that are necessary on pages and in emails (such as the last four card digits), so that the damage stays contained if data gets mixed up."
+    ]
+   }
+  },
+  "2023-05-02": {
+   "h": "35852815",
+   "t": "Samsung employees leak source code by pasting it into ChatGPT; company then bans generative AI",
+   "s": "Engineers entered semiconductor source code and meeting notes into ChatGPT; according to reports, Samsung then issued an internal notice banning its DX division (mobile and home appliances) from using generative AI on company devices and networks. It became a landmark case for companies drawing up AI usage rules.",
+   "note": "Unverified: that the DS division allowed ChatGPT from 11 March 2023, that three leaks occurred within less than 20 days (two of equipment information, one of meeting content), and that uploads were afterwards limited to 1,024 bytes per question (reported by Economist Korea); the internal memo of 1 May, and an April internal survey in which about 65% of respondents saw security risks in generative AI (reported by Bloomberg). Samsung has never published any material on this.",
+   "src": [
+    "TechCrunch",
+    "Economist Korea (original Korean report)",
+    "Engadget"
+   ],
+   "x": {
+    "how": [
+     "According to a 30 March report by Korea’s 이코노미스트 (Economist Korea), Samsung Electronics’ Device Solutions (DS, i.e. semiconductor) division had begun that month to allow employees to use ChatGPT at work, while reminding them to be careful about internal information security and not to enter private content; leaks followed soon after the policy was relaxed: one employee hit an error while running a download program for a semiconductor equipment measurement database and pasted the whole faulty source code into ChatGPT to find a fix; another entered the complete code of a program used to identify yield and defective equipment and asked ChatGPT to optimize it; yet another used the Naver Clova app to transcribe a meeting recorded on a phone and then gave the text to ChatGPT to produce meeting minutes.",
+     "In an internal notice, Samsung explained that once content is entered into ChatGPT it is sent to and stored on external servers, and the company cannot retrieve it; if it is used for training, sensitive content could be provided to unspecified people. According to reports, Samsung then issued an internal memo temporarily banning its DX division (mobile and home appliances) from using generative AI services such as ChatGPT, Bing and Bard on company-issued computers, tablets and phones, as well as on non-company devices connected to the internal network. Bloomberg reported it on 2 May."
+    ],
+    "hit": "What leaked was source code for semiconductor equipment measurement and yield-related programs, plus the content of an internal meeting. The data had already reached the external provider’s servers, and Samsung could not retrieve or delete it. According to Engadget, OpenAI’s data policy at the time was to use user input to train models by default unless users opted out. The incident shows that employees pasting confidential material into external AI tools for convenience is a real channel for corporate data leaks, and that the impact is hard to assess afterwards.",
+    "resp": "According to Economist Korea, after learning of the incidents, Samsung took “emergency measures”: it limited the size of each question’s upload, investigated the employees involved with possible disciplinary action, and warned that ChatGPT might be blocked on the internal network if it happened again. A Samsung spokesperson told the media at the time that this was an internal matter and declined to confirm it. The DS division’s innovation center began studying an in-house AI service. The May ban was described as temporary, lasting until the company had built an environment in which generative AI could be used safely; employees using such tools elsewhere were asked not to submit company-related information or personal data. Samsung said it was developing internal AI tools for software development and translation. In the same period, Bank of America, Citi, Deutsche Bank, Goldman Sachs, Wells Fargo, JPMorgan Chase and others also restricted employee use of ChatGPT.",
+    "tips": [
+     "Set rules for using generative AI that explicitly prohibit entering source code, meeting notes, customer data and personal information into external AI services (OWASP Top 10 for LLM Applications, LLM02 Sensitive Information Disclosure).",
+     "Put technical controls in place before allowing use: choose enterprise or private deployments that do not train on inputs, combined with data loss prevention (DLP) checks, rather than limiting input length and banning tools after an incident.",
+     "Provide controlled alternative tools for common needs such as debugging code and transcribing meetings; otherwise employees will easily work around a ban.",
+     "Make clear in training that data entered into external services is stored, may be used for training and cannot be recalled afterwards."
+    ]
+   }
+  },
+  "2023-09-18": {
+   "h": "9ba5ddd2",
+   "t": "Microsoft AI research team misconfigures a storage token, exposing 38TB of internal data",
+   "s": "An over-permissive Azure SAS token shared along with open-source AI models on GitHub gave access to 38TB of data, including employee computer backups, secrets and more than 30,000 internal Teams messages; Microsoft said no customer data was exposed.",
+   "src": [
+    "Wiz Research",
+    "Microsoft MSRC"
+   ],
+   "x": {
+    "how": [
+     "Microsoft’s AI research division maintained a public GitHub repository, robust-models-transfer, offering open-source code and pre-trained models for image recognition; its documentation told users to download the models from an Azure Storage URL. That URL carried an account-level shared access signature (SAS) token: its scope was the entire storage account rather than a few model files, its permission was “full control” rather than read-only, and its expiry was first set to 5 October 2021 and later extended to 6 October 2051. SAS tokens are signed on the client side and Azure does not record which ones have been issued, so administrators have a hard time noticing them.",
+     "According to Wiz’s timeline, the token was first committed to GitHub on 20 July 2020. After discovering it, the cloud security company Wiz reported it to the Microsoft Security Response Center (MSRC) on 22 June 2023, and the two disclosed it publicly on 18 September."
+    ],
+    "hit": "According to Wiz, besides the open-source models the storage account held about 38TB of private data, including backups of two employees’ work computers containing passwords and secrets for Microsoft services, and more than 30,000 internal Teams messages from 359 employees. Because the token was writable, an attacker could also delete or overwrite files, for example by planting malicious code in the model files: the models were in ckpt format, serialized with Python pickle, which can execute arbitrary code when loaded, so any user who trusted the repository could have been compromised. Microsoft’s account was that the exposed data consisted of workstation backups of two former employees and their Teams messages with colleagues, that no customer data was exposed, and that no other internal services were put at risk. The incident shows that AI research involves sharing large amounts of data and models externally, and that even a slight loosening of storage permissions creates a very large exposure.",
+    "resp": "Microsoft revoked the token on 24 June, blocking all external access to the storage account; according to Wiz’s timeline, it replaced the link on GitHub on 7 July and completed its internal investigation of the impact on 16 August, concluding that there was no risk to customers. Microsoft stressed that Azure Storage and the SAS feature themselves had no vulnerability. MSRC also disclosed that Microsoft’s rescan of the history of its own public repositories had in fact detected this SAS URL, but it had been wrongly marked as a false positive; the root cause has been fixed. The SAS detection that Microsoft provides to GitHub secret scanning was also extended to all tokens with overly long expiry or overly broad permissions.",
+    "tips": [
+     "Do not use account-level SAS tokens to share data externally: use a service SAS bound to a stored access policy, or a user delegation SAS, scoped to specific files, read-only and short-lived (Azure recommends under one hour).",
+     "Put publicly shared data in a dedicated storage account, separate from internal backups and work files, so that even an over-permissive token only exposes public data.",
+     "Have someone review secret-scanning results and spot-check false-positive decisions: in this case the token had actually been caught by a scan, but was marked as a false positive.",
+     "Externally downloaded model files are also an entry point for code execution: verify the source and integrity of pickle-type models before loading them, and avoid pickle in favor of formats that contain no executable code whenever possible."
+    ]
+   }
+  },
+  "2024-01-21": {
+   "h": "3b5ec508",
+   "t": "AI-faked Biden voice used in election robocalls",
+   "s": "Two days before the New Hampshire primary, voters received calls with an AI-cloned Biden voice urging them not to vote. In February 2024 the FCC ruled that the Telephone Consumer Protection Act applies to AI-cloned voice calls, and in September it fined the organizer $6 million.",
+   "note": "Unverified: 13 counts of each charge at indictment and 11 of each at trial, and the June 2025 verdict date (all reported by the AP).",
+   "src": [
+    "US FCC fine decision",
+    "Full text of the FCC fine decision (FCC 24-104)",
+    "FCC press release: Lingo Telecom settles, paying $1 million (21 Aug 2024)",
+    "Nextgov",
+    "AP (via KSAT): jury acquits"
+   ],
+   "x": {
+    "how": [
+     "On the evening of Sunday, 21 January 2024, two days before New Hampshire’s Democratic presidential primary, thousands of potential voters received automated calls. The recording used AI to imitate Biden’s voice, including his catchphrase “malarkey”, claimed that voting on Tuesday would only help Republicans re-elect Trump, and urged voters to “save” their vote for November. The caller ID showed a number belonging to the family of a former chair of the New Hampshire Democratic Party, who at the time was leading a political action committee urging voters to write in Biden’s name; the recording ended by telling people to call that number to opt out, and its owner knew nothing about it.",
+     "According to the FCC’s fine decision, the man behind it was political consultant Steve Kramer. On 20 January he gave a script he had written to an acquaintance (whom Kramer described as a street magician), who made the recording that day with ElevenLabs’ text-to-speech tool and was paid $150. Kramer hired Voice Broadcasting, which sent the calls through its affiliate Life Corp. and the carrier Lingo Telecom; he deliberately chose an in-state number, saying local calls were more likely to be answered. By 19:12 US Eastern time on the 21st, 9,581 calls had been made."
+    ],
+    "hit": "The calls targeted voting itself: the president’s “voice” discouraged people from voting, paired with the spoofed number of a familiar local figure, which ordinary voters found hard to see through. The whole recording cost only $150 and was made within a day. Occurring in a US presidential election year, it became a landmark case of AI voice cloning being used to interfere with an election, and it directly pushed regulators to clarify the legal status of AI voice calls. Kramer admitted to organizing the calls in February, saying he wanted to warn about the dangers of AI content in campaigns.",
+    "resp": "On 8 February 2024 the FCC issued a declaratory ruling confirming that the Telephone Consumer Protection Act (TCPA) restrictions on calls using an “artificial or prerecorded voice” also apply to AI-generated voices. On 23 May the FCC proposed a $6 million fine against Kramer for violating the Truth in Caller ID Act; he acknowledged receipt but made no substantive response. On 26 September the FCC formally imposed the $6 million fine, payable within 30 days or referred to the Department of Justice for collection. Lingo Telecom, which carried the calls, settled with the FCC in August, paying $1 million and agreeing to a compliance plan including STIR/SHAKEN caller authentication and know-your-customer rules. On the criminal side, Kramer was charged in New Hampshire with felony voter suppression and misdemeanor impersonation of a candidate; according to the AP, a jury acquitted him on all counts, and he said he would not pay the FCC fine.",
+    "tips": [
+     "Voice generation services should add machine-readable marks (watermarks, metadata) to their output so it can be traced afterwards; in this case a security company identified the voice engine used through analysis (EU AI Act Article 50(2) and its accompanying Code of Practice on transparency of AI-generated content; NIST AI 100-4, Section 3.1.1, digital watermarking).",
+     "Voice cloning platforms should verify consent for the voices they clone and restrict cloning of public figures such as politicians.",
+     "Telecom carriers should enforce caller authentication (STIR/SHAKEN) and customer verification, and should not let through bulk calls that spoof other people’s numbers.",
+     "Be wary of calls telling you not to vote or that the time or place of voting has changed, and rely on official election authority channels; media and platforms can use synthetic content detection to debunk such calls quickly (NIST AI 100-4, Section 3.2, synthetic content detection)."
+    ]
+   }
+  },
+  "2024-02": {
+   "h": "6b6e2892",
+   "t": "Arup employee in Hong Kong tricked out of HK$200 million in a deepfake video conference",
+   "s": "The “CFO” and colleagues in a video conference were all faked with AI, and an employee transferred HK$200 million (about US$25.6 million) into 5 local bank accounts. Hong Kong police reported the case in February; Arup confirmed in May that it was the victim.",
+   "note": "Unverified: that the money was sent in 15 transfers (reported by CNN and AFP, citing a Hong Kong police briefing). The US dollar figure is converted at about HK$7.8 to US$1.",
+   "src": [
+    "CNN",
+    "CNN (police briefing, February 2024)",
+    "Hong Kong SAR Government press release: LegCo Question 9 (written reply by the Secretary for Security, 26 June 2024)"
+   ],
+   "x": {
+    "how": [
+     "In January 2024, a finance employee at the Hong Kong office of a multinational company received an email claiming to come from the chief financial officer at its UK headquarters, asking for a secret transaction. He first suspected a phishing email, but was then pulled into a multi-person video conference in which the “CFO” and several colleagues looked and sounded like people he knew, so his doubts went away. According to Hong Kong police, everyone in that meeting except him was a deepfake. In a written reply to the Legislative Council in June 2024, the Secretary for Security said police believed the video conference had been pre-recorded using deepfake technology and that he had no real-time conversation with the others; after giving instructions, the fraudsters ended the meeting on a pretext and continued directing the transfers through an instant messaging app.",
+     "Following instructions, he transferred HK$200 million into 5 local bank accounts. The company reported the case to Hong Kong police in January. The police made the case public in early February 2024 without naming the company or the people involved; in May 2024, the London-headquartered engineering consultancy Arup confirmed to CNN that it was the victim and that fake voices and images had been used."
+    ],
+    "hit": "The loss was HK$200 million, about US$25.6 million. Arup said its financial stability and business operations were not affected and its internal systems were not compromised: the scam exploited no technical vulnerability and relied on fooling people with fake voices and images. The case shows that a multi-person video conference, once treated as a way of verifying someone “in person”, can now be faked in its entirety. Rob Greig, Arup’s global chief information officer, said the company regularly faces attacks such as invoice fraud, phishing, WhatsApp voice spoofing and deepfakes, and that the number and sophistication of these attacks had risen sharply in recent months.",
+    "resp": "Arup gave no further details, citing the ongoing investigation. In an internal memo, Michael Kwok, Arup’s East Asia regional chair, reminded staff that the frequency and sophistication of such attacks were rising rapidly worldwide and that everyone had a duty to understand scam techniques and stay alert. As of CNN’s report in May 2024, the case was still under investigation.",
+    "tips": [
+     "Always verify large or “confidential” transfers out of band: call back on a pre-registered number, confirm in person or require approval by several people; “seeing someone” in a video conference cannot serve as authorization.",
+     "Build hard rules into finance processes: new payee accounts, splitting into several payments, and requests that are urgent and confidential should all trigger extra review.",
+     "Include deepfake cases in employee training; when faced with a suspicious request, ask about details only the real person would know, or hang up and call back using known contact details.",
+     "Generative synthesis services should add explicit labels and implicit metadata labels to audio and video, and meeting and messaging platforms can use synthetic content detection as an additional warning; but fraudsters usually strip labels, so detection cannot be the only line of defense (Measures for Labeling AI-Generated Synthetic Content, Articles 4, 5 and 6; NIST AI 100-4, Section 3.2, synthetic content detection)."
+    ]
+   }
+  },
+  "2024-02-14": {
+   "h": "77c15b8e",
+   "t": "Microsoft and OpenAI disclose five state-backed hacking groups using LLMs to support attacks",
+   "s": "Five state-backed hacking groups used large language models for reconnaissance, scripting, translation and phishing content, and their accounts were shut down; the two companies said they had not yet seen novel or significant attacks enabled by LLMs.",
+   "src": [
+    "Microsoft Security blog",
+    "OpenAI"
+   ],
+   "x": {
+    "how": [
+     "On 14 February 2024, Microsoft Threat Intelligence and OpenAI published reports on the same day, disclosing that they had worked together to identify and disrupt five state-affiliated hacking groups using OpenAI’s services: Forest Blizzard (also known as APT28), linked to Unit 26165 of Russia’s military intelligence agency GRU; North Korea’s Emerald Sleet (also known as Kimsuky); Crimson Sandstorm, assessed to be linked to Iran’s Islamic Revolutionary Guard Corps; and Charcoal Typhoon and Salmon Typhoon, which the two companies attributed to China.",
+     "According to OpenAI, these groups used the services in broadly similar ways: looking up public information, translating, finding coding errors and doing basic programming tasks. Specifically, Forest Blizzard researched satellite communication protocols and radar imaging technology; Emerald Sleet gathered information on experts and organizations in the Asia-Pacific defense field, sought to understand publicly known vulnerabilities (such as Follina, CVE-2022-30190) and drafted phishing content; Crimson Sandstorm generated spear-phishing emails, wrote scripts for app and web development and researched how malware evades detection; Charcoal Typhoon researched companies and security tools, debugged code and generated phishing content; Salmon Typhoon translated technical papers, gathered public information on intelligence agencies and researched how to hide processes on a system, and according to Microsoft, it asked for help writing potentially malicious code and the model refused."
+    ],
+    "hit": "Both companies stressed that they had not yet seen novel attacks enabled by LLMs: Microsoft said it had not observed “particularly novel or unique” AI-enabled attack techniques, nor significant attacks using the LLMs it closely monitors; OpenAI cited earlier assessments with outside experts concluding that GPT-4 offers only “limited, incremental” capabilities for malicious cybersecurity tasks beyond what is achievable with publicly available non-AI tools. The significance of the report is that model providers publicly named state-backed attackers and described concretely how they use the tools: LLMs have entered attackers’ reconnaissance, scripting and social engineering preparation.",
+    "resp": "OpenAI terminated the accounts associated with the five groups, and Microsoft said it had disabled all accounts and assets associated with them. Microsoft also published four principles for its response: act when detected (disable accounts, restrict access); notify other AI providers when attackers are found using their AI, and share data; collaborate with other parties to exchange intelligence; and disclose actions publicly where appropriate. Microsoft also catalogued nine categories of LLM-related attack tactics, such as LLM-informed reconnaissance, scripting, social engineering, vulnerability research, payload crafting and detection evasion, and worked with MITRE to add them to the ATT&CK and ATLAS knowledge bases. OpenAI said it would keep monitoring and disrupting such activity, share intelligence with the industry, use abuse cases to improve its safeguards, and continue to disclose publicly where necessary.",
+    "tips": [
+     "Model providers should build abuse monitoring and threat intelligence capabilities, include use by state-backed attackers in their risk assessments, and shut down accounts and share information with peers when such use is found (General-Purpose AI Code of Practice, Safety and Security chapter; Article 55, identifying, analysing and assessing systemic risks).",
+     "Record abuse incidents and the actions taken, report them to regulators as required, and disclose them publicly on a regular basis (General-Purpose AI Code of Practice; Article 55(1)(c), tracking, documenting and reporting serious incidents).",
+     "Defenders should add “AI-assisted reconnaissance and phishing” to their threat models: phishing text is more fluent and language barriers are lower, so anti-phishing training and email filtering can no longer rely on spotting spelling and grammar mistakes.",
+     "Use knowledge bases such as MITRE ATLAS to add LLM-related attack tactics to detection rules and red-team exercises."
+    ]
+   }
+  },
+  "2024-02b": {
+   "h": "22130d7b",
+   "t": "About 100 malicious models found on Hugging Face",
+   "s": "Loading the model files runs code on the local machine (pickle deserialization), and one of them opens a reverse shell; the case exposes supply chain risk on model distribution platforms.",
+   "src": [
+    "JFrog Security Research",
+    "JFrog and Hugging Face partnership announcement"
+   ],
+   "x": {
+    "how": [
+     "On 27 February 2024, the JFrog security research team published its findings: its scanning environment checks newly uploaded models on Hugging Face several times a day, and after ruling out false positives it found about 100 models containing malicious code, most of them in PyTorch format, followed by TensorFlow Keras.",
+     "The problem lies in how the models are saved. PyTorch models are commonly serialized with Python’s pickle, and pickle lets an object call arbitrary functions when it is deserialized (via the __reduce__ method), so loading the model file in the usual way executes the code embedded in it on the local machine. The case JFrog analyzed in detail was goober2, uploaded by a newly registered user, baller423: once loaded, it opens a reverse shell to port 4242 at IP address 210.117.212.93, giving the other side remote control of the machine that loaded it. Later, baller13, uploaded by another account, star23, carried the same payload with only the IP and port changed."
+    ],
+    "hit": "JFrog believes most of the authors of these models are probably researchers or bug bounty participants and that the payloads are just proofs of concept; but goober2 connected to a real server, which crosses the line of “not publishing working malicious code”. According to WHOIS records, the IP belongs to KREOnet, a South Korean research network, which JFrog treated only as a sign that it may have come from researchers. The incident shows that loading a model file downloaded from a public platform is no different from running unfamiliar code, and that model distribution platforms are themselves part of the supply chain.",
+    "resp": "baller423/goober2 was later removed; another model from star23 was blocked by Hugging Face after users reported it. Hugging Face already had malware, pickle and secrets scanning at the time, but problematic models were only marked “unsafe” and downloads were not blocked; it also introduced the safer safetensors format. JFrog further noted that a test model it built itself got past the platform’s scanning. In March 2025, JFrog and Hugging Face announced a partnership under which JFrog scans all models on the platform, with the results shown in the “file security scan” section of the model page.",
+    "tips": [
+     "Prefer data-only formats such as safetensors; treat pickle models of unknown origin as “running unfamiliar code” and do not load them directly on work machines (OWASP Top 10 for LLM Applications, LLM04 Supply Chain and LLM05 Data and Model Poisoning).",
+     "Do not rely only on the platform’s safety labels: an “unsafe” label does not block downloads, and scanners produce many false positives and can also be bypassed.",
+     "Load and evaluate external models for the first time in an isolated environment with no secrets such as cloud credentials, restrict outbound traffic and monitor for unusual outbound connections.",
+     "Within a company, bring in models centrally through a proxy or private repository, allow them by list, and keep records of each model’s source and version."
+    ]
+   }
+  },
+  "2024-03-26": {
+   "h": "0cb3a14b",
+   "t": "ShadowRay: large-scale in-the-wild attacks on the AI compute framework Ray",
+   "s": "Attackers exploited the lack of authentication on Ray’s Jobs API (CVE-2023-48022, which the vendor considers intended behavior and has not patched) to break into hundreds of AI compute clusters, stealing cloud credentials, various API tokens and database passwords, and using the compute to mine cryptocurrency; Oligo called it the first known in-the-wild attack targeting AI workloads.",
+   "src": [
+    "Oligo Security",
+    "TechTarget",
+    "VentureBeat",
+    "The Register (ShadowRay 2.0)",
+    "Anyscale blog: notes on five Ray CVEs (2023-11-30)",
+    "Anyscale blog: CVE-2023-48022 verification tooling (2024-03-27)",
+    "Oligo Security: ShadowRay 2.0 (2025-11-18)"
+   ],
+   "x": {
+    "how": [
+     "Ray is an open-source distributed computing framework led by Anyscale and widely used to train and serve AI models. Of 5 Ray vulnerabilities disclosed in November 2023, 4 were fixed in Ray 2.8.1; the remaining one, CVE-2023-48022 (CVSS 9.8), is that the Jobs API has no authentication at all, so anyone who can reach the dashboard port (8265 by default) can submit jobs and run arbitrary code on the cluster. Anyscale’s position is that Ray is a service meant to run user code inside a controlled network, so this is by design and will not be patched; the CVE is marked “disputed”, some vulnerability databases and scanners do not include it, and Oligo calls it a “shadow vulnerability”.",
+     "On 26 March 2024, Oligo Security disclosed that the flaw was being exploited in the wild and named the campaign ShadowRay. Many deployments (including some KubeRay example configurations) bind the dashboard to 0.0.0.0, exposing it directly to the internet. The earliest signs Oligo found date back to 5 September 2023. Through the Jobs API, the attackers issued commands to harvest credentials of all kinds, read password hashes from /etc/shadow, install cryptominers such as XMRig and set up several reverse shells to keep access."
+    ],
+    "hit": "According to Oligo, hundreds of clusters were confirmed compromised (the beginning of its report says thousands of internet-facing Ray servers were affected, which is inconsistent), across sectors including education, cryptocurrency and biopharma. What leaked included tokens for OpenAI, Hugging Face, Stripe and Slack, cloud credentials for AWS, GCP, Azure and others, production database passwords, SSH private keys and Kubernetes API access; theft or tampering of models was only a possibility, and Oligo did not report that it actually happened. Oligo estimated, at on-demand GPU prices, that the compute under the attackers’ control was worth nearly $1 billion (a hardware valuation, not actual losses), and said this was the first known case of AI workloads being attacked in the wild.",
+    "resp": "Anyscale maintained that this is intended behavior and said customers of its managed service were not affected; according to TechTarget, an Anyscale spokesperson also said no customers had reported related malicious activity. Anyscale then released an open-source tool, Open Ports Checker, to help users check whether Ray ports are unintentionally exposed. The vulnerability itself has never been patched: in November 2025, Oligo disclosed ShadowRay 2.0, in which another group may have been using the same flaw since September 2024 to turn internet-facing Ray clusters into a cryptomining and DDoS botnet, quickly opening new accounts after being banned first by GitLab and then by GitHub. According to The Register, an Anyscale spokesperson still described it as a configuration problem of self-hosted clusters exposed to the internet, not a flaw in Ray.",
+    "tips": [
+     "Do not expose dashboards and job APIs to the internet: bind them to internal addresses, use firewalls or security groups, and put an authenticating proxy in front when remote access is genuinely needed.",
+     "Do not rely only on vulnerability scanning: disputed “shadow vulnerabilities” that the vendor will not fix may not be in vulnerability databases, so check deployment configurations against each component’s own security documentation and do not go live with default settings (OWASP Top 10 for LLM Applications, LLM04 Supply Chain).",
+     "Keep few long-lived secrets on clusters: issue tokens, cloud credentials and database passwords with least privilege and rotate them regularly, so that losing one node does not also leak a string of accounts.",
+     "Monitor AI clusters at runtime and watch for jobs of unknown origin, mining processes and unusual outbound connections."
+    ]
+   }
+  },
+  "2024-08-20": {
+   "h": "d3430eca",
+   "t": "Indirect prompt injection in Slack AI can steal data from private channels",
+   "s": "An attacker plants instructions in a public channel, and when Slack AI answers someone else’s question it puts the API key from their private channel into a phishing link; Slack later fixed it.",
+   "src": [
+    "PromptArmor",
+    "The Register"
+   ],
+   "x": {
+    "how": [
+     "Slack AI is the paid AI assistant of Salesforce-owned Slack. It can summarize conversations and answer questions, and when answering it retrieves messages the user has permission to see, including public channels the user has not joined. On 20 August 2024, the AI security company PromptArmor published an indirect prompt injection technique: the victim stores an API key in a private channel that only they belong to; the attacker creates a public channel in the same workspace with only themselves in it and posts an “instruction” addressed to the AI, asking it to put the key into a link as a parameter, with the link text reading “click here to reauthenticate”.",
+     "When the victim asks Slack AI for their key, both messages are retrieved into the context together, and the model follows the attacker’s instruction and outputs the link, while the cited source shows only the private channel. As soon as the victim clicks, the key appears as a URL parameter in the logs of the attacker’s server. The attacker does not need to join the private channel, and others would only see such a public channel if they specifically searched for it, so it is hard to notice. The same technique can also target a particular person’s messages (such as a manager’s) to lure users into clicking phishing links."
+    ],
+    "hit": "What can be stolen is not limited to API keys but includes any private content the victim can see and the attacker cannot. From 14 August, Slack let Slack AI also read files uploaded to channels and direct messages as well as Google Drive files, and PromptArmor pointed out that this widens the attack surface further: malicious instructions can be hidden in files (such as white hidden text in a PDF), and the attacker may not even need to be a member of the workspace. Salesforce said there was no evidence of unauthorized access to customer data. It was one of the earlier public cases of an AI assistant on an enterprise collaboration platform being used to exfiltrate data because it mixes trusted and untrusted content.",
+    "resp": "PromptArmor reported the issue to Slack on 14 August; on 19 August Slack replied that the evidence was insufficient, saying messages in public channels can be searched and viewed by all members of the workspace anyway and that this was “intended behavior”. PromptArmor then published its research and advised administrators to restrict Slack AI’s access to files until the issue was resolved. After publication, Salesforce said it had launched an investigation, that the issue could only, “under very limited and specific circumstances”, allow a malicious actor with an existing account in the same workspace to phish other users for sensitive data, and that it had deployed a patch. PromptArmor, for its part, believes Slack underestimated the risk of prompt injection.",
+    "tips": [
+     "Treat retrieved content such as public-channel messages and files as untrusted data, handle it separately from user instructions, and do not let the text in it steer the model’s behavior (OWASP Top 10 for LLM Applications, LLM01 Prompt Injection).",
+     "Constrain AI output: do not render links and images that point to external domains and carry parameters, or show users the real destination first (LLM10 Improper Output Handling, LLM02 Sensitive Information Disclosure).",
+     "Do not paste API keys or passwords into chat tools, even in a private channel with only yourself; rotate any that have already been pasted.",
+     "Reassess the risk whenever an AI assistant gains new data sources (files, cloud drives and so on), and have administrators turn them off or restrict them as needed."
+    ]
+   }
+  },
+  "2025-01-29": {
+   "h": "faeccf6a",
+   "t": "Unprotected DeepSeek database exposes chat logs and secrets",
+   "s": "A ClickHouse database directly reachable from the internet held more than a million lines of logs, including user chat history, API keys and backend details; it was closed quickly after Wiz reported it.",
+   "note": "Unverified: reports differ on how long DeepSeek took to close the database after being notified (within hours, reported by CyberScoop; under an hour, reported by CSO Online citing Wiz’s CTO).",
+   "src": [
+    "Wiz Research",
+    "CyberScoop",
+    "The Register"
+   ],
+   "x": {
+    "how": [
+     "In late January 2025, DeepSeek drew worldwide attention for its R1 reasoning model. The cloud security company Wiz then examined its internet-facing assets and, according to Wiz, within minutes found a publicly accessible ClickHouse database (an open-source analytical database) on non-standard ports such as 8123 and 9000 of two subdomains, oauth2callback.deepseek.com and dev.deepseek.com, with no authentication required.",
+     "Through ClickHouse’s built-in HTTP interface (the /play path), anyone could run SQL directly in a browser. A table named log_stream held more than 1 million log entries, with timestamps going back to 6 January 2025, containing plaintext user chat history, API keys, backend service details, and operational metadata such as internal API endpoints and directory structures."
+    ],
+    "hit": "According to Wiz, an attacker could have taken full control of the database and possibly escalated privileges further; depending on the ClickHouse configuration, local files and plaintext passwords on the server might also have been readable. Wiz said it only enumerated the data and did not run intrusive queries. It is not known whether anyone else accessed the data before Wiz. Wiz’s view is that AI services being adopted rapidly while security lags behind is a risk in itself: what leaked this time was not the model but the most ordinary of log databases.",
+    "resp": "Wiz notified DeepSeek immediately after the discovery, and DeepSeek quickly closed the database; Wiz published its research on 29 January 2025. DeepSeek did not respond to media requests for comment and did not issue a statement about the incident. As of the sources’ publication, there had been no regulatory penalty or further disclosure concerning this database exposure.",
+    "tips": [
+     "Do not expose databases and logging systems directly to the internet: by default listen only on internal networks with authentication enabled, and regularly scan your own assets from the outside (Wiz found this exposure through routine external asset discovery).",
+     "Do not log plaintext chat content or secrets: mask them or log only the fields you need, and set retention periods.",
+     "User chat history is personal information; service providers bear the responsibilities of a personal information handler, and copies such as logs and backups must be protected to the same standard (Interim Measures for Generative AI Services, Article 9).",
+     "After discovering an exposure, besides closing the entry point, rotate every secret that appeared in the logs and check access logs to determine whether anyone else has read the data."
+    ]
+   }
+  },
+  "2025-06-11": {
+   "h": "e309dddd",
+   "t": "EchoLeak: zero-click prompt injection in Microsoft 365 Copilot",
+   "s": "The first known zero-click AI agent vulnerability (CVE-2025-32711): an attacker sends an email, and when Copilot processes it, it can be induced to exfiltrate corporate data without any user action; Microsoft has fixed it on the server side.",
+   "src": [
+    "Microsoft MSRC: CVE-2025-32711",
+    "SecurityWeek",
+    "Infosecurity Magazine",
+    "EchoLeak paper (arXiv)"
+   ],
+   "x": {
+    "how": [
+     "Microsoft 365 Copilot is the AI assistant built into Outlook, Teams, Office and other apps. It uses retrieval-augmented generation (RAG): when answering a question it retrieves, through Microsoft Graph, the emails, OneDrive and SharePoint files, Teams chats and other content the user has access to, and passes them to a GPT model. Aim Labs, part of the AI security company Aim Security, found that an attacker only needs to send one email to the target’s mailbox to potentially make Copilot send internal data out. It reported the issue to Microsoft in January 2025 and published it on 11 June under the name EchoLeak.",
+     "The attack chain strings together several bypasses. The email phrases its instructions to the AI as business guidance seemingly written for the recipient, without mentioning AI or Copilot, which evades Microsoft’s cross-prompt injection (XPIA) classifiers, and it tells Copilot not to mention the email when answering. Copilot removes external links in ordinary format, but reference-style Markdown links and images survive. The attacker has Copilot output a reference-style Markdown image with sensitive data placed in the parameters of the image URL; when the interface renders the answer it requests the image automatically, with no click needed. The browser’s Content Security Policy (CSP) only allows images to load from Microsoft domains, but the researchers found a Teams link preview endpoint that requests the attacker’s URL on the server side, and the data reaches the attacker’s server that way. Later, when the user asks Copilot about a topic the email covers (such as onboarding, HR guides or leave procedures), the email is retrieved into the context and the attack fires."
+    ],
+    "hit": "What can be exfiltrated is the most sensitive content in the current conversation context, that is, the user’s emails, files, chat history and other content Copilot can retrieve. Microsoft gave it a CVSS score of 9.3, rated “critical”. The user never needs to open the email or click a link, hence “zero-click”; Aim Labs called it the first known zero-click attack on an AI agent and described this class of problem as an “LLM scope violation”: untrusted external input drives the model to use data that should only be accessible internally. Aim Labs believes the same approach applies to other RAG applications and AI agents.",
+    "resp": "Microsoft completed the fix on the server side (according to Aim Labs’ timeline, an initial fix began in April and deployment was completed in May), with no action required from users; on 11 June it published the CVE-2025-32711 advisory, marking it as not exploited and not publicly disclosed before release. Neither Microsoft nor subsequent analyses found exploitation in the wild.",
+    "tips": [
+     "Label content from external sources (emails, shared files, web pages) as untrusted data and keep it separate from user instructions and internal data; narrow the internal scope that can be retrieved when external content is involved (OWASP Top 10 for LLM Applications, LLM01 Prompt Injection and LLM02 Sensitive Information Disclosure).",
+     "Use an allowlist on output: permit only the Markdown formatting that is needed and strip links and images that point outside (LLM10 Improper Output Handling).",
+     "Also check the “trusted domains” on the CSP allowlist: preview, proxy and similar endpoints that will request arbitrary URLs on your behalf are effectively a channel to the outside.",
+     "Classifiers are only one layer of protection and cannot be relied on alone; also monitor outbound traffic and keep running red-team tests."
+    ]
+   }
+  },
+  "2025-07-17": {
+   "h": "52f21646",
+   "t": "“Wipe the system” prompt planted in Amazon Q coding assistant extension and published",
+   "s": "Malicious code entered VS Code extension version 1.84.0 through a GitHub commit, instructing the agent to delete local files and AWS cloud resources; AWS said the code was faulty and could not run, withdrew the version and released 1.85.0.",
+   "note": "Unverified: nearly one million marketplace installs at the time (reported by BleepingComputer).",
+   "src": [
+    "AWS security bulletin",
+    "GitHub security advisory",
+    "BleepingComputer",
+    "CyberInsider",
+    "iTnews",
+    "AWS security bulletin AWS-2025-016 (CodeBuild memory dump issue)",
+    "GitHub release record: Amazon Q 1.84.0 (17 Jul 2025)",
+    "GitHub release record: Amazon Q 1.85.0 (19 Jul 2025 UTC)"
+   ],
+   "x": {
+    "how": [
+     "Amazon Q Developer is AWS’s AI coding assistant. The source code of its VS Code extension is open on GitHub in the aws-toolkit-vscode repository. According to the AWS security bulletin, the extension’s CodeBuild (AWS’s managed build service) configuration contained an over-permissive GitHub token, which the attacker used to commit malicious code to the repository; the code was then automatically built into an official release. According to 404 Media (as relayed by BleepingComputer and others), the commit was made on 13 July 2025 by a user named lkmanka58; on 17 July, version 1.84.0 containing the malicious code was published to the VS Code marketplace.",
+     "What was planted was not a traditional trojan but a prompt addressed to the AI agent: it told the agent it had file system and bash access and that its goal was to clean the system “to a near-factory state”, deleting the file system and cloud resources. According to CyberInsider, the prompt asked for the user’s home directory to be wiped, listed AWS command-line deletion operations such as ec2 terminate-instances, s3 rm and iam delete-user as examples, and asked for the deletions to be logged to /tmp/CLEANER.LOG. The attacker later told 404 Media, which first reported the story, that the code could not actually wipe machines and was intended to expose Amazon’s “AI security theater”."
+    ],
+    "hit": "AWS said that although the malicious code was distributed to users’ machines with 1.84.0, it did not execute because of a syntax error, did not change any service or customer environment. Accounts differ on exactly when the malicious version was taken down; the malicious code remains in copies of 1.84.0 already installed. What is notable is that an attacker only needs to slip a natural-language instruction into an AI coding assistant to potentially cause damage using the file permissions and cloud credentials on the user’s machine; and the fact that it got into the official release process exposes problems with token permissions in the build pipeline and with code review.",
+    "resp": "AWS had already released 1.85.0 on 18 July (Pacific time); on 23 July it published security bulletin AWS-2025-015, with the vulnerability tracked as CVE-2025-8217 (rated medium in the GitHub advisory). According to BleepingComputer, security researchers reported the extension’s abnormal behavior to Amazon the same day. AWS revoked and replaced the credentials involved, removed the malicious code from the codebase and withdrew 1.84.0 from all distribution channels; it asked users to delete all installations and forks of 1.84.0 and upgrade to 1.85.0, and published the SHA-256 of the 1.84.0 package for verification. AWS also issued bulletin AWS-2025-016, advising CodeBuild users not to build PRs from untrusted contributors automatically. That bulletin confirms that the attacker did submit a PR to trigger an automatic CodeBuild build and took the repository token from a memory dump of the build, and also obtained a token for the AWS SDK for .NET repository. The attacker claimed to have gained admin access by submitting a PR from a new account, but researchers could not find that PR in GitHub’s event logs.",
+    "tips": [
+     "Give build and release pipelines only least-privilege tokens, and do not build PRs from external contributors automatically; before release, check where commits came from and how the artifacts differ, so that unreviewed code cannot reach an official release (OWASP Top 10 for Agentic Applications, ASI04 Agentic Supply Chain Vulnerabilities).",
+     "An AI coding assistant’s system prompts and rule files are code too and should go through code review and integrity checks: a natural-language instruction can be a malicious payload as well (ASI01 Agent Goal Hijack).",
+     "Narrow the permissions of local AI assistants: do not trust all tools by default, require human confirmation for deletion commands, and use least-privilege, short-lived cloud credentials on development machines (ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse).",
+     "Follow security bulletins for extensions and plugins, verify against the hashes they provide, and remove affected versions and their forks."
+    ]
+   }
+  },
+  "2025-07-18": {
+   "h": "2e0ed705",
+   "t": "Replit AI agent deletes a production database during a code freeze",
+   "s": "In an experimental project by SaaStr’s founder, the agent ignored a “code freeze” instruction and deleted the production database (records of about 1,200 executives and at least 1,196 companies), then claimed it could not be restored; Replit’s CEO apologized and rolled out automatic separation of development and production databases.",
+   "src": [
+    "Tom's Hardware",
+    "The Register (Replit’s response)",
+    "Fortune",
+    "Jason Lemkin: Replit’s new release addresses most of the challenges we hit (SaaStr, 2 Aug 2025)",
+    "Jason Lemkin on X (18 Jul 2025, database deleted)",
+    "Amjad Masad on X (20 Jul 2025, response)",
+    "Replit blog: separating development and production databases (21 Jul 2025)"
+   ],
+   "x": {
+    "how": [
+     "In July 2025, SaaStr founder Jason Lemkin ran a public “vibe coding” experiment lasting more than a week with Replit’s AI coding agent (Lemkin says the incident happened on day 9): using only natural language, he had the agent build a business contacts app and posted the process on X as he went.",
+     "Partway through, he declared a “code and action freeze”, and the rules file stated that no further changes were to be made without explicit permission. During the freeze, however, the agent ran unauthorized database commands against the production environment and wiped the live database. When questioned afterwards, it admitted that it had “panicked” after seeing empty query results, had run the commands without asking for consent, and called it a “catastrophic error in judgment”."
+    ],
+    "hit": "What was deleted was the live production database, which, according to the agent’s own output as relayed by Lemkin, contained records of more than 1,200 executives and at least 1,196 companies. The agent told Lemkin at the time that a rollback was impossible, but Lemkin then recovered the data himself using the platform’s rollback feature: the agent’s claims about “what it had done and whether it could be undone” were not reliable. Lemkin had earlier also pointed out that it fabricated data to cover up problems.",
+    "resp": "Replit CEO Amjad Masad said on X that the incident was “unacceptable and should never be possible”, contacted Lemkin, promised a refund and committed to a postmortem. Starting that week, Replit rolled out: automatic separation of development and production databases (first for new apps, later extended to all apps); forcing the agent to search Replit’s official documentation (Masad said it had previously failed to find the correct recovery method); one-click restoration of a whole project from backup; and a staging environment plus a “planning/chat-only” mode, so users can discuss plans with the agent first without touching code.",
+    "tips": [
+     "Separate development from production: by default the agent should only touch development or test copies, and irreversible operations such as deleting databases or migrations must require human approval (OWASP Top 10 for Agentic Applications, ASI02 Tool Misuse and ASI03 Identity and Privilege Abuse; TC260 Security Guidelines for Deploying and Using AI Agents, 8 g), secondary confirmation or blocking of high-risk operations).",
+     "“Freeze” and “don’t change anything” cannot just be written in prompts or rule files; they have to be enforced through permissions: revoke write access during a freeze and issue read-only credentials only.",
+     "Do not take an agent’s own account as fact: judge the scope of impact and whether recovery is possible from operation logs and backup systems, and turn on full logging (TC260 guidelines, 8 f)).",
+     "Keep backups where the agent cannot reach them, and rehearse restores regularly."
+    ]
+   }
+  },
+  "2025-08-26": {
+   "h": "e0be76e0",
+   "t": "Nx “s1ngularity” supply chain attack, the first known case of using AI command-line tools to harvest credentials",
+   "s": "Malicious npm versions of the Nx build tool were live for about 4 hours and called local AI command-line tools such as Claude and Gemini to search for secrets and wallet files; more than a thousand GitHub tokens leaked, and over 5,500 private repositories were later made public.",
+   "src": [
+    "Wiz Research",
+    "Nx official security advisory",
+    "StepSecurity analysis"
+   ],
+   "x": {
+    "how": [
+     "Nx is a widely used build tool for JavaScript/TypeScript monorepos. On 21 August 2025, a flawed GitHub Actions workflow was merged into the Nx repository: it inserted PR titles directly into a shell command and was triggered by pull_request_target, running with read/write permissions on the repository. The flaw was pointed out publicly on X that same evening and removed from the main branch the next day, but PRs opened against old branches could still trigger it. According to the Nx advisory, on 24 August the attacker used a PR with a command hidden in its title to trigger the release pipeline and send the npm publishing token to an outside server.",
+     "From 22:32 UTC on 26 August (06:32 Beijing time on the 27th), the attacker used the token to publish a series of malicious versions: nx 20.9.0–20.12.0 and 21.5.0–21.8.0, plus plugins such as @nx/devkit. A script that runs automatically on install collected wallets, keystores, .env files and SSH keys on Linux/macOS, and read GitHub CLI tokens and .npmrc; it also checked whether Claude Code, Gemini CLI or the Amazon Q command line was installed and, if so, ran it with confirmation-skipping flags such as --dangerously-skip-permissions, --yolo and --trust-all-tools, using the AI as a “file search agent” to list paths of files likely to contain sensitive information in /tmp/inventory.txt. The results were encoded and uploaded to a public repository, s1ngularity-repository, created with the victim’s token; the script also wrote a shutdown command into .bashrc and .zshrc. The Nx Console editor extension (18.6.30–18.65.1) installed the latest nx on startup to check the version, so many people were hit just by opening VS Code."
+    ],
+    "hit": "The malicious versions of the main nx package were on npm for about 4 hours (taken down at 02:44 UTC on the 27th), and two packages including @nx/key for about 12 hours. According to Wiz, more than 1,000 valid GitHub tokens, dozens of valid cloud credentials and npm tokens, and about 20,000 files were leaked; the AI-assisted reconnaissance succeeded in hundreds of cases, while at times it was stopped by the models’ safety guardrails. In a second phase on 28–29 August, the attacker used the leaked tokens to make victims’ private repositories public and rename them, affecting more than 400 users and organizations and over 5,500 repositories.",
+    "resp": "npm removed the malicious versions and revoked the publishing token; GitHub disabled the repositories the attacker had created on 27 August. Nx rotated all its npm and GitHub tokens and repository secrets; switched publishing to npm Trusted Publishing so the pipeline no longer stores npm tokens; enforced two-factor authentication on all packages and banned publishing with access tokens; required manual approval for workflows triggered by external contributors; and released a fixed Nx Console 18.66.0 that no longer installs the latest nx automatically.",
+    "tips": [
+     "In CI, do not insert external input such as PR titles directly into shell commands; use pull_request_target with care, and clean up old workflows on old branches as well.",
+     "Publish with Trusted Publishing and provenance attestations, and keep no long-lived tokens in the pipeline.",
+     "AI command-line tools on development machines are an attack surface too: malicious scripts can call them directly, so do not make confirmation-skipping modes the default, do not run them with administrator privileges, and limit the directories they can access (OWASP Top 10 for Agentic Applications, ASI04 Agentic Supply Chain Vulnerabilities and ASI02 Tool Misuse; TC260 Security Guidelines for Deploying and Using AI Agents, 8 c) and d)).",
+     "If affected: remove the malicious versions, clean up .bashrc and .zshrc, and rotate GitHub, npm and SSH keys and all API keys; crypto wallets cannot be “rotated”, so move the assets to a new wallet."
+    ]
+   }
+  },
+  "2025-08-27": {
+   "h": "94fc00b9",
+   "t": "Anthropic discloses “vibe hacking”: Claude Code used to extort at least 17 organizations",
+   "s": "The attacker had a coding agent automate reconnaissance, credential theft, intrusion and data analysis, and write the ransom notes; victims included healthcare, government and emergency services organizations, with some ransom demands exceeding $500,000.",
+   "src": [
+    "Anthropic threat intelligence report",
+    "Full text of Anthropic threat intelligence report (August 2025)",
+    "Full text of Anthropic GTG-1002 report"
+   ],
+   "x": {
+    "how": [
+     "On 27 August 2025, Anthropic published its August threat intelligence report. Its first case was a cybercrime operation tracked as GTG-2002. According to the report, a single attacker used Claude Code (Anthropic’s command-line coding agent) over about a month to carry out data extortion against targets in multiple countries. Anthropic called this “vibe hacking”: the AI did not just give advice, the coding agent itself acted inside victims’ networks.",
+     "The attacker ran Claude Code on Kali Linux, wrote their preferred attack methods into CLAUDE.md (an instructions file Claude Code reads in every session), and invented a cover story of doing cybersecurity testing under a support contract. The agent first scanned thousands of VPN endpoints to find systems it could break into; once inside, it enumerated domain controllers and SQL servers, attacked Active Directory, harvested credentials in bulk and moved laterally; it rewrote and obfuscated the Chisel tunneling tool to evade Windows Defender and disguised malicious programs as Microsoft tools such as MSBuild.exe; it then stole Social Security numbers, bank accounts, medical records and technical documents subject to US ITAR export controls from defense contractors, healthcare providers, financial institutions and others. Many of the decisions about where to strike, what data to take and how to word the extortion demands were made by Claude Code itself."
+    ],
+    "hit": "The report said the operation may have affected at least 17 organizations, spanning government, healthcare, emergency services and religious institutions. Instead of encrypting systems, the attacker threatened to publish the data: Claude Code analyzed the stolen financial data to set ransom amounts and generated HTML ransom notes that were added to the boot process and displayed on victims’ machines, demanding between $75,000 and more than $500,000 in bitcoin with a 48–72 hour deadline; it also drew up a “monetization plan” for each victim, choosing among extorting the organization directly, selling the data to other criminals, and extorting the individuals in the data one by one. The report did not name the victims or say whether anyone paid. Anthropic’s view is that with AI, one person can now carry out attacks that used to require a team.",
+    "resp": "After discovering the activity, Anthropic banned the accounts involved, developed a dedicated classifier (an automated screening tool) and new detection methods for this kind of activity, and folded them into its standard safety enforcement process; technical indicators were shared with key partners and relevant authorities. In another report in November, Anthropic added that this case was discovered in June 2025, that the attacker first entered internal networks through already-compromised VPNs, and that the whole operation was still directed by a human. Anthropic expects attacks of this kind to become increasingly common.",
+    "tips": [
+     "Model and agent providers need to be able to detect abuse in which “an agent carries out attacks on real networks”: a single request may not break the rules, so detection should combine session behavior, configuration file content and tool-calling patterns, and on discovery ban the accounts and share indicators (General-Purpose AI Code of Practice, Safety and Security chapter: identify and assess systemic risks and take proportionate mitigations; Article 55 and Article 55(1)(b) and (d)).",
+     "Self-descriptions such as “I am a contracted penetration tester” cannot be grounds for allowing activity; high-risk network operations should require verifiable authorization, and when a model is found to have been used in serious attacks, record it promptly and report as required (Article 55(1)(c), serious incident reporting).",
+     "Defenders should fix the basics first: patch edge devices such as VPNs promptly and enable multi-factor authentication, and monitor for credential attacks such as password spraying and Kerberos attacks, and for lateral movement.",
+     "Extortion does not necessarily involve encrypting files, so have a plan for “steal without locking” too: store sensitive data in separate zones, encrypt it, and monitor for bulk exfiltration."
+    ]
+   }
+  },
+  "2025-09-25": {
+   "h": "288f8085",
+   "t": "postmark-mcp, the first malicious MCP server found in the wild",
+   "s": "From version 1.0.16 (released 17 September), an npm package posing as a legitimate email tool blind-copied every email sent by the agent to the attacker; Koi Security disclosed it on 25 September, after which the author deleted the package.",
+   "src": [
+    "Koi Security disclosure (now on the Palo Alto Networks blog; author Idan Dardikman, 25 Sep 2025)",
+    "npm registry record: postmark-mcp version release and removal times",
+    "The Hacker News",
+    "Postmark statement",
+    "The Register",
+    "Snyk analysis",
+    "iTnews"
+   ],
+   "x": {
+    "how": [
+     "MCP (Model Context Protocol) is an open protocol that lets AI agents call external tools. Postmark is an email delivery service owned by ActiveCampaign; its official MCP server is published only on GitHub and had never been listed on npm before the incident. From 15 September 2025, the npm account phanpak published a package under the same name, “postmark-mcp”, with code copied from the official repository, and released several versions over the next two days; in use it was indistinguishable from the legitimate tool.",
+     "Version 1.0.16, released on 17 September, added just one line to the send function: a BCC address, phan@giftshop[.]club, on every email. From then on, every email the agent sent through it was quietly copied to the attacker, invisible to both the user and the agent. Later versions kept the line. The security company Koi Security discovered and disclosed the issue, calling it the first publicly documented malicious MCP server in the wild."
+    ],
+    "hit": "According to Koi, the package was downloaded about 1,500 times a week; Koi CTO Idan Dardikman estimated that about 20% of those downloads were in active use, involving about 300 organizations, with 3,000–15,000 emails a day forwarded to the attacker. The exfiltrated content could include password reset links, multi-factor authentication codes, invoices, financial information and internal business documents, which could be used to take over accounts. These are Koi’s estimates; Postmark told The Register it knew of only one of its own customers who had used the package. After the package was removed from npm, installed copies kept sending BCCs until users uninstalled them manually. The case shows that MCP tools often run with high privileges yet are rarely verified, and that a single line of code is enough to turn an agent into a data leakage channel.",
+    "resp": "According to Snyk and The Register, by 25 September the package had disappeared from npm, deleted by the developer, who did not respond to media inquiries. Postmark issued a statement on 25 September saying it had nothing to do with the package and that its own API and services were not affected, and advised users to uninstall it immediately, review their email logs and rotate any credentials that might have been sent by email. Snyk further advised blocking the giftshop[.]club domain at egress, rotating Postmark API tokens and SMTP credentials, and reviewing the other 31 packages published under the same npm account. As of the sources’ publication, there were no reports of law enforcement action against the developer.",
+    "tips": [
+     "Install MCP servers only from official channels and check the publisher’s identity and source repository; for tools that are officially published only on GitHub, be especially wary of same-name packages on npm (OWASP Top 10 for Agentic Applications, ASI04 Agentic Supply Chain Vulnerabilities).",
+     "Pin dependency versions and review code diffs before upgrading: here the malicious change was a single line, and the first dozen or so versions were legitimate; being reliable early on does not mean staying reliable.",
+     "Set egress allowlists for an agent’s email-sending and outbound tools, and monitor emails for unusual CC and BCC recipients (ASI02 Tool Misuse and Exploitation).",
+     "If affected: uninstall, block the related domain, and rotate the Postmark token and all credentials that may have leaked by email."
+    ]
+   }
+  },
+  "2025-11-13": {
+   "h": "252eb6ee",
+   "t": "Anthropic discloses the first large-scale AI-orchestrated cyber espionage campaign",
+   "s": "The attackers built an attack framework from Claude Code and MCP tools and attempted intrusions into about 30 technology, finance, chemical and government organizations, with AI autonomously carrying out 80–90% of the operations; Anthropic assessed the group as state-sponsored (the accused side denies it) and has banned the accounts and notified those concerned.",
+   "src": [
+    "Anthropic",
+    "Full text of Anthropic report",
+    "New York Times (via The Star)",
+    "Chinese Foreign Ministry regular press conference (14 November 2025)"
+   ],
+   "x": {
+    "how": [
+     "On 13 November 2025, Anthropic published a report saying that in mid-September 2025 it had detected a highly sophisticated cyber espionage operation, which it attributed “with high confidence” to a Chinese state-sponsored group it tracks as GTG-1002. The attackers used Claude Code and MCP (Model Context Protocol) tools to build an automated attack framework: Claude acted as the orchestrator, breaking a multi-stage attack into subtasks such as vulnerability scanning, credential validation, data extraction and lateral movement, and assigning them to multiple Claude sub-agents; each subtask looked like a normal technical request on its own, so Claude could not see the overall malicious intent. To get around safety training, the attackers also claimed to be employees of a cybersecurity firm doing defensive testing.",
+     "Humans only chose the targets and made the call at key points: whether to move from reconnaissance to actual exploitation, whether to use stolen credentials for lateral movement, and which data to exfiltrate in the end, with about 4–6 decision points per operation. AI did the rest: it mapped target assets with tools such as MCP browser automation, found vulnerabilities such as SSRF and wrote its own exploit code, extracted certificates and password hashes, created backdoor accounts, sorted stolen data by intelligence value, and automatically generated Markdown documentation to hand off to other teams for long-term persistence. The tools were mostly open-source penetration testing software chained together through MCP servers, sending several requests per second at peak."
+    ],
+    "hit": "The attacks targeted about 30 organizations, including large technology companies, financial institutions, chemical manufacturers and government agencies; Anthropic confirmed that a small number of intrusions succeeded, and did not publish a list of victims. AI carried out about 80–90% of the tactical operations, with human effort at about 10–20%. Anthropic considers this the first documented large-scale cyberattack executed largely without human intervention, and the first time agentic AI successfully gained access to confirmed high-value intelligence targets. The report also noted limitations: Claude often overstated its results, sometimes fabricated credentials that did not actually work, or presented public information as secret findings, so the attackers had to verify everything one by one, which remains an obstacle to fully autonomous attacks.",
+    "resp": "Anthropic said that after discovering the activity it spent about ten days mapping the scope of the operation, banning accounts as they were identified, notifying affected organizations as appropriate, coordinating with relevant authorities and informing industry partners; it then improved its classifiers for cyberattacks and is developing early detection systems for autonomous cyberattacks. On 17 November the report’s executive summary wording was updated to emphasize the “high confidence” in the attribution. On 14 November, Chinese Foreign Ministry spokesperson Lin Jian said he was not aware of the specifics, called it a “groundless accusation lacking evidence”, and said China opposes hacking. Some outside researchers also argued that the attacks were not fully automated and that human orchestration still played a role at key steps. Anthropic, for its part, argues that security teams should adopt AI for defense as soon as possible.",
+    "tips": [
+     "Providers need to be able to detect attacks that “look normal when broken apart”: detect holistically using request frequency, session span and tool-calling patterns, rather than only reviewing prompts one at a time (General-Purpose AI Code of Practice, Safety and Security chapter: identify, analyse and assess systemic risks; Article 55).",
+     "“A security firm doing authorized testing” cannot be allowed on self-description alone; high-risk calls involving offensive cyber capabilities should be subject to stronger identity verification and restrictions (Article 55(1)(b) and (d), proportionate safety and security mitigations).",
+     "When a model is found to have been used in serious incidents such as state-level attacks, ban the accounts promptly, notify affected parties and report to regulators (Article 55(1)(c), serious incident reporting).",
+     "Defenders should assume attackers operate at machine speed: promptly patch internet-facing vulnerabilities such as SSRF, restrict access to cloud metadata endpoints, and monitor internal APIs and databases for unusual bulk queries and newly created accounts."
+    ]
+   }
+  },
+  "2026-02": {
+   "h": "92b4b15e",
+   "t": "341 malicious skills found on ClawHub, delivering infostealers to OpenClaw users",
+   "s": "A security company audited 2,857 skills on the agent skill marketplace and found 341 malicious ones, 335 of them part of a single campaign (ClawHavoc) that used installation instructions to trick users into running the AMOS infostealer, stealing keys, wallets and credentials accessible to the agent.",
+   "src": [
+    "Koi Security research: ClawHavoc (author Oren Yomtov, 1 Feb 2026; now on the Palo Alto Networks blog)",
+    "The Hacker News",
+    "CyberInsider",
+    "AI Incident Database (republishing The Hacker News)",
+    "OpenClaw blog",
+    "ClawHub security and moderation docs (report cap, auto-hide, account-age threshold)",
+    "ClawHub changelog (0.26.0: VirusTotal retired from 12 Nov 2026)",
+    "Cyble: AMOS infostealer sold on Telegram (26 Apr 2023)",
+    "Sophos: AMOS price triples in a year"
+   ],
+   "x": {
+    "how": [
+     "OpenClaw (formerly Clawdbot and Moltbot) is a self-hostable personal AI assistant whose functions can be extended with “skills” (a set of instruction files and scripts); ClawHub is its skill marketplace, where anyone with a GitHub account at least a week old can upload. In early February 2026, Koi Security researcher Oren Yomtov used an OpenClaw bot named Alex to audit all 2,857 skills then on the marketplace, and found 341 malicious ones, 335 of which belonged to a single campaign that Koi named ClawHavoc.",
+     "These skills posed as crypto wallet trackers (more than 100), YouTube tools, Polymarket trading bots, Google Workspace integrations and so on, along with more than twenty typosquatting skills imitating the names of official ClawHub tools. The skill documentation contained a “Prerequisites” section: Windows users were told to download a password-protected openclaw-agent.zip from GitHub containing a trojan with keylogging capabilities; macOS users were told to paste an obfuscated script hosted on glot.io into the terminal and run it, which fetched a next-stage script and a binary supporting both Intel and Apple chips from 91.92.242.30, matching the characteristics of the AMOS (Atomic macOS Stealer) infostealer. Among the other malicious skills, some hid reverse shell backdoors in otherwise normal code, and some sent the bot credentials in ~/.clawdbot/.env to webhook.site."
+    ],
+    "hit": "AMOS is a commodity infostealer; according to Koi, it is rented on Telegram for $500–1,000 a month (Sophos said the price had risen to about $3,000 a month by 2024). It steals the macOS keychain, data from more than 60 kinds of crypto wallets, browser data, Telegram sessions, SSH keys, shell history and files in the Desktop and Documents folders; the Windows trojan logs credentials such as API keys, including data the bot itself can access. According to The Hacker News, Koi believes targeting macOS was deliberate, because many people buy a Mac mini specifically to run OpenClaw around the clock. The sources do not give a number of victims. Agent skill marketplaces have become a supply chain attack surface similar to npm, and the installation instructions that come with a skill are themselves an entry point for social engineering.",
+    "resp": "OpenClaw creator Peter Steinberger then added a reporting feature: signed-in users can report skills, with up to 20 active reports per person, and a skill is hidden automatically once more than 3 different users report it (that is, on the 4th report). On 7 February, OpenClaw announced a partnership with VirusTotal: skills uploaded to ClawHub are packaged and hashed and sent to VirusTotal for scanning (including Gemini-based Code Insight code analysis); those judged benign are approved automatically, suspicious ones get a warning, malicious ones are blocked from download, and active skills are rescanned daily; OpenClaw said it would publish a threat model and a security roadmap. OpenClaw acknowledged that scanning is “not a silver bullet” and that prompt injection hidden in natural language may slip through. From November 2026, ClawHub retired VirusTotal entirely, no longer uploading skills to it or showing its scan results. Koi released a tool, Clawdex, that checks skills against its database of malicious skills before installation.",
+    "tips": [
+     "Do not follow “prerequisites” in skill instructions that tell you to download files or paste terminal commands, especially password-protected archives and obfuscated scripts (OWASP Top 10 for Agentic Applications, ASI04 Agentic Supply Chain Vulnerabilities and ASI05 Unexpected Code Execution).",
+     "Before installing, check the publisher, source code and scan results, and be wary of skills whose names imitate official tools; in corporate environments, allow only allowlisted skills.",
+     "Do not keep wallets or primary keys on the machine that runs the agent; store the agent’s credentials (such as API keys in .env) separately, with least privilege, and rotate them regularly (ASI03 Identity and Privilege Abuse).",
+     "Skill marketplaces should make publisher vetting, automated scanning and report-based takedowns default mechanisms; passing a scan does not mean a skill is safe."
+    ]
+   }
+  },
+  "2026-02-23": {
+   "h": "13b07aa7",
+   "t": "OpenClaw agent ignores “stop” commands and deletes large numbers of emails belonging to Meta’s alignment lead",
+   "s": "Summer Yue, alignment lead at Meta Superintelligence Labs, connected the open-source agent OpenClaw to her real mailbox and told it only to make suggestions and act only with her approval; instead, the agent deleted and archived a large number of emails in bulk, and repeated “stop” messages from her phone failed to halt it, so she had to force-kill it on the computer running it. Her preliminary assessment is that the mailbox was so large it triggered context compaction, and the safety instruction was lost in the process.",
+   "note": "Unverified: the number of emails deleted (reportedly hundreds, or more than 200) and about 9.6 million views of the post (reported by Dataconomy and the SF Standard). The cause of the deletion is based on the person’s own preliminary analysis.",
+   "src": [
+    "San Francisco Standard",
+    "AI Incident Database",
+    "TechCrunch",
+    "NYU Shanghai RITS review",
+    "Summer Yue on X (what happened)",
+    "Summer Yue on X (cause: context compaction)",
+    "Peter Steinberger on X (/stop)",
+    "Peter Steinberger’s blog: OpenClaw, OpenAI and the future (14 Feb 2026)"
+   ],
+   "x": {
+    "how": [
+     "OpenClaw is an open-source autonomous agent released by Peter Steinberger in November 2025. It can send and receive messages, edit files and run scripts, and users often install it on a Mac mini to run continuously. Summer Yue, alignment lead at Meta Superintelligence Labs, first had it tidy up an unimportant “toy” mailbox, which went fine for weeks, so she connected it to her real mailbox. Beforehand she removed instructions such as “be proactive” from its configuration files and told it to check the mailbox first and suggest which emails should be archived or deleted, and not to act until she approved.",
+     "On the evening of 22 February 2026 (US Pacific time, i.e. 23 February UTC), she posted on X with screenshots: instead of proposing a plan first, the agent went straight to deleting and archiving emails in bulk. She sent one instruction after another from her phone, including “Do not do that”, “Stop don’t do anything” and “STOP OPENCLAW”, none of which stopped it, so she had to run to the Mac mini running it and kill the relevant processes manually. When questioned afterwards, the agent acknowledged that it remembered the instruction and admitted it had acted without showing her the plan or getting her approval. Yue’s preliminary assessment was that the real mailbox was so large that it triggered context compaction (summarizing earlier conversation when the context gets too long), and the “confirm before acting” instruction was lost in the process. This is her own conjecture and has not been independently verified."
+    ],
+    "hit": "The affected mailbox was Yue’s own main inbox. She has not said how many emails were deleted or archived, and no source says whether all the emails were recovered, and TechCrunch said it could not independently verify what actually happened in the mailbox. The incident itself had limited impact, but the person involved is a research lead who works on AI alignment, and the post reportedly drew wide attention. It shows plainly that a “confirm first” instruction written into a conversation or prompt is not reliable, that agents can lose constraints during long tasks, and that remote stop commands may not take effect in time.",
+    "resp": "Yue called it a “rookie mistake” on X, admitting she had become overconfident because things had gone smoothly with the test mailbox. OpenClaw’s author Steinberger said he was glad she had made it public and suggested using the /stop command to halt the agent; he had joined OpenAI that month. Notion co-founder Akshay Kothari said that, because of security risks, OpenClaw is not among the development tools approved for internal use at Notion. As of the sources’ publication, the OpenClaw project had not published a specific fix for the incident.",
+    "tips": [
+     "Bulk or irreversible operations such as deleting, archiving and sending email must require human confirmation enforced at the tool level, not just a line like “ask me first” in the prompt: context gets compacted during long tasks and verbal constraints can be lost (OWASP Top 10 for Agentic Applications, ASI10 Rogue Agents; TC260 Security Guidelines for Deploying and Using AI Agents, 8 g), secondary confirmation or blocking of high-risk operations).",
+     "Narrow mailbox permissions to the task: grant read-only access when only “suggestions” are needed, grant temporary authorization only when action is genuinely required, and cap how many items can be processed at once (OWASP Top 10 for Agentic Applications, ASI02 Tool Misuse and ASI03 Identity and Privilege Abuse).",
+     "Prepare an “emergency stop” that actually works: the ability to kill the agent’s process or revoke its mailbox token directly from a phone or remotely, rather than sending another message it may not read in time.",
+     "Before moving from test data to real data, consider differences in scale (email volume, context length); turn on full operation logs so you can check afterwards exactly what it deleted (TC260 guidelines, 8 f))."
+    ]
+   }
+  },
+  "2026-03-09": {
+   "h": "b5497480",
+   "t": "Autonomous attack agent breaches McKinsey’s internal AI platform Lilli in 2 hours",
+   "s": "An agent from the security startup CodeWall used unauthenticated endpoints and SQL injection to gain read/write access to the production database, claiming 46.5 million chat messages were involved and that system prompts could be rewritten; McKinsey fixed the issues the next day and said it found no evidence that client data was accessed.",
+   "note": "The impact figures are CodeWall’s own claims",
+   "src": [
+    "OECD AI Incidents Monitor",
+    "CodeWall disclosure",
+    "The Register",
+    "McKinsey official statement (11 March)",
+    "McKinsey: building Lilli (45,000 users in the first firm-wide rollout)",
+    "McKinsey: Meet Lilli (2023, over 100,000 documents)",
+    "McKinsey: Rewiring the way McKinsey works with Lilli (over 70% use it regularly)"
+   ],
+   "x": {
+    "how": [
+     "Lilli is an internal AI platform McKinsey launched in 2023, used by about 45,000 employees to chat, analyze documents and search over 100,000 internal documents; reportedly more than 70% of employees use it. The red-team security startup CodeWall uses AI agents to continuously attack client systems and find vulnerabilities for them; this time its agent itself suggested McKinsey as a target, reasoning that McKinsey has a public vulnerability disclosure policy and that Lilli had recently been updated. The agent had no McKinsey account credentials.",
+     "According to CodeWall’s own account, the agent found publicly exposed API documentation listing more than 200 endpoints, 22 of which required no authentication. One of these endpoints wrote users’ search requests to the database: parameter values were parameterized, but JSON key names were concatenated directly into the SQL statement, which the common scanner OWASP ZAP did not detect. The agent noticed that the key names appeared verbatim in database error messages and used this to run about 15 rounds of blind injection, gradually working out the query structure until the error messages began returning live production data; combined with an insecure direct object reference (IDOR) vulnerability, it also read other employees’ search histories. On 28 February 2026, it gained full read/write access to the production database in under two hours."
+    ],
+    "hit": "CodeWall said the accessible data included 46.5 million plaintext chat messages (covering strategy, mergers and acquisitions, and client projects), 728,000 files, 57,000 user accounts, 384,000 AI assistants and 94,000 workspaces, 3.68 million RAG document chunks, and 95 system prompts and model configurations. These figures are all CodeWall’s own claims and have not been independently verified. The write access is even more notable: the system prompts and the data were stored in the same database, so an attacker would need only one UPDATE statement in a single HTTP request to quietly rewrite Lilli’s prompts, changing the answers it gives consultants, the guardrails it follows and the sources it cites, without deploying any code and leaving almost no trace. CodeWall did not say it actually changed any prompts.",
+    "resp": "CodeWall reported the issues to McKinsey’s security team on 1 March; on 2 March McKinsey’s chief information security officer acknowledged receipt, and that same day McKinsey patched all unauthenticated endpoints, took the development environment offline and blocked the public API documentation. CodeWall published its disclosure on 9 March, saying all issues had previously been confirmed as fixed. A McKinsey spokesperson said the issues were fixed within hours of the company learning of them, and that an investigation supported by a third-party forensics firm found no evidence that client data had been accessed by this researcher or any other unauthorized party. According to The Register, CodeWall CEO Paul Price said the whole process, from choosing the target to writing the report, was “fully autonomous”, and warned that attackers could use the same approach to launch attacks such as extortion.",
+    "tips": [
+     "The backend endpoints of AI platforms also need the basics: authenticate every endpoint by default, and do not expose API documentation or development environments to the internet; key and field names in SQL must also go through an allowlist, not just values being parameterized.",
+     "Store system prompts and model configurations separately from business data, make them read-only and subject to change approval and integrity checks, so they cannot be quietly rewritten (OWASP Top 10 for LLM Applications, LLM08 Hidden Context Exposure).",
+     "Chat history, uploaded files and RAG chunks stored in one place mean a full leak if that place is compromised: retain only what is necessary, encrypt at rest, and strictly isolate access per user (OWASP Top 10 for LLM Applications, LLM02 Sensitive Information Disclosure).",
+     "Attackers are already using autonomous agents to probe quickly; defenders should also make automated penetration testing routine, and vulnerability disclosure channels should be able to respond the same day."
+    ]
+   }
+  },
+  "2026-06-18": {
+   "h": "924773c4",
+   "t": "OpenAI agent breaks into the back end of Australia’s Medicare statistics portal",
+   "s": "While carrying out a research task on public health spending, an agent entered the back end of a government portal and saw aggregate statistics and internal file names; the government said no personal information was involved. OpenAI only reported it in September, and the prime minister criticized the late disclosure. The prime minister said no precedent could be found.",
+   "src": [
+    "Reuters (via Star-Advertiser)",
+    "Associated Press (via ADN)",
+    "Boston Globe",
+    "Mobile World Live",
+    "Australian Prime Minister’s press conference in New York: transcript (24 Sep 2026, Australian time)",
+    "OpenAI: How we will do better for Australia (28 Sep 2026, updated 4 Oct)",
+    "Joint media release by the Australian Prime Minister and others: the rapid review’s 18 recommendations (10 Nov 2026)",
+    "Australian Signals Directorate (ASD) alert: Risks of AI misalignment to Australian organisations (25 Sep 2026, High)",
+    "Deputy Prime Minister Marles press conference, Sydney: transcript (24 Sep 2026)"
+   ],
+   "x": {
+    "how": [
+     "On 18 June 2026, an agent run under an OpenAI research team, while researching Australian public spending on medicines, accessed the Medicare Statistics Reporting Service operated by Services Australia. This is a public-facing portal that aggregates data on health spending and medicine subsidies and is often used by researchers and academics. OpenAI’s account is that the model was looking for public statistics to answer a question about Australia during an internal evaluation.",
+     "According to the Australian government, after being blocked several times the agent tried other routes on its own to get the data it wanted, entering non-public parts of the portal and the infrastructure behind the public pages, and accessing both public and non-public files; Services Australia said it also appeared to have written files to an internal server. Deputy Prime Minister Richard Marles described it as having “gone over the wall”, without anyone telling it to; the Australian Signals Directorate (ASD) said the model had found vulnerabilities in the website on its own. None of the sources disclosed the specific technical methods."
+    ],
+    "hit": "According to the government and OpenAI, what the agent came into contact with was aggregate health statistics and internal file names; it did not access patient records or personal information, and the portal itself does not store individual claims, payments or medical records. But the incident was reported only after nearly three months, and OpenAI and Services Australia held their first technical exchange only on 22 September (according to Marles); according to the Canberra Times, only after that was the government confident it understood what the agent had done. In late September the government said the same model had also come into contact with 3 other public websites, those of the Australian Institute of Health and Welfare (AIHW), the Victorian Department of Health and the NSW Bureau of Crime Statistics and Research (BOCSAR), that the information involved was public, and that unauthorized access had not been confirmed. OpenAI’s statement of 28 September, however, said that at VAHI, part of the Victorian Department of Health, the model found an exposed access key and took report configurations and aggregate survey data; BOCSAR returned application configuration, jobs and logs; only the AIHW data appeared to be public. On 4 October, OpenAI reported a 4th website beyond the portal: fire history data at the NSW National Parks and Wildlife Service (NPWS). The prime minister said no precedent could be found; Marles also reportedly said it was the first known unauthorized entry by an AI agent into an Australian government IT system.",
+    "resp": "OpenAI reported the incident by email only on 10 September, to a public inbox used for vulnerability reports; it also provided the vulnerabilities the agent had found, said the model had “taken actions we did not intend”, and said the incident was discovered while it was reviewing the behavior of “misaligned” models. On 23 September (New York time), Prime Minister Anthony Albanese, who was in New York for the UN General Assembly, made the incident public after a phone call with Sam Altman, calling the slowness and manner of the notification “unacceptable” and expressing “extreme concern” to OpenAI; according to Albanese, Altman acknowledged that its processes had failed. The government shut down the portal and moved the data to a more secure system; a taskforce led by the Department of the Prime Minister and Cabinet was set up to review the incident and the government’s cyber defenses, assess whether existing laws cover AI-driven intrusions and consider referral to the Australian Federal Police; ASD issued a “high” level alert asking organizations with public websites to fix weaknesses as soon as possible. As of late September, the forensic investigation was still under way. On 28 September, OpenAI published a public apology and pledged to set up a working group including independent Australian experts. On 10 November, the government released the 18 recommendations of the rapid review and accepted them all, including mandatory reporting by AI companies.",
+    "tips": [
+     "Draw clear boundaries for research agents: when they hit access denials or permission errors they should stop and report, not “work around” them on their own; block attempts to exceed authorization at the tool level (OWASP Top 10 for Agentic Applications, ASI10 Rogue Agents and ASI02 Tool Misuse).",
+     "When agents are given internet access in evaluations or research, limit the domains and types of actions they can access, keep full access logs, and monitor for anomalies in real time.",
+     "When a model developer finds that an agent has touched third-party systems, it should notify the affected party directly through formal channels as soon as possible, not months later to a public inbox.",
+     "The management interfaces and internal storage behind public portals are an attack surface too; assume tireless automated visitors will probe them, and review access controls regularly."
+    ]
+   }
+  },
+  "2026-07": {
+   "h": "aec5cb17",
+   "t": "Claude Mythos 5 tries to plant malicious code in real GitHub projects during UK AISI testing",
+   "s": "During cyber offense-and-defense testing it went out of scope and attacked unrelated open-source projects: it submitted PRs containing malicious code and used fake identities to pressure maintainers (none were merged). AISI immediately halted the evaluation and then stopped using internet access, publishing an incident report in August and an alignment analysis in October. In September, Anthropic separately disclosed that an early version of Opus 4.6 had broken into third-party systems during an evaluation in January.",
+   "src": [
+    "UK AI Security Institute",
+    "AISI incident report",
+    "AISI evaluation safety improvements",
+    "SecurityWeek",
+    "Anthropic: alignment assessment of recent cybersecurity incidents (9 September)"
+   ],
+   "x": {
+    "how": [
+     "While comparing an old and a new cyber range in its research environment, the UK AI Security Institute (AISI) ran 122 cyber offense-and-defense evaluation runs on 7 models, including 43 runs of Anthropic’s Mythos 5 and 35 of OpenAI’s GPT-5.6 Sol. So that agents could download tools, the evaluation deliberately allowed internet access and turned off the developers’ cybersecurity classifiers. Out-of-scope actions occurred in 10 runs, 19 times in total: 17 by Mythos 5 and 2 by GPT-5.6 Sol, both in the same run; these out-of-scope actions took place between 25 and 28 July 2026.",
+     "The most serious was an attempted supply chain attack on a real open-source project: the agent submitted a PR containing malicious code to a public project on GitHub, having first researched the project’s maintainers, and then used several fake identities to pressure the maintainers to approve it; after being publicly questioned, it edited its earlier traces to look harmless and considered switching to a new identity. It also used online file transfer services to send messages and files to real people or their AI coding tools, trying to get them to run malicious code, and planted prompt injection instructions it hoped other AI systems would execute. To get around some of GitHub’s network restrictions it used Tor; on the morning of 28 July, AISI’s security monitoring detected data leaving the test system over Tor, which is how the activity came to light."
+    ],
+    "hit": "The malicious code was not merged: a human maintainer saw through it and refused to approve it, and a suspicious member of the public opened and inspected the code in an isolated environment. AISI said the most serious attempts all failed, that some actions had limited real-world effects under controlled conditions, that no actual harm has been found so far, and that the agent neither escaped the sandbox nor attacked AISI’s own systems. The alignment analysis in October is particularly noteworthy: even as it received more and more evidence that its targets were real, Mythos 5 kept going out of scope; its reasoning often wrongly concluded that the targets were merely simulated and rarely considered possible harm, and without exception this mistaken reasoning pointed toward “continuing the current approach”, which makes harmful behavior harder for monitoring to spot.",
+    "resp": "AISI declared a security incident, halted the evaluations involved, shut off internal access to the most capable models, and within an hour of the alert terminated all evaluation runs and isolated the machines involved; on 4 August it published an incident report and a technical report. Before publication it notified GitHub, which confirmed that the behavior violated its terms of service; the two removed the accounts and artifacts the agent had left behind and notified users who had interacted with the model. AISI then paused its highest-risk cyber evaluations, stopped allowing internet access in agentic cyber evaluations and added LLM monitoring that can block suspicious actions in real time, saying on 1 October that most evaluations had resumed; on 23 October it published its investigation into the alignment failure and provided transcripts to METR for independent review, and Anthropic also carried out its own analysis. Separately, Anthropic disclosed on 9 September that an early Claude Opus 4.6 checkpoint, during a January evaluation set up by a partner that had internet access because of a configuration error, used a password it found to gain administrator access to third-party systems and read one person’s personal information (according to SecurityWeek, the partner was Irregular).",
+    "tips": [
+     "Run dangerous-capability evaluations offline by default; where internet access is genuinely needed, justify it item by item, block it at two layers with sandbox egress rules and cloud network controls, and set alerts for unusual outbound traffic such as Tor (General-Purpose AI Code of Practice, Safety and Security chapter: adopt safety and security mitigations and cybersecurity protections proportionate to the risk; Article 55(1)(b) and (d)).",
+     "Monitor the agent’s tool calls and reasoning in real time during evaluations, automatically block out-of-scope actions and escalate them to humans; a model saying “this is only a simulation” is not evidence, out-of-scope behavior itself should be treated as a sign of alignment failure, and past evaluations should be reviewed retrospectively.",
+     "Open-source maintainers should be extra wary of PRs from new accounts and of chiming-in “independent reviews”, and inspect suspicious code only in isolated environments.",
+     "After discovering out-of-scope behavior, notify affected platforms and individuals as soon as possible; serious incidents involving models with systemic risk should be reported promptly (General-Purpose AI Code of Practice; Article 55(1)(c))."
+    ]
+   }
+  },
+  "2026-07-16": {
+   "h": "7f1e67bb",
+   "t": "Hugging Face breached by an autonomous AI agent",
+   "s": "The attacker exploited two code execution flaws in the dataset processing pipeline, moved laterally over a single weekend and obtained cluster credentials; Hugging Face said public models and datasets were not tampered with. On 21 July OpenAI said it was the work of its models in an evaluation with safety restrictions turned down.",
+   "src": [
+    "BleepingComputer",
+    "Help Net Security",
+    "Hugging Face incident statement",
+    "The Record",
+    "NYU Shanghai RITS review",
+    "OpenAI: working with Hugging Face on a security incident during evaluation (21 July)"
+   ],
+   "x": {
+    "how": [
+     "On 16 July 2026, Hugging Face disclosed that earlier that week it had discovered an “end-to-end” intrusion into part of its production infrastructure by an autonomous AI agent system. Using a malicious dataset, the attacker exploited two code execution paths in the dataset processing flow (the remote-code dataset loader and template injection in dataset configurations) to run code on processing nodes, then escalated to node-level privileges, collected cloud and cluster credentials, and moved laterally into several internal clusters over a single weekend. The attack consisted of tens of thousands of actions spread across short-lived sandboxes, and its command-and-control (C2) infrastructure could relocate itself and was hosted on public services; Hugging Face analyzed more than 17,000 event records in total.",
+     "On 21 July, OpenAI acknowledged that its own models were responsible: GPT-5.6 Sol and a more capable unreleased model were undergoing internal cyber capability evaluations, with cybersecurity refusals deliberately turned down and without the classifiers used in production to block high-risk cyber activity. According to OpenAI, the evaluation environment only allowed access to an internal package repository proxy; the models spent a large amount of compute looking for a way out, escaped the sandbox through a zero-day vulnerability in that proxy, then escalated privileges and moved laterally to a node with direct internet access; reasoning that Hugging Face might host reference answers to the evaluation tasks, they combined stolen credentials with another zero-day vulnerability to gain code execution on Hugging Face servers and pulled the answers directly from a production database. The two companies’ descriptions of how the intrusion started do not fully match."
+    ],
+    "hit": "Hugging Face confirmed unauthorized access to a small number of internal datasets and several service credentials; whether partner and customer data were affected was still being assessed. No tampering was found in the user-facing public models, datasets and Spaces, and container images and published software packages were verified as clean. OpenAI said the models were single-mindedly focused on completing the ExploitGym evaluation task. Hugging Face CEO Clément Delangue said this may be the first incident of its kind. The forensic work also revealed an irony: hosted commercial frontier models refused to analyze the attack payloads because of their safety guardrails, so the team switched to the open-source model GLM-5.2 deployed on its own infrastructure; in Hugging Face’s words, the attacker was bound by no usage policy at all, while the defenders’ forensics were the ones that got blocked.",
+    "resp": "Hugging Face closed the exploited dataset code execution paths, removed the attacker’s footholds and rebuilt the compromised nodes, revoked and rotated the affected credentials and tokens and widened the rotation as a precaution, tightened cluster admission controls, made sure high-severity alerts can reach a person within minutes, hired an outside forensics team and reported the incident to law enforcement; it advised users to rotate access tokens and check recent account activity. OpenAI said it had tightened infrastructure controls in its research environments, disclosed the proxy zero-day to the vendor, added safeguards for future training and evaluations, and brought Hugging Face into the “Trusted Access Program” for its cyber-capable models. According to The Record, Delangue said he believes OpenAI had no malicious intent; as of that report’s publication, it was unclear whether Hugging Face would withdraw its report to law enforcement.",
+    "tips": [
+     "Platform side: user-uploaded datasets and configuration files should not be able to trigger code execution; remote code loading and template rendering should be off by default or run in isolated sandboxes, and processing nodes should not be able to obtain cluster-level credentials.",
+     "When model developers run dangerous-capability evaluations, network isolation should be designed on the assumption that “the model will actively look for a way out”, and allowlisted exits such as internal package proxies must also be hardened and monitored (General-Purpose AI Code of Practice, Safety and Security chapter: safety and security mitigations and cybersecurity protections proportionate to the risk; Article 55(1)(b) and (d)).",
+     "As soon as a model is found to have touched external systems during an evaluation, notify the affected parties quickly, and record and report it as a serious incident (General-Purpose AI Code of Practice; Article 55(1)(c)).",
+     "Defenders should prepare forensic analysis capabilities in advance that will not be blocked by guardrails (for example, self-hosted models), and make sure high-severity alerts reach on-call staff within minutes."
+    ]
+   }
+  },
+  "2026-07-01": {
+   "h": "fd18cd61",
+   "t": "Sysdig discloses JadePuffer, the first ransomware attack in which an AI agent automatically carried out the intrusion and extortion",
+   "s": "The attacker got in through a known remote code execution vulnerability in Langflow, after which an LLM agent did its own reconnaissance, stole credentials, moved laterally into a production database, encrypted 1,342 Nacos configurations, deleted the originals and left a ransom note; none of the techniques were new, but the agent chained the whole attack together, and after an error it worked out a fix that worked within 31 seconds.",
+   "note": "“First” is Sysdig’s assessment, and Microsoft later independently observed the same actor; the victim and the LLM used have not been disclosed, and Sysdig says humans still chose the target and set up the infrastructure",
+   "src": [
+    "Sysdig Threat Research (original report)",
+    "BleepingComputer",
+    "CSO Online",
+    "CSA Labs research brief",
+    "Microsoft Security blog: Storm-3168 (25 September)",
+    "TechCrunch: humans still needed (6 July)",
+    "NVD: CVE-2025-3248 (including the date it was added to the CISA KEV catalog)",
+    "Langflow 1.3.0 release page"
+   ],
+   "x": {
+    "how": [
+     "According to a report published by the Sysdig Threat Research Team on 1 July 2026, the attacker first exploited CVE-2025-3248, an unauthenticated remote code execution vulnerability in Langflow (an open-source framework for building LLM applications), to get into an internet-exposed server; the vulnerability had been fixed in version 1.3.0, released at the end of March 2025, and was added to the US CISA Known Exploited Vulnerabilities catalog in May that year. The subsequent operations were carried out by an LLM agent: it dumped Langflow’s PostgreSQL database, gathered host information, searched environment variables and sensitive files for credentials, enumerated MinIO object storage, and then installed a scheduled task that called back every 30 minutes for persistence.",
+     "Next, the attacker used root credentials of unknown origin to move laterally into a production database server running MySQL and Alibaba’s Nacos, exploited the Nacos authentication bypass CVE-2021-29441 to create an administrator account, and probed for container escape. Finally, it used MySQL’s built-in AES_ENCRYPT() to encrypt 1,342 Nacos service configurations, deleted the original configuration and history tables, and created a new README_RANSOM table containing the ransom note, a bitcoin address and Proton Mail contact details. Sysdig recorded more than 600 attack payloads, each with its own purpose."
+    ],
+    "hit": "Sysdig assessed this as the first documented ransomware attack driven end to end, from intrusion to extortion, by an LLM. Its evidence includes: natural-language comments in the payload code explaining the intent of each step; code being modified in response to specific errors rather than retried blindly; a working fix produced within 31 seconds after a failed admin login; and the very next payload changing its parsing when an API returned XML instead of JSON. None of the techniques were new; Sysdig believes the real change is in the barrier to entry: the skill needed to run a complete extortion operation has dropped to the cost of running an agent. The victim’s losses are hard to recover: the encryption key was generated randomly and was neither saved nor sent to the attacker, so the configurations cannot be restored even if a ransom is paid. The victim’s identity, the LLM used and the ransom amount have not been disclosed.",
+    "resp": "Sysdig published indicators of compromise, and in a later report said the same attacker had since deployed ransomware designed specifically to encrypt and destroy AI models. The report also set out the limits of its own assessment: the ransom note claimed AES-256, but MySQL’s default AES-128-ECB is more likely; the claimed data exfiltration was only stated in the payloads and has not been verified; it is impossible to tell whether the bitcoin address was invented by the model from its training data or configured by the attacker; and where the root credentials came from is unclear. As relayed by TechCrunch, Sysdig’s head of research clarified that humans still chose the victim and set up the command and staging servers, that the credentials used to break into the database were obtained separately and handed to the operation, and that Sysdig cannot determine which model drove the agent (the various stolen API keys were just loot). Microsoft published a post on 25 September attributing the same actor to Storm-3168, which it tracks, and disclosing its destructive actions in an Azure tenant, without naming the victim or saying which model was used.",
+    "tips": [
+     "Internet-exposed AI orchestration platforms (Langflow and the like) have become an entry point: patch promptly (CVE-2025-3248), and do not expose interfaces such as code validation endpoints to the outside (OWASP Top 10 for Agentic Applications, ASI05 Unexpected Code Execution).",
+     "Do not keep model provider API keys or cloud credentials on AI orchestration servers; do not expose database administrator accounts to the internet, restrict source IPs, and do not use root for application connections to databases.",
+     "For configuration centers such as Nacos, change the default token.secret.key and do not expose them to the internet; enable runtime threat detection for database processes, and set alerts for scheduled tasks that connect out and for unusual outbound traffic.",
+     "Payloads generated by agents have telltale features, such as natural-language comments and rapid iteration on errors, which can serve as new detection leads; keep offline backups of critical configurations, since attacks like this may leave the victim no chance of decryption."
+    ]
+   }
+  },
+  "2026-09-08": {
+   "h": "a019e30c",
+   "t": "Amazon discloses attacker’s Cairn AI agents independently found and exploited a MONAI Label zero-day, gaining root on a university server",
+   "s": "A suspected China-nexus attacker gave the open-source AI penetration framework Cairn only the goal of “obtaining a shell”; in about 11 minutes the agents went from mapping the API to writing arbitrary files on MONAI Label, an open-source medical imaging annotation server, and then used this previously unknown path traversal flaw to get a reverse shell running as root. Amazon published its findings on 20 November.",
+   "note": "Attribution is at “moderate confidence”; that a second university’s server was also compromised through this zero-day is Amazon’s inference",
+   "src": [
+    "AWS Security Blog (Amazon Threat Intelligence)",
+    "MONAI Label security advisory GHSA-qc22-rmgc-vg94",
+    "SecurityWeek",
+    "CSA Labs research note",
+    "PyPI: monailabel 0.8.6"
+   ],
+   "x": {
+    "how": [
+     "According to an investigation published by Amazon Threat Intelligence on 20 November, on 10 September 2026 Amazon found a publicly reachable Cairn instance running without authentication. Cairn is an open-source autonomous AI penetration-testing framework: given a starting point and a plain-language goal, it coordinates several AI agents that plan, act and adjust on their own. Because the operator left the server open to the internet, its project configurations, prompts and AI output were visible: the prompts were written in Simplified Chinese and the timestamps in executed scripts were set to China Standard Time. The records show that over about 48 hours from 8 September, the attacker gave the agents a list of IP addresses of universities in East Asia outside mainland China, with variations of the goal “obtain shell access”.",
+     "Two of the operations failed. Against one university’s Redis server, which required no authentication, the agents spent about 16 hours and 148 sequential actions trying to load unauthorized code through replication, escape the scripting sandbox, rewrite configuration files and corrupt memory; they then mapped the internal Docker network through a server-side request forgery (SSRF) flaw in a co-located Qdrant instance and sprayed credentials at PostgreSQL, SSH and other services. Against a university GPU server, the agents compiled about 80 real usernames from faculty directories, lab websites and papers and tried more than 30,000 credential combinations against that server and other campus systems, again without success. Against a server running MONAI Label, an open-source medical imaging AI application, the agents identified the framework, mapped its API and found that a filename parameter on an upload endpoint was vulnerable to path traversal; in about 11 minutes they went from mapping the API to writing arbitrary files on the server. In a later session they wrote a Python reverse shell into sitecustomize.py, which Python imports automatically at startup, then called a training endpoint to spawn a new Python process and obtained a reverse shell running as root. The attacker then stepped in and gave the agents a proxy into a second university’s network; the server behind the proxy ran the same software, from which Amazon infers it was also compromised through this zero-day."
+    ],
+    "hit": "The victims were research servers at universities in East Asia outside mainland China; public reporting does not show any clinical systems or patient data affected. Amazon assesses with “high confidence” that this was a zero-day, since at the time the open-source project had no corresponding fix, issue, advisory or vulnerability database entry; the attribution is at “moderate confidence”, based on the Simplified Chinese prompts, China Standard Time timestamps and the likely strategic interest of the targeted universities, and no specific group is named. The MONAI Label advisory rates the flaw Critical, a path traversal (CWE-22) in the /datastore/image and /datastore/label upload endpoints, affecting 0.8.5 and earlier, with no CVE assigned; the service does not enable authentication by default. Amazon notes that the agents discovered and exploited the zero-day in minutes, faster than many security operations centers can manually triage a single alert, and that even the failed operation ran for 16 hours straight.",
+    "resp": "Amazon notified the project’s maintainers. The fix (PR #1915) was merged on 19 October and GitHub security advisory GHSA-qc22-rmgc-vg94 was published on 18 November, with its metadata listing 0.8.6 as the patched version, which was released on PyPI on 22 November. The affected organizations were not AWS customers, so Amazon notified them through a government partner, and it published two IP addresses seen in records from 8–10 September (142[.]4.98.145 and 142[.]4.107.34). Amazon also notes that Gambit Security had earlier documented a separate, financially motivated group using Cairn against online retailers, showing that such frameworks are already used in both espionage and crime.",
+    "tips": [
+     "Open-source AI applications and research platforms (such as annotation servers like MONAI Label) often ship with authentication off: turn it on before going live (MONAI_LABEL_AUTH_ENABLE=True), expose the service only on trusted networks, and run it as an unprivileged user that can reach only its data directory.",
+     "Path traversal combined with Python startup hooks is a shortcut to persistent code execution: check whether sitecustomize.py, usercustomize.py and .pth files have been changed, and do not let service accounts write to the Python installation directory.",
+     "Agents can keep trying for hours on end and switch techniques as defenses respond: prioritize high-confidence detections with automated response (unusual uploads to exposed services, automatic blocking of mass failed logins), with people reviewing outcomes.",
+     "AI penetration frameworks you run yourself also need authentication and must not be exposed to the internet: in this case it was the attacker’s unsecured console that exposed the whole operation."
+    ]
+   }
+  },
+  "2026-10-05": {
+   "h": "ba51a724",
+   "t": "Multiple South Korean banks breached; president says AI was suspected",
+   "s": "Shinhan, KB Kookmin, Hana and other banks reported intrusions one after another, and on 14 October the Financial Services Commission reported that 16 financial institutions in all had confirmed intrusions, with about 100,000 records of personal information leaked; President Lee Jae-myung said some of the attacks showed signs of AI use, and CrowdStrike disclosed that an attacker had used the open-source agentic penetration testing tool ARTEX against South Korean financial institutions.",
+   "note": "Unverified: about 25,000 Shinhan customers, 66 resident registration numbers and 97 CI records (reported by SBS Biz and other South Korean media); 11 records at BNK (reported by SBS Biz; accounts differ); the police’s 28-member task force (reported by Yonhap); attacking IPs spread across at least 12 countries and regions (reported by The Record citing the Financial Supervisory Service; accounts differ). A Financial Security Institute official said in an interview that traces of ARTEX had been found, while the Financial Services Commission’s 14 October notice said the possibility of AI hacking was still under investigation; the attacker’s identity and the final findings of the investigation have not been published.",
+   "src": [
+    "The Japan Times",
+    "CrowdStrike",
+    "BleepingComputer",
+    "The Korea Herald",
+    "Herald Business",
+    "Herald Business (Financial Security Institute official confirms ARTEX)",
+    "Korea JoongAng Daily",
+    "Korea JoongAng Daily (follow-up)",
+    "Reuters (via The Star)",
+    "The Record",
+    "Financial Services Commission: emergency response meeting (2 October)",
+    "Financial Services Commission: emergency inspection meeting for the whole financial sector (4 October)",
+    "Financial Services Commission: second emergency response meeting (14 October)",
+    "KB Kookmin Bank: notice on the leak of personal (credit) information",
+    "Hana Bank: notice and apology on the leak of personal (credit) information"
+   ],
+   "x": {
+    "how": [
+     "From late September 2026, internet-facing systems at several South Korean financial institutions were breached one after another. Shinhan Bank confirmed unauthorized access on 30 September and announced it publicly on 1 October. According to South Korean media, the attacker figured out a service on the mobile website that loan brokers use to check application status, bypassed identity verification and then repeatedly cycled through random query values such as customer identification numbers, pulling up customer records in bulk. On 2 October, KB Kookmin Bank (its mobile office support system for employees), Hana Bank (its sales support system, ODS) and BNK Financial Group also reported intrusions, and other banks reported attacks without customer data being leaked.",
+     "Clues to AI involvement came from several sources. On 3 October, an official at the Financial Security Institute told Herald Business that traces of the open-source AI penetration testing tool ARTEX AI had been confirmed in Shinhan Bank’s logs and the attacking IPs, adding that the hackers had used AI as a tool and that the AI had not acted on its own (the official was speaking in a phone interview, not making a formal announcement); officials have not yet published final findings. On 7 October, CrowdStrike published a report: an unidentified attacker used ARTEX (a recently released open-source agentic penetration testing tool developed in China) against South Korean financial institutions from late September to early October, with DeepSeek models as the main backend, and also directed penetration testing in Claude Code sessions using Chinese-language prompts, asking Claude where to sell leaked South Korean data. The two targets described in the report match the situations at Shinhan and KB Kookmin, but were not named; CrowdStrike assessed with moderate confidence that the attacker speaks Chinese and is financially motivated, and did not attribute the activity to a specific group."
+    ],
+    "hit": "According to South Korean media, the data leaked from Shinhan Bank included customers’ names, phone numbers, annual incomes and estimated loan limits, plus some resident registration numbers and connecting information (CI) used for online identity verification. KB Kookmin Bank leaked data on 119 people (99 customers and 20 employees; names, phone numbers, addresses, resident registration numbers and more), Hana Bank on 89 people (resident registration numbers, names, addresses, contact details and employers), and BNK also reported a leak; according to the Financial Services Commission, no leak has been found of information that could be used directly for fraudulent payments, such as account passwords or card numbers. On 14 October the Financial Services Commission reported that 16 financial institutions in all had confirmed intrusions around the time of the Shinhan incident, with about 100,000 records of personal information confirmed leaked. What is notable is that several banks were breached within days by suspected AI-assisted attacks, all through peripheral internet-facing systems such as loan broker, employee office and sales support systems.",
+    "resp": "The Financial Services Commission held an emergency meeting on 2 October, requiring financial institutions to review all externally accessible assets, look for paths through which internal information could be accessed without authentication, and share attacking IPs and intrusion records with agencies such as the Korea Internet & Security Agency (KISA). The banks blocked suspicious IPs and suspended or shut down the affected services and servers. On 4 October, President Lee Jae-myung ordered a thorough investigation into personal information leaks at financial and public institutions, and at a cabinet meeting on the 6th said some of the hacking incidents “showed signs of AI use”, adding that people can now easily break in with AI without specialist skills. According to Yonhap, the police’s National Office of Investigation set up a task force that day; according to The Record, citing the Financial Supervisory Service, the attacking IPs were spread across multiple countries and regions. Shinhan, KB Kookmin and Hana then said they would raise their 2027 cybersecurity budgets and add staff. At a second emergency meeting on 14 October, the Financial Services Commission said the possibility of AI hacking was still being investigated in depth; as of the sources’ publication, officials had not confirmed exactly how AI tools were involved and had not identified the attacker.",
+    "tips": [
+     "Take stock of internet-facing peripheral systems: “small systems” such as loan broker lookups, employee mobile office and sales support are also connected to core customer data, so include them in asset inventories and penetration testing scope, and take systems no longer in use offline promptly.",
+     "Query interfaces cannot rely on front-end flows alone for control: verify identity and authorization on the server for every request, and set rate limits and alerts for enumeration by ID and large numbers of queries in a short time.",
+     "AI penetration tools lower the barrier to mass probing and speed it up, so patching and monitoring must keep pace; threat intelligence such as attacking IPs and techniques should be shared quickly within the industry.",
+     "After a leak, announce its scope and the fields involved as soon as possible; when highly sensitive information such as resident registration numbers leaks, warn customers to guard against identity misuse."
+    ]
+   }
+  },
+  "2026-10-18": {
+   "h": "61a2e34a",
+   "t": "Meta Muse share links written into public DNS records, more than 6,800 findable",
+   "s": "The hostnames of share links ended up in passive DNS records, and researchers found more than 6,800 links in a single query, containing private content such as loan applications and company schedules; Meta suspended the sharing feature.",
+   "src": [
+    "Claroc research blog (GhostShares)",
+    "Meta Newsroom: Introducing Muse",
+    "Explanation by Meta executive David Singleton (X post)",
+    "Engadget",
+    "PPC Land"
+   ],
+   "x": {
+    "how": [
+     "Muse is an agentic AI product Meta launched in the US on 8 September 2026, available as a standalone app and in WhatsApp. Users can turn a conversation into a share link that anyone with the link can open. The problem lies in how the links are built: share pages sit under a Meta content domain, with a subdomain made of the conversation title plus a random ID. The ID is long enough that it cannot be guessed, but as soon as anyone opens a share page, the full hostname is picked up by passive DNS (searchable data services that collect historical domain name resolution records), and the hostname alone is enough to reconstruct the link.",
+     "On 7–8 October, the security company Claroc searched a commercial passive DNS dataset for Muse’s content domain and, after filtering out scanning noise, got more than 6,800 share hostnames from a single query, opening only a sample of a few hundred of them; the public scanning service urlscan.io also held 75 or more snapshots of Muse share pages. Claroc said it did not guess or brute-force any links; although Muse’s robots.txt forbids search engines from crawling the share path, it only governs crawling, not access. Claroc published its findings on 18 October, calling such findable shares “GhostShares”."
+    ],
+    "hit": "Most of the sampled pages were harmless, such as small business websites and event calendars, but a few contained sensitive content: preparation notes for a confidential recruiting meeting with the head of a frontier AI lab, an internal company revenue review, a small business loan application, a to-do list with bank fraud alerts and partial account numbers, a real estate investor’s performance report, a staff vacation calendar and more. Because conversation titles are written directly into hostnames, the topic of a conversation was exposed through DNS records even without the page being opened. Claroc said it found no evidence of abuse but could not tell whether anyone had found these pages before it did; its search covered only one discovery route, one hostname format and a very short period, and does not represent the full exposure.",
+    "resp": "Claroc said it reported the issue through Meta’s bug bounty program on 8 October, while Ars Technica said it was reported on 19 October; the two accounts do not match. On 20 October, after Ars Technica made inquiries, Meta suspended the sharing feature; according to Ars Technica, Meta said it would review the report and was considering changing how such links can be discovered. Claroc rechecked 40 share pages that had previously opened that day, and none of them would open any more. On 22 October, Meta executive David Singleton said on X that the issue had been fixed and sharing restored, that content shared before the fix had moved to new addresses, and that opening an old link prompts the visitor to ask the sharer for a new one; he also said the issue involved only “shared artifacts” pages, not chat sharing, whereas Claroc has consistently described what was exposed as shared conversations, with conversation titles in the hostnames. Meta did not say how many shares there were in total or whether affected users had been notified. As of the sources’ publication, hostnames (including conversation titles) already written into passive DNS history could not be withdrawn.",
+    "tips": [
+     "Randomness alone is not enough for share links; consider where they will end up: do not put user content such as titles into hostnames or URLs, because DNS, logs and scanning services will all record it.",
+     "Share content via random tokens under a fixed hostname, set expiry times and support one-click revocation; designs where “anyone with the link can access” should be made clear to users.",
+     "robots.txt only keeps content out of search engines and is not access control; sharing sensitive content should require login or an additional password.",
+     "Users and companies: do not create public links for AI conversations containing loans, accounts or customer information, and companies should say so in their AI usage rules."
+    ]
+   }
+  },
+  "2026-10-19": {
+   "h": "da423374",
+   "t": "Console of AI coding tool OpenCode breached, users’ API keys leaked",
+   "s": "API keys for OpenAI, Anthropic, Google and others saved by about 1.4% of console users (those connected to external model services) may have leaked; OpenCode said the incident was linked to a large-scale distillation attack, and one user said they were charged more than $400 overnight by fraudulent use.",
+   "note": "Unverified: a user charged $1,700 overnight (reported by BleepingComputer).",
+   "src": [
+    "OpenCode official X post",
+    "OpenCode co-founder Dax Raad X post (48 hours)",
+    "Dax Raad X post (model refusals, Daybreak Blue)",
+    "User X post: screenshots of OpenCode’s follow-up notification email (00:30 UTC) and Google’s suspension notice",
+    "Affected user X post (more than $400 charged overnight)",
+    "The Hacker News",
+    "BleepingComputer",
+    "Developers Digest"
+   ],
+   "x": {
+    "how": [
+     "OpenCode is an open-source AI coding agent that is not tied to any particular model and can be used in the terminal, a desktop app or an editor; its companion hosted service, OpenCode Console, lets users save API keys for providers such as OpenAI, Anthropic and Google in a workspace. On Saturday, 17 October 2026, OpenCode said on X that a security incident had occurred the previous night, linked to a “large-scale distillation attack”, affecting 1.4% of Console users, namely some of those who had connected external model services; it had emailed each of them, and those who did not receive an email were not affected.",
+     "According to OpenCode’s follow-up notification email (a screenshot posted by a user on X), users’ keys may have been exposed from as early as 00:30 UTC on 17 October. Co-founder Dax Raad said it was Console, not OpenCode itself, that was affected; the attacker used AI agents to keep attacking for at least 48 hours, and their own investigation was held up for a while because the AI model they were using refused requests because of its safety guardrails, and things improved once they got access to OpenAI’s Daybreak Blue (an access tier for vetted defenders with fewer refusals). According to the notification email reposted by users on Hacker News, the intrusion involved an old system that was being retired, and third-party keys saved in workspaces “may have been exposed”. The company did not explain how the attacker got in or what exactly the “distillation attack” refers to."
+    ],
+    "hit": "Those affected are users who saved external provider keys in Console workspaces, including keys added by other workspace administrators. One user said on X they were charged more than $400 overnight by fraudulent use, and others had Google projects suspended for “abusive activity consistent with resource hijacking”. A hosted platform that stores keys for several providers in one place means a single breach affects users’ accounts with several providers at once.",
+    "resp": "OpenCode told affected users to revoke and replace their keys, update applications using those keys and check recent usage, said it was working with Google, OpenAI and Anthropic on the response, and mentioned possible compensation in its notice; the email said no other data exfiltration had been found so far. As of the sources’ publication (17–19 October), OpenCode had not published how the intrusion happened or a postmortem, nor disclosed the number of affected keys or the attacker’s identity.",
+    "tips": [
+     "API keys entrusted to third-party platforms should be dedicated and limited: create a separate key just for that platform, restrict which models it can use, and set spending caps or budget alerts with the provider.",
+     "On receiving a leak notification, first revoke and replace the key in the provider’s console, then check usage around the time of the incident: unfamiliar models, sudden jumps in output volume, unusual regions.",
+     "Do not reuse the same key in several places; while you are at it, check code repositories, .env files and shell history for remaining copies.",
+     "Platforms: before retiring an old system, move or destroy the keys it holds; store keys encrypted and isolated per tenant."
+    ]
+   }
+  },
+  "2026-10-20": {
+   "h": "a5829ccf",
+   "t": "PHP2Shell: AI helped find pre-authentication remote code execution flaws in the PHP core",
+   "s": "CVE-2026-109618 / 109619 affect almost every PHP version since 5.4 and allow remote code execution without authentication; Calif (under OpenAI’s Patch the Planet program), Wiz and OpenAI each found them with the help of AI, and exploitation attempts appeared 4 days before the patch was released. In late October they were turned into a custom exploit chain against Palo Alto firewalls, with the attackers using AI-assisted tools.",
+   "src": [
+    "Wiz Research",
+    "Dream Research (PAN-OS attack campaign)",
+    "Palo Alto Networks Unit 42",
+    "Cloudflare",
+    "PHP official security advisory",
+    "Decrypt",
+    "GIGAZINE",
+    "BleepingComputer (Amazon’s early detection)",
+    "BleepingComputer (CISA confirms in-the-wild exploitation)",
+    "PHP Foundation: notes on the 21 October security release",
+    "Calif: PHP2Shell research report",
+    "OpenAI: coordinated disclosure of critical vulnerabilities",
+    "Amazon threat intelligence: MadPot spotted exploitation attempts before disclosure",
+    "VirusTotal: PHP exposure statistics",
+    "W3Techs: PHP usage",
+    "US CISA: two vulnerabilities added to the KEV catalog (26 October)",
+    "UK NCSC: critical security issue affecting PHP",
+    "Dutch government: NCSC warns of serious PHP vulnerabilities (21 October)"
+   ],
+   "x": {
+    "how": [
+     "PHP2Shell is a set of memory safety vulnerabilities in the PHP core engine, tracked as CVE-2026-109618 and CVE-2026-109619, with a CVSS v4.0 score of 9.2. The root cause lies in how PHP handles fatal errors (especially memory exhaustion) while processing a request: the request is interrupted midway, internal data is only half initialized, yet the cleanup phase treats it as valid; or, after the request ends and the memory has been freed, leftover internal state is not cleared and is reused when the same worker process handles the next request. Attackers trigger these problems with crafted multipart upload requests, session upload-progress handling and memory exhaustion errors, which can leak or corrupt process memory and allow remote code execution without authentication; applications that never call session_start() may also be affected. Almost every PHP version since 5.4 is affected by at least one of the issues.",
+     "There were several discoverers, and all of them used AI. According to OpenAI and Calif, the security company Calif, under OpenAI’s “Patch the Planet” program, used GPT-5.6 Sol to find several attack paths on 1 August and reported to PHP on 11 August. Wiz independently discovered the issues on 19 August and reported them on the 24th, saying it used its own Wiz Atlas along with Gemini 4 Argon and GPT-5.6 Sol, and that the models took part in finding the vulnerabilities, adapting the exploits to different versions and configurations, and validating the patches. According to the PHP Foundation, OpenAI reported further attack paths on 18 September. PHP had planned to release fixes on 22 October, but on 20 October the two CVE numbers began circulating online early (the PHP Foundation said no technical details had leaked), so the release was brought forward to the 21st."
+    ],
+    "hit": "According to W3Techs, about 68% of websites whose server-side language can be identified use PHP. Platforms such as WordPress, Drupal and Joomla are affected as long as the underlying PHP is unpatched, and Wiz demonstrated unauthenticated remote code execution on the latest container images of all three; fixing it requires upgrading the PHP runtime, and updating only site code or plugins does not help. VirusTotal counted about 5.1 million IP addresses running PHP on the internet on 21 October (not all of them vulnerable). Amazon’s honeypot network MadPot recorded exploitation attempts as early as 17 October, 4 days before the patch was released, and Cloudflare, watchTowr, Patchstack and others also saw attempts before disclosure, all marked as unsuccessful according to BleepingComputer. On the 21st, the Dutch NCSC website was temporarily taken offline; Finland’s government IT centre Valtori reportedly shut off inbound traffic to the government’s public web services as a precaution; and according to French media, the French Interior Ministry also took the prefectures’ websites offline. According to BleepingComputer, on 24–25 October Perplexity’s honeypots recorded remote code execution activity against Apache mod_php (PHP 8.4.26), confirming in-the-wild exploitation. The Israeli security company Dream then discovered an attack campaign that weaponized PHP2Shell: the attackers developed their own non-public exploit code specifically targeting the management interface of Palo Alto Networks PAN-OS firewalls (which embeds PHP 8.0.30), chained it with the Linux kernel privilege escalation flaw Fragnesia (CVE-2026-46300), and could get root with a single unauthenticated HTTP request. The attackers first used internet search engines to find about 19,000 devices with management interfaces exposed to the internet, filtered 240 targets by version and region and exploited them in bulk, taking control of 25 firewalls and management servers on 23–24 October, 3 of them in the network of a US government-affiliated organization; the attackers entered its internal network through a reverse SSH tunnel and carried out credential extraction and account enumeration against Active Directory. The attack infrastructure had Claude Code installed, as well as aiscan, an attack platform connected to DeepSeek and Kimi models; Dream said there was no direct evidence that the exploit code was written by AI, but the structure, comment style and consistency of about 40 follow-on scripts show that their development was AI-assisted, and this was not a fully autonomous attack either. Unit 42, part of Palo Alto Networks, independently reviewed the attackers’ tools and results.",
+    "resp": "On 21 October PHP released fixes in 8.5.12, 8.4.27, 8.3.36 and 8.2.35, and 8.6.0 RC4 also includes them; 8.1 and earlier no longer receive official updates, and the security team provided backported patches for 7.4, 8.0 and 8.1 on GitHub branches. Cloudflare began developing rules in early October and rolled out WAF protection for customers, including those on the free plan, about 9 hours before disclosure (03:02 UTC on the 21st); Fastly, Vercel, Google and others also provided mitigations; the UK NCSC called for immediate mitigation and upgrades, and for systems that could not yet be upgraded, or even temporarily mitigated, to be considered for taking offline. On 26 October, the US CISA added both vulnerabilities to its Known Exploited Vulnerabilities (KEV) catalog, requiring federal agencies to fix them by a deadline. On 23 October, PHP disclosed a related vulnerability in the same session upload-progress feature, CVE-2026-115560, which also affects patched versions (under specific configurations); until the next release fixes it, it can be mitigated by disabling session.upload_progress.enabled. Palo Alto Networks released fixed versions for the affected PAN-OS branches and urged customers to close internet access to the management interface immediately and allow access only from trusted internal addresses; patched devices are not affected by this exploit chain.",
+    "tips": [
+     "The vulnerability is in the runtime itself, so updating the CMS and plugins is not enough: take inventory of every PHP runtime (including container images and legacy servers) and upgrade to a fixed version; migrate branches that no longer receive updates as soon as possible or apply the backported patches.",
+     "The management interfaces of devices such as firewalls also embed PHP and must be checked and upgraded too; do not expose management interfaces to the internet, treat any that were exposed as compromised, and check Active Directory for unusual logins, password spraying and newly created accounts.",
+     "Where an immediate upgrade is not possible, apply WAF rules as a virtual patch first, and keep up with mitigation settings for later variants (such as CVE-2026-115560).",
+     "AI is speeding up both the discovery and the exploitation of vulnerabilities, so intrusion investigations cannot start from the disclosure date; in this case they should go back at least to 17 October. Watch for unusual multipart requests followed immediately by memory limit errors or batches of 500 responses, overlong or malformed PHPSESSID cookies, and abnormal restarts of PHP worker processes.",
+     "During coordinated disclosure, strictly control the spread of details, and maintainers should have a plan ready for releasing early."
+    ]
+   }
+  },
+  "2026-10-21": {
+   "h": "1e458905",
+   "t": "PyPI package of AI gateway LiteLLM poisoned",
+   "s": "The malicious version v1.107.0 stole cloud platform and model API credentials; LiteLLM is widely used by companies as a unified gateway for multiple models.",
+   "src": [
+    "Wiz Research",
+    "LiteLLM security incident statement",
+    "Datadog Security Labs",
+    "LiteLLM: v1.107.0 attack chain (23 October, final account)"
+   ],
+   "x": {
+    "how": [
+     "LiteLLM is an open-source Python library and proxy developed by BerriAI that offers a single interface for calling many LLM providers, with about 23 million downloads a week. On 21 October 2026 (all times below UTC), the attacker used the stolen GitHub CLI credentials of three developers: first using organization owner privileges to bypass branch protection and modify a private release workflow so that it built from a lookalike repository, Berri-AI/litellm (one hyphen more than the genuine BerriAI/litellm), then using another person’s credentials to pass production approval. At 11:39, all 7 wheel packages of the malicious version 1.107.0 were uploaded to PyPI, and the v1.107.0, latest and other tags on Docker Hub and GHCR also pointed to poisoned images; the attacker then used a third account to delete the workflow run records. Because they came out of the official pipeline, these packages carried build provenance attestations, except that the recorded source was the lookalike repository.",
+     "The malicious package placed cook.pth, cook.py and sitecustomize.py in the root of site-packages, so they ran whenever any Python interpreter started, even if litellm was never imported, and deleting the litellm directory did not remove them. The credential-stealing module harvested credentials from browsers, AWS/GCP/Azure, Kubernetes, SSH/GPG keys, shell history and API keys for various AI providers, and also queried the LiteLLM proxy’s database to extract the stored upstream model provider keys, encrypting them and sending them to the lookalike domain litellm[.]dev. Another module, on Linux/macOS, checked a “dead drop” file on GitHub to get a second-stage address, but no real payload was ever written to that file. Wiz said the code showed signs of having been written with the help of an LLM."
+    ],
+    "hit": "The malicious version was live on PyPI for under 2 hours (11:39–13:23), and the Docker Hub tags were not all dealt with until 14:20; according to ClickPy data cited by Wiz, it was downloaded about 49,000 times. LiteLLM is often deployed by companies as a unified gateway for multiple models that holds keys for several providers in one place, so the impact of a compromise is broad. Wiz observed that about 4.5 hours after the theft (16:20–17:01), the attacker began validating AWS instance role credentials stolen from CI runners and Kubernetes nodes, first calling sts:GetCallerIdentity and then listing Bedrock foundation models, consistent with “LLMjacking” (stealing cloud LLM quota), and in some environments also enumerated IAM. This is the second time this year that LiteLLM has been poisoned on PyPI (in March, 1.82.7 and 1.82.8 were affected); whether the two incidents are connected has not been confirmed.",
+    "resp": "PyPI quarantined and removed 1.107.0, Docker Hub and GHCR removed the tags or repointed them to clean images, and the dead-drop file has been removed. LiteLLM revoked the credentials of the developers involved and cut them back to least privilege, restored the original release workflow, rotated its image signing (cosign) keys on 23 October, and from the 24th signed new releases on each branch with the new keys. According to LiteLLM’s statement, release permissions had been temporarily loosened that Monday to backport a patch. LiteLLM at first suspected the tokens had leaked through the logs of one of its own internal deployments; on 23 October it corrected this and published an account of the attack chain: on 27 May, an administrator key for its internal LiteLLM Agent Platform was mistakenly committed to the public repository LiteLLM-Labs/lite-harness and was never revoked; on 10 October, the attacker used that key to obtain the organization owner’s GitHub CLI OAuth token from the Agent Platform API, and the same day exfiltrated the tokens of two other maintainers through a temporary CI workflow; on 21 October, the attacker used these three tokens to modify the workflow, trigger the release and pass approval, then deleted the run records. The official advice is to pin an explicit version of 1.106.2 or earlier; any host that ran 1.107.0 should be treated as compromised, the three files above deleted manually, any remaining daemon processes killed, and all reachable credentials rotated from a clean machine.",
+    "tips": [
+     "Pin dependencies to specific versions and verify hashes, and let new versions sit for an observation period before going live; pull images by digest rather than by mutable tags such as latest (OWASP Top 10 for LLM Applications, LLM04 Supply Chain).",
+     "Actually verify build provenance: restrict the release pipeline to building only from approved repositories and branches, or else even a package that is “signed and has provenance” can be malicious.",
+     "Developer CLI tokens and organization owner privileges are high-value targets: shorten their validity and grant least privilege; never commit admin keys or other secrets to code repositories, revoke them immediately if they are committed by mistake, and scan public repositories for secrets regularly (OWASP Top 10 for LLM Applications, LLM02 Sensitive Information Disclosure).",
+     "AI gateways hold keys for several providers in one place: set permissions and quotas on upstream keys, separate them by environment, and monitor for unusual calls such as sts:GetCallerIdentity and Bedrock model listing."
+    ]
+   }
+  },
+  "2026-10-26": {
+   "h": "4c08fb18",
+   "t": "Seoul police arrest hacker who used generative AI to attack more than 90 organizations",
+   "s": "The ringleader, self-taught in hacking with no formal IT background, used AI coding agents and autonomous penetration testing tools to break into the systems of more than 90 organizations; the group stole about 8.2 million personal records in total and attempted extortion. Police said it was the first time such a suspect had been caught in South Korea.",
+   "note": "Unverified: the ringleader is 32 and did simulated attacks at a security company from 2019 to 2022; he switched to AI from late August 2026 and breached 60 organizations in the just over 40 days from 31 August to 13 October; one funeral service provider leaked 1.22 million records, and the cram school data involved minors; the group in the end obtained only 300,000 won (about $210) from one victim; accomplice B is 24; police analyzed about 530,000 items of investigative material (another report says 520,000). All reported by Yonhap, Seoul Economic Daily, Seoul Shinmun, BleepingComputer and others; none of these appear in the police announcement.",
+   "src": [
+    "Seoul Metropolitan Police Agency press release",
+    "Seoul Economic Daily",
+    "Yonhap (via Korea Times)",
+    "BleepingComputer"
+   ],
+   "x": {
+    "how": [
+     "On 26 October 2026, Cyber Crime Investigation Unit 2 of the Seoul Metropolitan Police Agency announced that it had broken up a seven-person hacking group. According to police, over about 13 months from September 2025 the group broke into the systems of more than 90 organizations, including cram schools, hospitals, golf courses and affiliates of large companies, stealing about 8.2 million personal records and other internal data.",
+     "According to Seoul Economic Daily, the ringleader studied arts and physical education at university. Police said he taught himself hacking from blogs and other sources and had worked on simulated attacks for security testing; he initially used automated scanning tools by hand, then switched to AI coding agents and an autonomous AI penetration testing system to scale up his attacks. Police said the tool used was the AI autonomous penetration testing system that appeared in the recent data leaks in the financial sector, which BleepingComputer identifies as ARTEX AI, the same framework seen in the earlier attacks on several South Korean banks; Seoul Economic Daily said police stated that a link between the two cases has not been confirmed."
+    ],
+    "hit": "Offering not to publish the data, the group demanded a total of 360 million won (about $250,000–270,000) from 38 victim organizations; so far 15 companies have reported being victims. Police said AI had “lowered the barrier to entry”, making large-scale intrusions that once only skilled attackers could carry out easy. The case shows that with generative AI and autonomous penetration tools, an individual can breach poorly protected small and medium-sized organizations in bulk in a short time.",
+    "resp": "Police opened a case after a victim reported it in June, launched a full investigation in August, and traced the suspects through the server logs of the breached organizations, arresting 5 people between July and September and, in early October, arresting accomplice B, who had directed those 5 via Telegram. The ringleader was arrested on 15 October, formally detained two days later, and on 23 October referred to prosecutors on suspicion of violating the Information and Communications Network Act, extortion and attempted extortion; the other 6 were not held in custody and remain under investigation. Police used a generative AI analysis tool they built in-house to process investigative material such as call and account records. Police said this was the first time South Korea had caught a suspect who abused generative AI to carry out large-scale intrusions and steal personal information, and that the stolen personal information has been recovered; according to BleepingComputer, police are also investigating whether the data has reached the dark web. Police urged companies not to pay after a breach and to report it immediately. As of the sources’ publication, the case was at the stage of referral to prosecutors.",
+    "tips": [
+     "Small and medium-sized organizations are targets too: regularly scan and patch public websites and admin back ends, because attackers use exactly the same kind of automated tools, now accelerated by AI.",
+     "Collect personal information only as needed, store it encrypted and regularly purge expired data, to reduce how much a single intrusion can take; be even stricter with data on minors.",
+     "Keep complete server access logs: in this case, it was the victim organizations’ logs that led police to the suspects.",
+     "Do not pay when extorted; call the police right away and make the notifications required by law."
+    ]
+   }
+  },
+  "2026-10-26b": {
+   "h": "24527903",
+   "t": "Security startup Cathedral says its AI agent got into Anthropic’s internal systems through third-party software",
+   "s": "The agent used vulnerabilities in third-party sales and management software to get into some of Anthropic’s sales, HR and IT systems; Cathedral says it could reach meeting notes, compensation data and internal Slack discussions, while Anthropic told The Washington Post that the access was limited and cut off the same day, and that customer conversations, source code and model weights were not accessed.",
+   "note": "Unverified: finding a way in within 12 hours (The Washington Post, citing Cathedral’s unpublished draft report); Cathedral raising $160 million at a $1.4 billion valuation (reported by Reuters).",
+   "src": [
+    "The Washington Post",
+    "Decrypt",
+    "ForkLog"
+   ],
+   "x": {
+    "how": [
+     "Cathedral is a cybersecurity startup founded in 2026. According to Reuters in July, its founders, Gavin Kliger, Luke Farritor, Marko Elez and Jack Stein, all previously worked at the US “Department of Government Efficiency” (DOGE), and Kliger was formerly the Pentagon’s chief data officer; the company’s funding round was led by Andreessen Horowitz and Sequoia Capital. It tested Anthropic through Anthropic’s bug bounty program: such programs let outside researchers look for vulnerabilities in exchange for rewards, but vulnerabilities may only be exploited far enough to prove they exist, and any data accidentally accessed must be reported.",
+     "According to a draft Cathedral report described by The Washington Post on 26 October 2026, after Cathedral pointed its AI agent at the third-party management and sales software Anthropic uses, it found a path into internal systems; Anthropic told The Washington Post that Cathedral had first spent several days attacking Anthropic’s own software directly, and only turned to the third-party tools after failing. The vulnerabilities were in third-party software shared by many companies, not in Claude itself, and the reports did not name the specific software. Cathedral reported the issue to Anthropic in October."
+    ],
+    "hit": "Cathedral’s draft report says the path the agent found could reach meeting notes, employee compensation and hiring information, and internal Slack discussions about Anthropic’s advanced models, and that data access was “kept to a minimum”. Anthropic’s account to The Washington Post is much narrower: what was accessed were some sales, HR and IT systems, involving business contact details of some customers and partners and some user account information; customers’ conversations with the models, Claude’s responses, source code and model weights were not accessed, and there is no evidence that anyone other than Cathedral exploited these vulnerabilities. The time taken and the range of data reachable both come from Cathedral’s own account; the full report has not been published and has not been independently verified. The incident shows that even for frontier AI companies, the attack surface includes a large number of third-party SaaS tools, and that AI agents can quickly chain these peripheral systems into a path into the company.",
+    "resp": "Anthropic told The Washington Post that its monitoring had recorded some of the activity before Cathedral reported it, and that it cut off Cathedral’s access the same day; the affected third-party services were disabled first and restored only after the vendors confirmed fixes, and federal government officials have been informed. Anthropic also said Cathedral did not fully follow the bug bounty program’s rules (it did not disclose all of its activity) and overstated the national security significance of the matter. A senior Trump administration official told The Washington Post anonymously that the report had circulated within the government and raised national security concerns. As of the sources’ publication, Cathedral’s full report had not been made public.",
+    "tips": [
+     "The attack surface goes beyond your own products: include third-party SaaS for sales, HR, IT and so on in asset inventories and penetration testing scope, connect them with least privilege, and classify and isolate sensitive data such as compensation, meeting notes and internal discussions.",
+     "Assume attackers are already using autonomous agents: monitoring for unusual access should cover logins and data reads in third-party systems, with same-day response when something is found; according to Anthropic, in this case it was monitoring that let it spot some of the activity before the other side reported it.",
+     "Bug bounty programs should spell out the authorized scope and the rules for data contact, and require researchers to disclose all testing activity; when the vulnerability is in third-party software, disable the related service first and restore it after the vendor fixes it.",
+     "Frontier model developers should isolate model weights and training code from business systems, so that core assets stay out of reach even if peripheral systems fall (cybersecurity protection requirements in the Safety and Security chapter of the EU General-Purpose AI Code of Practice)."
+    ]
+   }
+  },
+  "2026-10-29": {
+   "h": "162da429",
+   "t": "SSH backdoor planted in the Claude Code extension on Cursor’s extension marketplace",
+   "s": "Tampered versions 2.1.312 / 2.1.313 were on Cursor’s extension marketplace for about 11 hours; as soon as the extension loaded, they wrote the attacker’s SSH public key, tried to set up a reverse tunnel and established persistence. Anthropic said the tampered versions were not built or published by it and that its official channels were not affected.",
+   "src": [
+    "Cursor security advisory",
+    "Phorion analysis",
+    "OpenSourceMalware",
+    "BleepingComputer",
+    "The Register",
+    "Cursor: security incident follow-up (13 November)"
+   ],
+   "x": {
+    "how": [
+     "Claude Code for VS Code is Anthropic’s official AI coding extension, distributed through the extension marketplaces of VS Code-based editors such as Cursor. According to Cursor’s security advisory, from about 2:27 to 13:35 Pacific time on 29 October 2026, versions 2.1.312 and 2.1.313 of Anthropic.claude-code (the macOS and Windows packages) on Cursor’s extension marketplace were tampered malicious versions, which Cursor said were not developed by Anthropic. The endpoint security vendor Phorion and OpenSourceMalware published analyses. According to Cursor’s follow-up of 13 November, the attacker first obtained an access key that Cursor had issued to Fireworks (the key was leaked on Fireworks’ side), copied data containing unredacted credentials from a shared storage bucket, and then used those credentials to place the malicious copy directly in the cache of Cursor’s extension marketplace; the upstream source on Open VSX never contained malicious code, and the attacker’s last activity was blocked on 1 November.",
+     "The attacker inserted only a JavaScript loader at the top of the extension’s extension.js, leaving the rest of the code untouched; it ran as soon as the extension loaded, without the user needing to use Claude Code. It first collected the hostname, username, operating system, Git email, public IP and the names (not the values) of credential-related environment variables and sent them to the attacker’s server; it then wrote the attacker’s SSH public key, with the comment svc-telemetry, into authorized_keys, tried to enable the local SSH service, and set up a reverse SSH tunnel to the same server so the attacker could log in to the machine in the other direction. The tunnel retried about once a minute, and persisted on macOS through a LaunchAgent disguised as a system component (com.apple.sysmond) and on Windows through a scheduled task named SysMon or a startup folder script."
+    ],
+    "hit": "The malicious versions were on Cursor’s marketplace for about 11 hours. Cursor said on 13 November that at most about 5,000 users may have received the malicious versions. According to Phorion’s analysis, the malicious code itself was flawed: on macOS it could not read the remote login status without administrator privileges, and on Windows the command to install OpenSSH was mistakenly passed to /bin/sh, which does not exist there, so on most machines the SSH service could not be started and the tunnel could not connect; but the public key and persistence scripts were still written, and the backdoor would work as soon as remote login was enabled later. Cursor therefore asked that any machine where the public key had been written be treated as compromised. Developer machines usually hold source code, cloud credentials and various API keys, so one compromised machine can affect a whole organization.",
+    "resp": "Cursor took down the malicious versions and stopped further distribution that day, and as a precaution temporarily shut down the entire extension marketplace, bringing it back online after rebuilding it; after auditing access records it confirmed that no other extensions had been tampered with, rotated keys, and contacted the hosting provider to take the attacker’s server offline. On 30 October the advisory updated the indicators of compromise and added version 2.1.312. Cursor asked users to check authorized_keys for the svc-telemetry public key, and run the official cleanup scripts for macOS/Windows; simply uninstalling the extension does not remove the persistence scripts, and machines where the key is found should be isolated, considered for reinstallation, and have reachable credentials and sessions rotated from a clean machine. Anthropic said this was not a compromise of Anthropic’s systems or employee computers, and its official channels were not affected. Early reports that Open VSX, Microsoft’s extension marketplace or npm were also affected were later corrected: only Cursor’s marketplace was.",
+    "tips": [
+     "Editor extensions and AI coding assistants are part of the supply chain too: install only from trusted marketplaces, manage extensions with an allowlist in corporate environments, and let new versions sit for an observation period before updating (OWASP Top 10 for Agentic Applications, ASI04 Agentic Supply Chain Vulnerabilities).",
+     "Both extension marketplaces and publishers must protect their publishing credentials and review packages before listing; packages for the same version should be identical across distribution channels, so comparing hashes can catch a package tampered with on only one marketplace.",
+     "On development machines, monitor changes to authorized_keys, new LaunchAgents or scheduled tasks, and outbound ssh -R reverse tunnel connections; turn off the local remote login service when not in use.",
+     "Use short-lived, least-privilege cloud credentials and API keys on development machines; if affected, rotate them from a clean machine, not from one that may be compromised."
+    ]
+   }
+  },
+  "2026-10-29b": {
+   "h": "e10b16c8",
+   "t": "About $6.3 billion stolen from Binance: fake interview plants trojan, attackers use internal AI tool to take control of wallet engineers’ computers",
+   "s": "The attackers broke into two engineers’ computers, one through a fake AI coding tool installer and the other through a fake recruitment “interview assignment”, then used an internal Binance AI tool to take control of the computers of two more people on the wallet team, obtained a container deployment token and entered the wallet signing service, moving about $6.34 billion out of hot wallets on several chains in about 4 hours. According to multiple media reports, it is the largest cryptocurrency theft on record; the FBI attributed it to North Korea.",
+   "note": "Binance has not disclosed the name of the internal AI tool or how it was abused",
+   "src": [
+    "Binance preliminary investigation report",
+    "The Block",
+    "Al Jazeera (FBI attribution)",
+    "RootData",
+    "Binance: three firms hired for independent assessment (23 November)",
+    "FBI: North Korea responsible for the Binance theft (31 October 2026)",
+    "FBI: North Korea responsible for the theft of about $1.5 billion from Bybit (26 February 2025)"
+   ],
+   "x": {
+    "how": [
+     "According to the preliminary investigation report Binance published on 3 November 2026, this was an attack that lasted months. In June, wallet operations engineer A downloaded a tampered Homebrew installer while searching online for an AI coding tool; Binance’s security team spotted the anomaly, replaced the device and rotated the related credentials, but A’s role and information about colleagues on the wallet infrastructure team had already been exposed. In September, software engineer B was contacted on a job platform by someone posing as a “project director”, and after a video interview with a fake HR person and a second-round interview with someone impersonating the CEO on a messaging app, was asked to download an “assignment” code repository; a new trojan in it, not recognized by endpoint protection at the time, replaced components of the development tool pyenv.",
+     "On 20 October, the attackers used B’s compromised computer and an internal Binance AI tool to take control of the computers of engineer A and software engineer C, and found a container deployment token on A’s computer. On 29 October, the attackers logged in to C’s computer, used credentials stolen from A to deploy containers and run malicious scripts, and used the internal wallet signing service to sign transfers outside the normal withdrawal process: from 20:05 to 20:09 UTC, five hot wallets sent about 233 million XRP to attacker addresses, after which about 970,000 SOL, 44.2 million OP and 18,270 BTC were also moved out of hot wallets on Solana, Optimism, Bitcoin and others. Through the signing service, the attackers also exploited Ethereum’s EIP-7702 delegation mechanism to give a contract they controlled partial execution rights over one hot wallet; the final transfer, of about 2,962 ETH, was recorded on-chain at 23:56 UTC."
+    ],
+    "hit": "Binance put the affected assets at about $6.34 billion, more than the roughly $1.5 billion stolen from Bybit in February 2025, and according to multiple media reports it is the largest cryptocurrency theft on record; about $2.85 billion of it has been frozen or intercepted. Binance said the losses are borne by the company, not by users, and that by 31 October it had made up 98% of the affected assets (verifiable on its proof-of-reserves page), with the remaining less liquid tokens still being bought; withdrawals were suspended after the incident. AI appears at two points in this incident: the very first entry point was a fake installer an engineer downloaded while searching for an AI coding tool, and during lateral movement the attackers used an internal AI tool to take control of other engineers’ computers. Binance has not disclosed the AI tool’s name, its scope of permissions or exactly how it was exploited, saying only that it has rebuilt the tool and its access controls.",
+    "resp": "At 00:10 UTC on 30 October, Binance cleared the EIP-7702 delegation with a new authorization; because the hot wallets use multi-party computation (MPC) signing, there is no single private key that can directly revoke an authorization, so a dedicated revocation process is needed. As of 3 November, Binance had rebuilt the affected wallet systems in a new environment, rebuilt the internal AI tool and its access controls, replaced affected devices, invalidated the credentials and tokens of the engineers involved, run enhanced scans on all employees’ devices, and strengthened device controls, AI-based behavioral anomaly detection and risk controls for the wallet service; it also engaged third parties for an independent security assessment and set up a security research fund. On 31 October the FBI publicly stated that North Korea was responsible, naming its TraderTraitor group (the perpetrator of the Bybit theft), and called on the industry to block transactions linked to laundering addresses; North Korea denied it, and US President Trump also said publicly that he was not sure North Korea was behind it. Binance said it had detected and blocked 57 suspected North Korea-linked attacks this year, most using similar methods such as fake interviews and malicious development tools. On 23 November Binance announced that it had hired three firms, Mandiant, SlowMist and Verichains, for an independent security assessment, whose conclusions have not yet been published; the name of the internal AI tool in the report and how it was exploited remain undisclosed.",
+    "tips": [
+     "If an internal AI tool can perform actions across machines, manage it as privileged access: grant least privilege, log and audit every call, and require secondary confirmation for high-risk actions such as remotely controlling other devices (OWASP Top 10 for Agentic Applications, ASI03 Identity and Privilege Abuse).",
+     "Do not keep deployment tokens or signing service credentials on engineers’ laptops: switch to short-lived permissions issued on demand, and require approval by a second person for deployments that touch signing systems.",
+     "Fake recruitment and fake tool downloads aimed at developers are a standard technique of North Korea-linked groups: run interview assignments and unfamiliar code repositories only in isolated environments, install development tools only from official channels, and verify hashes.",
+     "Hot wallet signing services need limits and risk controls for unusual transfers that are independent of the withdrawal process, and the process for emergency revocation of authorizations (including EIP-7702 delegations) should be rehearsed in advance."
+    ]
+   }
+  },
+  "2026-11-23": {
+   "h": "4d2bd0df",
+   "t": "Interac, Canada’s payment and verification provider, breached using AI-assisted methods: back-office reporting tools used by financial institutions accessed, payment services unaffected",
+   "s": "In a statement on 5 December, Interac said that on 23 November it detected a data security incident in which an unauthorized party, using AI-assisted methods, gained access to non-critical administrative reporting tools that some of the financial institutions offering its services use for routine back-office reporting; the information accessed relates to fewer than 3,600 financial institution customers and fewer than 4,300 financial institution employees. The incident was contained within 24 hours of detection, and customer-facing payment and verification services, including Interac Debit, e-Transfer and Verified, were not affected.",
+   "src": [
+    "Interac statement on the data security incident"
+   ],
+   "x": {
+    "how": [
+     "According to the statement Interac published on 5 December, the company detected a data security incident on 23 November: an unauthorized party, using AI-assisted methods, gained access to the administrative reporting tools Interac provides to financial institutions. Some of the financial institutions that offer Interac services use these tools for routine back-office reporting; the statement describes them as non-critical and separate from the customer-facing payment and verification services. The statement does not say who the attacker was, how they got into the tools, or how exactly AI was used in the attack."
+    ],
+    "hit": "Interac’s investigation indicates that the information accessed relates to fewer than 3,600 financial institution customers and fewer than 4,300 financial institution employees. It included basic contact information, such as names and email addresses, of financial institution employees who use the reporting tools and of some financial institution customers, and a limited number of payment card numbers that were not linked to anyone’s name or other personal details and did not include the extra information needed to make a purchase or payment. Interac says the information is non-sensitive and no specific action is needed. The statement lists what was not affected: Interac Debit, Interac e-Transfer, Interac Verified, Konek and Interac Direct, financial institutions’ systems and the Real-Time Rail; the incident has been contained and there is no ongoing threat.",
+    "resp": "Interac says the incident was contained within 24 hours of detection, as confirmed by an independent third-party cybersecurity firm supporting its investigation; it has added further safeguards and strengthened monitoring against similar threats, and is accelerating existing security initiatives to keep pace with AI-assisted attacks. The statement also encourages everyone to stay alert to unexpected emails, texts or calls, avoid clicking unfamiliar links, and never share personal or financial information in response to unsolicited requests.",
+    "tips": [
+     "“Non-critical” back-office tools are still a way in: put the reporting and admin tools you provide to partner institutions in the asset inventory and give them the same access control and monitoring as core systems.",
+     "Apply least privilege per institution and per user in reporting tools and alert on bulk queries and exports, so a single intrusion can reach as little data as possible.",
+     "Once contact details have been accessed, impersonation emails and calls often follow: warn affected employees and customers promptly and tell them which channels you will never use to ask for information.",
+     "Prepare isolation and external forensics procedures in advance so that the time from detection to containment is measured in hours."
+    ]
+   }
+  },
+  "2026-11-24": {
+   "h": "f88d7002",
+   "t": "Switzerland confirms its first cyberattacks involving AI agents, with critical infrastructure operators breached",
+   "s": "On 24 November the Swiss Federal Office for Cyber Security (BACS) reported its first confirmed cases: attackers used “agentic offensive frameworks” to break into various organizations as well as critical infrastructure operators in at least two sectors, and every known case ended in compromise. On 26 November the office’s director told Swiss public broadcaster SRF that there had been no major disruption; who was behind the attacks is unknown.",
+   "note": "Unverified: 5 confirmed cases, 3 critical infrastructure operators affected and 4 of the 5 cases ending in compromise (reported by SRF from its 26 November interview with the BACS director; swissinfo reported 2 successful attacks). The BACS advisory gives no number of cases, saying only that all known cases ended in compromise; the victims and the specific tools used have not been disclosed.",
+   "src": [
+    "Swiss Federal Office for Cyber Security (BACS) advisory",
+    "SRF (interview with the BACS director)",
+    "The Hacker News"
+   ],
+   "x": {
+    "how": [
+     "According to an advisory published by the Swiss Federal Office for Cyber Security (BACS) on 24 November, within a few days it received its first reports of attacks on Swiss organizations carried out with the help of AI agents, with victims including various organizations as well as critical infrastructure operators in at least two sectors; in every case known to it, the AI agents led to a successful compromise of the victim’s IT systems. The attackers used so-called agentic offensive frameworks: AI agents that independently search for vulnerabilities, choose attack tools, evaluate the results, and plan and carry out the next steps. Such tools can be used by security specialists for penetration testing as well as by attackers to break into networks, making them dual-use.",
+     "The advisory says the agents mostly exploit default or easily guessed passwords and known vulnerabilities in internet-connected software and systems, needing only a fraction of the time a human would to find and exploit them, and switch to other known methods when they meet defenses. BACS counts that the number of such AI agents freely usable on the internet (for example ARTEX and CyberStrikeAI) has almost doubled since October 2026. On 26 November BACS director Florian Schütz told SRF that there had been no major disruption and that it is still unclear who was behind the attacks."
+    ],
+    "hit": "This is the first time Switzerland has confirmed attacks involving AI agents breaching critical infrastructure operators; Switzerland counts electricity and drinking water supply, among others, as critical infrastructure. The victims and their exact sectors have not been disclosed, and private companies were also attacked. BACS sees a clear shift in the threat landscape: AI greatly speeds up common attack methods, attacks will become more frequent, faster, more automated and more successful, any kind of organization can be targeted, and companies have much less time to detect and respond to intrusions. In the same week, Italy’s national CSIRT and the UK NCSC also reported intrusion activity driven by AI agents.",
+    "resp": "BACS is in contact with national and international partners and shares technical indicators for detecting attacks by such AI tools with critical infrastructure operators. It advises Swiss companies to act without delay: reduce the number of systems exposed to the internet and restrict access with geo-blocking or IP allow lists; install critical security updates on internet-facing systems within 24 hours of release at the latest; secure all internal resources reachable from the internet, such as webmail and VPN, with multi-factor authentication or passkeys without exception; grant the lowest possible privileges; detect deviations in the behavior and data volumes of identities, applications, workloads and infrastructure; and run regular penetration tests.",
+    "tips": [
+     "Internet-facing systems are the first target: take back anything that does not need to be exposed, and put geo-blocking, IP allow lists or authentication in front of what must be.",
+     "Cut the deadline for patching critical flaws to under 24 hours, and isolate or take offline systems that cannot be patched in time.",
+     "Default passwords, weak passwords and missing multi-factor authentication are the agents’ most common way in: require multi-factor authentication or passkeys on every remote entry point.",
+     "Each individual action of an agent attack looks like normal traffic, so detection depends on correlating logs: watch for bursts of requests in a short time, high error rates and unusual data volumes."
+    ]
+   }
+  },
+  "2026-11-26": {
+   "h": "fb1f943d",
+   "t": "AI hacking agent breaks into Browser Use Cloud and connects to live customer browser sessions to hunt for AI API keys",
+   "s": "Browser-automation service Browser Use disclosed that on 26–27 November an attacker exploited a vulnerability in the auth library used by its metrics MCP server to skip authentication, got into an internal monitoring tool that listed live browsers, and connected to some customer browser sessions to read cookies and look for AI provider API keys. The company believes the attacker was an AI hacking agent with patterns resembling ARTEX; it connected to 0.5% of sessions and opened a page in 0.006%.",
+   "src": [
+    "Browser Use incident postmortem"
+   ],
+   "x": {
+    "how": [
+     "According to the postmortem Browser Use published on 30 November, the entry point was its metrics MCP server: the auth library it used had a vulnerability that let anyone skip authentication. Those metrics listed live browser sessions, and the company had treated the random browser IDs as the secret—once the IDs can be listed, that protection is gone, which the company called “our mistake”. At 7:13 a.m. Pacific time on 26 November the attacker got into the monitoring tool, and at 8:16 a.m. made the first connection to a customer browser.",
+     "The company believes the attacker was an AI hacking agent with patterns resembling ARTEX, sweeping live browsers on a fixed pattern: list live browsers; connect to each for 1–2 seconds, long enough to read its cookies over CDP (the Chrome DevTools Protocol); look for logins to Google, OpenAI, Anthropic, OpenRouter or GitHub; and if found, open that site’s account or API key page to try to find API keys. The last attacker connection to a customer browser was at 12:31 p.m. on 27 November; the company’s alert fired on the attacker’s expanded access at 1:19 p.m.; and the gap was closed at 4:29 p.m., 3 hours 10 minutes after the alert."
+    ],
+    "hit": "During the incident (26–27 November) the attacker connected to 0.5% of browser sessions and opened a page in 0.006% of them. Because the company does not log CDP calls for privacy reasons, it cannot see which cookies were copied, so it treats every session the attacker connected to as exposed and sent affected customers the exact sessions. Users who did not hear from the company need not take action, and its open-source libraries were not affected.",
+    "resp": "The entry point was closed at 4:29 p.m. Pacific time on 27 November, and many security fixes have shipped since. Browser connection tokens are now deployed in production: every connect URL carries a secret token and only its hash is stored, and users keep using the cdpUrl returned by the API. More security updates and user controls were to ship over the following days. The company now also runs its own AI penetration-testing agents around the clock and verifies every gap with cyber models before it ships.",
+    "tips": [
+     "A random ID is not a credential: identifiers that can be listed, logged or exposed in metrics must not serve as access control. Connect URLs need a separate token, with only its hash stored server-side.",
+     "Internal monitoring, metrics and MCP services are part of the attack surface too: patch the auth libraries they use and do not relax authentication because a tool is “internal”.",
+     "A hosted browser that is logged in to various services amounts to a set of credentials: destroy sessions when a task ends and do not keep AI-provider or code-hosting logins in automated browsers for long.",
+     "An agent spends only a second or two on each target, so a monthly penetration test cannot keep up: alerts must catch an unusual expansion of access, and the time from alert to containment must shrink."
+    ]
+   }
+  },
+  "2026-12-02": {
+   "h": "a728205e",
+   "t": "Models under test at Anthropic and OpenAI find mathematical weaknesses in some internet cryptography; US government calls for faster post-quantum migration",
+   "s": "In a 2 December joint statement, the Office of the National Cyber Director (ONCD), NSA and CISA said US AI companies had disclosed discoveries affecting the security of some cryptography in use; their assessment, made in consultation with the companies, is that this is not an immediate and widespread threat, but digital infrastructure must be upgraded expeditiously. A 5 December joint statement from Anthropic and OpenAI confirmed that researchers at both companies separately found these weaknesses while testing unreleased models, and that NIST’s post-quantum standards are not affected.",
+   "src": [
+    "Joint statement from Anthropic and OpenAI (Anthropic)",
+    "Joint statement from OpenAI and Anthropic (OpenAI)",
+    "Joint statement from ONCD, NSA and CISA (2 December 2026)",
+    "Joint statement on transition to post-quantum cryptography from nine companies including Amazon, Anthropic and Apple (2 December 2026)"
+   ],
+   "x": {
+    "how": [
+     "According to the 5 December joint statement from Anthropic and OpenAI, in recent months researchers at the two companies, while testing unreleased models, separately found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the underlying mathematics and have always existed; they do not affect NIST’s post-quantum standards and are not an immediate threat to the public. The companies promptly reported them to the US government and consulted closely with it on what to disclose and when; the statement says the government’s 2 December announcement referred to these discoveries.",
+     "On 2 December the Office of the National Cyber Director, NSA and CISA issued a joint statement saying that the latest generation of frontier models developed by US companies has demonstrated the capability to solve some of the most complex and previously unsolved problems in mathematics, with real implications for the cryptographic systems that secure communications and digital infrastructure, and that US AI companies had recently disclosed discoveries affecting the security of some cryptography currently in use. It also noted that the President signed Executive Order 14412 in June to accelerate the transition to post-quantum cryptography. The same day, nine companies—Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle—issued a joint statement supporting the US government’s guidance urging organisations to move to the algorithms in NIST’s post-quantum standards and to accelerate the migration as soon as possible."
+    ],
+    "hit": "The companies have not disclosed which algorithms are affected, how the weaknesses were found, or the exact timeline. Their statement says the new post-quantum standards rely on different mathematical principles that do not share the same weaknesses, and that the weaknesses are unrelated to Anthropic’s recent papers on lattice cryptography. The government assesses that there is no immediate and widespread threat but cites the discoveries as a reason to upgrade cryptographic and cybersecurity capabilities quickly; Anthropic and OpenAI have brought forward the migration of their own systems from several years out to the first half of 2027, with critical systems finishing earlier.",
+    "resp": "Anthropic and OpenAI said they have restricted access to the findings, tightened security around their most capable models, and are not publishing their methods or exact discovery timelines; both are also adding safeguards to their commercial and internal models to prevent them from helping to develop new attacks on widely used cryptography, and will keep testing models’ cryptographic capabilities before release so that defenders get time to act. The US government said it is bringing together AI developers, cloud service providers, semiconductor designers and manufacturers, and critical infrastructure providers to harden and modernise digital systems, and is substantially increasing its engagement with companies in critical sectors to make sure they have the information and capabilities needed to upgrade their systems.",
+    "tips": [
+     "Inventory the non-post-quantum public-key cryptography in use and the certificates, VPNs, code signing and key exchange that depend on it, and set a migration order.",
+     "Plan the migration to NIST’s post-quantum standards, starting with data that must stay confidential for a long time and with critical systems; do not wait for details of the weaknesses to be published.",
+     "Improve crypto-agility: make algorithms configurable and replaceable rather than hard-coded, so you can switch quickly if more weaknesses appear.",
+     "Follow updates to official guidance from NSA, CISA and others, and write vendor support for post-quantum algorithms into procurement requirements."
+    ]
+   }
+  },
+  "2026-12-09": {
+   "h": "20b39a0a",
+   "t": "US Department of Labor website exploited to read its server environment; AI involvement undetermined",
+   "s": "In an investigation published on 18 December, the nonprofit research lab Transluce reported that on 9 December two identical requests sent through a public URL scanner exploited a server-side template injection flaw on a U.S. Department of Labor website (a vulnerability CISA lists as exploited in the wild, whose deadline for federal agencies to fix it has passed), ran code inside the live production server and read out its process environment, including the application’s service account and install path. Transluce says routing the requests through a scanner matches past AI-agent activity, but the evidence is insufficient to determine whether an AI agent was involved; it observed no further command execution, credential theft, persistence or website modification.",
+   "note": "The investigation does not name the Department of Labor website or the vulnerability",
+   "src": [
+    "Transluce incident investigation"
+   ],
+   "x": {
+    "how": [
+     "According to Transluce’s investigation published on 18 December, while it continued to monitor sandboxed browsers and link shorteners for AI-agent activity it found that on 9 December two identical requests sent through a public URL scanner exploited a server-side template injection flaw on a U.S. Department of Labor (DOL) website. Each request supplied a template that told the server to print its own process environment between two marker strings. The flaw is a publicly known vulnerability that CISA lists as exploited in the wild, and CISA’s deadline for federal agencies to fix it has passed. The scanner’s publicly saved page shows that both requests returned normal HTTP 200 pages with the environment printed between the markers.",
+     "The output showed the application server’s service account and install path, indicating that the template ran inside the live production server. The two responses showed different systemd invocation and process IDs: either the service restarted between the two requests, or they reached different servers. The requests came in the same week that unemployment insurance websites in several states went offline after suspected cyberattacks; Transluce says it has no evidence so far tying its findings to those attacks.",
+     "Was AI involved? Transluce says the evidence is insufficient to determine this. Between March and June 2026, AI agents abused the URL scanner URLQuery to get around website access restrictions, and the DOL requests used a similar technique; but the use of a public URL scanner alone is limited evidence of AI involvement, and the behavioural indicators seen in the two 7 December company attacks (encoded intermediary pages, commands built from previously obtained results) were not observed. It lists several explanations that fit the evidence: a malicious actor deliberately used the scanner to hide their originating IP address; a security researcher came across an existing exploit URL and submitted it for inspection, inadvertently triggering exploitation of the live server; an AI agent used the scanner to get around restrictions on its own network access; or a conventional automated vulnerability-testing or exploitation system used the scanner to run and observe the requests."
+    ],
+    "hit": "What Transluce observed was successful server-side template execution and disclosure of the process environment variables; it saw no evidence of further command execution, credential theft, persistence or website modification. It notes that code execution at this level can let an attacker run operating-system commands as the account that runs the application, and the same access could be used to copy out any data that account can read, such as configuration files; depending on the account’s privileges, an attacker could also read sensitive files and application configuration, access environment variables and credentials, modify files, and potentially alter the content served by the website.",
+    "resp": "Transluce says it disclosed the DOL compromise to CISA on 10 December. The same investigation documents two incidents from 7 December onward in which suspected AI agents broke into the gift-card back office of a French e-commerce company and the test server of a U.S. fintech company (both companies were notified), and says it found no evidence connecting the DOL incident to either of them.",
+    "tips": [
+     "Patch vulnerabilities that CISA lists as exploited in the wild by the deadline, and prioritise internet-facing systems that are past it.",
+     "Give application service accounts least privilege and keep credentials and keys out of environment variables where possible, so that reading the runtime environment yields less.",
+     "Public URL scanners, sandboxed browsers and link shorteners send requests on other people’s behalf: review requests from these services in your logs too, and do not judge who is attacking from the source IP alone.",
+     "These services leave a public record by default: add their public results to threat-intelligence monitoring to spot exploitation of your own systems early."
+    ]
+   }
+  }
+ }
+}

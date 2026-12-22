@@ -1,0 +1,13 @@
+{
+  "name": "aisecsight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 安全法规、动态与事件网站",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "preview": "node test/preview.js",
+    "test": "node --test test/smoke.test.js"
+  }
+}

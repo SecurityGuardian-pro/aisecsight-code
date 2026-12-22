@@ -1,0 +1,130 @@
+/* 法规详情「一图看懂」样式（2026-12-03；程序见 mobile/glance.js）。改这里之后跑 node _dev/glance-sync.js：同步到电脑版（ai-law-explorer.html）与手机版（mobile/m.css 法规详情段）。
+   默认是电脑版（法规详情弹窗 / 单条页，正文宽约 680px）；.gl.m 是手机版（正文宽约 345px）。
+   颜色沿用站内深绿；将来的日期用琥珀色（同关键日期列表的「尚未到来」）。没有入场动画。类名都带 gl- 前缀，不影响站内其他地方 */
+.gl{--gl-g:#1f8a4c;--gl-gd:#166534;--gl-gl:#a7d7b8;--gl-a:#b45309;--gl-al:#fef3c7;--gl-ink:#14201a;--gl-ink2:#374151;--gl-mute:#6b7a72;--gl-line:#e3ebe6;--gl-line2:#eef2ee;
+  margin:0 0 16px;padding:14px 16px 14px;border:1px solid #dcebe1;border-radius:14px;background:linear-gradient(180deg,#f3f9f5 0,#fff 120px);line-height:1.5}
+.gl *{box-sizing:border-box}
+.gl-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gl-ttl{font-size:12.5px;font-weight:800;color:var(--gl-gd);letter-spacing:.12em}
+.gl-sum{font-size:12px;color:var(--gl-mute)}
+
+/* 时间线：上面「今天」标签，中间一条线和圆点，下面年份 */
+.gl-ax{position:relative;height:64px;margin:2px 0 0}
+.gl-base{position:absolute;left:0;right:0;top:31px;border-top:2px dashed #cdd8d0}
+.gl-done{position:absolute;left:0;top:30px;height:4px;border-radius:2px;background:linear-gradient(90deg,#cfe9d8,var(--gl-g))}
+.gl-yr{position:absolute;top:46px;transform:translateX(-50%);font:650 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-mute);white-space:nowrap}
+.gl-yr::before{content:"";position:absolute;left:50%;top:-9px;width:1px;height:5px;background:#b7c4bb}
+.gl-now{position:absolute;top:17px;height:30px;border-left:2px solid var(--gl-ink);z-index:1}
+.gl-now em{position:absolute;top:-17px;left:0;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--gl-ink);padding:3px 6px;border-radius:99px;white-space:nowrap}
+.gl-dot{position:absolute;top:32px;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:2}
+.gl-dot::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gl-g);box-shadow:0 0 0 2px #fff;transition:transform .15s}
+.gl-dot.fut::after{background:#fff;box-shadow:inset 0 0 0 2.5px var(--gl-a),0 0 0 2px #fff}
+.gl-dot.on{z-index:3}
+.gl-dot.on::after{transform:scale(1.45);box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(31,138,76,.22)}
+.gl-dot.fut.on::after{box-shadow:inset 0 0 0 2.5px var(--gl-a),0 0 0 2px #fff,0 0 0 5px rgba(180,83,9,.2)}
+.gl-dot:focus-visible{outline:2px solid var(--gl-gd);outline-offset:1px}
+@media (hover:hover){.gl-dot:hover::after{transform:scale(1.3)}.gl-dot.on:hover::after{transform:scale(1.45)}}
+
+/* 选中日期的说明 */
+.gl-cap{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:4px;margin-top:4px;padding:8px 4px;background:#fff;border:1px solid var(--gl-line);border-radius:11px;min-height:62px}
+.gl-nav{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--gl-gd);font:400 22px/1 system-ui,sans-serif;cursor:pointer;padding:0 0 3px}
+.gl-nav:hover:not(:disabled){background:#ecf6ef}
+.gl-nav:disabled{opacity:.25;cursor:default}
+.gl-ct{min-width:0}
+.gl-cd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gl-cd b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-cd em,.gl-one em{font-style:normal;font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
+.gl-cd em.fut,.gl-one em.fut{background:var(--gl-al);color:var(--gl-a)}
+.gl-ix{margin-left:auto;font-size:11px;color:#9aa59e;font-variant-numeric:tabular-nums}
+.gl-ct p{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
+.gl-x{margin-top:3px;font-size:12.5px}
+.gl-x[hidden]{display:none}
+.gl-x a{color:var(--gl-gd);font-weight:700;text-decoration:none}
+.gl-x a:hover{text-decoration:underline}
+.gl-all summary{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--gl-gd);cursor:pointer;list-style:none}
+.gl-all summary::-webkit-details-marker{display:none}
+.gl-all summary::after{content:" ▾"}
+.gl-all[open] summary::after{content:" ▴"}
+.gl-all ol{list-style:none;margin:6px 0 0;padding:0}
+.gl-all li{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0;padding:6px 4px;border-top:1px solid var(--gl-line2);font-size:12.5px;line-height:1.55;color:var(--gl-ink2);cursor:pointer}
+.gl-all li::before{content:none}
+.gl-all li:hover{background:#f6faf7}
+.gl-all li b{font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-all li.fut b{color:var(--gl-a)}
+.gl-one{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
+.gl-one>span:first-child{font-size:12px;font-weight:700;color:var(--gl-mute)}
+.gl-one b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+
+/* 三格 */
+.gl-cells{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:10px;margin-top:12px}
+.gl-cells.c2{grid-template-columns:1.7fr 1fr}
+.gl-cells.c2.nowho{grid-template-columns:1fr 1.4fr}
+.gl-cells.c1{grid-template-columns:1fr}
+.gl-c{min-width:0;padding:10px 12px 11px;background:#fff;border:1px solid var(--gl-line);border-radius:12px}
+.gl-k{display:flex;align-items:center;gap:5px;margin-bottom:7px;font-size:12px;font-weight:750;color:var(--gl-mute)}
+.gl-k svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gl-tag{margin-left:4px;font-size:11px;font-weight:700;padding:0 6px;border-radius:5px;background:var(--gl-al);color:var(--gl-a)}
+.gl-who p{margin:0;font-size:13px;line-height:1.7;color:var(--gl-ink2)}
+.gl-who b{font-weight:750;color:var(--gl-ink);background:linear-gradient(transparent 60%,#d6efdf 0)}
+.gl-v{display:block;font-size:17px;line-height:1.3;font-weight:850;color:var(--gl-ink)}
+.gl-c small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:var(--gl-mute)}
+.gl-st{display:flex;gap:3px;list-style:none;margin:0 0 9px;padding:0}
+.gl-st li{position:relative;flex:1;margin:0;padding:9px 0 0;font-size:11px;line-height:1.2;text-align:center;color:#a3ada7;white-space:nowrap}
+.gl-st li::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:#e6ece8}
+.gl-st li.done::before{background:var(--gl-gl)}
+.gl-st li.cur{color:var(--gl-gd);font-weight:750}
+.gl-st li.cur::before{background:var(--gl-g)}
+/* 状态字按阶段上色：已生效绿、已通过待生效琥珀、立法中蓝、已失效灰 */
+.gl-stage.st2 .gl-v{color:var(--gl-gd)}
+.gl-stage.st1 .gl-v{color:var(--gl-a)}
+.gl-stage.st0 .gl-v{color:#1d4f8f}
+.gl-stage.st3 .gl-v{color:var(--gl-mute)}
+.gl-stage.st1 .gl-st li.cur{color:var(--gl-a)}
+.gl-stage.st1 .gl-st li.cur::before{background:#d97706}
+.gl-stage.st0 .gl-st li.cur{color:#1d4f8f}
+.gl-stage.st0 .gl-st li.cur::before{background:#3b6fb6}
+.gl-pen .gl-v{font-size:19px;color:#b91c1c}
+.gl-pen .gl-v.none{font-size:15px;color:var(--gl-ink)}
+.gl-ps{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gl-rk{margin-top:8px}
+.gl-bars{display:flex;align-items:flex-end;gap:1.5px;height:22px}
+.gl-bars i{flex:1;max-width:7px;min-width:2px;background:#e3e7e5;border-radius:1.5px 1.5px 0 0}
+.gl-bars i.me{background:#dc2626}
+.gl-rk small{margin-top:4px}
+.gl-go{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--gl-gd);text-decoration:none}
+.gl-go:hover{text-decoration:underline}
+/* 「看全部 N 档罚则」滚到的处罚条款：电脑版弹窗、手机版（让出顶栏） */
+#mdPen{scroll-margin-top:12px}
+#pen{scroll-margin-top:64px}
+
+/* 电脑版在窄屏上（手机点了「电脑版」、窄窗口）：三格同手机版的排法 */
+@media (max-width:640px){
+  .gl:not(.m){padding:12px 12px 12px}
+  .gl:not(.m) .gl-cells{grid-template-columns:1fr 1fr;gap:8px}
+  .gl:not(.m) .gl-cells .gl-who,.gl:not(.m) .gl-cells.c2 .gl-c:last-child:nth-child(2),.gl:not(.m) .gl-cells.c1 .gl-c{grid-column:1/-1}
+  .gl:not(.m) .gl-cells.c2.nowho .gl-c{grid-column:auto}
+  .gl:not(.m) .gl-all li{grid-template-columns:92px 1fr}
+}
+
+/* 手机版：正文窄，三格变成「管谁」整行 + 「现在」「最高罚」并排；字号跟手机版正文一致 */
+.gl.m{margin:14px 14px 0;padding:14px 12px 12px;border-radius:16px;font-family:var(--font,system-ui,sans-serif)}
+.gl.m .gl-ttl{font-size:13px}
+.gl.m .gl-yr,.gl.m .gl-cd b,.gl.m .gl-all li b,.gl.m .gl-one b{font-family:var(--num,ui-monospace),serif;font-weight:700}
+.gl.m .gl-yr{font-size:12px}
+.gl.m .gl-cd b{font-size:15px}
+.gl.m .gl-ct p{font-size:14px}
+.gl.m .gl-x{font-size:13.5px}
+.gl.m .gl-cap{grid-template-columns:34px 1fr 34px;gap:2px}
+.gl.m .gl-nav{width:34px;height:40px;border-radius:10px;font-size:26px}
+.gl.m .gl-all summary{font-size:13.5px;padding:4px 0}
+.gl.m .gl-all li{grid-template-columns:96px 1fr;font-size:13.5px}
+.gl.m .gl-all li b{font-size:14px}
+.gl.m .gl-cells{grid-template-columns:1fr 1fr;gap:8px}
+.gl.m .gl-cells .gl-who,.gl.m .gl-cells.c2 .gl-c:last-child:nth-child(2),.gl.m .gl-cells.c1 .gl-c{grid-column:1/-1}
+.gl.m .gl-cells.c2.nowho{grid-template-columns:1fr 1fr}
+.gl.m .gl-cells.c2.nowho .gl-c{grid-column:auto}
+.gl.m .gl-who p{font-size:14.5px}
+.gl.m .gl-v{font-size:17px}
+.gl.m .gl-pen .gl-v{font-size:18px}
+.gl.m .gl-c small{font-size:12.5px}
+.gl.m .gl-go{font-size:13.5px;padding:4px 0}

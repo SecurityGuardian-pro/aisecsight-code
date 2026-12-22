@@ -1,0 +1,11 @@
+{
+  "name": "aisecsight-graph-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "本地打包安全洞察图谱用（three 打进 graph/aisec-graph.min.js；d3-force-3d 打进 _dev/collector/vendor/d3-force-3d.cjs）。不进部署包，服务器上不用 npm install。用法见 build.js 文件头。",
+  "dependencies": {
+    "d3-force-3d": "3.0.5",
+    "esbuild": "0.24.0",
+    "three": "0.160.1"
+  }
+}

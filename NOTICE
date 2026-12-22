@@ -1,0 +1,14 @@
+AISecSight
+Copyright 2026 AISecSight contributors
+
+The source code is licensed under the Apache License 2.0 (see LICENSE).
+Curated content is licensed separately (see LICENSE-CONTENT.md).
+The AISecSight name and logo (favicon*, icon-192.png, apple-touch-icon.png, og.png) are not licensed. Replace them in your own site.
+
+Third-party components:
+- three.js 0.160.1 (bundled in graph/aisec-graph.min.js) - MIT, see graph/LICENSE-three.txt
+- D3 7.9.0 (globe/d3.min.js) and topojson-client 3.1.0 (globe/topojson-client.min.js) - ISC, Copyright Mike Bostock
+- d3-force-3d and dependencies (_dev/collector/vendor) - see the LICENSE files in that folder
+- world-atlas, us-atlas (globe/*.json) - ISC, see globe/LICENSE-*.txt; map data from Natural Earth (public domain)
+- globe/earth.jpg is drawn from the Natural Earth data above
+Company logos shown on the leaderboards are trademarks of their owners and are used only to identify them.

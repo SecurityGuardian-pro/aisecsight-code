@@ -1,0 +1,2228 @@
+{
+ "updated": "2026-12-09",
+ "note": "法规向导的筛选标签：由 AI（DeepSeek）按法规库「适用对象」「主要义务」标注，每个标签附原话（q，出处 where：scope = 适用对象，duties[i] = 主要义务第 i+1 条），站长核对后发布；override 是人工改动记录，以人工为准。分类（cls）按规则算：must 必须遵守 / ref 建议参考 / pending 正在立法 / none 不列。",
+ "source": {
+  "tag": "guide1",
+  "at": "2026-12-08T23:47:08.968Z",
+  "model": "deepseek-flash",
+  "usage": {
+   "input": 34853,
+   "cacheHit": 5120,
+   "output": 7295,
+   "billed": 37028,
+   "calls": 11,
+   "fails": 0
+  }
+ },
+ "enum": {
+  "who": {
+   "dev": [
+    "开发者",
+    "Developers"
+   ],
+   "provider": [
+    "产品提供者",
+    "Providers"
+   ],
+   "deployer": [
+    "部署使用者",
+    "Deployers"
+   ],
+   "all": [
+    "所有人",
+    "Everyone"
+   ]
+  },
+  "topics": {
+   "pi": [
+    "个人信息",
+    "Personal data"
+   ],
+   "gen": [
+    "生成内容",
+    "Generated content"
+   ],
+   "agent": [
+    "智能体",
+    "AI agents"
+   ],
+   "hr": [
+    "高风险用途",
+    "High-risk uses"
+   ],
+   "minor": [
+    "未成年人",
+    "Minors"
+   ],
+   "sec": [
+    "通用网络安全",
+    "General cybersecurity"
+   ]
+  },
+  "cls": {
+   "must": [
+    "必须遵守",
+    "Must comply"
+   ],
+   "ref": [
+    "建议参考",
+    "Recommended reference"
+   ],
+   "pending": [
+    "正在立法",
+    "In the legislative process"
+   ],
+   "none": [
+    "不列",
+    "Not listed"
+   ]
+  },
+  "states": {
+   "ca": [
+    "加州",
+    "California"
+   ],
+   "co": [
+    "科罗拉多",
+    "Colorado"
+   ],
+   "tx": [
+    "德州",
+    "Texas"
+   ],
+   "il": [
+    "伊利诺伊",
+    "Illinois"
+   ],
+   "ny": [
+    "纽约",
+    "New York"
+   ],
+   "ct": [
+    "康涅狄格",
+    "Connecticut"
+   ],
+   "hi": [
+    "夏威夷",
+    "Hawaii"
+   ],
+   "ut": [
+    "犹他",
+    "Utah"
+   ],
+   "mn": [
+    "明尼苏达",
+    "Minnesota"
+   ]
+  },
+  "locals": {
+   "sz": [
+    "深圳",
+    "Shenzhen"
+   ],
+   "sh": [
+    "上海",
+    "Shanghai"
+   ],
+   "gz": [
+    "广州",
+    "Guangzhou"
+   ]
+  }
+ },
+ "items": {
+  "coe": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于公共机关及代其行事的私人主体",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "模型建议「正在立法」与规则「建议参考」不一致（国际条约已开放签署但尚未生效），以规则为准"
+   ],
+   "note": "按规则「建议参考」（公约未生效）；模型建议「正在立法」，不采用"
+  },
+  "un": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "all",
+     "q": "面向会员国，并邀请私营部门、国际组织、民间社会等多利益攸关方",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "oecd": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "all",
+     "q": "呼吁所有AI参与者按角色践行原则",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "g7": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "dev",
+     "q": "面向开发最先进AI系统（含基础模型与生成式AI）的组织",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "topics",
+     "from": "gen",
+     "to": "（空）",
+     "why": "面向开发最先进 AI 系统的组织，基础模型与生成式 AI 只是举例",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "bletchley": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "all",
+     "q": "称国家、企业、民间与学界均应参与保障AI安全",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "gggi": {
+   "cls": "ref",
+   "why": "国际文件",
+   "who": [
+    {
+     "t": "all",
+     "q": "欢迎政府、国际组织、企业、科研院校、民间机构和个人共同参与",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "euact": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "dev",
+     "q": "GPAI提供者备技术文档",
+     "where": "duties[5]"
+    },
+    {
+     "t": "provider",
+     "q": "在欧盟投放AI系统或GPAI模型的提供者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "欧盟境内部署者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "who",
+     "from": "provider+deployer",
+     "to": "dev+provider+deployer",
+     "why": "适用对象「投放 AI 系统或 GPAI 模型的提供者」：GPAI 模型提供者算开发者",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "eu_hleg_ethics": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "所有设计、开发、部署、实施、使用或受 AI 影响的利益相关方",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "who",
+     "from": "dev+deployer",
+     "to": "all",
+     "why": "「所有设计、开发、部署、实施、使用或受 AI 影响的利益相关方」",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "omnibus": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "dev",
+     "q": "修正AI法(2024/1689)",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "惠及AI提供者、部署者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "惠及AI提供者、部署者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "who",
+     "from": "provider+deployer",
+     "to": "dev+provider+deployer",
+     "why": "修正《人工智能法》，与 euact 一致",
+     "by": "AISecSight 核对 2026-12-09"
+    },
+    {
+     "f": "topics",
+     "from": "gen",
+     "to": "（空）",
+     "why": "整体修正《人工智能法》，生成内容标识只是其中一条义务",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "omnibus_data": {
+   "cls": "pending",
+   "why": "立法进行中，尚未通过",
+   "who": [
+    {
+     "t": "all",
+     "q": "拟修正 GDPR、ePrivacy 指令、《数据法》、NIS2 等",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "pi",
+     "q": "拟修正 GDPR、ePrivacy 指令",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "gdpr": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于欧盟境内设立的控制者/处理者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "pi",
+     "q": "适用于欧盟境内设立的控制者/处理者",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "eu_gpai_cop": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "dev",
+     "q": "在欧盟市场投放通用目的 AI 模型、自愿签署本准则的提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "eu_gl_gpai": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "dev",
+     "q": "《人工智能法》第五章规定的通用目的 AI 模型提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "eu_gl_prohib": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "涉及的提供者与部署者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "涉及的提供者与部署者",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "eu_tcop": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "自愿签署本准则的生成式 AI 系统提供者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "与部署者（第二部分）",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "对 AI 生成或篡改的音频、图像、视频与文本作机器可读标记",
+     "where": "duties[0]"
+    }
+   ]
+  },
+  "eu_gl_art50": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "第50条所涉 AI 系统的提供者与部署者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "第50条所涉 AI 系统的提供者与部署者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "生成合成内容的系统须作机器可读标记并可检测",
+     "where": "duties[1]"
+    }
+   ]
+  },
+  "eu_sandbox": {
+   "cls": "ref",
+   "why": "企业自愿申请参与沙盒时才适用",
+   "who": [
+    {
+     "t": "provider",
+     "q": "申请参与的 AI 系统提供者与潜在提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "企业自愿申请参与沙盒时才适用",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "it_ai": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在意大利研究、试验、开发、采用和应用 AI 系统与模型",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "eu_cra": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "带数字元素的产品（硬件与软件）的制造商、进口商与分销商",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "在欧盟市场提供的带数字元素的产品",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "eu_pld": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "软件与 AI 系统的制造商对产品缺陷造成的损害承担无过错责任",
+     "where": "duties[0]"
+    }
+   ],
+   "topics": []
+  },
+  "eu_aild": {
+   "cls": "none",
+   "why": "已撤回 / 撤销 / 失效",
+   "who": [],
+   "topics": [],
+   "review": [
+    "「管谁」没有一个有效依据"
+   ]
+  },
+  "csl": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在中华人民共和国境内建设、运营、维护和使用网络",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "在中华人民共和国境内建设、运营、维护和使用网络，以及网络安全的监督管理",
+     "where": "scope"
+    }
+   ]
+  },
+  "dsl": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在中华人民共和国境内开展数据处理活动及其安全监管",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "在中华人民共和国境内开展数据处理活动及其安全监管",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "pipl": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在境内处理自然人个人信息",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "pi",
+     "q": "在境内处理自然人个人信息",
+     "where": "scope"
+    }
+   ]
+  },
+  "algo": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "应用生成合成、个性化推送、排序精选等算法推荐技术提供互联网信息服务",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "deep": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "应用深度合成技术提供互联网信息服务",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "应用深度合成技术提供互联网信息服务",
+     "where": "scope"
+    }
+   ]
+  },
+  "cnlabel": {
+   "cls": "must",
+   "why": "有约束力的办法（规范性文件），已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "网络信息服务提供者开展AI生成合成内容标识活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "开展AI生成合成内容标识活动",
+     "where": "scope"
+    }
+   ]
+  },
+  "genai": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "利用生成式AI技术向境内公众提供生成文本、图片、音频、视频等内容的服务",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "向境内公众提供生成文本、图片、音频、视频等内容的服务",
+     "where": "scope"
+    }
+   ]
+  },
+  "ndsr": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在中华人民共和国境内开展网络数据处理活动及其安全监督管理",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "在中华人民共和国境内开展网络数据处理活动及其安全监督管理",
+     "where": "scope"
+    }
+   ]
+  },
+  "gbt45654": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "provider",
+     "q": "适用于服务提供者开展生成式AI服务相关活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "适用于服务提供者开展生成式AI服务相关活动",
+     "where": "scope"
+    }
+   ]
+  },
+  "gbt45652": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "dev",
+     "q": "开展预训练和优化训练数据处理活动",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "适用于生成式AI服务提供者开展预训练和优化训练数据处理活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "适用于生成式AI服务提供者开展预训练和优化训练数据处理活动",
+     "where": "scope"
+    }
+   ],
+   "override": [
+    {
+     "f": "who",
+     "from": "provider",
+     "to": "dev+provider",
+     "why": "预训练和优化训练数据处理属于模型研发",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "gbt45674": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "dev",
+     "q": "适用于数据标注组织方开展训练数据标注活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "适用于数据标注组织方开展训练数据标注活动",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "who",
+     "from": "provider",
+     "to": "dev",
+     "why": "数据标注组织方，属于训练数据一侧",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "agent": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "dev",
+     "q": "智能体（具备自主感知、记忆、决策、交互与执行能力的智能系统）研发、应用部署与推广全过程",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "平台和服务提供者建立公平合理的平台规则、用户协议及隐私政策",
+     "where": "duties[4]"
+    }
+   ],
+   "topics": [
+    {
+     "t": "agent",
+     "q": "智能体（具备自主感知、记忆、决策、交互与执行能力的智能系统）研发、应用部署与推广全过程",
+     "where": "scope"
+    }
+   ]
+  },
+  "anthro": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "利用AI向境内公众提供模拟自然人人格特征的持续性情感互动服务",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "利用AI向境内公众提供模拟自然人人格特征的持续性情感互动服务",
+     "where": "scope"
+    },
+    {
+     "t": "minor",
+     "q": "不得向未成年人提供虚拟亲属、虚拟伴侣服务",
+     "where": "duties[2]"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cnsz": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "从事人工智能研究和应用的组织或个人",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "local": "sz",
+   "note": "产业促进条例，以政府职责为主，也有企业义务，仍按「必须遵守」，标「地方」"
+  },
+  "cnsh": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "本市行政区域内从事人工智能科技创新、产业发展、应用赋能与产业治理等活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "local": "sh",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "note": "产业促进条例，以政府职责为主，也有企业义务，仍按「必须遵守」，标「地方」"
+  },
+  "ailaw": {
+   "cls": "pending",
+   "why": "立法进行中，尚未通过",
+   "who": [],
+   "topics": [],
+   "review": [
+    "法规库里没有适用对象和主要义务，没送模型"
+   ]
+  },
+  "eo13859": {
+   "cls": "ref",
+   "why": "行政令只约束联邦机构，对企业是政策方向",
+   "who": [
+    {
+     "t": "all",
+     "q": "联邦行政部门与机构",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "行政令只约束联邦机构，对企业是政策方向",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "eobiden": {
+   "cls": "none",
+   "why": "已撤回 / 撤销 / 失效",
+   "who": [
+    {
+     "t": "dev",
+     "q": "要求两用基础模型开发者报告训练、权重保护与红队测试结果",
+     "where": "duties[1]"
+    }
+   ],
+   "topics": []
+  },
+  "eotrump": {
+   "cls": "ref",
+   "why": "行政令只约束联邦机构，对企业是政策方向",
+   "who": [
+    {
+     "t": "all",
+     "q": "联邦行政部门与机构",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "行政令只约束联邦机构，对企业是政策方向",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "usplan": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "联邦行政部门与机构",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "ustakeitdown": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "平台义务适用于服务公众、主要提供用户生成内容论坛",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "发布或威胁发布未经同意私密影像（含数字伪造）",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "uspre": {
+   "cls": "ref",
+   "why": "行政令只约束联邦机构（针对州 AI 法），对企业是政策方向",
+   "who": [
+    {
+     "t": "all",
+     "q": "联邦行政部门与机构（第3–8节）",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "行政令只约束联邦机构（针对州 AI 法），对企业是政策方向",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "eo14409": {
+   "cls": "ref",
+   "why": "约束联邦机构；前沿模型条款以开发者自愿参与为基础",
+   "who": [
+    {
+     "t": "all",
+     "q": "联邦行政部门与机构",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "国家安全系统、战争部信息系统与联邦民用信息系统的网络防御",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "约束联邦机构；前沿模型条款以开发者自愿参与为基础",
+     "by": "AISecSight 核对 2026-12-09"
+    },
+    {
+     "f": "topics",
+     "from": "agent",
+     "to": "sec",
+     "why": "内容是联邦网络防御",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "usnist": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "供设计、开发、部署、评估和使用AI系统的AI行动者参考",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "usgreat": {
+   "cls": "none",
+   "why": "草案、征求意见稿或讨论稿",
+   "who": [
+    {
+     "t": "dev",
+     "q": "讨论稿主要规范大型前沿开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "usco": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "dev",
+     "q": "开发者向部署者提供用途、训练数据类别",
+     "where": "duties[0]"
+    },
+    {
+     "t": "deployer",
+     "q": "部署者使用前须清晰显著告知消费者",
+     "where": "duties[2]"
+    }
+   ],
+   "topics": [
+    {
+     "t": "hr",
+     "q": "实质影响就业、住房、金融、保险、医疗等重大决定",
+     "where": "scope"
+    }
+   ],
+   "state": "co"
+  },
+  "usca_tfaia": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "dev",
+     "q": "训练算力超过10^26次运算（含微调等后续修改）的前沿开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "ca"
+  },
+  "usca_ab2013": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "dev",
+     "q": "设计、编码、生产或实质修改供加州公众使用的生成式AI系统/服务的开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "供加州公众使用的生成式AI系统/服务",
+     "where": "scope"
+    }
+   ],
+   "state": "ca",
+   "override": [
+    {
+     "f": "topics",
+     "from": "gen+pi",
+     "to": "gen",
+     "why": "是否含个人信息是披露事项，不是适用条件",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "usca_sb942": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "在加州公开可访问的生成式AI系统提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "在生成或修改的图像、视频、音频中嵌入隐式披露",
+     "where": "duties[1]"
+    }
+   ],
+   "state": "ca"
+  },
+  "usca_sb243": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "向加州用户提供伴侣聊天机器人平台的运营者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "伴侣聊天机器人",
+     "where": "scope"
+    },
+    {
+     "t": "minor",
+     "q": "告知用户伴侣聊天机器人可能不适合部分未成年人",
+     "where": "duties[2]"
+    }
+   ],
+   "state": "ca"
+  },
+  "usca_sb947": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "deployer",
+     "q": "在加州雇用或控制劳动者工作条件的雇主",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "hr",
+     "q": "使用自动化决策系统（劳动法典§1520、§1522）",
+     "where": "scope"
+    }
+   ],
+   "state": "ca"
+  },
+  "usca_cppa": {
+   "cls": "must",
+   "why": "法规与规章，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "受CCPA约束、将ADMT用于重大决定或从事高风险个人信息处理的企业",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "pi",
+     "q": "从事高风险个人信息处理的企业",
+     "where": "scope"
+    },
+    {
+     "t": "hr",
+     "q": "将ADMT用于重大决定",
+     "where": "scope"
+    }
+   ],
+   "state": "ca"
+  },
+  "usca_audit": {
+   "cls": "ref",
+   "why": "规范州政府、独立核验机构和 AI 审计师，不直接约束 AI 企业",
+   "who": [
+    {
+     "t": "all",
+     "q": "规范加州政府运营署、独立核验机构及AI审计师",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "ca",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "override": [
+    {
+     "f": "cls",
+     "from": "must",
+     "to": "ref",
+     "why": "规范州政府、独立核验机构和 AI 审计师，不直接约束 AI 企业",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "ustx": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在德州经营或推广、产品供德州居民使用、或在德州开发部署 AI 者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "tx",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "usil": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "deployer",
+     "q": "《伊利诺伊人权法》下的雇主",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "hr",
+     "q": "在招聘、录用、晋升、解雇、处分等雇佣决定中使用 AI",
+     "where": "scope"
+    }
+   ],
+   "state": "il"
+  },
+  "usil_sb315": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "dev",
+     "q": "以超 10^26 次运算训练前沿模型的前沿开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "il"
+  },
+  "usny": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "dev",
+     "q": "算力超 10^26 次运算的前沿开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "ny"
+  },
+  "usct": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "AI 订阅服务商、前沿开发者、AI 陪伴运营者",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "雇佣决策技术开发者与部署者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "月用户超百万的生成式 AI 提供者",
+     "where": "scope"
+    },
+    {
+     "t": "minor",
+     "q": "并保护未成年人（§§5–6）",
+     "where": "duties[2]"
+    },
+    {
+     "t": "hr",
+     "q": "雇佣决策技术开发者向部署者提供信息",
+     "where": "duties[3]"
+    }
+   ],
+   "state": "ct"
+  },
+  "ushi": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "向公众开发并提供 AI 陪伴（模拟持续类人关系的 AI 系统）的运营者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "向公众开发并提供 AI 陪伴",
+     "where": "scope"
+    },
+    {
+     "t": "minor",
+     "q": "对已知未成年用户持续提示",
+     "where": "duties[1]"
+    }
+   ],
+   "state": "hi",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "usny_s9051": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "provider",
+     "q": "向纽约用户提供受规管 AI 陪伴（以文字或语音持续、自适应回应的生成式 AI 系统）的运营者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "以文字或语音持续、自适应回应的生成式 AI 系统",
+     "where": "scope"
+    },
+    {
+     "t": "minor",
+     "q": "未确认用户不是未成年人之前",
+     "where": "duties[0]"
+    }
+   ],
+   "state": "ny"
+  },
+  "usut": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "在消费者交易中用生成式 AI 与个人交互的供应商",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "用生成式 AI 提供服务的受监管职业者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "用生成式 AI 与个人交互的供应商",
+     "where": "scope"
+    },
+    {
+     "t": "hr",
+     "q": "受监管职业在高风险 AI 交互中须显著披露",
+     "where": "duties[1]"
+    }
+   ],
+   "state": "ut",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "usmn_nudify": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "拥有或控制网站、应用、软件、程序或其他服务者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "不得代用户对图像或视频进行“脱衣”",
+     "where": "duties[1]"
+    }
+   ],
+   "state": "mn",
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "kr": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于AI开发与利用相关主体",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "jp": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "AI活用事业者及国民的责务",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ],
+   "note": "对企业只有配合、努力义务、不设罚则，但是已施行的法律，仍按「必须遵守」"
+  },
+  "sg": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "生成式AI框架面向政策制定者、业界与研究界",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "面向自研或采用第三方智能体的组织",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "生成式AI按九维度治理",
+     "where": "duties[0]"
+    },
+    {
+     "t": "agent",
+     "q": "智能体须事先评估并限定风险",
+     "where": "duties[2]"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "au": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "所有开发和使用AI的组织均须应对危害",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "in": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "指南面向监管者、业界与开发者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "override": [
+    {
+     "f": "who",
+     "from": "provider",
+     "to": "all",
+     "why": "「指南面向监管者、业界与开发者」",
+     "by": "AISecSight 核对 2026-12-09"
+    },
+    {
+     "f": "topics",
+     "from": "gen",
+     "to": "（空）",
+     "why": "指南是通用 AI 治理；合成内容规则只是其中一部分",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "vn_ai": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在越南研究、开发、提供、部署和使用 AI 系统的组织和个人",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "uk": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "由现有监管者在各自职权内解释适用五项原则",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "ca": {
+   "cls": "none",
+   "why": "已撤回 / 撤销 / 失效",
+   "who": [
+    {
+     "t": "all",
+     "q": "设计、开发、提供或管理AI系统者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "hr",
+     "q": "AI系统负责人须评估其是否属高影响系统",
+     "where": "duties[0]"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "br": {
+   "cls": "pending",
+   "why": "立法进行中，尚未通过",
+   "who": [
+    {
+     "t": "dev",
+     "q": "高风险系统开发者与应用者须做文档",
+     "where": "duties[1]"
+    },
+    {
+     "t": "deployer",
+     "q": "高风险系统开发者与应用者须做文档",
+     "where": "duties[1]"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "生成合成内容须嵌入可验证真实性或来源的标识",
+     "where": "duties[3]"
+    },
+    {
+     "t": "hr",
+     "q": "高风险系统开发者与应用者须做文档",
+     "where": "duties[1]"
+    }
+   ]
+  },
+  "owasp_llm": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "dev",
+     "q": "面向开发者、架构师、安全团队与 CISO",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "覆盖 LLM/生成式 AI 应用开发、部署与管理全生命周期",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "覆盖 LLM/生成式 AI 应用开发、部署与管理全生命周期",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "owasp_agentic": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "dev",
+     "q": "面向构建、防御与治理能自主规划、决策和行动的 AI 智能体的组织",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "面向构建、防御与治理能自主规划、决策和行动的 AI 智能体的组织",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "agent",
+     "q": "面向构建、防御与治理能自主规划、决策和行动的 AI 智能体的组织",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "owasp_checklist": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "面向高管、技术、网络安全、隐私、合规与法务负责人及 DevSecOps/MLSecOps 团队",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "助组织引入生成式 AI 时定策略、降风险",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "iso42001": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于提供或使用 AI 产品/服务的任何组织",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "iso23894": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "为开发、生产、部署或使用 AI 产品、系统和服务的组织",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "iso42005": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "供开发、提供或使用 AI 系统的组织开展 AI 系统影响评估的指南",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "iso42006": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "对按 ISO/IEC 42001 审核认证 AIMS 的第三方认证机构提出附加要求",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "iso27090": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于开发或使用 AI 系统的各类组织",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "帮助理解 AI 特有安全威胁的后果并加以检测与缓解",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "iso22989": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于各类组织",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "iso24368": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "面向技术人员、监管者、利益团体与社会公众",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cen18115": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "面向组织、机构、企业、开发者、高校与研究者等",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "nist_genai": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "供设计、开发、部署和使用生成式AI的组织参考",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "识别12类生成式AI独有或加剧的风险",
+     "where": "duties[0]"
+    }
+   ]
+  },
+  "nist_ssdf": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "dev",
+     "q": "面向AI模型生产者、AI系统生产者及采购方",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "面向AI模型生产者、AI系统生产者及采购方",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "nist_syn": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "非强制技术报告",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "综述合成内容认证溯源、标注、检测",
+     "where": "scope"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "tc260_aigov": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "为研发、建设部署、运行管理、访问使用各方提供安全指引",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "tc260_govllm": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "适用于政务大模型应用的设计、开发与测试活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "公众服务类应用应标识生成内容",
+     "where": "duties[2]"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "tc260_ethics": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "可为组织和个人开展AI应用活动提供指导",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "tc260_agentpg": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "deployer",
+     "q": "适用于智能体部署使用的安全风险防范",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "agent",
+     "q": "适用于智能体部署使用的安全风险防范",
+     "where": "scope"
+    }
+   ]
+  },
+  "tc260_apppg": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于各行业领域组织开展AI应用的安全风险防范与管理",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "tc260_apppg_sector": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "deployer",
+     "q": "各级各类教育机构开展 AI 应用",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "各类医疗卫生机构和技术提供方",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "hr",
+     "q": "禁止用于惩罚性、排斥性决定",
+     "where": "duties[2]"
+    },
+    {
+     "t": "minor",
+     "q": "提供未成年人模式",
+     "where": "duties[5]"
+    }
+   ],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "tc260_userpg": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "提供个人用户通过互联网使用 AI 服务的安全指引",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "pi",
+     "q": "收集哪些个人信息、是否用于训练、能否撤回同意",
+     "where": "duties[2]"
+    },
+    {
+     "t": "gen",
+     "q": "不恶意裁剪、删除生成合成内容标识",
+     "where": "duties[4]"
+    }
+   ],
+   "note": "保留「所有人」：适用对象既面向个人用户，也面向提供者、开发者和运营者"
+  },
+  "tc260_agentdev": {
+   "cls": "none",
+   "why": "草案、征求意见稿或讨论稿",
+   "who": [
+    {
+     "t": "dev",
+     "q": "适用于开发者开展软件智能体系统开发活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "agent",
+     "q": "智能体系统在准备、设计、实现、测试、发布阶段的安全开发指南",
+     "where": "scope"
+    }
+   ]
+  },
+  "cn_techexp": {
+   "cls": "none",
+   "why": "草案、征求意见稿或讨论稿",
+   "who": [
+    {
+     "t": "all",
+     "q": "拟列入目录的人工智能、生物医药、光伏领域技术",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "tc260_irpg": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "provider",
+     "q": "适用于生成式人工智能服务提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "适用于生成式人工智能服务提供者",
+     "where": "scope"
+    }
+   ]
+  },
+  "cn_incident_report": {
+   "cls": "must",
+   "why": "有约束力的办法（规范性文件），已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "在中华人民共和国境内建设、运营网络或者通过网络提供服务的网络运营者",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "丢掉 1 个标签（原话找不到）"
+   ],
+   "note": "丢掉的「通用网络安全」只是描述标签，不补"
+  },
+  "gb45438": {
+   "cls": "must",
+   "why": "强制性国标，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "适用于生成合成服务提供者和内容传播服务提供者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "开展AI生成合成内容标识活动",
+     "where": "scope"
+    }
+   ]
+  },
+  "ydt7630": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "dev",
+     "q": "互联网音视频深度合成工具开发者、运营者及使用者",
+     "where": "scope"
+    },
+    {
+     "t": "provider",
+     "q": "互联网音视频深度合成工具开发者、运营者及使用者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "互联网音视频深度合成工具",
+     "where": "scope"
+    }
+   ]
+  },
+  "ydt7173": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "all",
+     "q": "适用于研发与应用人工智能系统的相关主体",
+     "where": "scope"
+    }
+   ],
+   "topics": []
+  },
+  "ydt7290": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "provider",
+     "q": "基于人工智能的音视频生成合成服务方",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "基于人工智能的音视频生成合成服务方",
+     "where": "scope"
+    }
+   ]
+  },
+  "cn_aiplan": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "国务院各部委、各直属机构贯彻执行",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cn_aiethics": {
+   "cls": "ref",
+   "why": "框架与指南",
+   "who": [
+    {
+     "t": "all",
+     "q": "从事人工智能管理、研发、供应、使用等相关活动的自然人、法人和其他相关机构等",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cn_aiplus": {
+   "cls": "ref",
+   "why": "规划、意见类政策",
+   "who": [
+    {
+     "t": "all",
+     "q": "国务院各部委、各直属机构",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cn_ethreview": {
+   "cls": "must",
+   "why": "有约束力的办法（规范性文件），已生效",
+   "who": [
+    {
+     "t": "all",
+     "q": "高等学校、科研机构、医疗卫生机构、企业等是责任主体",
+     "where": "duties[0]"
+    }
+   ],
+   "topics": []
+  },
+  "gbt45958": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "provider",
+     "q": "适用于人工智能计算平台的设计、建设、应用和运维",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "sec",
+     "q": "安全管理涵盖身份、密码、日志、监测、审计",
+     "where": "duties[3]"
+    }
+   ],
+   "override": [
+    {
+     "f": "topics",
+     "from": "pi",
+     "to": "sec",
+     "why": "计算平台安全框架，不以个人信息为前提",
+     "by": "AISecSight 核对 2026-12-09"
+    }
+   ]
+  },
+  "gbt42888": {
+   "cls": "ref",
+   "why": "推荐性 / 国际标准",
+   "who": [
+    {
+     "t": "dev",
+     "q": "适用于指导机器学习算法提供者保障算法生存周期安全及开展安全评估",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "review": [
+    "有依据原话不含对应关键词或太短（标「弱」），请看"
+   ]
+  },
+  "cngz": {
+   "cls": "must",
+   "why": "法规与规章，已公布且定了生效日",
+   "who": [
+    {
+     "t": "all",
+     "q": "本市行政区域内人工智能要素支撑、应用赋能、产业发展、安全保障等活动",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "local": "gz",
+   "note": "2026-12-09 新收录，人工标注（没送模型）：产业促进条例，以政府职责为主，也有企业义务（第十九、二十条），同深圳、上海按「必须遵守」，标「地方」；2027-01-01 起施行"
+  },
+  "usny_art47": {
+   "cls": "must",
+   "why": "法律，已生效",
+   "who": [
+    {
+     "t": "provider",
+     "q": "为纽约州内用户个人使用提供 AI 陪伴的运营者",
+     "where": "scope"
+    }
+   ],
+   "topics": [
+    {
+     "t": "gen",
+     "q": "AI 陪伴",
+     "where": "scope"
+    }
+   ],
+   "state": "ny",
+   "note": "2026-12-09 新收录，人工标注（没送模型）：同纽约 S9051-B、加州 SB 243 标产品提供者和生成内容；本法不限未成年人，不标未成年人"
+  },
+  "usca_ab1609": {
+   "cls": "must",
+   "why": "法律，已公布且定了生效日",
+   "who": [
+    {
+     "t": "provider",
+     "q": "为加州消费者服务的大型企业",
+     "where": "scope"
+    },
+    {
+     "t": "deployer",
+     "q": "为加州消费者服务的大型企业",
+     "where": "scope"
+    }
+   ],
+   "topics": [],
+   "state": "ca",
+   "note": "2026-12-11 新收录，人工标注（没送模型）：本法管为加州消费者服务的大型企业（不限 AI 企业），用聊天机器人做客服的要告知，标产品提供者和部署使用者（同犹他 SB 149）；个人信息、生成内容、智能体、高风险用途、未成年人、通用网络安全都不涉及，主题留空"
+  }
+ }
+}

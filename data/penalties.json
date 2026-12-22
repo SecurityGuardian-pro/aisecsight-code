@@ -1,0 +1,3288 @@
+{
+ "reviewed": "2026-11-19",
+ "fx": {
+  "date": "2026-09-30",
+  "source": "中国外汇交易中心人民币汇率中间价",
+  "rates": {
+   "CNY": 1,
+   "EUR": 7.6215,
+   "USD": 6.7351,
+   "CAD": 4.7341,
+   "KRW": 0.004958,
+   "BRL": 1.3
+  },
+  "display": {
+   "KRW": "1 元 ≈ 201.70 韩元",
+   "BRL": "1 雷亚尔 ≈ 1.30 元"
+  },
+  "notes": {
+   "BRL": "雷亚尔按巴西央行 2026-09-30 PTAX 卖出价 1 美元 = 5.1809 雷亚尔，经美元中间价交叉折算"
+  }
+ },
+ "laws": [
+  {
+   "id": "euact",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：站点称『执法(与透明度)自2026-08-02』不够准确——罚则章节第XII章(Art.99、Art.100)依 Art.113(b) 自 2025-08-02 起适用（禁止性实践自2025-02-02生效，罚款自2025-08-02可适用）；仅 Art.101 GPAI 提供者罚款自 2026-08-02 起适用。分阶段日期(附件三2027-12-02/附件一2028-08-02)为 Reg.(EU) 2026/1744 修正后的日期，与站点一致。另：Omnibus 新增 Art.99(6a) 中小型中市值企业(SMC)取低者规则、Art.99(4)(da) 及 AI Office 罚款权(Art.75c)，站点罚则问答未体现。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "各成员国市场监管机构/国家主管机关（罚款）；欧盟委员会（AI Office）负责 GPAI 提供者罚款；欧洲数据保护监督员(EDPS)负责欧盟机构罚款",
+   "tiers": [
+    {
+     "violation": "违反第5条禁止的AI实践",
+     "article": "Art. 99(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 3500 万欧元或上一财年全球年营业额 7%，取高者",
+      "max_amount": 35000000,
+      "currency": "EUR",
+      "turnover_pct": 7,
+      "rule": "取高者（中小企业取低者，见 Art.99(6)）"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to EUR 35 000 000 or, if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.",
+     "quote_zh": "违反第5条所述AI实践禁令的，处最高3500万欧元行政罚款；违法者为企业的，最高处上一财年全球年营业总额7%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true,
+     "note": "第5条禁令自2025-02-02起适用，第XII章罚则自2025-08-02起适用(Art.113(a)(b))。Omnibus 新增的第5(1)(ba)(bb)项(NCII/CSAM)禁令自2026-12-02起适用，同样落入本档。"
+    },
+    {
+     "violation": "违反提供者、授权代表、进口商、分销商、部署者、公告机构义务或第50条透明度义务",
+     "article": "Art. 99(4)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 1500 万欧元或上一财年全球年营业额 3%，取高者",
+      "max_amount": 15000000,
+      "currency": "EUR",
+      "turnover_pct": 3,
+      "rule": "取高者（中小企业/SMC取低者）"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5, shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher:",
+     "quote_zh": "违反下列与运营者或公告机构有关的规定（第5条除外）的，处最高1500万欧元行政罚款；企业最高处上一财年全球年营业总额3%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true,
+     "note": "所列义务：Art.16(提供者)、22(授权代表)、23(进口商)、24(分销商)、26(部署者)、31/33(1)(3)(4)/34(公告机构)、50(透明度)；Omnibus 新增(da) Art.25(2)(4)。罚则条款自2025-08-02适用，但实际可罚取决于各义务的适用日：Art.50 自2026-08-02；高风险义务经 Omnibus 推迟至2027-12-02(附件三)/2028-08-02(附件一)。"
+    },
+    {
+     "violation": "应要求向公告机构或国家主管机关提供不正确、不完整或误导性信息",
+     "article": "Art. 99(5)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 750 万欧元或上一财年全球年营业额 1%，取高者",
+      "max_amount": 7500000,
+      "currency": "EUR",
+      "turnover_pct": 1,
+      "rule": "取高者（中小企业/SMC取低者）"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request shall be subject to administrative fines of up to EUR 7 500 000 or, if the offender is an undertaking, up to 1 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.",
+     "quote_zh": "应要求向公告机构或国家主管机关提供不正确、不完整或误导性信息的，处最高750万欧元行政罚款；企业最高处上一财年全球年营业总额1%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true
+    },
+    {
+     "violation": "中小企业（含初创企业）适用上述各档罚款时的特别规则",
+     "article": "Art. 99(6)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "Art.99(3)(4)(5) 各档的固定金额与营业额比例取低者",
+      "max_amount": null,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "取低者（中小企业）"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.",
+     "quote_zh": "对中小企业（包括初创企业），本条所述各项罚款以第3、4、5款所列比例或金额中较低者为上限。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true,
+     "note": "Omnibus(Reg.2026/1744)新增 Art.99(6a)：小型中市值企业(SMC)对第4、5款罚款同样取低者（不含第3款禁止性实践）。"
+    },
+    {
+     "violation": "成员国规定的处罚与其他执法措施（行政罚款、警告、非金钱措施等）",
+     "article": "Art. 99(1)（经 Reg. 2026/1744 修正）",
+     "penalty_types": [
+      "警告",
+      "责令改正"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "In accordance with the terms and conditions laid down in this Regulation, Member States shall lay down the rules on penalties and other enforcement measures, which may also include administrative fines, warnings and non-monetary measures, applicable to any infringement of this Regulation by operators, and shall take all measures necessary to ensure that they are properly and effectively implemented, thereby taking into account the guidelines issued by the Commission pursuant to Article 96.",
+     "quote_zh": "成员国应当依照本条例规定的条款和条件，就经营者违反本条例的任何行为制定处罚及其他执法措施规则，其中亦可包括行政罚款、警告和非金钱措施；成员国并应当采取一切必要措施，确保上述规则得到适当、有效的实施，同时考虑委员会依据第96条发布的指南。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "引文为 Reg. (EU) 2026/1744 第 1(38)(a) 项替换后的第 1 款第一句（2026-07-27 起；2026-10-13 对照官方公报文本更新），修订后明确列入行政罚款，并要求考虑中小企业与中小型中市值企业（SMC）的利益。具体措施由各成员国国内法规定。penalty_types 中『责令改正』为概括性归纳，非条文原词。"
+    },
+    {
+     "violation": "欧盟机构、团体、办公室和机构违反第5条禁令",
+     "article": "Art. 100(2)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 150 万欧元（由 EDPS 处罚）",
+      "max_amount": 1500000,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "固定上限"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to EUR 1 500 000.",
+     "quote_zh": "违反第5条所述AI实践禁令的，处最高150万欧元行政罚款。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true
+    },
+    {
+     "violation": "欧盟机构的AI系统违反第5条以外的要求或义务",
+     "article": "Art. 100(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 75 万欧元（由 EDPS 处罚）",
+      "max_amount": 750000,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "固定上限"
+     },
+     "individual": null,
+     "applies_from": "2025-08-02",
+     "quote": "The non-compliance of the AI system with any requirements or obligations under this Regulation, other than those laid down in Article 5, shall be subject to administrative fines of up to EUR 750 000.",
+     "quote_zh": "AI系统不符合本条例除第5条以外任何要求或义务的，处最高75万欧元行政罚款。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true
+    },
+    {
+     "violation": "GPAI提供者故意或过失违规、不提供信息、不执行措施或拒绝评估",
+     "article": "Art. 101(1)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高上一财年全球年营业额 3% 或 1500 万欧元，取高者（由欧盟委员会处罚）",
+      "max_amount": 15000000,
+      "currency": "EUR",
+      "turnover_pct": 3,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2026-08-02",
+     "quote": "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher., when the Commission finds that the provider intentionally or negligently:",
+     "quote_zh": "委员会认定通用AI模型提供者故意或过失实施下列行为的，可处不超过其上一财年全球年营业总额3%或1500万欧元的罚款，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689",
+     "verified": true,
+     "note": "情形：(a)违反相关规定；(b)不按Art.91提供文件/信息或提供不正确、不完整、误导性信息；(c)不执行Art.93要求的措施；(d)不按Art.92提供模型访问以供评估。Art.113(b) 将 Art.101 排除在2025-08-02提前适用之外，故自2026-08-02起适用（GPAI义务本身自2025-08-02适用）。欧盟法院对罚款决定享有完全管辖权(Art.101(5))。原文中“whichever is higher.,”的标点为官方公报原样。"
+    }
+   ],
+   "max_summary": {
+    "text": "违反禁止性AI实践：最高 3500 万欧元或全球年营业额 7%，取高者（中小企业取低者）",
+    "max_amount": 35000000,
+    "currency": "EUR",
+    "turnover_pct": 7
+   },
+   "notes": "来源：EUR-Lex 官方公报文本 OJ L 2024/1689。Art.113：2026-08-02 一般适用；第I、II章 2025-02-02；第III章第4节、第V、VII、XII章及Art.78 2025-08-02（Art.101除外）。另见 omnibus 条目的修正。"
+  },
+  {
+   "id": "omnibus",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "各成员国市场监管机构；AI Office（欧盟委员会）对 Art.75(1) 所列 AI 系统享有专属监管与罚款权",
+   "tiers": [
+    {
+     "violation": "新增禁令：生成/篡改非自愿私密影像(NCII)或儿童性虐待材料(CSAM)",
+     "article": "Reg. 2026/1744 Art.1(7) → AI Act Art.5(1)(ba)(bb)；罚则 Art.99(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "适用 Art.99(3)：最高 3500 万欧元或全球年营业额 7%，取高者",
+      "max_amount": 35000000,
+      "currency": "EUR",
+      "turnover_pct": 7,
+      "rule": "取高者（中小企业取低者）"
+     },
+     "individual": null,
+     "applies_from": "2026-12-02",
+     "quote": "‘(a) Chapters I and II shall apply from 2 February 2025, with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026;’",
+     "quote_zh": "第I、II章自2025年2月2日起适用，但第5(1)条第一项(ba)(bb)点及第5(1a)(1b)款自2026年12月2日起适用。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "Omnibus 未改变 Art.99(3) 的金额；新增禁令通过既有第5条禁令罚则档受罚。日期依 Reg.2026/1744 Art.1(40) 修订的 AI Act Art.113。"
+    },
+    {
+     "violation": "将 Art.25(2)(4)（价值链合作/书面协议）义务纳入 3% 档",
+     "article": "Reg. 2026/1744 Art.1(38)(b) → AI Act Art.99(4)(da)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "适用 Art.99(4)：最高 1500 万欧元或全球年营业额 3%，取高者",
+      "max_amount": 15000000,
+      "currency": "EUR",
+      "turnover_pct": 3,
+      "rule": "取高者（中小企业/SMC取低者）"
+     },
+     "individual": null,
+     "applies_from": "2026-07-27",
+     "quote": "in paragraph 4, the following point is inserted: ‘(da) obligations of providers and operators pursuant to Article 25(2) and (4)’",
+     "quote_zh": "在第4款中插入：(da) 提供者和运营者依第25条第2款和第4款承担的义务。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "applies_from 为修正案生效日；Art.25 属高风险价值链义务，实际适用随第III章高风险义务推迟（2027-12-02/2028-08-02）。"
+    },
+    {
+     "violation": "小型中市值企业(SMC)罚款上限取低者",
+     "article": "Reg. 2026/1744 Art.1(38)(c) → AI Act Art.99(6a)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "SMC 适用 Art.99(4)(5) 时，固定金额与营业额比例取低者（不适用于 Art.99(3) 禁止性实践）",
+      "max_amount": null,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "取低者（SMC，仅第4、5款）"
+     },
+     "individual": null,
+     "applies_from": "2026-07-27",
+     "quote": "‘6a. In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower.’",
+     "quote_zh": "第6a款：对小型中市值企业(SMC)，第4、5款所述各项罚款以其中所列比例或金额中较低者为上限。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "SMC 定义见欧盟委员会建议 (EU) 2025/1099（新 Art.3(14b)）。Art.99(1) 亦改为要求成员国处罚时考虑 SME（含初创）与 SMC 的利益及经济可行性。"
+    },
+    {
+     "violation": "AI Office 管辖的AI系统（同一提供者GPAI系统、超大平台内嵌）违规",
+     "article": "Reg. 2026/1744 Art.1(32) → AI Act Art.75c(4)",
+     "penalty_types": [
+      "罚款",
+      "责令改正"
+     ],
+     "fine": {
+      "text": "由 AI Office 比照 Art.99(3)-(7) 处罚：禁止性实践最高 3500 万欧元/7%；其他违规（含不遵守 AI Office 决定或承诺）最高 1500 万欧元/3%；提供错误信息最高 750 万欧元/1%",
+      "max_amount": 35000000,
+      "currency": "EUR",
+      "turnover_pct": 7,
+      "rule": "取高者（比照 Art.99）"
+     },
+     "individual": null,
+     "applies_from": "2026-08-02",
+     "quote": "A decision adopted pursuant to paragraph 1 of this Article may be accompanied by the imposition of penalties in accordance with Article 99(3) to (7), which provisions shall apply mutatis mutandis to the AI Office in the execution of its supervision and enforcement tasks referred to in Article 75(1).",
+     "quote_zh": "依本条第1款作出的（认定违规）决定可同时依第99条第3至7款处以罚款，该等规定准用于AI Office 履行第75条第1款所述监管与执法职责。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "applies_from 为推定：Art.75c 插入第IX章，修正案2026-07-27生效、AI Act 一般适用日为2026-08-02，条文未另设专门日期。Art.75c(8) 规定AI Office 权力适用5年时效。高风险相关义务的实际执法仍以推迟后的适用日为准。"
+    },
+    {
+     "violation": "AI Office 为强制配合调查、检查、执行决定而处按日罚款",
+     "article": "Reg. 2026/1744 Art.1(32) → AI Act Art.75c(5)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "定期罚款（按日）最高为上一财年日均收入或全球年营业额的 5%/日",
+      "max_amount": null,
+      "currency": "EUR",
+      "turnover_pct": 5,
+      "rule": "按日计，上限5%"
+     },
+     "individual": null,
+     "applies_from": "2026-08-02",
+     "quote": "Those penalty payments shall be effective and proportionate, and, where applicable, shall not exceed 5 % of the average daily income or worldwide annual turnover in the preceding financial year per day, calculated from the date appointed by the decision.",
+     "quote_zh": "该等定期罚款应有效且相称，适用时每日不得超过上一财年日均收入或全球年营业额的5%，自决定指定之日起计算。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj",
+     "verified": true,
+     "note": "turnover_pct=5 为『每日』上限，口径为日均收入，不可与 Art.99 的年度营业额比例直接比较。applies_from 同上为推定。"
+    }
+   ],
+   "max_summary": {
+    "text": "未提高罚款上限（仍为 3500 万欧元/7%）；新增 SMC 取低者、Art.25 义务入 3% 档、NCII/CSAM 新禁令(2026-12-02)及 AI Office 直接罚款与最高 5%/日的定期罚款",
+    "max_amount": 35000000,
+    "currency": "EUR",
+    "turnover_pct": 7
+   },
+   "notes": "Reg. (EU) 2026/1744 于2026-07-24刊登官方公报，依其 Art.4 于公布后第三日即2026-07-27生效，与站点一致。该修正案确实改动罚则，故未按『不改罚则』处理。另：Art.1(39) 修订 Art.111，2026-08-02前已上市的生成式AI系统须在2026-12-02前满足 Art.50(2) 机器可读标识（与站点『4个月宽限』一致）；高风险适用日改为2027-12-02(附件三)/2028-08-02(附件一)。",
+   "chartSkip": true
+  },
+  {
+   "id": "gdpr",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：站点英文名写作『Regulation 2017/679』有误，应为 Regulation (EU) 2016/679；条例2016-05-24生效、自2018-05-25起适用（站点『已生效(2018-05-25)』宜表述为『2018-05-25起适用』）；执法主体为各成员国数据保护监管机构(DPA)，非笼统的『欧盟』。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "各成员国数据保护监管机构(DPA)；跨境案件由牵头监管机构主导并经欧洲数据保护委员会(EDPB)一致性机制",
+   "tiers": [
+    {
+     "violation": "违反控制者/处理者义务(第8、11、25-39、42、43条)等",
+     "article": "Art. 83(4)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 1000 万欧元或上一财年全球年营业额 2%，取高者",
+      "max_amount": 10000000,
+      "currency": "EUR",
+      "turnover_pct": 2,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2018-05-25",
+     "quote": "Infringements of the following provisions shall, in accordance with paragraph 2, be subject to administrative fines up to 10 000 000 EUR, or in the case of an undertaking, up to 2 % of the total worldwide annual turnover of the preceding financial year, whichever is higher:",
+     "quote_zh": "违反下列规定的，依第2款处最高1000万欧元行政罚款；企业最高处上一财年全球年营业总额2%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+     "verified": true,
+     "note": "含第25条设计和默认数据保护、第35条DPIA等与AI高度相关的义务。"
+    },
+    {
+     "violation": "违反处理原则与同意、数据主体权利(含第22条)、跨境传输等",
+     "article": "Art. 83(5)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 2000 万欧元或上一财年全球年营业额 4%，取高者",
+      "max_amount": 20000000,
+      "currency": "EUR",
+      "turnover_pct": 4,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2018-05-25",
+     "quote": "Infringements of the following provisions shall, in accordance with paragraph 2, be subject to administrative fines up to 20 000 000 EUR, or in the case of an undertaking, up to 4 % of the total worldwide annual turnover of the preceding financial year, whichever is higher:",
+     "quote_zh": "违反下列规定的，依第2款处最高2000万欧元行政罚款；企业最高处上一财年全球年营业总额4%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+     "verified": true,
+     "note": "涵盖第5、6、7、9条原则与合法性基础，第12-22条数据主体权利（含第22条自动化决策），第44-49条跨境传输，成员国第IX章立法义务，以及不遵守监管机构依第58(2)条的命令/限制或拒绝第58(1)条访问。"
+    },
+    {
+     "violation": "不遵守监管机构依第58(2)条作出的命令",
+     "article": "Art. 83(6)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 2000 万欧元或上一财年全球年营业额 4%，取高者",
+      "max_amount": 20000000,
+      "currency": "EUR",
+      "turnover_pct": 4,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2018-05-25",
+     "quote": "Non-compliance with an order by the supervisory authority as referred to in Article 58(2) shall, in accordance with paragraph 2 of this Article, be subject to administrative fines up to 20 000 000 EUR, or in the case of an undertaking, up to 4 % of the total worldwide annual turnover of the preceding financial year, whichever is higher.",
+     "quote_zh": "不遵守监管机构依第58条第2款作出之命令的，依本条第2款处最高2000万欧元行政罚款；企业最高处上一财年全球年营业总额4%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+     "verified": true
+    },
+    {
+     "violation": "同一或关联处理操作同时违反多项规定",
+     "article": "Art. 83(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "罚款总额不超过最严重违法行为对应的上限",
+      "max_amount": null,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "就重吸收"
+     },
+     "individual": null,
+     "applies_from": "2018-05-25",
+     "quote": "If a controller or processor intentionally or negligently, for the same or linked processing operations, infringes several provisions of this Regulation, the total amount of the administrative fine shall not exceed the amount specified for the gravest infringement.",
+     "quote_zh": "控制者或处理者就同一或关联处理操作故意或过失违反多项规定的，行政罚款总额不得超过最严重违法行为所规定的金额。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+     "verified": true
+    },
+    {
+     "violation": "不适用行政罚款的其他违法行为（成员国规定的其他处罚）",
+     "article": "Art. 84",
+     "penalty_types": [
+      "刑事责任"
+     ],
+     "fine": null,
+     "individual": "由成员国国内法规定，可包括对个人的处罚（含刑事处罚，视各国立法）",
+     "applies_from": "2018-05-25",
+     "quote": "Member States shall lay down the rules on other penalties applicable to infringements of this Regulation in particular for infringements which are not subject to administrative fines pursuant to Article 83",
+     "quote_zh": "成员国应就违反本条例的行为（尤其是不适用第83条行政罚款的违法行为）制定其他处罚规则。",
+     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+     "verified": true,
+     "note": "Art.84 本身未限定处罚类型；『刑事责任』为常见的成员国实施方式，属归纳而非条文原词。另：Art.58(2) 赋予监管机构警告、训诫、责令改正、临时或永久限制处理等纠正权；Art.82 规定损害赔偿请求权（民事责任）；Art.83(7) 由成员国决定是否对公共机构罚款。"
+    }
+   ],
+   "max_summary": {
+    "text": "最高 2000 万欧元或上一财年全球年营业额 4%，取高者",
+    "max_amount": 20000000,
+    "currency": "EUR",
+    "turnover_pct": 4
+   },
+   "notes": "来源：EUR-Lex CELEX 32016R0679 官方文本。截至 2026-11-22，委员会提案 COM(2025) 837（《数字综合简化法案》数据/GDPR 部分，见法规库 omnibus_data）仍在立法、尚未成为法律；现行 GDPR 第 83、84 条罚款上限未改。"
+  },
+  {
+   "id": "it_ai",
+   "status_check": "consistent（2026-11-19 对照官方原文新增；2026-11-20 补第160/2026号立法令（刑法第437-bis条、单位责任），对照 Normattiva）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "刑事：法院（第612-quater条一般须被害人告诉才处理；第437-bis条与单位责任由第160/2026号立法令新增）；行政罚款：ACN（市场监督机关）、AgID（通报机关，管 AI 法第99(4)(f)条与第99(5)条），金融领域由意大利央行、CONSOB、IVASS 负责，第74(8)条事项由个人数据保护局负责（第179/2026号立法令第1、20、21、24条）",
+   "tiers": [
+    {
+     "violation": "未经同意传播 AI 伪造或篡改的图像、视频、声音，造成不正当损害",
+     "article": "L.132/2025 Art.26(1)(c) → 刑法第612-quater条",
+     "penalty_types": [
+      "刑事责任"
+     ],
+     "fine": null,
+     "individual": "1–5 年有期徒刑",
+     "applies_from": "2025-10-10",
+     "quote": "Chiunque cagiona un danno ingiusto ad una persona, cedendo, pubblicando o altrimenti diffondendo, senza il suo consenso, immagini, video o voci falsificati o alterati mediante l'impiego di sistemi di intelligenza artificiale e idonei a indurre in inganno sulla loro genuinita', e' punito con la reclusione da uno a cinque anni.",
+     "quote_zh": "未经本人同意，转让、发布或以其他方式传播经 AI 系统伪造或篡改、足以使人对其真实性产生误认的图像、视频或声音，给他人造成不正当损害的，处一年以上五年以下有期徒刑。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2025/09/25/25G00143/sg",
+     "verified": true,
+     "note": "须被害人告诉才处理；与其他须依职权追诉的犯罪相关联，或被害人为无行为能力人、因履职受害的公共机关时，依职权追诉。"
+    },
+    {
+     "violation": "利用 AI 系统实施市场操纵（金融工具）",
+     "article": "L.132/2025 Art.26(4) → TUF（第58/1998号立法令）第185条第1款",
+     "penalty_types": [
+      "刑事责任",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "2–7 年有期徒刑并处 2.5 万至 600 万欧元罚金",
+      "max_amount": 6000000,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "刑事罚金区间"
+     },
+     "individual": "2–7 年有期徒刑并处 2.5 万–600 万欧元罚金",
+     "applies_from": "2025-10-10",
+     "quote": "La pena e' della reclusione da due a sette anni e della multa da euro venticinquemila a euro sei milioni se il fatto e' commesso mediante l'impiego di sistemi di intelligenza artificiale",
+     "quote_zh": "使用 AI 系统实施该行为的，处二年以上七年以下有期徒刑，并处二万五千欧元以上六百万欧元以下罚金。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2025/09/25/25G00143/sg",
+     "verified": true
+    },
+    {
+     "violation": "以 AI 为手段的加重情节：一般加重情节、以 AI 欺骗侵害政治权利、非上市金融工具价格操纵",
+     "article": "L.132/2025 Art.26(1)(a)(b)、26(2) → 刑法第61条第11-decies项、第294条，民法典第2637条",
+     "penalty_types": [
+      "刑事责任"
+     ],
+     "fine": null,
+     "individual": "刑法第294条：2–6 年；民法典第2637条：2–7 年；第61条第11-decies项为一般加重情节",
+     "applies_from": "2025-10-10",
+     "quote": "La pena e' della reclusione da due a sei anni se l'inganno e' posto in essere mediante l'impiego di sistemi di intelligenza artificiale",
+     "quote_zh": "以 AI 系统实施欺骗的，处二年以上六年以下有期徒刑。（刑法第294条新增句）",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2025/09/25/25G00143/sg",
+     "verified": true
+    },
+    {
+     "violation": "违反第633/1941号法律第70-ter、70-quater条，从网络作品或数据库复制、提取文本与数据（含通过 AI 系统）",
+     "article": "L.132/2025 Art.26(3) → 著作权法第171条第1款第a-ter项",
+     "penalty_types": [
+      "刑事责任",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "罚金 51 至 2065 欧元（沿用第171条第1款原有幅度）",
+      "max_amount": 2065,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "刑事罚金区间"
+     },
+     "individual": "罚金 51–2065 欧元",
+     "applies_from": "2025-10-10",
+     "quote": "riproduce o estrae testo o dati da opere o altri materiali disponibili in rete o in banche di dati in violazione degli articoli 70-ter e 70-quater, anche attraverso sistemi di intelligenza artificiale",
+     "quote_zh": "违反第70-ter、70-quater条，复制或提取网络上或数据库中作品及其他材料的文本或数据，包括通过 AI 系统进行的。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2025/09/25/25G00143/sg",
+     "verified": true
+    },
+    {
+     "violation": "违反 AI 法第5条禁止性实践（国内罚则）",
+     "article": "D.Lgs. 179/2026 Art.23(1)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 3500 万欧元或上一财年全球年营业额 7%，取高者",
+      "max_amount": 35000000,
+      "currency": "EUR",
+      "turnover_pct": 7,
+      "rule": "取高者（中小企业依 AI 法第99(6)条取低者）"
+     },
+     "individual": null,
+     "applies_from": "2026-10-23",
+     "quote": "Salvo che il fatto costituisca reato, la non conformita' al divieto delle pratiche di cui all'articolo 5 del regolamento IA e' soggetta alla sanzione amministrativa pecuniaria fino a euro 35.000.000 ovvero, se superiore, fino al 7 per cento del fatturato mondiale totale annuo dell'esercizio precedente.",
+     "quote_zh": "除构成犯罪外，违反 AI 法第5条禁止性实践的，处最高3500万欧元行政罚款；上一财年全球年营业总额7%更高的，最高处该比例。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/10/08/26G00200/sg",
+     "verified": true
+    },
+    {
+     "violation": "违反 AI 法第16、22–26、31、33(1)(3)(4)、34、50、73、80条义务",
+     "article": "D.Lgs. 179/2026 Art.23(2)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 1500 万欧元或全球年营业额 3%，取高者",
+      "max_amount": 15000000,
+      "currency": "EUR",
+      "turnover_pct": 3,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2026-10-23",
+     "quote": "Salvo che il fatto costituisca reato, il mancato rispetto degli obblighi di cui agli articoli 16, 22, 23, 24, 25 e 26, agli articoli 31, 33, paragrafi 1, 3 e 4, e 34, nonche' agli articoli 50, 73 e 80 del regolamento IA e' soggetto alla sanzione amministrativa pecuniaria fino a euro 15.000.000 ovvero, se superiore, fino al 3 per cento del fatturato mondiale totale annuo dell'esercizio precedente.",
+     "quote_zh": "除构成犯罪外，不履行 AI 法第16、22至26条，第31条、第33条第1、3、4款、第34条以及第50、73、80条义务的，处最高1500万欧元或全球年营业总额3%（取高者）的行政罚款。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/10/08/26G00200/sg",
+     "verified": true,
+     "note": "列举范围比 AI 法第99(4)条多出第73条（严重事件报告）和第80条；实际可罚仍取决于各项义务在欧盟层面的适用日。"
+    },
+    {
+     "violation": "应要求向公告机构或主管机关提供不正确、不完整或误导性信息",
+     "article": "D.Lgs. 179/2026 Art.23(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 750 万欧元或全球年营业额 1%，取高者",
+      "max_amount": 7500000,
+      "currency": "EUR",
+      "turnover_pct": 1,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2026-10-23",
+     "quote": "Salvo che il fatto costituisca reato, la fornitura di informazioni inesatte, incomplete o fuorvianti agli organismi notificati o alle autorita' nazionali competenti per dare seguito a una richiesta e' soggetta alla sanzione amministrativa pecuniaria fino a euro 7.500.000 ovvero, se superiore, fino all'1 per cento del fatturato mondiale totale annuo dell'esercizio precedente.",
+     "quote_zh": "除构成犯罪外，应要求向公告机构或国家主管机关提供不准确、不完整或误导性信息的，处最高750万欧元或全球年营业总额1%（取高者）的行政罚款。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/10/08/26G00200/sg",
+     "verified": true
+    },
+    {
+     "violation": "违反 AI 法第27条（基本权利影响评估）、第86条（个人决策解释权）义务（意大利国内新增档位）",
+     "article": "D.Lgs. 179/2026 Art.23(4)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 100 万欧元或全球年营业额 0.5%，取高者",
+      "max_amount": 1000000,
+      "currency": "EUR",
+      "turnover_pct": 0.5,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2026-10-23",
+     "quote": "Salvo che il fatto costituisca reato, il mancato rispetto degli obblighi di cui agli articoli 27 e 86 del regolamento IA e' soggetto alla sanzione amministrativa pecuniaria fino a euro 1.000.000 ovvero, se superiore, fino allo 0,5 per cento del fatturato mondiale totale annuo dell'esercizio precedente.",
+     "quote_zh": "除构成犯罪外，不履行 AI 法第27条和第86条义务的，处最高100万欧元或全球年营业总额0.5%（取高者）的行政罚款。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/10/08/26G00200/sg",
+     "verified": true,
+     "note": "AI 法第99(4)条未列这两条，此档是意大利依第99(1)条自行规定的。高风险义务经 Reg. 2026/1744 推迟至 2027-12-02 / 2028-08-02。"
+    },
+    {
+     "violation": "轻微违规可改用非金钱措施（责令停止并改正、公开声明）",
+     "article": "D.Lgs. 179/2026 Art.22",
+     "penalty_types": [
+      "责令改正",
+      "警告"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2026-10-23",
+     "quote": "ordinare di eliminare le infrazioni e di astenersi dal ripeterle, anche indicando le misure da adottare e il termine per attuarle",
+     "quote_zh": "责令消除违法行为并不得再犯，可同时指明应采取的措施和完成期限。",
+     "source_url": "https://www.gazzettaufficiale.it/eli/id/2026/10/08/26G00200/sg",
+     "verified": true,
+     "note": "逾期不执行的，依第23条罚款，金额最多上浮三分之一，但不得超过第23条的上限（第22(2)条）。"
+    },
+    {
+     "violation": "高风险 AI 系统在设计、训练、生产、投放市场中未采取规定的技术安全措施或人工监督措施，由此危及生命或公共、个人安全",
+     "article": "D.Lgs. 160/2026 Art.12 → 刑法第437-bis条第1、3、4款",
+     "penalty_types": [
+      "刑事责任"
+     ],
+     "fine": null,
+     "individual": "1–5 年有期徒刑；危及国家安全的 2–8 年",
+     "applies_from": "2026-09-30",
+     "quote": "Chiunque omette di adottare le misure tecniche di sicurezza, previste per la progettazione, l'addestramento, la produzione, l'immissione sul mercato di sistemi di intelligenza artificiale ad alto rischio, idonee a prevenire malfunzionamenti o alterazioni del funzionamento dei sistemi ovvero omette di adottare misure di sorveglianza umana è punito con la reclusione da uno a cinque anni, quando da tali omissioni derivi pericolo per la vita o l'incolumità pubblica o individuale. Qualora dal fatto derivi un pericolo per la sicurezza dello Stato, la pena è della reclusione da due a otto anni.",
+     "quote_zh": "在高风险 AI 系统的设计、训练、生产、投放市场中，未采取规定的、足以防止系统故障或运行被篡改的技术安全措施，或未采取人工监督措施，由此危及生命或公共、个人安全的，处一年以上五年以下有期徒刑；危及国家安全的，处二年以上八年以下有期徒刑。",
+     "source_url": "https://www.normattiva.it/eli/id/2026/09/15/26G00179/CONSOLIDATED",
+     "verified": true,
+     "note": "第4款：高风险 AI 系统的职业使用者故意不采取人工监督措施的，按第1款处罚。第3款：第1款行为出于重大过失的，刑罚减轻（原文 ridotta da un terzo a un sesto）。单位责任见下一档。第160/2026号立法令 2026-09-15 刊登官方公报（GU 第214号），2026-09-30 施行。"
+    },
+    {
+     "violation": "篡改高风险 AI 系统，由此危及生命或公共、个人安全（上一档以外的情形）",
+     "article": "D.Lgs. 160/2026 Art.12 → 刑法第437-bis条第2款",
+     "penalty_types": [
+      "刑事责任"
+     ],
+     "fine": null,
+     "individual": "2–6 年有期徒刑；危及国家安全的 3–10 年",
+     "applies_from": "2026-09-30",
+     "quote": "Salvo che il fatto costituisca più grave reato, chiunque, al di fuori dei casi indicati al primo comma, altera sistemi di intelligenza artificiale ad alto rischio è punito, qualora dal fatto derivi un pericolo per la vita o l'incolumità pubblica o individuale, con la reclusione da due a sei anni. Qualora dal fatto derivi un pericolo per la sicurezza dello Stato, la pena è della reclusione da tre a dieci anni.",
+     "quote_zh": "除构成更重犯罪外，在第一款规定情形以外篡改高风险 AI 系统，由此危及生命或公共、个人安全的，处二年以上六年以下有期徒刑；危及国家安全的，处三年以上十年以下有期徒刑。",
+     "source_url": "https://www.normattiva.it/eli/id/2026/09/15/26G00179/CONSOLIDATED",
+     "verified": true,
+     "note": "2026-09-30 施行。"
+    },
+    {
+     "violation": "单位（公司等）对其人员实施的第437-bis条（高风险 AI 安全措施与篡改）或第612-quater条（AI 伪造内容传播）犯罪承担责任",
+     "article": "D.Lgs. 160/2026 Art.15 → 第231/2001号立法令第25-vicies条",
+     "penalty_types": [
+      "罚款",
+      "吊销许可/营业执照"
+     ],
+     "fine": {
+      "text": "第437-bis条：600–1000 份额；第612-quater条：200–700 份额（份额制，第231/2001号立法令第10条：每份额 50 万至 300 万里拉，约合 258–1,549 欧元）；另处第9条第2款第b–e项禁止类处罚（暂停或吊销许可、禁止与公共部门签约、取消补贴资助、禁止广告）",
+      "max_amount": 1549370,
+      "currency": "EUR",
+      "turnover_pct": null,
+      "rule": "份额制（quote）"
+     },
+     "individual": null,
+     "applies_from": "2026-09-30",
+     "quote": "In relazione al delitto di cui all'articolo 437-bis del codice penale, si applica all'ente la sanzione pecuniaria da seicento a mille quote. 2. In relazione al delitto di cui all'articolo 612-quater del codice penale, si applica all'ente la sanzione pecuniaria da duecento a settecento quote. 3. Nei casi previsti dai commi 1 e 2 si applicano all'ente le sanzioni interdittive previste dall'articolo 9, comma 2, lettere b), c), d) ed e).",
+     "quote_zh": "就刑法第437-bis条之罪，对单位处六百至一千份额的罚款。2. 就刑法第612-quater条之罪，对单位处二百至七百份额的罚款。3. 前两款情形，对单位并处第9条第2款第b、c、d、e项规定的禁止类处罚。",
+     "source_url": "https://www.normattiva.it/eli/id/2026/09/15/26G00179/CONSOLIDATED",
+     "verified": true,
+     "note": "单位责任以第231/2001号立法令为框架：犯罪须由单位人员为单位利益实施。罚款上限按 1000 份额 × 每份额最高 1,549.37 欧元计。2026-09-30 施行。"
+    }
+   ],
+   "max_summary": {
+    "text": "行政罚款：最高 3500 万欧元或全球年营业额 7%，取高者（第179/2026号立法令第23条第1款，2026-10-23 起）；刑事：高风险 AI 未采取安全措施或篡改高风险 AI，最高 10 年有期徒刑（刑法第437-bis条，2026-09-30 起），单位另处最高 1000 份额罚款；AI 伪造内容传播罪处 1–5 年有期徒刑，利用 AI 操纵市场处 2–7 年有期徒刑并处最高 600 万欧元罚金",
+    "max_amount": 35000000,
+    "currency": "EUR",
+    "turnover_pct": 7
+   },
+   "notes": "第132/2025号法律：GU 第223号（2025-09-25），2025-10-10 施行。第160/2026号立法令：GU 第214号（2026-09-15），2026-09-30 施行；第12条新增刑法第437-bis条，第15条新增单位责任（第231/2001号立法令第25-vicies条）。第179/2026号立法令：GU 第234号（2026-10-08），2026-10-23 施行；第20条规定 AgID 负责第99(4)(f)条与第99(5)条罚款，第24条规定处罚程序与公开，第25条规定罚没款去向。"
+  },
+  {
+   "id": "eu_cra",
+   "status_check": "consistent（2026-11-19 对照官方原文新增）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "各成员国市场监督机构（罚款也可由国内法院等机关作出，第64(8)条）",
+   "tiers": [
+    {
+     "violation": "违反附件一基本网络安全要求，或第13条（制造商义务）、第14条（报告义务）",
+     "article": "Art. 64(2)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 1500 万欧元或上一财年全球年营业额 2.5%，取高者",
+      "max_amount": 15000000,
+      "currency": "EUR",
+      "turnover_pct": 2.5,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2027-12-11",
+     "quote": "Non-compliance with the essential cybersecurity requirements set out in Annex I and the obligations set out in Articles 13 and 14 shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 2,5 % of the its total worldwide annual turnover for the preceding financial year, whichever is higher.",
+     "quote_zh": "违反附件一所列基本网络安全要求及第13、14条义务的，处最高1500万欧元行政罚款；违法者为企业的，最高处上一财年全球年营业总额2.5%，以较高者为准。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+     "verified": true,
+     "note": "第71(2)条：本条例自 2027-12-11 起适用，只有第14条（2026-09-11 起）和第四章（2026-06-11 起）提前适用，第64条不在提前之列。原文『the its』为官方公报原样。"
+    },
+    {
+     "violation": "违反第18–23、28条，第30(1)–(4)、31(1)–(4)、32(1)–(3)、33(5)条，第39、41、47、49、53条义务",
+     "article": "Art. 64(3)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 1000 万欧元或全球年营业额 2%，取高者",
+      "max_amount": 10000000,
+      "currency": "EUR",
+      "turnover_pct": 2,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2027-12-11",
+     "quote": "Non-compliance with the obligations set out in Articles 18 to 23, Article 28, Article 30(1) to (4), Article 31(1) to (4), Article 32(1), (2) and (3), Article 33(5), and Articles 39, 41, 47, 49 and 53 shall be subject to administrative fines of up to EUR 10 000 000 or, if the offender is an undertaking, up to 2 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.",
+     "quote_zh": "违反第18至23条、第28条、第30条第1至4款、第31条第1至4款、第32条第1至3款、第33条第5款及第39、41、47、49、53条义务的，处最高1000万欧元或全球年营业总额2%（取高者）的行政罚款。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+     "verified": true
+    },
+    {
+     "violation": "应要求向公告机构或市场监督机构提供不正确、不完整或误导性信息",
+     "article": "Art. 64(4)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "最高 500 万欧元或全球年营业额 1%，取高者",
+      "max_amount": 5000000,
+      "currency": "EUR",
+      "turnover_pct": 1,
+      "rule": "取高者"
+     },
+     "individual": null,
+     "applies_from": "2027-12-11",
+     "quote": "The supply of incorrect, incomplete or misleading information to notified bodies and market surveillance authorities in reply to a request shall be subject to administrative fines of up to EUR 5 000 000 or, if the offender is an undertaking, up to 1 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.",
+     "quote_zh": "应要求向公告机构和市场监督机构提供不正确、不完整或误导性信息的，处最高500万欧元或全球年营业总额1%（取高者）的行政罚款。",
+     "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+     "verified": true,
+     "note": "第64(10)条：微型、小型制造商未遵守第14(2)(a)条、第14(4)(a)条（24 小时预警）期限的，以及开源软件管理者（steward）的任何违规，不适用第3至9款的罚款。第64(7)条：是否对公共机构罚款由成员国决定。"
+    }
+   ],
+   "max_summary": {
+    "text": "最高 1500 万欧元或全球年营业额 2.5%，取高者（违反基本网络安全要求或第13、14条）",
+    "max_amount": 15000000,
+    "currency": "EUR",
+    "turnover_pct": 2.5
+   },
+   "notes": "条文为 Reg. (EU) 2024/2847（OJ L, 2024-11-20）。EUR-Lex HTML 页面返回 202 验证挑战，本次改由欧盟出版署 cellar（CELEX 32024R2847）取得同一官方文本；cellar SPARQL 显示该条例此后只被 Reg. (EU) 2025/327 修正，罚则未变。"
+  },
+  {
+   "id": "csl",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：本次为全国人大常委会2025-10-28通过的《关于修改〈网络安全法〉的决定》（修正，非“修订”），2026-01-01施行；站点称“2026年修订”宜改为“2025年修正、2026-01-01施行”。desc中“数字中国”未见于修正文本（新增第三条原文为“推进网络强国建设”）；AI条款为新增第二十条。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信部门、电信主管部门、公安机关等有关主管部门（依职责）",
+   "tiers": [
+    {
+     "violation": "网络运营者不履行等级保护等网络安全保护义务（第二十三、二十七条）",
+     "article": "第六十一条第一款",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可处一万元以上五万元以下；拒不改正或导致危害网络安全等后果的，五万元以上五十万元以下",
+      "max_amount": 500000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "拒不改正或导致危害后果的：一万元以上十万元以下",
+     "quote": "网络运营者不履行本法第二十三条、第二十七条规定的网络安全保护义务的，由有关主管部门责令改正，给予警告，可以处一万元以上五万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "关键信息基础设施运营者不履行第三十五、三十六、三十八、四十条保护义务",
+     "article": "第六十一条第二款",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可处五万元以上十万元以下；拒不改正或导致危害网络安全等后果的，十万元以上一百万元以下",
+      "max_amount": 1000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "拒不改正或导致危害后果的：一万元以上十万元以下",
+     "quote": "关键信息基础设施的运营者不履行本法第三十五条、第三十六条、第三十八条、第四十条规定的网络安全保护义务的",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "前两款行为造成大量数据泄露、CII丧失局部/主要功能等严重后果",
+     "article": "第六十一条第三款",
+     "penalty_types": [
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "严重危害后果：五十万元以上二百万元以下；特别严重危害后果（如CII丧失主要功能）：二百万元以上一千万元以下",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "严重：五万元以上二十万元以下；特别严重：二十万元以上一百万元以下",
+     "quote": "造成关键信息基础设施丧失主要功能等特别严重危害网络安全后果的，处二百万元以上一千万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "设置恶意程序、未及时补救/告知漏洞、擅自终止安全维护",
+     "article": "第六十二条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "拒不改正或导致危害后果的，五万元以上五十万元以下；第一、二项行为造成第六十一条第三款后果的，依该款处罚（最高一千万元）",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无；造成严重后果的转致第六十一条第三款"
+     },
+     "individual": "直接负责的主管人员：一万元以上十万元以下",
+     "quote": "有前款第一项、第二项行为，造成本法第六十一条第三款规定的后果的，依照该款规定处罚。",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "本条自身罚款上限五十万元；一千万元为转致第六十一条第三款后的上限。"
+    },
+    {
+     "violation": "销售或提供未经安全认证/检测的网络关键设备和网络安全专用产品",
+     "article": "第六十三条",
+     "penalty_types": [
+      "警告",
+      "没收违法所得",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照"
+     ],
+     "fine": {
+      "text": "无违法所得或不足十万元的，二万元以上十万元以下；违法所得十万元以上的，违法所得一倍以上五倍以下",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "违法所得倍数（1–5倍）"
+     },
+     "individual": null,
+     "quote": "没有违法所得或者违法所得不足十万元的，并处二万元以上十万元以下罚款；违法所得十万元以上的，并处违法所得一倍以上五倍以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "2025年修正新增条款；同时责令停止销售或者提供。"
+    },
+    {
+     "violation": "未落实用户真实身份信息要求（网络实名制）",
+     "article": "第六十四条",
+     "penalty_types": [
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "关闭网站",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "拒不改正或情节严重的，五万元以上五十万元以下",
+      "max_amount": 500000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "拒不改正或者情节严重的，处五万元以上五十万元以下罚款，并可以责令暂停相关业务、停业整顿、关闭网站或者应用程序",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "违规开展网络安全认证、检测、风险评估或发布漏洞等网络安全信息",
+     "article": "第六十五条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "关闭网站",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可处一万元以上十万元以下；拒不改正或情节严重的，十万元以上一百万元以下；造成第六十一条第三款后果的依该款（最高一千万元）",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无；造成严重后果的转致第六十一条第三款"
+     },
+     "individual": "拒不改正或情节严重的：一万元以上十万元以下",
+     "quote": "可以处一万元以上十万元以下罚款；拒不改正或者情节严重的，处十万元以上一百万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "本条自身罚款上限一百万元；一千万元为转致第六十一条第三款后的上限。"
+    },
+    {
+     "violation": "从事危害网络安全活动、提供专门工具或为其提供技术支持等帮助",
+     "article": "第六十六条",
+     "penalty_types": [
+      "没收违法所得",
+      "罚款",
+      "个人罚款",
+      "治安处罚",
+      "职业禁入"
+     ],
+     "fine": {
+      "text": "个人：五日以下拘留，可并处五万元以上五十万元以下；情节较重的五日以上十五日以下拘留，可并处十万元以上一百万元以下。单位：十万元以上一百万元以下",
+      "max_amount": 1000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "单位违法的，对直接负责的主管人员和其他直接责任人员依个人标准处罚；受治安处罚者五年内、受刑事处罚者终身不得从事网络安全管理和网络运营关键岗位",
+     "quote": "单位有前款行为的，由公安机关没收违法所得，处十万元以上一百万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "由公安机关执法；“治安处罚”指本条规定的行政拘留。"
+    },
+    {
+     "violation": "关键信息基础设施运营者使用未经或未通过安全审查的网络产品或服务",
+     "article": "第六十七条",
+     "penalty_types": [
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "采购金额一倍以上十倍以下",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "采购金额倍数（1–10倍）"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "使用未经安全审查或者安全审查未通过的网络产品或者服务的，由有关主管部门责令限期改正、停止使用、消除对国家安全的影响，处采购金额一倍以上十倍以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "设立用于违法犯罪活动的网站、通讯群组或发布违法犯罪信息",
+     "article": "第六十八条",
+     "penalty_types": [
+      "罚款",
+      "个人罚款",
+      "治安处罚",
+      "关闭网站"
+     ],
+     "fine": {
+      "text": "个人：五日以下拘留，可并处一万元以上十万元以下；情节较重的五日以上十五日以下拘留，可并处五万元以上五十万元以下。单位：十万元以上五十万元以下",
+      "max_amount": 500000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "单位违法的，对直接负责的主管人员和其他直接责任人员依个人标准处罚",
+     "quote": "单位有前款行为的，由公安机关处十万元以上五十万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "由公安机关执法，并关闭用于实施违法犯罪活动的网站、通讯群组。"
+    },
+    {
+     "violation": "未按规定处置、报告法律法规禁止发布或传输的信息",
+     "article": "第六十九条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "关闭网站",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可处五万元以上五十万元以下；拒不改正或情节严重的，五十万元以上二百万元以下；造成特别严重影响、特别严重后果的，二百万元以上一千万元以下",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "情节严重：五万元以上二十万元以下；特别严重：二十万元以上一百万元以下",
+     "quote": "有前款行为，造成特别严重影响、特别严重后果的，由有关主管部门处二百万元以上一千万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "电子信息发送服务提供者、应用软件下载服务提供者不履行第五十条第二款安全管理义务的，依前两款处罚；本条合并了原第六十八条和原第六十九条第一项。"
+    },
+    {
+     "violation": "拒绝、阻碍监督检查或拒不向公安、国安机关提供技术支持和协助",
+     "article": "第七十条",
+     "penalty_types": [
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "拒不改正或情节严重的，五万元以上五十万元以下",
+      "max_amount": 500000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "（一）拒绝、阻碍有关部门依法实施的监督检查的；",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    },
+    {
+     "violation": "发布违法信息、侵害个人信息权益、CII违规境外存储/提供数据等",
+     "article": "第七十一条",
+     "penalty_types": [],
+     "fine": {
+      "text": "本法不设具体罚额，依照有关法律、行政法规（如个人信息保护法、数据安全法）处理、处罚",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致其他法律、行政法规"
+     },
+     "individual": null,
+     "quote": "有下列行为之一的，依照有关法律、行政法规的规定处理、处罚：",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true,
+     "note": "窃取、非法获取、出售、提供个人信息尚不构成犯罪的，由公安机关依有关法律、行政法规处罚。"
+    },
+    {
+     "violation": "违反本法给他人造成损害或构成治安违法、犯罪",
+     "article": "第七十六条",
+     "penalty_types": [
+      "民事责任",
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "违反本法规定，给他人造成损害的，依法承担民事责任。",
+     "source_url": "https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "单位最高二百万元以上一千万元以下罚款（第六十一条第三款特别严重后果、第六十九条第二款），并可暂停业务、停业整顿、关闭网站或应用程序、吊销许可证或营业执照；直接责任人员最高一百万元",
+    "max_amount": 10000000,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "依据2025-10-28修正后重新公布的文本（网信办转载自中国人大网），修正决定见 https://www.cac.gov.cn/2025-10/29/c_1763461514768457.htm 。另有：第七十二条记入信用档案并公示；第七十三条新增适用《行政处罚法》从轻、减轻或不予处罚；第七十四、七十五条为国家机关及工作人员处分；第七十七条境外主体可被冻结财产等制裁。"
+  },
+  {
+   "id": "dsl",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "有关主管部门（各行业主管部门；公安机关、国家安全机关；网信部门统筹协调）",
+   "tiers": [
+    {
+     "violation": "不履行数据安全管理制度、风险监测、重要数据风险评估等义务（第27、29、30条）",
+     "article": "第四十五条第一款",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可并处五万元以上五十万元以下；拒不改正或造成大量数据泄露等严重后果的，五十万元以上二百万元以下",
+      "max_amount": 2000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处一万元以上十万元以下；严重的五万元以上二十万元以下",
+     "quote": "拒不改正或者造成大量数据泄露等严重后果的，处五十万元以上二百万元以下罚款",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "违反国家核心数据管理制度，危害国家主权、安全和发展利益",
+     "article": "第四十五条第二款",
+     "penalty_types": [
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "二百万元以上一千万元以下",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "违反国家核心数据管理制度，危害国家主权、安全和发展利益的，由有关主管部门处二百万元以上一千万元以下罚款",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "违反第三十一条规定向境外提供重要数据",
+     "article": "第四十六条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可并处十万元以上一百万元以下；情节严重的，一百万元以上一千万元以下",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处一万元以上十万元以下；情节严重的十万元以上一百万元以下",
+     "quote": "情节严重的，处一百万元以上一千万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "数据交易中介服务机构未履行来源审核、身份审核及留存记录义务",
+     "article": "第四十七条",
+     "penalty_types": [
+      "责令改正",
+      "没收违法所得",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "违法所得一倍以上十倍以下；没有违法所得或不足十万元的，十万元以上一百万元以下",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "违法所得倍数（1–10倍）"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足十万元的，处十万元以上一百万元以下罚款",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "拒不配合公安、国安机关依法调取数据",
+     "article": "第四十八条第一款",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "五万元以上五十万元以下",
+      "max_amount": 500000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "违反本法第三十五条规定，拒不配合数据调取的，由有关主管部门责令改正，给予警告，并处五万元以上五十万元以下罚款",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "未经主管机关批准向外国司法或执法机构提供数据",
+     "article": "第四十八条第二款",
+     "penalty_types": [
+      "警告",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可并处十万元以上一百万元以下；造成严重后果的，一百万元以上五百万元以下",
+      "max_amount": 5000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处一万元以上十万元以下；严重后果的五万元以上五十万元以下",
+     "quote": "造成严重后果的，处一百万元以上五百万元以下罚款",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "窃取或非法获取数据、利用数据排除限制竞争或损害他人权益",
+     "article": "第五十一条",
+     "penalty_types": [],
+     "fine": {
+      "text": "本法不设具体罚额，依照有关法律、行政法规处罚",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致其他法律、行政法规"
+     },
+     "individual": null,
+     "quote": "窃取或者以其他非法方式获取数据，开展数据处理活动排除、限制竞争，或者损害个人、组织合法权益的，依照有关法律、行政法规的规定处罚。",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    },
+    {
+     "violation": "违反本法造成损害或构成治安违法、犯罪",
+     "article": "第五十二条",
+     "penalty_types": [
+      "民事责任",
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "违反本法规定，给他人造成损害的，依法承担民事责任。",
+     "source_url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250310_1958928.html",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "最高二百万元以上一千万元以下罚款（违反国家核心数据管理制度；情节严重的违规向境外提供重要数据为一百万元以上一千万元以下），并可暂停业务、停业整顿、吊销许可证或营业执照；直接责任人员最高一百万元",
+    "max_amount": 10000000,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "法律责任章为第四十四至五十二条；第四十四条为约谈整改（监管措施，非处罚），第四十九、五十条为国家机关及工作人员处分。全文取自国家统计局网站转载的法律文本；中国人大网原链接在抓取时跳转首页。"
+  },
+  {
+   "id": "pipl",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "履行个人信息保护职责的部门（国家网信部门统筹协调，国务院有关部门及县级以上地方政府有关部门依职责）；情节严重的由省级以上部门处罚",
+   "tiers": [
+    {
+     "violation": "违法处理个人信息或未履行个人信息保护义务（一般情形）",
+     "article": "第六十六条第一款",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "没收违法所得",
+      "责令暂停相关业务",
+      "罚款",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "拒不改正的，并处一百万元以下",
+      "max_amount": 1000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "一万元以上十万元以下",
+     "quote": "拒不改正的，并处一百万元以下罚款；对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。",
+     "source_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+     "verified": true,
+     "note": "对违法处理个人信息的应用程序，责令暂停或者终止提供服务。"
+    },
+    {
+     "violation": "前款违法行为情节严重",
+     "article": "第六十六条第二款",
+     "penalty_types": [
+      "责令改正",
+      "没收违法所得",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款",
+      "职业禁入"
+     ],
+     "fine": {
+      "text": "五千万元以下或者上一年度营业额百分之五以下",
+      "max_amount": 50000000,
+      "currency": "CNY",
+      "turnover_pct": 5,
+      "rule": "二选一（法条用“或者”，未明文规定取高者）"
+     },
+     "individual": "十万元以上一百万元以下，并可决定在一定期限内禁止担任相关企业董事、监事、高级管理人员和个人信息保护负责人",
+     "quote": "并处五千万元以下或者上一年度营业额百分之五以下罚款，并可以责令暂停相关业务或者停业整顿、通报有关主管部门吊销相关业务许可或者吊销营业执照",
+     "source_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+     "verified": true,
+     "note": "由省级以上履行个人信息保护职责的部门处罚；吊销许可/营业执照系通报有关主管部门作出。"
+    },
+    {
+     "violation": "处理个人信息侵害个人信息权益造成损害（过错推定）",
+     "article": "第六十九条",
+     "penalty_types": [
+      "民事责任",
+      "私人诉权"
+     ],
+     "fine": {
+      "text": "无（损害赔偿按个人损失或处理者获益确定，难以确定的按实际情况确定）",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "处理个人信息侵害个人信息权益造成损害，个人信息处理者不能证明自己没有过错的，应当承担损害赔偿等侵权责任。",
+     "source_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+     "verified": true
+    },
+    {
+     "violation": "违法处理个人信息侵害众多个人的权益",
+     "article": "第七十条",
+     "penalty_types": [
+      "民事责任"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "人民检察院、法律规定的消费者组织和由国家网信部门确定的组织可以依法向人民法院提起诉讼。",
+     "source_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+     "verified": true,
+     "note": "公益诉讼，起诉主体为检察院、法定消费者组织及国家网信部门确定的组织。"
+    },
+    {
+     "violation": "违反本法构成治安违法或犯罪",
+     "article": "第七十一条",
+     "penalty_types": [
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。",
+     "source_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "情节严重的，最高五千万元以下或上一年度营业额百分之五以下罚款，并可停业整顿、通报吊销许可或营业执照；直接责任人员十万元以上一百万元以下罚款并可禁任董监高",
+    "max_amount": 50000000,
+    "currency": "CNY",
+    "turnover_pct": 5
+   },
+   "notes": "第六十七条：违法行为记入信用档案并公示；第六十八条：国家机关及工作人员处分。条文未写明“取高者”，营业额5%与五千万元为并列选项，由执法机关选择适用。"
+  },
+  {
+   "id": "algo",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信部门和电信、公安、市场监管等有关部门依据职责；备案类违法由国家和省级网信部门处理",
+   "tiers": [
+    {
+     "violation": "违反信息内容管理、用户标签、算法公示、关闭选项、备案等核心义务",
+     "article": "第三十一条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "责令暂停相关业务",
+      "罚款",
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "法律、行政法规有规定的从其规定；没有规定的，拒不改正或情节严重的，责令暂停信息更新，并处一万元以上十万元以下",
+      "max_amount": 100000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无（优先适用法律、行政法规）"
+     },
+     "individual": null,
+     "quote": "拒不改正或者情节严重的，责令暂停信息更新，并处一万元以上十万元以下罚款。",
+     "source_url": "https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm",
+     "verified": true,
+     "note": "适用于违反第七、八条、第九条第一款、第十、十四、十六、十七、二十二、二十四、二十六条；另可通报批评、责令限期改正；“责令暂停相关业务”指责令暂停信息更新。"
+    },
+    {
+     "violation": "违反其他条款（如差别待遇、劳动者与未成年人保护等）",
+     "article": "第三十二条",
+     "penalty_types": [],
+     "fine": {
+      "text": "按照有关法律、行政法规和部门规章处理",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致其他法律、行政法规和部门规章"
+     },
+     "individual": null,
+     "quote": "由网信部门和电信、公安、市场监管等有关部门依据职责，按照有关法律、行政法规和部门规章的规定予以处理。",
+     "source_url": "https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm",
+     "verified": true,
+     "note": "适用于违反第六条、第九条第二款、第十一、十三、十五、十八、十九、二十、二十一、二十七条、第二十八条第二款。"
+    },
+    {
+     "violation": "以隐瞒情况、提供虚假材料等不正当手段取得算法备案",
+     "article": "第三十三条第一款",
+     "penalty_types": [
+      "警告",
+      "责令暂停相关业务",
+      "罚款"
+     ],
+     "fine": {
+      "text": "情节严重的，责令暂停信息更新，并处一万元以上十万元以下",
+      "max_amount": 100000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "情节严重的，责令暂停信息更新，并处一万元以上十万元以下罚款。",
+     "source_url": "https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm",
+     "verified": true,
+     "note": "由国家和省级网信部门撤销备案，给予警告、通报批评。终止服务未注销备案或受到关闭网站、吊销许可/营业执照处罚的，予以注销备案（第三十三条第二款）。"
+    }
+   ],
+   "max_summary": {
+    "text": "最高一万元以上十万元以下罚款并责令暂停信息更新；法律、行政法规另有规定的（如网络安全法、个人信息保护法）从其规定",
+    "max_amount": 100000,
+    "currency": "CNY",
+    "turnover_pct": null
+   }
+  },
+  {
+   "id": "deep",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信部门、电信主管部门、公安部门依据职责；治安处罚由公安机关作出",
+   "tiers": [
+    {
+     "violation": "深度合成服务存在较大信息安全风险",
+     "article": "第二十一条第二款",
+     "penalty_types": [
+      "责令暂停相关业务",
+      "责令改正"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "可以按照职责依法要求深度合成服务提供者和技术支持者采取暂停信息更新、用户账号注册或者其他相关服务等措施。",
+     "source_url": "https://www.cac.gov.cn/2022-12/11/c_1672221949354811.htm",
+     "verified": true,
+     "note": "属监管处置措施，非行政处罚。"
+    },
+    {
+     "violation": "深度合成服务提供者和技术支持者违反本规定（含标识、审核、备案等）",
+     "article": "第二十二条",
+     "penalty_types": [
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "本规定不设具体罚额，依照有关法律、行政法规处罚；造成严重后果的从重",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致法律、行政法规；严重后果从重"
+     },
+     "individual": null,
+     "quote": "深度合成服务提供者和技术支持者违反本规定的，依照有关法律、行政法规的规定处罚；造成严重后果的，依法从重处罚。",
+     "source_url": "https://www.cac.gov.cn/2022-12/11/c_1672221949354811.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "本规定无独立罚款条款，依网络安全法、数据安全法、个人信息保护法等上位法处罚，造成严重后果的依法从重",
+    "max_amount": null,
+    "currency": "CNY",
+    "turnover_pct": null
+   }
+  },
+  {
+   "id": "cnlabel",
+   "status_check": "consistent（2026-11-19 对照官方原文新增）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信、电信、公安和广播电视等有关主管部门依据职责",
+   "tiers": [
+    {
+     "violation": "违反《人工智能生成合成内容标识办法》（未添加显式/隐式标识，恶意删除、篡改、伪造、隐匿标识等）",
+     "article": "第十三条",
+     "penalty_types": [],
+     "fine": {
+      "text": "本办法不设罚款；依照有关法律、行政法规、部门规章处理（如深度合成规定第二十二条、生成式AI办法第二十一条、网络安全法）",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致法律、行政法规、部门规章"
+     },
+     "individual": null,
+     "applies_from": "2025-09-01",
+     "quote": "违反本办法规定的，由网信、电信、公安和广播电视等有关主管部门依据职责，按照有关法律、行政法规、部门规章的规定予以处理。",
+     "quote_zh": null,
+     "source_url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "本办法自身无罚款，按有关法律、行政法规、部门规章处理",
+    "max_amount": null,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "与 gb45438 条目引用的是同一条；如采纳，gb45438 可改为指向 cnlabel。"
+  },
+  {
+   "id": "genai",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "有关主管部门（网信、发展改革、教育、科技、工业和信息化、公安、广播电视等）依据职责；境外服务由国家网信部门通知有关机构处置",
+   "tiers": [
+    {
+     "violation": "提供者违反本办法规定",
+     "article": "第二十一条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "责令暂停相关业务",
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "本办法不设罚款；依网络安全法、数据安全法、个人信息保护法、科学技术进步法等处罚",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致法律、行政法规；无规定时仅警告、通报批评、责令改正、暂停服务"
+     },
+     "individual": null,
+     "quote": "法律、行政法规没有规定的，由有关主管部门依据职责予以警告、通报批评，责令限期改正；拒不改正或者情节严重的，责令暂停提供相关服务。",
+     "source_url": "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
+     "verified": true,
+     "note": "正式文本无罚款金额；2023年4月征求意见稿曾拟一万元以上十万元以下罚款，最终删除。"
+    },
+    {
+     "violation": "境外向境内提供生成式AI服务不符合法律法规和本办法",
+     "article": "第二十条",
+     "penalty_types": [
+      "禁令"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "国家网信部门应当通知有关机构采取技术措施和其他必要措施予以处置。",
+     "source_url": "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
+     "verified": true,
+     "note": "“禁令”指采取技术措施等处置（如阻断访问），非行政处罚。"
+    }
+   ],
+   "max_summary": {
+    "text": "本办法自身无罚款，最高为责令暂停提供相关服务；罚款依网络安全法、数据安全法、个人信息保护法等上位法",
+    "max_amount": null,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "第十二条标识义务指向《深度合成规定》；第十七条安全评估与算法备案指向《算法推荐规定》，违反这些规章的另依其罚则处理。"
+  },
+  {
+   "id": "ndsr",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：desc称条例“明确具舆论/社会动员能力服务的备案与安全评估义务”、要点“支撑算法/深度合成/生成式备案”——条例全文未出现“舆论”“备案”等表述，无此类规定；与AI直接相关的是第十九条（生成式AI服务提供者的训练数据安全管理义务）。生效日期2025-01-01、国务院行政法规层级正确。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信、电信、公安（第五十六条另含国家安全）等主管部门依据各自职责",
+   "tiers": [
+    {
+     "violation": "违反数据委托提供、自动化收集、生成式AI训练数据、个人同意、平台规则等义务",
+     "article": "第五十五条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "没收违法所得",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "拒不改正或情节严重的，100万元以下",
+      "max_amount": 1000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处1万元以上10万元以下",
+     "quote": "拒不改正或者情节严重的，处100万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照",
+     "source_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+     "verified": true,
+     "note": "适用于违反第十二条、第十六条至第二十条（含第十九条生成式AI训练数据安全管理）、第二十二条、第四十条第一款和第二款、第四十一条、第四十二条。"
+    },
+    {
+     "violation": "影响或可能影响国家安全的数据处理活动未按规定进行国家安全审查",
+     "article": "第五十六条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可并处10万元以上100万元以下；拒不改正或情节严重的，100万元以上1000万元以下",
+      "max_amount": 10000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处1万元以上10万元以下；拒不改正或情节严重的10万元以上100万元以下",
+     "quote": "拒不改正或者情节严重的，处100万元以上1000万元以下罚款",
+     "source_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+     "verified": true
+    },
+    {
+     "violation": "重要数据处理者未履行识别申报、负责人/机构、风险评估等义务",
+     "article": "第五十七条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "罚款",
+      "责令暂停相关业务",
+      "停业整顿",
+      "吊销许可/营业执照",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "可并处5万元以上50万元以下；拒不改正或造成大量数据泄露等严重后果的，50万元以上200万元以下",
+      "max_amount": 2000000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": "可处1万元以上10万元以下；严重的5万元以上20万元以下",
+     "quote": "拒不改正或者造成大量数据泄露等严重后果的，处50万元以上200万元以下罚款",
+     "source_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+     "verified": true,
+     "note": "适用于违反第二十九条第二款、第三十条第二款和第三款、第三十一条、第三十二条（含合并分立解散等情形下的重要数据保护）。"
+    },
+    {
+     "violation": "违反本条例其他规定",
+     "article": "第五十八条",
+     "penalty_types": [],
+     "fine": {
+      "text": "依照网络安全法、数据安全法、个人信息保护法等法律有关规定追究",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致上位法"
+     },
+     "individual": null,
+     "quote": "《中华人民共和国数据安全法》、《中华人民共和国个人信息保护法》等法律的有关规定追究法律责任。",
+     "source_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+     "verified": true
+    },
+    {
+     "violation": "违反本条例造成损害或构成治安违法、犯罪",
+     "article": "第六十一条",
+     "penalty_types": [
+      "民事责任",
+      "治安处罚",
+      "刑事责任"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "违反本条例规定，给他人造成损害的，依法承担民事责任；构成违反治安管理行为的，依法给予治安管理处罚",
+     "source_url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "最高100万元以上1000万元以下罚款（未按规定进行国家安全审查，拒不改正或情节严重），并可暂停业务、停业整顿、吊销许可证或营业执照；直接责任人员最高100万元",
+    "max_amount": 10000000,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "第五十九条：主动消除或减轻危害后果、轻微并及时改正、初次违法且后果轻微的，依《行政处罚法》从轻、减轻或不予处罚；第六十条：国家机关处分。"
+  },
+  {
+   "id": "anthro",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信、发展改革、工业和信息化、公安等部门（罚款由网信、工业和信息化、公安等部门依据职责作出）",
+   "tiers": [
+    {
+     "violation": "拟人化互动服务提供者违反本办法规定（一般情形）",
+     "article": "第三十条",
+     "penalty_types": [
+      "警告",
+      "责令改正",
+      "责令暂停相关业务",
+      "罚款"
+     ],
+     "fine": {
+      "text": "法律、行政法规没有规定的，拒不改正或情节严重的，责令停止提供相关服务，可以并处一万元以上十万元以下",
+      "max_amount": 100000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无（优先适用法律、行政法规）"
+     },
+     "individual": null,
+     "quote": "拒不改正或者情节严重的，责令停止提供相关服务，可以并处一万元以上十万元以下罚款",
+     "source_url": "https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm",
+     "verified": true,
+     "note": "另可通报批评、责令限期改正，要求暂停用户账号注册或者其他相关服务。"
+    },
+    {
+     "violation": "违法行为涉及危害公民生命健康安全且有危害后果",
+     "article": "第三十条",
+     "penalty_types": [
+      "责令暂停相关业务",
+      "罚款"
+     ],
+     "fine": {
+      "text": "并处十万元以上二十万元以下",
+      "max_amount": 200000,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "涉及危害公民生命健康安全且有危害后果的，并处十万元以上二十万元以下罚款。",
+     "source_url": "https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm",
+     "verified": true
+    },
+    {
+     "violation": "未按本办法规定开展安全评估",
+     "article": "第二十七条",
+     "penalty_types": [
+      "责令改正"
+     ],
+     "fine": {
+      "text": "无",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "无"
+     },
+     "individual": null,
+     "quote": "发现拟人化互动服务提供者未按照本办法规定开展安全评估的，应当责令其限期重新评估",
+     "source_url": "https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm",
+     "verified": true,
+     "note": "由省级网信部门书面审查后责令限期重新评估，必要时现场检查；第二十九条另规定约谈法定代表人或主要负责人。"
+    }
+   ],
+   "max_summary": {
+    "text": "最高十万元以上二十万元以下罚款（危害公民生命健康安全且有危害后果）并责令停止提供相关服务；法律、行政法规另有规定的从其规定",
+    "max_amount": 200000,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "国家网信办等五部门令第21号，2026-04-10公布，2026-07-15施行；法律责任在第三章“监督检查和法律责任”。"
+  },
+  {
+   "id": "usco",
+   "status_check": "consistent（官方法案页：2026-05-14 州长签署，Session Law Chapter 131；SB26-189 第1条 repeal and reenact C.R.S. 第6编第1条第17部分；第5条：除个别条款签署即生效外，2027-01-01 生效，适用于 2027-01-01 及以后作出的重大决定。注：部分律所稿称 5 月 20 日签署，与官方不符；60 天纠正期条款 6-1-1706(3) 于 2030-01-01 废止，与站点“2030 年前”一致）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "科罗拉多州总检察长（专属执法，依《科罗拉多消费者保护法》）",
+   "tiers": [
+    {
+     "violation": "违反 ADMT 法（文档、告知说明、更正与人工复核等），构成欺骗性交易行为",
+     "article": "C.R.S. §6-1-1706(1)-(2), §6-1-105(1)(uuuu); 罚则依 C.R.S. §6-1-112(1)(a)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "责令改正"
+     ],
+     "fine": {
+      "text": "按消费者保护法：每次违规最高 2 万美元，按每名消费者或每笔交易分别计算（2019 年 HB19-1289 已取消原 50 万美元系列违规上限）",
+      "max_amount": 20000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；按每名消费者/每笔交易单独计"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "A VIOLATION OF THIS PART 17 IS A DECEPTIVE TRADE PRACTICE AND IS SUBJECT TO THE PROVISIONS OF THE \"COLORADO CONSUMER PROTECTION ACT\", THIS ARTICLE 1.",
+     "quote_zh": "违反本第17部分即构成欺骗性交易行为，适用《科罗拉多消费者保护法》（本第1条）的规定。",
+     "source_url": "https://leg.colorado.gov/bill_files/116432/download",
+     "verified": true,
+     "note": "2 万美元数额出自 C.R.S. §6-1-112(1)(a)，经官方 HB19-1289 法案文本核实（https://leg.colorado.gov/bill_files/63821/download：“not more than two TWENTY thousand dollars for each such violation”，并删除 50 万美元系列上限）。SB26-189 本身未写具体金额。"
+    },
+    {
+     "violation": "针对老年人（elderly person）实施的违规",
+     "article": "C.R.S. §6-1-112(1)(c)（经 §6-1-1706(2) 适用）",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "对老年人实施的违规，每次最高 5 万美元，按每名受害老年人分别计",
+      "max_amount": 50000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；按每名老年人单独计"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "any person who violates or causes another to violate any provision of this article 1, in which the violation was committed against an elderly person, shall forfeit and pay to the general fund of the state a civil penalty of not more than fifty thousand dollars for each such violation.",
+     "quote_zh": "违规行为针对老年人实施的，应向州普通基金缴纳每次不超过 5 万美元的民事罚款。",
+     "source_url": "https://leg.colorado.gov/bill_files/85380/download",
+     "verified": true,
+     "note": "此为《消费者保护法》一般罚则，SB26-189 通过“构成欺骗性交易行为”援引；是否实际适用于 ADMT 违规取决于个案（消费者是否为老年人）。"
+    },
+    {
+     "violation": "执法前纠正：可纠正违规先发通知，60 天未纠正方可起诉；明知或反复违规除外",
+     "article": "C.R.S. §6-1-1706(3)",
+     "penalty_types": [
+      "责令改正"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "IF THE DEVELOPER OR DEPLOYER FAILS TO CURE A VIOLATION WITHIN SIXTY DAYS AFTER RECEIPT OF A NOTICE OF VIOLATION, THE ATTORNEY GENERAL MAY BRING AN ACTION PURSUANT TO THIS SECTION.",
+     "quote_zh": "开发者或部署者在收到违规通知后 60 天内未纠正的，总检察长可依本条提起诉讼。",
+     "source_url": "https://leg.colorado.gov/bill_files/116432/download",
+     "verified": true,
+     "note": "§6-1-1706(3)(f)：本款于 2030-01-01 废止。§6-1-1706(4)/§6-1-1709：不创设新的私人诉权。"
+    }
+   ],
+   "max_summary": {
+    "text": "按消费者保护法每次违规最高 2 万美元（针对老年人最高 5 万美元），按每名消费者/每笔交易分别计，无总额上限；总检察长专属执法，无私人诉权",
+    "max_amount": 20000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "SB26-189 签署日以官方法案页为准：2026-05-14（Chapter 131）。"
+  },
+  {
+   "id": "usca_tfaia",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：民事罚款条款（§22757.15）只适用于“大型前沿开发者”(large frontier developer)，网站把“每项违规最高 100 万美元”写成对全部前沿开发者的一般规定，应限定；其余（总检察长独家执法、2026-01-01 生效、Ch. 138）一致。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "加州总检察长（民事罚款，独家起诉）；举报人条款由受保护员工自行起诉",
+   "tiers": [
+    {
+     "violation": "大型前沿开发者未发布/报送合规文件、作虚假陈述、未报告重大安全事件或不遵守自身前沿AI框架",
+     "article": "Bus. & Prof. Code §22757.15",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "按违规严重程度确定，每次违规最高 100 万美元",
+      "max_amount": 1000000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；按严重程度裁量；仅总检察长可提起民事诉讼"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "shall be subject to a civil penalty in an amount dependent upon the severity of the violation that does not exceed one million dollars ($1,000,000) per violation. (b) A civil penalty described in this section shall be recovered in a civil action brought only by the Attorney General.",
+     "quote_zh": "应处以依违规严重程度确定、每次违规不超过 100 万美元的民事罚款；该罚款只能由总检察长通过民事诉讼追缴。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=22757.15",
+     "verified": true,
+     "note": "适用主体限于大型前沿开发者（按法案定义为上一年度营收超 5 亿美元的前沿开发者）。§22757.16：股权价值损失不计入财产损害。"
+    },
+    {
+     "violation": "前沿开发者阻止或报复向总检察长等披露灾难性风险/违法信息的受保护员工",
+     "article": "Lab. Code §1107.1",
+     "penalty_types": [
+      "私人诉权",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "未设定固定罚款；法院可判给胜诉原告合理律师费，并可发临时/初步禁令",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "员工民事诉讼；证明受保护活动为“促成因素”后由开发者以明确且令人信服的证据反证；禁令上诉期间不中止"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "The court is authorized to award reasonable attorney’s fees to a plaintiff who brings a successful action for a violation of this section.",
+     "quote_zh": "对于因违反本条而胜诉的原告，法院有权判给合理的律师费。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB53",
+     "verified": true,
+     "note": "§1107.1(h) 允许受保护员工向高等法院申请临时或初步禁令救济；(j)(2) 规定救济与其他州法救济累加。"
+    }
+   ],
+   "max_summary": {
+    "text": "大型前沿开发者每次违规最高 100 万美元民事罚款，由总检察长起诉追缴",
+    "max_amount": 1000000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "SB 53 为 2025 年 Ch. 138；截至核查时 leginfo 显示 §22757.15 未经修订。"
+  },
+  {
+   "id": "usca_ab2013",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "法律未指定执法机构（立法分析认为可能经《不正当竞争法》执行）",
+   "tiers": [
+    {
+     "violation": "未在网站公布生成式 AI 训练数据文件",
+     "article": "Civ. Code §3111",
+     "penalty_types": [],
+     "fine": {
+      "text": "本法未设罚则",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "无专门罚则"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "On or before January 1, 2026, and before each time thereafter that a generative artificial intelligence system or service ... is made publicly available to Californians for use ... the developer of the system or service shall post on the developer’s internet website documentation regarding the data used",
+     "quote_zh": "在 2026 年 1 月 1 日前，以及此后每次向加州公众提供生成式 AI 系统或服务（或其实质修改）之前，开发者须在其网站公布训练所用数据的说明文件。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240AB2013",
+     "verified": true,
+     "note": "AB 2013（2024 年 Ch. 817）及现行 Civ. Code §§3110–3111（经 2025 年 Ch. 67/AB 1170 技术性修订）均无罚款、执法机构或诉权条款。可能通过 Bus. & Prof. Code §17200（不正当竞争法“违法”分支）执行，但这只是立法委员会分析与律所解读，法条本身未规定，属推断。"
+    }
+   ],
+   "max_summary": {
+    "text": "法律本身未设罚款，执法途径未明确规定",
+    "max_amount": null,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "截至 2026-10-06 未发现 2026 年为本法增设罚则的已签署法案（2027-01-01 生效的 2026 年非紧急法案可能尚未并入 leginfo 法典页面）。"
+  },
+  {
+   "id": "usca_sb942",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：网站未提及 SB 1000（2026 年 Ch. 861，2026-09-30 生效）新增的 §22757.4.1——虚假声称系统主要用作辅助技术的，每次违规 5 万美元、按日计（2029-01-01 失效）；另应注明执法主体为总检察长/市检察官/县法律顾问，且胜诉原告可获律师费。5,000 美元/次、按日计的描述一致。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "加州总检察长、市检察官、县法律顾问（民事诉讼）",
+   "tiers": [
+    {
+     "violation": "违反《AI透明度法》（未提供披露核验工具、未嵌入隐式披露、平台/设备溯源义务等）",
+     "article": "Bus. & Prof. Code §22757.4",
+     "penalty_types": [
+      "民事罚款",
+      "律师费"
+     ],
+     "fine": {
+      "text": "每次违规 5,000 美元；每持续一天视为一次独立违规",
+      "max_amount": 5000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规 / 按日"
+     },
+     "individual": null,
+     "applies_from": "2026-08-02",
+     "quote": "A violator of this chapter shall be liable for a civil penalty in the amount of five thousand dollars ($5,000) per violation to be collected in a civil action filed by the Attorney General, a city attorney, or a county counsel.",
+     "quote_zh": "违反本章者须承担每次违规 5,000 美元的民事罚款，由总检察长、市检察官或县法律顾问提起民事诉讼追缴。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=BPC&division=8.&title=&part=&chapter=25.&article=",
+     "verified": true,
+     "note": "§22757.4(b)：覆盖提供者、大型在线平台或拍摄设备厂商每违规一天即视为一次独立违规。大型在线平台/托管平台义务 2027-01-01、拍摄设备 2028-01-01 起施行。SB 1000 删除了原 (b) 款针对第三方被许可人的禁令条款，并新增 (c) 款：SB 1000 生效前提起、且所涉行为按新法不构成违规的诉讼不得继续。"
+    },
+    {
+     "violation": "覆盖提供者虚假宣称其生成式 AI 系统主要用作辅助技术",
+     "article": "Bus. & Prof. Code §22757.4.1",
+     "penalty_types": [
+      "民事罚款",
+      "律师费"
+     ],
+     "fine": {
+      "text": "每次违规 5 万美元；每持续一天视为一次独立违规",
+      "max_amount": 50000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规 / 按日；本条 2029-01-01 失效"
+     },
+     "individual": null,
+     "applies_from": "2026-09-30",
+     "quote": "A violator of subdivision (d) of Section 22757.3 shall be liable for a civil penalty in the amount of fifty thousand dollars ($50,000) per violation to be collected in a civil action filed by the Attorney General, a city attorney, or a county counsel.",
+     "quote_zh": "违反第 22757.3 条 (d) 款（虚假宣称系统主要用作辅助技术）者，须承担每次违规 5 万美元的民事罚款，由总检察长、市检察官或县法律顾问提起民事诉讼追缴。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=BPC&division=8.&title=&part=&chapter=25.&article=",
+     "verified": true,
+     "note": "SB 1000 新增，与辅助技术豁免（§22757.5(b)，至 2029-01-01）配套。"
+    }
+   ],
+   "max_summary": {
+    "text": "一般违规每次 5,000 美元并按日计；虚假宣称辅助技术每次 5 万美元并按日计（至 2029 年）",
+    "max_amount": 50000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "依据 leginfo 现行法典页面（已并入 AB 853〔2025 年 Ch. 674〕与 SB 1000〔2026 年 Ch. 861〕）。AB 2713 的修订未在该页面中显示，未核实其是否涉及罚则。"
+  },
+  {
+   "id": "usca_sb243",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：SB 1119（2026 年 Ch. 190）的 5,000/15,000 美元是“最高”额（not more than），按每名受影响儿童、每次违规计，由 §17204 所列公诉人起诉，并非私人诉权；儿童本人或其父母仅可在因 §21812(d)(1)–(5) 违规受实际损害时起诉求偿实际损失。另外，SB 1119 第 1 条删除了 §22602 中对已知未成年人的要求（含 3 小时休息提醒），该修订预计 2027-01-01 生效，而新专章 2027-07-01 才施行，网站把这些要求写成持续有效，需要注明。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "SB 243：受害人私人诉讼；SB 1119：Bus. & Prof. Code §17204 所列公诉人（含总检察长），并有受害儿童/父母的有限诉权",
+   "tiers": [
+    {
+     "violation": "运营者违反伴侣聊天机器人章（AI身份披露、防自伤协议等）致他人实际受损",
+     "article": "Bus. & Prof. Code §22605",
+     "penalty_types": [
+      "私人诉权",
+      "民事责任",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "实际损失或每次违规 1,000 美元，取较高者；另可获禁令及合理律师费",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规最低 1,000 美元法定赔偿（与实际损失取高）"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "A person who suffers injury in fact as a result of a violation of this chapter may bring a civil action to recover all of the following relief: (a) Injunctive relief. (b) Damages in an amount equal to the greater of actual damages or one thousand dollars ($1,000) per violation. (c) Reasonable attorney’s fees and costs.",
+     "quote_zh": "因违反本章而遭受实际损害者可提起民事诉讼，请求：(a) 禁令救济；(b) 实际损失或每次违规 1,000 美元中较高者的赔偿；(c) 合理律师费和诉讼费。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=BPC&division=8.&title=&part=&chapter=22.6.&article=",
+     "verified": true,
+     "note": "1,000 美元为下限，没有上限，所以 max_amount 为 null。"
+    },
+    {
+     "violation": "违反儿童安全专章（风险评估、儿童默认设置、危机应对、独立审计等）",
+     "article": "Bus. & Prof. Code §21816(a)（SB 1119 新增）",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "过失违规每名受影响儿童最高 5,000 美元；故意违规每名受影响儿童最高 15,000 美元",
+      "max_amount": 15000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按受影响儿童人数 × 每次违规；过失与故意分档"
+     },
+     "individual": null,
+     "applies_from": "2027-07-01",
+     "quote": "(A) A civil penalty of not more than five thousand dollars ($5,000) per affected child for each negligent violation. (B) A civil penalty of not more than fifteen thousand dollars ($15,000) per affected child for each intentional violation. (C) With respect to the Attorney General only, injunctive or declaratory relief. (D) Reasonable attorney’s fees.",
+     "quote_zh": "(A) 过失违规：每名受影响儿童每次最高 5,000 美元民事罚款；(B) 故意违规：每名受影响儿童每次最高 15,000 美元；(C) 仅总检察长可申请禁令或确认判决；(D) 合理律师费。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB1119",
+     "verified": true,
+     "note": "起诉主体为 §17204 所列公诉人；总检察长所获罚款存入公共权利执法专项基金。实体义务（§§21812、21812.5、21813）自 2027-07-01 施行；首次儿童安全审计须在 2029-01-01 前完成（§21814）。§21814 有两个版本：AB 1405 已于 2026-09-09 签署（2026 年 Ch. 178），2027-01-01 生效，因此施行的是含 (f) 款的版本。违反本章不构成 UCL 私人诉因（§21816(c)）。"
+    },
+    {
+     "violation": "违反 §21812(d)(1)–(5)（危机应对、儿童保障、家长默认设置等）致儿童实际受害",
+     "article": "Bus. & Prof. Code §21816(b)（SB 1119 新增）",
+     "penalty_types": [
+      "私人诉权",
+      "民事责任",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "实际损失赔偿、律师费及禁令/确认救济；经济损害须超过每名儿童 1,000 美元，精神损害须达严重精神痛苦",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "实际损失"
+     },
+     "individual": null,
+     "applies_from": "2027-07-01",
+     "quote": "A child who suffers an actual harm as a result of a violation of paragraphs (1) to (5), inclusive, of subdivision (d) of Section 21812, or a parent or guardian acting on behalf of that child, may bring a civil action against the operator",
+     "quote_zh": "因违反第 21812 条 (d) 款第 (1) 至 (5) 项而遭受实际损害的儿童，或代表该儿童的父母或监护人，可对运营者提起民事诉讼。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB1119",
+     "verified": true,
+     "note": "applies_from 取被援引义务（§21812）的施行日 2027-07-01；§21816 本身未写施行日。"
+    }
+   ],
+   "max_summary": {
+    "text": "SB 243 私人诉讼每次违规至少 1,000 美元；SB 1119 故意违规每名受影响儿童最高 15,000 美元（2027-07-01 起）",
+    "max_amount": 15000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "SB 1119 为 2026 年 Ch. 190（2026-09-10 签署）。SB 867（2026 年 Ch. 189，2026-09-10 签署）新增 Bus. & Prof. Code §22604.5，禁止制造、销售含伴侣聊天机器人的玩具（至 2031-01-01 失效）；位于第 22.6 章内，违者按 §22605 承担同样的民事责任（受害人私人诉讼），未另设罚款（2026-11-19 对照 leginfo 法案原文核实）。leginfo 法典页面尚未并入 SB 1119。"
+  },
+  {
+   "id": "usca_sb947",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：每次违规 500 美元一致；但法案未明确赋予劳动者私人诉权。禁令、惩罚性赔偿与律师费是劳工专员（§1526.1(a)）或公诉人（§1526.1(b)）提起的民事诉讼中“申请人”可主张的救济，网站写“劳动者可申请禁令并获律师费”不够准确。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "加州劳工专员（劳动标准执法处）；公诉人（Lab. Code §180 起）",
+   "tiers": [
+    {
+     "violation": "雇主违反自动化决策系统用工规定（仅凭ADS处分/解雇、告知义务、报复等）",
+     "article": "Lab. Code §1526.1(e)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "每次违规 500 美元",
+      "max_amount": 500,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2027-07-01",
+     "quote": "An employer who violates this part shall be subject to a civil penalty of five hundred dollars ($500) per violation.",
+     "quote_zh": "违反本编的雇主每次违规处 500 美元民事罚款。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB947",
+     "verified": true,
+     "note": "劳工专员可按 §§98.3、98.7、98.74、1197.1 的程序开具罚单、下令临时救济并提起民事诉讼。"
+    },
+    {
+     "violation": "劳工专员或公诉人就违规提起的民事诉讼",
+     "article": "Lab. Code §1526.1(a)–(d)",
+     "penalty_types": [
+      "禁令",
+      "民事责任",
+      "律师费"
+     ],
+     "fine": {
+      "text": "可申请临时或初步禁令、惩罚性赔偿及合理律师费和诉讼费",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "法院裁量"
+     },
+     "individual": null,
+     "applies_from": "2027-07-01",
+     "quote": "the petitioner may seek appropriate temporary or preliminary injunctive relief, including punitive damages, and reasonable attorney’s fees and costs in addition to other remedies identified in this section as part of any such action for damages.",
+     "quote_zh": "申请人可请求适当的临时或初步禁令救济（包括惩罚性赔偿）以及合理律师费和诉讼费，并可主张本条规定的其他救济。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB947",
+     "verified": true,
+     "note": "(d) 款限于“依 (a) 或 (b) 款提起的民事诉讼”，即劳工专员或公诉人起诉；法案未见独立的员工私人诉权条款。§1526 禁止报复；§1526.1(c) 规定雇主对是否“主要依赖”ADS 承担举证责任。§1526.2 不优先于提供同等或更强保护的地方法规。"
+    }
+   ],
+   "max_summary": {
+    "text": "每次违规 500 美元民事罚款，并可附加禁令、惩罚性赔偿和律师费",
+    "max_amount": 500,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "SB 947 为 2026 年 Ch. 859，2026-09-30 签署；§1526.7 规定本编自 2027-07-01 施行。"
+  },
+  {
+   "id": "usca_cppa",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "加州隐私保护局（CPPA，行政执法）；加州总检察长（民事诉讼）",
+   "tiers": [
+    {
+     "violation": "违反 CCPA 及其 ADMT/风险评估/网络安全审计等配套法规",
+     "article": "Civ. Code §1798.155(a)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "每次违规最高 2,663 美元；故意违规或涉及已知未满 16 岁消费者的，每次最高 7,988 美元（2025-01-01 起 CPI 调整额；法定基数 2,500/7,500 美元）",
+      "max_amount": 7988,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；一般与故意/未成年人分档；奇数年按 CPI 调整"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "liable for an administrative fine of not more than two thousand five hundred dollars ($2,500) for each violation or seven thousand five hundred dollars ($7,500) for each intentional violation or violations involving the personal information of consumers whom the business ... has actual knowledge are under 16 years of age, as adjusted pursuant to subdivision (d) of Section 1798.199.95",
+     "quote_zh": "违反者在 CPPA 提起的行政执法中，每次违规处不超过 2,500 美元罚款；故意违规或涉及已知未满 16 岁消费者个人信息的，每次不超过 7,500 美元；金额按第 1798.199.95 条 (d) 款调整。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.155",
+     "verified": true,
+     "note": "调整后金额 2,663/7,988 美元见 CPPA 官网 https://www.cppa.ca.gov/regulations/cpi_adjustment.html（2025-01-01 生效，未见更新的调整）。下次调整预计在 2027 年 1 月（奇数年）。applies_from 为新法规生效日；ADMT 义务 2027-01-01 起适用。"
+    },
+    {
+     "violation": "违反 CCPA（由总检察长提起民事诉讼）",
+     "article": "Civ. Code §1798.199.90(a)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令"
+     ],
+     "fine": {
+      "text": "每次违规最高 2,663 美元；故意违规或涉及未成年消费者的，每次最高 7,988 美元（CPI 调整额），并可下禁令",
+      "max_amount": 7988,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；法院可考虑善意配合"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "shall be subject to an injunction and liable for a civil penalty of not more than two thousand five hundred dollars ($2,500) for each violation or seven thousand five hundred dollars ($7,500) for each intentional violation and each violation involving the personal information of minor consumers, as adjusted",
+     "quote_zh": "违反者可被下禁令，并承担每次违规不超过 2,500 美元、故意违规或涉及未成年消费者个人信息的每次不超过 7,500 美元的民事罚款（按规定调整）。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.199.90",
+     "verified": true,
+     "note": "调整额来源：https://www.cppa.ca.gov/regulations/cpi_adjustment.html"
+    }
+   ],
+   "max_summary": {
+    "text": "每次违规最高 2,663 美元，故意违规或涉及未成年人的最高 7,988 美元（2025 年 CPI 调整额）",
+    "max_amount": 7988,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "法规本身不另设罚则，违反即按 CCPA 执法。法规于 2025-09-22 获行政法办公室批准，2026-01-01 生效（见 https://cppa.ca.gov/regulations/ccpa_updates.html）。§1798.150 的数据泄露私人诉权（每名消费者每次事件 107–799 美元）与 ADMT 无直接关系，故未列入。"
+  },
+  {
+   "id": "ustx",
+   "status_check": "consistent（HB 149 末条：“This Act takes effect January 1, 2026.” 罚款档位、60 天纠正期、机构制裁与站点一致）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "德克萨斯州总检察长（专属执法）；持牌机构可在总检察长建议下追加制裁",
+   "tiers": [
+    {
+     "violation": "违反本章且经认定为可纠正，或违反向总检察长提交的纠正声明",
+     "article": "Bus. & Com. Code §552.105(a)(1)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "每项违规 1 万–1.2 万美元",
+      "max_amount": 12000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；可纠正档"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "for each violation the court determines to be curable or a breach of a statement submitted to the attorney general under Section 552.104(b)(2), not less than $10,000 and not more than $12,000;",
+     "quote_zh": "对法院认定为可纠正的违规、或违反依第552.104(b)(2)条向总检察长提交之声明的，每项违规处 1 万至 1.2 万美元。",
+     "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+     "verified": true,
+     "note": "前提是未在第552.104条 60 天纠正期内纠正。"
+    },
+    {
+     "violation": "违反本章且经法院认定为不可纠正",
+     "article": "Bus. & Com. Code §552.105(a)(2)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "每项违规 8 万–20 万美元",
+      "max_amount": 200000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；不可纠正档"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "for each violation the court determines to be uncurable, not less than $80,000 and not more than $200,000;",
+     "quote_zh": "对法院认定为不可纠正的违规，每项处 8 万至 20 万美元。",
+     "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+     "verified": true
+    },
+    {
+     "violation": "持续违规",
+     "article": "Bus. & Com. Code §552.105(a)(3)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "持续期间每日 2,000–4 万美元",
+      "max_amount": 40000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按日"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "for a continued violation, not less than $2,000 and not more than $40,000 for each day the violation continues.",
+     "quote_zh": "对持续违规，按违规持续的每日处 2,000 至 4 万美元。",
+     "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+     "verified": true
+    },
+    {
+     "violation": "总检察长诉讼：罚款、禁令、律师费与调查费；起诉前须书面通知并给 60 天纠正期",
+     "article": "Bus. & Com. Code §552.104, §552.105(b)",
+     "penalty_types": [
+      "责令改正",
+      "禁令",
+      "律师费"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "The attorney general may bring an action in the name of this state to: (1) collect a civil penalty under this section; (2) seek injunctive relief against further violation of this chapter; and (3) recover attorney's fees and reasonable court costs or other investigative expenses.",
+     "quote_zh": "总检察长可以州的名义起诉：(1) 追缴本条民事罚款；(2) 申请禁令制止进一步违法；(3) 追偿律师费、合理诉讼费用及其他调查费用。",
+     "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+     "verified": true,
+     "note": "§552.101：总检察长专属执法，不产生私人诉权；§552.105(f)：对未部署的 AI 系统不得追缴罚款；§552.105(c) 推定已尽合理注意，§552.105(e) 列明免责情形（如符合 NIST AI RMF 生成式 AI 配置文件）。"
+    },
+    {
+     "violation": "持牌/注册/认证人员经认定违反 B 分章且总检察长建议追加执法",
+     "article": "Bus. & Com. Code §552.106",
+     "penalty_types": [
+      "吊销许可/营业执照",
+      "罚款"
+     ],
+     "fine": {
+      "text": "主管机构可处最高 10 万美元罚款，并可暂停、缓刑或吊销执照",
+      "max_amount": 100000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "机构行政制裁"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "Sanctions under this section may include: (1) suspension, probation, or revocation of a license, registration, certificate, or other authorization to engage in an activity; and (2) a monetary penalty not to exceed $100,000.",
+     "quote_zh": "本条制裁可包括：(1) 暂停、缓刑或吊销从事某项活动的执照、注册、证书或其他许可；(2) 不超过 10 万美元的罚款。",
+     "source_url": "https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm",
+     "verified": true
+    }
+   ],
+   "max_summary": {
+    "text": "不可纠正的违规每项最高 20 万美元；持续违规每日最高 4 万美元；持牌者另可被机构罚最高 10 万美元并吊销执照",
+    "max_amount": 200000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "生效日：法案末条“This Act takes effect January 1, 2026.”"
+  },
+  {
+   "id": "usil",
+   "status_check": "consistent（775 ILCS 5/2-102(L) 来源注记 “P.A. 103-804, eff. 1-1-26”；第(L)项授权人权厅制定告知细则）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "伊利诺伊人权厅（调查）/ 人权委员会（裁决）；州巡回法院；总检察长（模式与惯例诉讼）",
+   "tiers": [
+    {
+     "violation": "雇主使用致歧视效果的 AI、以邮编替代受保护特征或未告知（人权委员会救济）",
+     "article": "775 ILCS 5/2-102(L); 5/8A-104",
+     "penalty_types": [
+      "责令改正",
+      "民事责任",
+      "律师费",
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "除实际损失、补发工资、复职、律师与专家费外，可按每项违规、每名受害人处民事罚款：无前科最高 1.6 万美元；5 年内有 1 次前科最高 4.25 万美元；7 年内有 2 次以上前科最高 7 万美元",
+      "max_amount": 70000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每项违规、每名受害人分别计；按前科分三档"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "(K) Civil Penalty. Pay a civil penalty per violation to vindicate the public interest. ... (1) in an amount not exceeding $16,000 if the respondent has not been adjudged to have committed any prior civil rights violation under this Act;",
+     "quote_zh": "(K) 民事罚款：为维护公共利益，按每项违规缴纳民事罚款……(1) 被申请人此前未被裁定有违反本法行为的，不超过 1.6 万美元；",
+     "source_url": "https://www.ilga.gov/legislation/ilcs/documents/077500050K8A-104.htm",
+     "verified": true,
+     "note": "第(K)项来源注记为 P.A. 104-425, eff. 1-1-26（与 HB 3773 同日起适用）。ilga.gov 在本环境无法直连，经 Wayback Machine 存档的 ilga.gov 官方 ILCS 页面核实。"
+    },
+    {
+     "violation": "员工可退出人权厅调查或在其处理后向州巡回法院起诉",
+     "article": "775 ILCS 5/7A-102(C-1), (D)",
+     "penalty_types": [
+      "私人诉权",
+      "民事责任"
+     ],
+     "fine": {
+      "text": "员工可退出人权厅调查，或在人权厅作出处理后，于规定期限内向州巡回法院提起民事诉讼；第 7A-102 条未列明法院可给予的救济种类，以法院判决为准",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "由法院裁量"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "a complainant may submit a written request seeking notice from the Director indicating that the complainant has opted out of the investigation and may commence a civil action in the appropriate circuit court or other appropriate court of competent jurisdiction.",
+     "quote_zh": "申诉人可书面请求人权厅厅长发出通知，表明其已退出调查，并可向有管辖权的巡回法院或其他法院提起民事诉讼。",
+     "source_url": "https://www.ilga.gov/legislation/ilcs/documents/077500050K7A-102.htm",
+     "verified": true,
+     "note": "2026-10-13 依 775 ILCS 5/7A-102(C-1)、(D) 原文核实起诉权（ilga.gov 官方页面存档，2025-05-16）。该条未写明法院可给予的救济；第 10-102(C) 条虽列有实际与惩罚性赔偿、律师费，但属第 10 条（以第 7B-102 条不动产交易申诉为参照），是否适用于就业诉讼未见明文，故本档只写起诉权，不写具体救济。人权委员会程序下的救济见第 1 档（§8A-104）。"
+    },
+    {
+     "violation": "总检察长就歧视的模式与惯例（pattern and practice）提起诉讼",
+     "article": "775 ILCS 5/10-104(B)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "民事责任"
+     ],
+     "fine": {
+      "text": "每项违规：无前科最高 5 万美元；5 年内有 1 次前科最高 7.5 万美元；5 年内 2 次以上最高 10 万美元；另可判返还（restitution）",
+      "max_amount": 100000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每项违规、每名受害人可分别计；按前科分三档"
+     },
+     "individual": null,
+     "applies_from": "2026-01-01",
+     "quote": "(c) for violations of this Act in an amount not exceeding $100,000 per violation if the defendant has been adjudged to have committed 2 or more civil rights violations under any provision of the Act within 5 years",
+     "quote_zh": "(c) 被告在 5 年内已被裁定违反本法 2 次或以上的，每项违规不超过 10 万美元。",
+     "source_url": "https://www.ilga.gov/legislation/ilcs/documents/077500050K10-104.htm",
+     "verified": true,
+     "note": "来源注记 P.A. 103-859, eff. 1-1-25。仅适用于总检察长的模式与惯例诉讼。经 Wayback 存档的 ilga.gov 官方页面核实。"
+    }
+   ],
+   "max_summary": {
+    "text": "人权委员会程序每项违规每名受害人最高 7 万美元民事罚款（累犯档）；总检察长模式与惯例诉讼每项最高 10 万美元；另有实际损失、补发工资、律师费等",
+    "max_amount": 100000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "HB 3773 本身未设专门罚则，按《人权法》一般救济处理。"
+  },
+  {
+   "id": "usil_sb315",
+   "status_check": "consistent（2026-11-20 对照 ilga.gov 议案状态页（Wayback 存档 2026-09-29）：2026-07-06 州长签署，同日编为公法 104-0538，2027-01-01 生效；公法文本（Wayback 存档 2026-10-19）第99条同样载明 2027-01-01 生效，第25条、第18(e)条罚则与本条目一致。另经登记本确认：年营收超 5 亿美元的大型前沿开发者；独立第三方审计自 2028-01-01（或首次达标后 90 天，取较晚者）起每年一次；重大安全事件 72 小时内报告（特定情形 24 小时））",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "伊利诺伊州总检察长（民事罚款诉讼专属）；伊利诺伊应急管理署暨国土安全办公室（披露声明相关罚款）",
+   "tiers": [
+    {
+     "violation": "大型前沿开发者未发布合规文件、虚假陈述、未审计、未报事件或未守框架",
+     "article": "AI Safety Measures Act §25(a)-(b)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "首次违规最高 100 万美元；此后每次违规最高 300 万美元，视严重程度而定",
+      "max_amount": 3000000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "首次 / 后续违规分档"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "shall be subject to a civil penalty in an amount dependent upon the severity of the violation that does not exceed $1,000,000 for the first violation. For a subsequent violation, the civil penalty may not exceed $3,000,000 per violation.",
+     "quote_zh": "应处以视违规严重程度而定、首次违规不超过 100 万美元的民事罚款；后续违规每次不超过 300 万美元。",
+     "source_url": "https://www.ilga.gov/documents/legislation/publicacts/104/PDF/104-0538.pdf",
+     "verified": true,
+     "note": "§25(b)：罚款仅由总检察长提起民事诉讼追缴；§25(d)：不创设私人诉权。ilga.gov 在本环境无法直连，经 Wayback 存档（2026-10-19）的官方公法 104-0538 PDF 核实。"
+    },
+    {
+     "violation": "未向应急管理署提交现行披露声明、提交虚假信息或未按时缴纳摊派费用",
+     "article": "AI Safety Measures Act §18(e)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "经通知和听证，每日 1,000 美元，另加所欠摊派金额",
+      "max_amount": 1000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按日"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "the Agency may, after notice and hearing, levy civil penalties, fees, and costs as follows: (1) a civil penalty of $1,000 for each day the person fails to file a disclosure as required by this Section or fails to correct false information; and (2) an amount equal to the assessments owed.",
+     "quote_zh": "应急管理署经通知和听证，可征收：(1) 未按本条提交披露或未更正虚假信息的，每日 1,000 美元民事罚款；(2) 相当于所欠摊派费用的金额。",
+     "source_url": "https://www.ilga.gov/documents/legislation/publicacts/104/PDF/104-0538.pdf",
+     "verified": true,
+     "note": "“Agency”指伊利诺伊应急管理署暨国土安全办公室（§5）。引文位于第18条“Large frontier developer disclosure”第(e)款。 此档由应急管理署经通知和听证后征收，不是总检察长。"
+    }
+   ],
+   "max_summary": {
+    "text": "首次违规最高 100 万美元、此后每次最高 300 万美元；未提交披露声明每日 1,000 美元",
+    "max_amount": 3000000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "执法结构与纽约 RAISE 法修正案基本一致，但把“未接受第三方独立审计”列为可罚行为。"
+  },
+  {
+   "id": "usny",
+   "status_check": "consistent（S6953-B 于 2025-12-19 签署，Chapter 699；修正案 S8828 于 2026-03-27 签署，Chapter 96；2027-01-01 生效；罚款改为首次 100 万/此后 300 万美元）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "纽约州总检察长（民事诉讼）；金融服务厅内设办公室（披露声明相关罚款）",
+   "tiers": [
+    {
+     "violation": "大型前沿开发者未发布合规文件、虚假陈述、未报告安全事件或未遵守自身框架",
+     "article": "Gen. Bus. Law §1427(1)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "首次违规最高 100 万美元；此后每次违规最高 300 万美元，按严重程度确定",
+      "max_amount": 3000000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "首次 / 后续违规分档"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "The attorney general may bring a civil action to recover a civil penalty in an amount not to exceed one million dollars for a first violation and in an amount not to exceed three million dollars per subsequent violation, determined based on the severity of the violation",
+     "quote_zh": "总检察长可提起民事诉讼，追缴首次违规不超过 100 万美元、此后每次违规不超过 300 万美元的民事罚款，按违规严重程度确定。",
+     "source_url": "https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=S08828&term=2025&Summary=Y&Actions=Y&Text=Y",
+     "verified": true,
+     "note": "原 S6953-B（Ch. 699 of 2025）为首次最高 1,000 万、后续最高 3,000 万美元，已被 S8828 取代。§1427(2)：不创设私人诉权。"
+    },
+    {
+     "violation": "未向金融服务厅办公室提交现行披露声明、提交虚假信息或未按时缴纳摊派费用",
+     "article": "Gen. Bus. Law §1428(5)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "经通知和听证，每日 1,000 美元，另加所欠摊派金额",
+      "max_amount": 1000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按日"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "the office may, after notice and hearing, levy civil penalties, fees, and costs as follows: (a) a civil penalty of one thousand dollars for each day the entity fails to file a disclosure as required by this section or fails to correct false information; and (b) an amount equal to the assessments owed.",
+     "quote_zh": "办公室经通知和听证，可征收：(a) 未按规定提交披露或未更正虚假信息的，每日 1,000 美元民事罚款；(b) 相当于所欠摊派费用的金额。",
+     "source_url": "https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=S08828&term=2025&Summary=Y&Actions=Y&Text=Y",
+     "verified": true,
+     "note": "“office”指金融服务厅内设、向金融服务总监报告的办公室（§1420）。"
+    }
+   ],
+   "max_summary": {
+    "text": "首次违规最高 100 万美元、此后每次最高 300 万美元；未提交披露声明每日 1,000 美元",
+    "max_amount": 3000000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "生效：S8828 §3 规定 2027-01-01。"
+  },
+  {
+   "id": "usct",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：公法 26-15 文本末尾载明州长 2026-05-27 签署（站点“2026-05/06”可改为确定日期）；生成式 AI 内容溯源条款（第15条）2026-10-01 生效，文本未设更晚适用日，不是 2027-10-01；自动化雇佣决策条款（第7–12条）2026-10-01 生效，但第8条开发者义务针对 2027-10-01 及以后部署的技术；纠正期仅适用于雇佣决策条款（第12条：2027-12-31 前发生的违规，总检察长“可”发通知、60 天），并非全法通用；“无私人诉权”对订阅披露（§1）、AI 陪伴披露（§5）、雇佣决策（§12）、溯源（§15）成立，但第6条（AI 陪伴未成年人保护）只规定构成不公平贸易行为并由总检察长专属执法，未写排除 §42-110g 私人诉讼的语句）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "康涅狄格州总检察长（依《不正当贸易行为法》CUTPA 专属执法）",
+   "tiers": [
+    {
+     "violation": "前沿开发者违反举报人保护（禁止限制或报复举报、内部匿名举报渠道、告知员工权利）",
+     "article": "PA 26-15 §2(e)",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "每项违规最高 1,000 美元；可申请禁令或衡平救济（上诉期间不中止）；州胜诉可追偿调查费、专家费、诉讼费与合理律师费",
+      "max_amount": 1000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2026-10-01",
+     "quote": "Any frontier developer that violates any provision of subsections (b) to (d), inclusive, of this section shall be liable to the state for a civil penalty in an amount that does not exceed one thousand dollars per violation.",
+     "quote_zh": "违反本条(b)至(d)款任何规定的前沿开发者，应向州承担每项违规不超过 1,000 美元的民事罚款。",
+     "source_url": "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00015-R00SB-00005-PA.PDF",
+     "verified": true,
+     "note": "cga.ct.gov 在本环境无法直连，经 Wayback 存档（2026-10-04）的官方公法 PDF 核实。§2(c) 内部匿名举报流程须于 2027-01-01 前建立。"
+    },
+    {
+     "violation": "订阅披露、AI 陪伴、雇佣决策、内容溯源等条款违规，构成不公平贸易行为",
+     "article": "PA 26-15 §§1(c), 5(c), 6(c), 12, 15(c); CGS §42-110b(a), §42-110o",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "责令改正"
+     ],
+     "fine": {
+      "text": "按 CUTPA：法院认定故意违规的，总检察长可追缴每项最高 5,000 美元；违反临时限制令或禁令的，每项最高 2.5 万美元；另可申请禁令、返还",
+      "max_amount": 5000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规（故意）；违反禁令另按每次最高 2.5 万美元"
+     },
+     "individual": null,
+     "applies_from": "2026-10-01",
+     "quote": "if the court finds that a person is wilfully using or has wilfully used a method, act or practice prohibited by section 42-110b, the Attorney General, upon petition to the court, may recover, on behalf of the state, a civil penalty of not more than five thousand dollars for each violation.",
+     "quote_zh": "法院认定某人故意使用或曾故意使用第42-110b条禁止的方法、行为或做法的，总检察长可向法院申请，代表州追缴每项违规不超过 5,000 美元的民事罚款。",
+     "source_url": "https://www.cga.ct.gov/current/pub/chap_735a.htm",
+     "verified": true,
+     "note": "CGS §42-110o(a)：违反依 §42-110d(d) 或 §42-110m(a) 发出的临时限制令或禁令，每项最高 2.5 万美元。适用起始：§1、§15 为 2026-10-01；§5、§6 为 2027-01-01；§8 开发者义务针对 2027-10-01 及以后部署的雇佣决策技术。经 Wayback 存档（2026-10-01）的 cga.ct.gov 官方法典页核实。"
+    },
+    {
+     "violation": "雇佣决策条款：2027 年底前违规可先通知，60 天未纠正方可起诉",
+     "article": "PA 26-15 §12",
+     "penalty_types": [
+      "责令改正"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2026-10-01",
+     "quote": "If such person fails to cure such violation within sixty days of receipt of such notice of violation, the Attorney General may bring an action pursuant to this section. The provisions of section 42-110g of the general statutes shall not apply to any such violation.",
+     "quote_zh": "该人在收到违规通知后 60 天内未纠正的，总检察长可依本条提起诉讼。CGS 第42-110g条（私人诉讼）不适用于此类违规。",
+     "source_url": "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00015-R00SB-00005-PA.PDF",
+     "verified": true,
+     "note": "原文为总检察长“may ... issue a notice of violation”（可以而非必须），仅适用于 2027-12-31 前发生的违规。"
+    }
+   ],
+   "max_summary": {
+    "text": "适用 CUTPA：故意违规每项最高 5,000 美元，违反法院禁令每项最高 2.5 万美元；前沿开发者举报人保护违规每项最高 1,000 美元",
+    "max_amount": 25000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "max_amount 25000 仅指违反法院禁令情形；一般故意违规上限为每项 5,000 美元。"
+  },
+  {
+   "id": "ushi",
+   "status_check": "consistent（SB 3001 CD1 第7条：“This Act shall take effect upon its approval.” 州长办公室新闻稿与报道：2026-07-14 签署为第 248 号法；处罚经 HRS §480-2 适用 §480-3.1；明文排除私人诉权）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "夏威夷州总检察长 / 消费者保护办公室主任（依 HRS §480-3.1 提起民事诉讼）",
+   "tiers": [
+    {
+     "violation": "AI 陪伴运营者违反身份披露、危机协议、未成年人保护或报告义务",
+     "article": "HRS 第481B章新增条（Act 248 第3条）(f)款; HRS §480-2, §480-3.1",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "每项违规 500–10,000 美元；违规持续的每一日为一项单独违规",
+      "max_amount": 10000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规；按日单独计"
+     },
+     "individual": null,
+     "applies_from": "2026-07-14",
+     "quote": "Any violation of this section shall constitute an unfair or deceptive act or practice in the conduct of trade or commerce within the meaning of section 480-2; provided that nothing in this section shall be interpreted as creating a private right of action",
+     "quote_zh": "违反本条即构成第480-2条所指的贸易或商业中的不公平或欺骗性行为；但本条不得解释为创设私人诉权。",
+     "source_url": "https://www.capitol.hawaii.gov/sessions/session2026/bills/SB3001_CD1_.HTM",
+     "verified": true,
+     "note": "罚款数额出自 HRS §480-3.1：“not less than $500 nor more than $10,000 for each violation ... Each day that a violation of section 480-2 occurs shall be a separate violation”（https://www.capitol.hawaii.gov/hrscurrent/Vol11_Ch0476-0490/HRS0480/HRS_0480-0003_0001.htm）。capitol.hawaii.gov 在本环境返回 403，法案与法典均经 Wayback 存档（2026-07-22 / 2025-04-18）核实。新条文节号待法典修订者编排。年度报告义务（(e)款）自 2028-01-01 起。"
+    }
+   ],
+   "max_summary": {
+    "text": "按 HRS §480-3.1 每项违规最高 1 万美元（最低 500 美元），每日单独计；无私人诉权",
+    "max_amount": 10000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "签署日来源：州长办公室新闻稿（governor.hawaii.gov）及媒体报道。HRS 第480章其他救济（如禁令）亦可能适用，未逐条核实。"
+  },
+  {
+   "id": "usny_s9051",
+   "status_check": "consistent（纽约州参议院法案页：S9051B 2026-10-28 签署为 2026 年第368章；第3条：2027-01-01 生效；GBL §1802 总检察长执法，最终文本删去私人诉权）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "纽约州总检察长（GBL §1802）",
+   "tiers": [
+    {
+     "violation": "运营者在未确认用户不是未成年人的情况下提供不安全 AI 陪伴功能，或违反年龄验证与信息删除要求",
+     "article": "GBL §1801, §1802, §1804（S9051B，2026 年第368章）",
+     "penalty_types": [
+      "民事罚款",
+      "禁令",
+      "返还与赔偿"
+     ],
+     "fine": {
+      "text": "每项违规最高 25,000 美元，另可判禁令、返还、退出违法所得与赔偿",
+      "max_amount": 25000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "IT SHALL BE UNLAWFUL FOR AN OPERATOR TO PROVIDE UNSAFE AI COMPANION FEATURES TO A COVERED USER UNLESS:",
+     "quote_zh": "除非满足下列条件，运营者向受规管用户提供不安全 AI 陪伴功能即属违法：",
+     "source_url": "https://www.nysenate.gov/legislation/bills/2025/S9051/amendment/B",
+     "verified": true,
+     "note": "罚款数额出自 GBL §1802(1)：总检察长可诉请每项违规最高 25,000 美元的民事罚款；§1802(4) 关联方恶意规避责任时承担连带责任。签署日与章号见参议院法案页与州长办公室 2026-10-28 公告。"
+    }
+   ],
+   "max_summary": {
+    "text": "每项违规最高 2.5 万美元；由总检察长执法，无私人诉权",
+    "max_amount": 25000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "适用于 2027-01-01 起发生在纽约（全部或部分）的行为；用户身处纽约州外时访问不算（GBL §1805）。"
+  },
+  {
+   "id": "usny_art47",
+   "status_check": "consistent（纽约州参议院条文 GBS §§1700–1704；法案页 S3008C：2025-05-09 签署为 2025 年第58章，第 U 部分为 AI 陪伴模型；州长 2025-11-10 公告：2025-11-05 起生效）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "纽约州总检察长（GBL §1703）",
+   "tiers": [
+    {
+     "violation": "运营者提供的 AI 陪伴没有识别和应对自杀意念、自伤表达的规程（§1701），或没有按要求提示用户对方不是真人（§1702）",
+     "article": "GBL §1701, §1702, §1703（2025 年第58章第 U 部分）",
+     "penalty_types": [
+      "民事罚款",
+      "禁令"
+     ],
+     "fine": {
+      "text": "每天最高 15,000 美元，另可判禁令及法院认为适当的其他救济",
+      "max_amount": 15000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按日"
+     },
+     "individual": null,
+     "applies_from": "2025-11-05",
+     "quote": "It shall be unlawful for any operator to operate for or provide an AI companion to a user unless",
+     "quote_zh": "运营者向用户运营或提供 AI 陪伴即属违法，除非……",
+     "source_url": "https://www.nysenate.gov/legislation/laws/GBS/1701",
+     "verified": true,
+     "note": "罚款数额出自 GBL §1703(1)：总检察长可就违反 §1701 或 §1702 诉请每天最高 15,000 美元的民事罚款；§1703(2) 所收罚款存入州财政法 §99-ss 设立的自杀预防基金。"
+    }
+   ],
+   "max_summary": {
+    "text": "每天最高 1.5 万美元；由总检察长执法",
+    "max_amount": 15000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "适用于为纽约州内用户个人使用提供 AI 陪伴的运营者。"
+  },
+  {
+   "id": "usut",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：2027-07-01 到期只针对第13编第72章《人工智能政策法》（政策办公室、AI 学习实验室、监管缓释协议；SB 226 与 SB 332 均修改 §63I-2-213(5)）。SB 226（2025 年第465章）把生成式 AI 披露义务与罚则（原 §13-2-12，已废止）移入新章：法案编号为 13-75，法典现编为第13编第77章，2025-05-07 生效，不在到期条款之列，2027-07-01 后仍有效。2026 年第95章仅修订 §13-77-101 的定义（2026-05-06 生效））",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "犹他州商务部消费者保护处（总检察长担任其法律顾问，并可在民事诉讼中施加民事罚款）",
+   "tiers": [
+    {
+     "violation": "违反生成式 AI 披露义务（被询问时披露；受监管职业高风险交互主动披露）",
+     "article": "Utah Code §13-77-105(4)(a)",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "消费者保护处处长可对每项违规处最高 2,500 美元行政罚款",
+      "max_amount": 2500,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2025-05-07",
+     "quote": "the division director may impose an administrative fine of up to $2,500 for each violation of this chapter;",
+     "quote_zh": "消费者保护处处长可对违反本章的每项违规处以最高 2,500 美元的行政罚款；",
+     "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77_2025050820250508.pdf",
+     "verified": true,
+     "note": "§13-77-104 安全港：在交互开始时及全过程清晰显著披露为生成式 AI 的，不因 §13-77-103 受执法。le.utah.gov 在本环境无法直连，经 Wayback 存档（2026-08-19）的官方法典 PDF 及 SB 226 登记本核实。"
+    },
+    {
+     "violation": "消费者保护处向法院起诉的违规",
+     "article": "Utah Code §13-77-105(5)-(6)",
+     "penalty_types": [
+      "罚款",
+      "禁令",
+      "律师费",
+      "民事责任"
+     ],
+     "fine": {
+      "text": "法院可宣告违法、颁发禁令、责令退出违法所得并返还受害人、每项违规处最高 2,500 美元罚款；该处胜诉的，法院须判给律师费、诉讼费与调查费",
+      "max_amount": 2500,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2025-05-07",
+     "quote": "(c) order disgorgement of money received in violation of this chapter; (d) order payment of disgorged money to an individual injured by a violation of this chapter; (e) impose a fine of up to $2,500 for each violation of this chapter;",
+     "quote_zh": "(c) 责令退出违反本章所得款项；(d) 责令将退出款项支付给受害个人；(e) 对每项违规处最高 2,500 美元罚款；",
+     "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77_2025050820250508.pdf",
+     "verified": true
+    },
+    {
+     "violation": "违反就本章违规作出的行政命令或法院命令",
+     "article": "Utah Code §13-77-105(7)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "每项违规最高 5,000 美元民事罚款，由总检察长在代表消费者保护处提起的民事诉讼中施加",
+      "max_amount": 5000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2025-05-07",
+     "quote": "A person who violates an administrative or court order issued for a violation of this chapter is subject to a civil penalty of up to $5,000 for each violation.",
+     "quote_zh": "违反就本章违规作出的行政命令或法院命令者，每项违规处最高 5,000 美元民事罚款。",
+     "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77_2025050820250508.pdf",
+     "verified": true
+    },
+    {
+     "violation": "违规同时构成《消费者销售行为法》第 13-11-4(1) 条的欺骗性行为，受损消费者可依 §13-11-19 起诉",
+     "article": "Utah Code §13-77-105(1); §13-11-19",
+     "penalty_types": [
+      "私人诉权",
+      "民事责任",
+      "禁令"
+     ],
+     "fine": {
+      "text": "受损消费者可请求确认判决、禁令，并追偿实际损害与诉讼费；集体诉讼仅限 §13-11-19(3)、(4) 规定的情形；满足 §13-11-19(5) 条件时法院可判给胜诉方合理律师费",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按实际损害"
+     },
+     "individual": null,
+     "applies_from": "2025-05-07",
+     "quote": "A violation of this chapter constitutes a violation of Subsection 13-11-4(1).",
+     "quote_zh": "违反本章即构成违反第13-11-4条第(1)款。",
+     "source_url": "https://le.utah.gov/xcode/Title13/Chapter77/C13-77_2025050820250508.pdf",
+     "verified": true,
+     "note": "2026-10-13 核实：§13-77-105(1) 原文“A violation of this chapter constitutes a violation of Subsection 13-11-4(1)”，该条第 (2)–(7) 款规定消费者保护处与总检察长的执法权，未排除消费者私人诉讼（le.utah.gov 第 77 章官方 PDF 存档）；§13-11-19（2025-05-07 起施行的现行文本）原文：“A consumer who suffers loss as a result of a violation of this chapter may recover actual damages plus court costs, but not in a class action except as provided in this section.” 2025 年 SB 42 已删去原先“实际损害或 2,000 美元取高者”的最低赔偿。未查到法院就第 77 章违规的私人诉讼作出的判例。"
+    }
+   ],
+   "max_summary": {
+    "text": "行政或法院罚款每项最高 2,500 美元；违反行政或法院命令每项最高 5,000 美元；并可退出违法所得、颁发禁令及判给律师费",
+    "max_amount": 5000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "原 SB 149（2024）的罚则在 §13-2-12（同为 2,500 / 5,000 美元），已被 SB 226 废止并移入新章。"
+  },
+  {
+   "id": "usmn_nudify",
+   "status_check": "consistent（2026 年州法第 72 章：“This section is effective August 1, 2026, and applies to causes of action accruing on or after that date.” 2026-05-07 州长签署；罚款上限与私人诉权与站点一致）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "明尼苏达州总检察长（依 Minn. Stat. §8.31 执法）；被描绘者可提起私人诉讼",
+   "tiers": [
+    {
+     "violation": "允许用户用网站、应用、软件等服务对可识别个人的图像或视频“脱衣”，代用户“脱衣”，或为此类服务做广告推广（subd. 2）",
+     "article": "Minn. Stat. §325E.91 subd. 5(a)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "每次违法访问、下载或使用最高 50 万美元",
+      "max_amount": 500000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按每次违法访问、下载或使用计"
+     },
+     "individual": null,
+     "applies_from": "2026-08-01",
+     "quote": "The attorney general may enforce this section under section 8.31. In addition to other remedies or penalties, a person who violates this section is subject to a civil penalty not to exceed $500,000 for each unlawful access, download, or use under subdivision 2.",
+     "quote_zh": "总检察长可依第 8.31 条执行本条。除其他救济或处罚外，违反本条者，就第 2 款所列每一次违法访问、下载或使用，处最高 50 万美元的民事罚款。",
+     "source_url": "https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/72/",
+     "verified": true,
+     "note": "罚款须存入 Minn. Stat. §299A.708 规定的犯罪受害人账户（subd. 5(b)，经 2026 年州法第 124 章第 1 条第 61 节修订；原“存入普通基金、次年 7 月 1 日拨给司法项目办公室”的安排已删除）。2026-10-02 起第八巡回上诉法院在 xAI 上诉期间暂停对 xAI 执行（No. 26-2806）。"
+    },
+    {
+     "violation": "被“脱衣”的个人对违法者提起民事诉讼（subd. 4）",
+     "article": "Minn. Stat. §325E.91 subd. 4",
+     "penalty_types": [
+      "私人诉权",
+      "民事责任",
+      "禁令",
+      "律师费"
+     ],
+     "fine": {
+      "text": "补偿性赔偿（含精神损害）最高为实际损失的三倍；另可判惩罚性赔偿、禁令及律师费",
+      "max_amount": null,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按实际损失计，最高三倍"
+     },
+     "individual": null,
+     "applies_from": "2026-08-01",
+     "quote": "An individual depicted in an image or video that was nudified in violation of this section may bring a civil action in district court against the person who violated this section for: (1) compensatory damages, including mental anguish or suffering, in an amount up to three times the actual damages sustained; (2) punitive damages; (3) injunctive relief; (4) reasonable attorney fees, costs, and disbursements; and (5) other relief the court deems just and equitable.",
+     "quote_zh": "图像或视频被违反本条“脱衣”的被描绘者，可在地区法院对违法者提起民事诉讼，请求：(1) 补偿性赔偿（含精神痛苦），最高为实际损失的三倍；(2) 惩罚性赔偿；(3) 禁令救济；(4) 合理的律师费、诉讼费和支出；(5) 法院认为公正合理的其他救济。",
+     "source_url": "https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/72/",
+     "verified": true,
+     "note": "赔偿按实际损失计，没有固定上限，所以 max_amount 为 null。"
+    }
+   ],
+   "max_summary": {
+    "text": "每次违法访问、下载或使用最高 50 万美元；受害人另可获最高三倍实际损失的赔偿及惩罚性赔偿",
+    "max_amount": 500000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "生效日：2026 年州法第 72 章“This section is effective August 1, 2026, and applies to causes of action accruing on or after that date.” 需用户投入实质性技术或艺术技能的工具不受禁止（subd. 3）；不改变联邦《通信规范法》第 230 条（subd. 7）。"
+  },
+  {
+   "id": "kr",
+   "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：站点称『违反 Art.32 高算力AI安全义务等可处约3000万韩元罚款』不准确——第43条过怠金只针对：①未履行第31条第1项事先告知义务；②未依第36条第1项指定国内代理人；③不执行第40条第3项的中止/纠正命令。违反第32条(高算力安全)或第31条第2、3项(标识)本身不直接处过怠金，须经事实调查后发出纠正命令、不执行时才可处罚。另：法律已于2026-01-20修订(法律第21311号)，部分条款自2026-07-21施行；『宽限期至2027年初』为政府政策承诺(≥1年)，非法律条文。）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "科学技术信息通信部(MSIT)长官（事实调查、中止/纠正命令、过怠金的科处与征收）",
+   "tiers": [
+    {
+     "violation": "未履行第31条第1项（使用高影响/生成式AI的事先告知）",
+     "article": "제43조제1항제1호",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "过怠金最高 3000 万韩元；施行令附表2：首次500万、二次1000万、三次及以上1500万韩元",
+      "max_amount": 30000000,
+      "currency": "KRW",
+      "turnover_pct": null,
+      "rule": "定额上限"
+     },
+     "individual": null,
+     "applies_from": "2026-01-22",
+     "quote": "① 다음 각 호의 어느 하나에 해당하는 자에게는 3천만원 이하의 과태료를 부과한다. 1. 제31조제1항을 위반하여 고지를 이행하지 아니한 자",
+     "quote_zh": "有下列情形之一者，处3000万韩元以下过怠金：1. 违反第31条第1项未履行告知义务者。",
+     "source_url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법",
+     "verified": true,
+     "note": "附表2来源：https://www.law.go.kr/LSW//flDownload.do?gubun=&flSeq=168105401&bylClsCd=110201。中小企业/风险企业/小商工人等可减轻至1/2；情节严重或违法状态持续6个月以上可加重1/2但不得超过法定上限。MSIT 宣布过怠金处分至少1年计导(宽限)期。"
+    },
+    {
+     "violation": "境外AI业者未依第36条第1项指定国内代理人",
+     "article": "제43조제1항제2호",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "过怠金最高 3000 万韩元；施行令附表2：每次2000万韩元",
+      "max_amount": 30000000,
+      "currency": "KRW",
+      "turnover_pct": null,
+      "rule": "定额上限"
+     },
+     "individual": null,
+     "applies_from": "2026-01-22",
+     "quote": "2. 제36조제1항을 위반하여 국내대리인을 지정하지 아니한 자",
+     "quote_zh": "2. 违反第36条第1项未指定国内代理人者。",
+     "source_url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법",
+     "verified": true,
+     "note": "指定义务对象（施行令第29条）：上年度营业额≥1万亿韩元、或AI服务营业额≥100亿韩元、或近3个月日均国内用户≥100万、或曾因第43条第1项第3号被处过怠金的境外业者。"
+    },
+    {
+     "violation": "不执行第40条第3项的中止命令或纠正命令",
+     "article": "제43조제1항제3호",
+     "penalty_types": [
+      "责令改正",
+      "罚款"
+     ],
+     "fine": {
+      "text": "过怠金最高 3000 万韩元；施行令附表2：首次1000万、二次2000万、三次及以上3000万韩元",
+      "max_amount": 30000000,
+      "currency": "KRW",
+      "turnover_pct": null,
+      "rule": "定额上限"
+     },
+     "individual": null,
+     "applies_from": "2026-01-22",
+     "quote": "3. 제40조제3항에 따른 중지명령이나 시정명령을 이행하지 아니한 자",
+     "quote_zh": "3. 不执行依第40条第3项作出的中止命令或纠正命令者。",
+     "source_url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법",
+     "verified": true,
+     "note": "第40条事实调查的触发事项：违反第31条第2、3项(生成物标识)、第32条第1、2项(高算力安全)、第34条第1项(高影响AI责任措施)。即这些义务须经纠正命令后不执行才产生过怠金。"
+    },
+    {
+     "violation": "违反第7条第9项泄露职务秘密或用于职务外目的",
+     "article": "제42조",
+     "penalty_types": [
+      "刑事责任",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "3 年以下有期徒刑或 3000 万韩元以下罚金（刑事）",
+      "max_amount": 30000000,
+      "currency": "KRW",
+      "turnover_pct": null,
+      "rule": "刑罚"
+     },
+     "individual": "3年以下有期徒刑或3000万韩元以下罚金",
+     "applies_from": "2026-01-22",
+     "quote": "제7조제9항을 위반하여 직무상 알게 된 비밀을 타인에게 누설하거나 직무상 목적 외의 용도로 사용한 자는 3년 이하의 징역 또는 3천만원 이하의 벌금에 처한다.",
+     "quote_zh": "违反第7条第9项，将职务上知悉的秘密泄露给他人或用于职务目的以外用途者，处3年以下有期徒刑或3000万韩元以下罚金。",
+     "source_url": "https://www.law.go.kr/법령/인공지능발전과신뢰기반조성등에관한기본법",
+     "verified": true,
+     "note": "针对委员会相关人员的保密义务，并非针对AI业者的合规罚则。"
+    }
+   ],
+   "max_summary": {
+    "text": "对AI业者最高 3000 万韩元过怠金（行政罚款），至少1年宽限期内原则上不科处",
+    "max_amount": 30000000,
+    "currency": "KRW",
+    "turnover_pct": null
+   },
+   "notes": "来源：国家法令信息中心 law.go.kr 现行文本 [시행 2026.7.21.][법률 제21311호, 2026.1.20., 일부개정]；施行令 [대통령령 제36580호] 附表2 过怠金부과기준。宽限期：MSIT 英文新闻稿称『A grace period of at least one year will be implemented before imposing administrative fines』(https://www.msit.go.kr/eng/bbs/view.do?sCode=eng&mPid=2&mId=4&bbsSeqNo=42&nttSeqNo=1191)，该宽限期为行政政策，法律及施行令文本中无对应条款；具体终止日期未在官方文本中确认。"
+  },
+  {
+   "id": "vn_ai",
+   "status_check": "consistent（2026-11-19 对照官方原文新增）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "政府统一管理，科学技术部为牵头机关（第30条）；行政处罚细则由政府另行规定（第29条第5款）",
+   "tiers": [
+    {
+     "violation": "违反本法及其他与 AI 有关的法律规定",
+     "article": "第29条第1款、第5款",
+     "penalty_types": [
+      "刑事责任",
+      "民事责任"
+     ],
+     "fine": {
+      "text": "本法不设罚款金额；行政处罚由政府议定另行规定（第29条第5款）",
+      "max_amount": null,
+      "currency": "VND",
+      "turnover_pct": null,
+      "rule": "转致政府议定"
+     },
+     "individual": null,
+     "applies_from": "2026-03-01",
+     "quote": "Tổ chức, cá nhân có hành vi vi phạm quy định của Luật này và quy định khác của pháp luật có liên quan đến trí tuệ nhân tạo, tùy theo tính chất, mức độ, hậu quả của hành vi vi phạm thì bị xử phạt vi phạm hành chính hoặc bị truy cứu trách nhiệm hình sự, nếu gây thiệt hại thì phải bồi thường theo quy định của pháp luật về dân sự.",
+     "quote_zh": "组织、个人违反本法及其他与人工智能有关的法律规定的，视违法行为的性质、程度和后果，给予行政处罚或者依法追究刑事责任；造成损害的，依民事法律规定承担赔偿责任。",
+     "source_url": "https://vbpl.vn/van-ban/chi-tiet/luat-tri-tue-nhan-tao-so-134-2025-qh15--69ba65c0-8a56-11f1-878c-399a87bcb3eb",
+     "verified": true,
+     "note": "第5款原文：Chính phủ quy định chi tiết về xử phạt vi phạm hành chính đối với hành vi vi phạm do hệ thống trí tuệ nhân tạo gây ra。截至 2026-11-19 未找到专门针对 AI 的行政处罚议定。第401/2026/NĐ-CP号议定针对数字技术产业领域，最高罚款为组织 2 亿越南盾，只涉及骗取大型 AI 数据中心优惠等情形，并非依第29条第5款制定。"
+    },
+    {
+     "violation": "高风险 AI 系统依规运行仍造成损害",
+     "article": "第29条第2–4款",
+     "penalty_types": [
+      "民事责任"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": "2026-03-01",
+     "quote": "Trường hợp hệ thống trí tuệ nhân tạo có rủi ro cao được quản lý, vận hành và sử dụng đúng quy định nhưng vẫn phát sinh thiệt hại thì bên triển khai phải chịu trách nhiệm bồi thường cho người bị thiệt hại.",
+     "quote_zh": "高风险人工智能系统依规定管理、运行和使用，但仍发生损害的，由部署者对受害人承担赔偿责任。",
+     "source_url": "https://vbpl.vn/van-ban/chi-tiet/luat-tri-tue-nhan-tao-so-134-2025-qh15--69ba65c0-8a56-11f1-878c-399a87bcb3eb",
+     "verified": true,
+     "note": "部署者赔偿后，可依约定向提供者、开发者等追偿。损害完全由受害人故意造成，或因不可抗力、紧急避险造成的，免除责任（第3款）。第三方入侵或非法控制系统的，由第三方赔偿；部署者或提供者有过错的，承担连带责任（第4款）。"
+    }
+   ],
+   "max_summary": {
+    "text": "本法未设罚款金额；行政处罚由政府议定另行规定（尚未发布），严重的可追究刑事责任；高风险系统合规运行仍致损的，由部署者赔偿",
+    "max_amount": null,
+    "currency": "VND",
+    "turnover_pct": null
+   },
+   "notes": "条文取自芹苴市政府普法门户（.gov.vn）发布的法律文本；国家法律数据库 vbpl.vn 与政府公报本次未能定位。第34条：2026-03-01 施行。"
+  },
+  {
+   "id": "ca",
+   "status_check": "consistent",
+   "binding": false,
+   "proposed": true,
+   "enforcer": "（草案）创新、科学与工业部长，可授权『人工智能与数据专员』；刑事罪行由法院定罪量刑",
+   "tiers": [
+    {
+     "violation": "违反依法规认定的『违规行为』（行政罚款机制）",
+     "article": "AIDA s. 29",
+     "penalty_types": [
+      "罚款"
+     ],
+     "fine": {
+      "text": "行政罚款金额由总督会同枢密院以法规另定（草案未设具体数额）",
+      "max_amount": null,
+      "currency": "CAD",
+      "turnover_pct": null,
+      "rule": "由法规规定"
+     },
+     "individual": null,
+     "applies_from": null,
+     "quote": "A person who is found under the regulations to have committed a violation is liable to the administrative monetary penalty established by the regulations.",
+     "quote_zh": "依法规被认定实施违规行为者，须承担法规所规定的行政罚款。",
+     "source_url": "https://www.parl.ca/DocumentViewer/en/44-1/bill/C-27/first-reading",
+     "verified": true,
+     "note": "s.29(2)：行政罚款目的是促进合规而非惩罚；s.29(3)：同一行为按违规或犯罪处理二者择一。"
+    },
+    {
+     "violation": "违反第6-12条高影响系统义务，或妨碍/提供虚假信息",
+     "article": "AIDA s. 30(3)",
+     "penalty_types": [
+      "罚款",
+      "刑事责任",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "公诉程序：非个人最高 1000 万加元或上一财年全球总收入 3%，取高者；简易程序：最高 500 万加元或 2%，取高者",
+      "max_amount": 10000000,
+      "currency": "CAD",
+      "turnover_pct": 3,
+      "rule": "取高者"
+     },
+     "individual": "公诉程序：罚金由法院酌定；简易程序：最高 5 万加元",
+     "applies_from": null,
+     "quote": "(a) is liable, on conviction on indictment, (i) to a fine of not more than the greater of $10,000,000 and 3 % of the person’s gross global revenues in its financial year before the one in which the person is sentenced, in the case of a person who is not an individual",
+     "quote_zh": "（a）经公诉程序定罪的，对非个人处不超过1000万加元与其判刑前一财年全球总收入3%两者中较高者的罚金。",
+     "source_url": "https://www.parl.ca/DocumentViewer/en/44-1/bill/C-27/first-reading",
+     "verified": true,
+     "note": "s.30(4) 尽职调查抗辩。未成为法律。"
+    },
+    {
+     "violation": "使用非法获取个人信息开发AI；轻率或欺诈提供致害AI系统",
+     "article": "AIDA ss. 38–40",
+     "penalty_types": [
+      "罚款",
+      "刑事责任",
+      "个人罚款"
+     ],
+     "fine": {
+      "text": "公诉程序：非个人最高 2500 万加元或上一财年全球总收入 5%，取高者；简易程序：最高 2000 万加元或 4%，取高者",
+      "max_amount": 25000000,
+      "currency": "CAD",
+      "turnover_pct": 5,
+      "rule": "取高者"
+     },
+     "individual": "公诉程序：罚金由法院酌定和/或最高5年减1日监禁；简易程序：最高10万加元罚金和/或最高2年减1日监禁",
+     "applies_from": null,
+     "quote": "(a) is liable, on conviction on indictment, (i) to a fine of not more than the greater of $25,000,000 and 5 % of the person’s gross global revenues in its financial year before the one in which the person is sentenced, in the case of a person who is not an individual",
+     "quote_zh": "（a）经公诉程序定罪的，对非个人处不超过2500万加元与其判刑前一财年全球总收入5%两者中较高者的罚金。",
+     "source_url": "https://www.parl.ca/DocumentViewer/en/44-1/bill/C-27/first-reading",
+     "verified": true,
+     "note": "未成为法律。"
+    }
+   ],
+   "max_summary": {
+    "text": "（已失效草案）最高 2500 万加元或全球总收入 5%，取高者；个人最高5年减1日监禁",
+    "max_amount": 25000000,
+    "currency": "CAD",
+    "turnover_pct": 5
+   },
+   "notes": "文本：Bill C-27 一读文本（第3部分以第39条制定 AIDA），parl.ca。LEGISinfo(https://www.parl.ca/legisinfo/en/bill/44-1/c-27) 显示第44届议会第1会期止于2025-01-06，C-27 停留于众议院工业与技术委员会审议阶段(Consideration in committee: Not completed)，随休会失效、从未进入参议院。条款编号为 AIDA 内部条号。站点『2025-06 部长表示不会按原样恢复』未在官方来源核实。"
+  },
+  {
+   "id": "br",
+   "status_check": "……众议院开放数据显示 2026-11-13 仍处『Aguardando Parecer』（优先程序 Art.151, II RICD，须全会表决）……",
+   "binding": false,
+   "proposed": true,
+   "enforcer": "国家数据保护局(ANPD)作为主管机关协调国家AI监管与治理系统(SIA)，会同行业监管机构（草案）",
+   "tiers": [
+    {
+     "violation": "AI主体违反本法规定（一般违法）",
+     "article": "Art. 50, II",
+     "penalty_types": [
+      "警告",
+      "罚款"
+     ],
+     "fine": {
+      "text": "单次违法罚款总额最高 5000 万雷亚尔；私法法人最高为其（或其集团）上一财年在巴西的总营业额（扣除税款）的 2%",
+      "max_amount": 50000000,
+      "currency": "BRL",
+      "turnover_pct": 2,
+      "rule": "每次违法总额封顶 5000 万雷亚尔",
+      "turnover_mode": "cap"
+     },
+     "individual": null,
+     "applies_from": null,
+     "quote": "II – multa simples, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração, sendo, no caso de pessoa jurídica de direito privado, de até 2% (dois por cento) de seu faturamento bruto, de seu grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos;",
+     "quote_zh": "二、简单罚款，每次违法总额以5000万雷亚尔为限；对私法法人，最高为其本身、其集团或企业联合体上一财年在巴西总营业额（扣除税款）的2%。",
+     "source_url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2868197",
+     "verified": true,
+     "note": "未生效草案。依第80条，法律一般在公布后730天生效；第IX章于公布之日生效，但第50条除外，仍于公布后730天适用。"
+    },
+    {
+     "violation": "AI主体违法时的非金钱制裁",
+     "article": "Art. 50, I, III–VI",
+     "penalty_types": [
+      "警告",
+      "责令暂停相关业务",
+      "市场禁入/撤出"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": null,
+     "quote": "I – advertência; […] III – publicização da infração […]; IV – proibição ou restrição para participar do regime de sandbox regulatório […] por até 5 (cinco) anos; V – suspensão parcial ou total, temporária ou definitiva, do desenvolvimento, fornecimento ou operação do sistema de IA; VI – proibição de tratamento de determinadas bases de dados.",
+     "quote_zh": "一、警告；三、违法行为经查实后公开；四、禁止或限制参加监管沙盒，最长5年；五、部分或全部、临时或永久暂停AI系统的开发、提供或运营；六、禁止处理特定数据库。",
+     "source_url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2868197",
+     "verified": true,
+     "note": "§2 允许在行政程序前或期间采取预防措施，含按日强制罚款(multa cominatória)，受5000万雷亚尔总额上限约束；§7 规定除罚款外各项制裁可适用于公共机构。"
+    },
+    {
+     "violation": "开发、提供或使用『过度风险』AI系统",
+     "article": "Art. 50, §4º",
+     "penalty_types": [
+      "罚款",
+      "责令暂停相关业务"
+     ],
+     "fine": {
+      "text": "至少处罚款（上限同第II项：5000 万雷亚尔/2%）；法人并处部分或全部、临时或永久暂停活动",
+      "max_amount": 50000000,
+      "currency": "BRL",
+      "turnover_pct": 2,
+      "rule": "罚款为必处",
+      "turnover_mode": "cap"
+     },
+     "individual": null,
+     "applies_from": null,
+     "quote": "§ 4º No caso do desenvolvimento, fornecimento ou utilização de sistemas de IA de risco excessivo, haverá, no mínimo, aplicação de multa e, no caso de pessoa jurídica, suspensão parcial ou total, provisória ou definitiva, de suas atividades.",
+     "quote_zh": "第4款：开发、提供或使用过度风险AI系统的，至少处以罚款；对法人，并处部分或全部、临时或永久暂停其活动。",
+     "source_url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2868197",
+     "verified": true
+    },
+    {
+     "violation": "AI系统造成损害的民事责任与赔偿",
+     "article": "Arts. 35–37; Art. 50, §5º",
+     "penalty_types": [
+      "民事责任"
+     ],
+     "fine": null,
+     "individual": null,
+     "applies_from": null,
+     "quote": "§ 5º A aplicação das sanções previstas neste artigo não exclui, em qualquer hipótese, a obrigação da reparação integral do dano.",
+     "quote_zh": "第5款：适用本条规定的制裁，在任何情况下均不免除全面赔偿损害的义务。",
+     "source_url": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=2868197",
+     "verified": true,
+     "note": "第35条：消费关系适用《消费者保护法》；第36条：其他情形适用《民法典》及特别法；第37条：受害人处于弱势或举证过于困难时法官倒置举证责任。§3：不排除依CDC、LGPD等法律的行政、民事或刑事制裁。"
+    }
+   ],
+   "max_summary": {
+    "text": "（草案）每次违法最高 5000 万雷亚尔或巴西营业额 2%（以5000万为总额上限），并可暂停/禁止AI系统",
+    "max_amount": 50000000,
+    "currency": "BRL",
+    "turnover_pct": 2,
+    "turnover_mode": "cap"
+   },
+   "notes": "文本来源：参议院送交众议院的文本（Senado Federal, 2025-01-31 签署；众议院收文 2025-03-17），众议院官网 inteiro teor codteor=2868197；参议院议案页 https://www25.senado.leg.br/web/atividade/materias/-/materia/157233。众议院可能修改条文，数字均为拟议值。注意 2% 与 5000 万的关系是『2% 营业额且总额不超过 5000 万雷亚尔』，并非『取高者』。"
+  },
+  {
+   "id": "gb45438",
+   "status_check": "consistent",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "网信、电信、公安和广播电视等有关主管部门（依《人工智能生成合成内容标识办法》第十三条）",
+   "tiers": [
+    {
+     "violation": "标识活动不符合强制性国家标准（GB 45438-2025）等标识要求",
+     "article": "《人工智能生成合成内容标识办法》第十一条、第十三条",
+     "penalty_types": [],
+     "fine": {
+      "text": "标准本身无罚则；依有关法律、行政法规、部门规章处理（如深度合成规定第二十二条、生成式AI办法第二十一条、网络安全法等）",
+      "max_amount": null,
+      "currency": "CNY",
+      "turnover_pct": null,
+      "rule": "转致法律、行政法规、部门规章"
+     },
+     "individual": null,
+     "quote": "违反本办法规定的，由网信、电信、公安和广播电视等有关主管部门依据职责，按照有关法律、行政法规、部门规章的规定予以处理。",
+     "source_url": "https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm",
+     "verified": true,
+     "note": "标识办法第十一条：服务提供者开展标识活动的，还应当符合相关法律、行政法规、部门规章和强制性国家标准的要求；GB 45438-2025为强制性国家标准，2025-02-28发布、2025-09-01实施。"
+    }
+   ],
+   "max_summary": {
+    "text": "标准自身无处罚；违反通过《标识办法》第十三条转致有关法律法规规章处理",
+    "max_amount": null,
+    "currency": "CNY",
+    "turnover_pct": null
+   },
+   "notes": "标准的强制性与实施日期见国家标准全文公开系统 https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F32EA2A561F1886CD8D606513512D547 （国家市场监督管理总局、国家标准化管理委员会发布，TC260归口）。"
+  }
+ ],
+ "noPenaltyNote": "法规库中其余 72 部未单列：多为软法、技术标准、行政令或政策文件（如 OECD 原则、NIST 框架、TC260 标准、美国联邦行政令与行动计划），本身没有罚则；强制性国家标准的违反后果由相应法规处罚。"
+}

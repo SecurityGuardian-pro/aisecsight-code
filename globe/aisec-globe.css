@@ -1,0 +1,212 @@
+/* AISecSight · 3D globe map module
+   Everything is scoped under .aisg-root and prefixed aisg- so it cannot touch the rest of the page.
+   Colours are CSS variables on .aisg-root: override them there to match the site. */
+
+.aisg-root, .aisg-modal {
+  /* surfaces */
+  --aisg-stage: #e8f1ed;            /* pale green panel, as on the original map */
+  --aisg-stage-dot: #cddfd6;        /* 16px dot grid */
+  --aisg-raise: #ffffff;
+  --aisg-surface: #ffffff;
+  --aisg-surface-2: #eaf0ee;
+  --aisg-line: #d9e2df;
+  --aisg-ink: #13201c;
+  --aisg-muted: #4f625b;
+  --aisg-brand: #0f7a4a;
+  --aisg-on-brand: #ffffff;
+  /* globe */
+  --aisg-ocean: #1d4f86;
+  --aisg-land: #6f8b4e;
+  --aisg-atmosphere: #7cc4ff;
+  /* regions — same hues as the site's map */
+  --aisg-cn: #d92d2d;
+  --aisg-us: #0d8f84;
+  --aisg-eu: #2f62e0;
+  --aisg-apac: #1f9a4c;
+  --aisg-other: #6b7891;
+  --aisg-intl: #6d3fe0;
+  /* status chips */
+  --aisg-live-bg: #e2f5ea;  --aisg-live-ink: #126b3b;
+  --aisg-soon-bg: #fdf1d8;  --aisg-soon-ink: #8a5300;
+  --aisg-draft-bg: #eceef3; --aisg-draft-ink: #4a5266;
+  --aisg-rank-bg: #fdf3df;  --aisg-rank-ink: #b7791f;
+  /* shape */
+  --aisg-r-sm: 6px; --aisg-r-md: 10px; --aisg-r-lg: 16px;
+  --aisg-shadow-card: 0 1px 2px rgba(16,32,28,.06), 0 2px 8px rgba(16,32,28,.05);
+  --aisg-shadow-float: 0 4px 14px rgba(16,40,32,.12);
+  --aisg-shadow-modal: 0 24px 64px rgba(16,40,32,.28);
+  --aisg-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+.aisg-root {
+  position: relative; overflow: hidden; border-radius: var(--aisg-r-lg);
+  color: var(--aisg-ink); font-family: inherit;
+  background-color: var(--aisg-stage);
+  background-image: radial-gradient(var(--aisg-stage-dot) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  -webkit-font-smoothing: antialiased;
+}
+.aisg-root[data-theme="dark"], [data-theme="dark"] .aisg-root, .aisg-modal[data-theme="dark"], [data-theme="dark"] .aisg-modal {
+  --aisg-stage: #0f1916; --aisg-stage-dot: #1d2c28; --aisg-raise: #172420; --aisg-surface: #151f1d; --aisg-surface-2: #1e2a27;
+  --aisg-line: #2b3a36; --aisg-ink: #e7efec; --aisg-muted: #9cb0a9; --aisg-brand: #3fcf8e; --aisg-on-brand: #06140e;
+  --aisg-cn: #f25757; --aisg-us: #2fd0bf; --aisg-eu: #6b9bff; --aisg-apac: #4fd486; --aisg-other: #a2aec3; --aisg-intl: #a78bfa;
+  --aisg-live-bg: #173527; --aisg-live-ink: #7fe0aa; --aisg-soon-bg: #3a2c0f; --aisg-soon-ink: #f6c76b;
+  --aisg-draft-bg: #262c38; --aisg-draft-ink: #b8c0d2; --aisg-rank-bg: #3a2c12; --aisg-rank-ink: #f0b14a;
+  --aisg-shadow-float: 0 6px 18px rgba(0,0,0,.5); --aisg-shadow-modal: 0 24px 64px rgba(0,0,0,.6);
+}
+.aisg-root *, .aisg-modal * { box-sizing: border-box; }
+
+.aisg-root canvas, .aisg-root svg.aisg-leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aisg-root canvas { cursor: grab; touch-action: pan-y; }
+.aisg-root canvas.is-dragging { cursor: grabbing; }
+.aisg-root svg.aisg-leaders { pointer-events: none; overflow: visible; }
+.aisg-callouts { position: absolute; inset: 0; pointer-events: none; }
+.aisg-callouts > * { pointer-events: auto; }
+
+[data-region="cn"]    { --aisg-region: var(--aisg-cn); }
+[data-region="us"]    { --aisg-region: var(--aisg-us); }
+[data-region="eu"]    { --aisg-region: var(--aisg-eu); }
+[data-region="apac"]  { --aisg-region: var(--aisg-apac); }
+[data-region="other"] { --aisg-region: var(--aisg-other); }
+[data-region="intl"]  { --aisg-region: var(--aisg-intl); }
+
+.aisg-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 999px; background: var(--aisg-region, var(--aisg-other)); }
+.aisg-chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--aisg-r-sm);
+  font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap;
+  background: var(--aisg-surface-2); color: var(--aisg-muted); border: 0;
+}
+.aisg-chip--live  { background: var(--aisg-live-bg);  color: var(--aisg-live-ink); }
+.aisg-chip--soon  { background: var(--aisg-soon-bg);  color: var(--aisg-soon-ink); }
+.aisg-chip--draft { background: var(--aisg-draft-bg); color: var(--aisg-draft-ink); }
+.aisg-chip--rank  { background: var(--aisg-rank-bg);  color: var(--aisg-rank-ink); font-family: var(--aisg-mono); }
+
+/* ---------- pin card ---------- */
+.aisg-callout { position: absolute; left: 0; top: 0; width: 196px; transition: opacity .25s ease; will-change: transform; }
+.aisg-card {
+  position: relative; z-index: 3; display: flex; flex-direction: column; gap: 3px;
+  width: 100%; padding: 8px 10px 9px; text-align: left; font: inherit; cursor: pointer;
+  background: var(--aisg-surface); color: var(--aisg-ink);
+  border: 1px solid var(--aisg-line); border-radius: var(--aisg-r-md); box-shadow: var(--aisg-shadow-float);
+  transition: border-color .15s ease;
+}
+.aisg-card:hover, .aisg-callout.is-active .aisg-card { border-color: var(--aisg-region); }
+.aisg-card:focus-visible, .aisg-fold:focus-visible, .aisg-pill:focus-visible { outline: 2px solid var(--aisg-brand); outline-offset: 2px; }
+.aisg-card__place { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--aisg-muted); }
+.aisg-card__place > span:nth-child(2) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aisg-card__n { font: 600 12px/16px var(--aisg-mono); color: var(--aisg-region); }
+.aisg-card__title { font-size: 13px; font-weight: 600; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aisg-card__meta { display: flex; align-items: center; gap: 6px; }
+.aisg-card__meta .aisg-chip { height: 20px; padding: 0 6px; }
+.aisg-card__date { margin-left: auto; font: 500 12px/16px var(--aisg-mono); color: var(--aisg-muted); }
+
+/* ---------- stack ---------- */
+.aisg-stack { position: relative; }
+.aisg-stack[data-depth="1"] { margin-bottom: 6px; }
+.aisg-stack[data-depth="2"] { margin-bottom: 12px; }
+.aisg-layer {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--aisg-surface); border: 1px solid var(--aisg-line); border-radius: var(--aisg-r-md); box-shadow: var(--aisg-shadow-card);
+  transform: translateY(6px) scaleX(.95); transition: transform .2s ease;
+}
+.aisg-layer + .aisg-layer { z-index: 0; transform: translateY(12px) scaleX(.9); }
+.aisg-stack:hover .aisg-layer { transform: translateY(8px) scaleX(.95); }
+.aisg-stack:hover .aisg-layer + .aisg-layer { transform: translateY(16px) scaleX(.9); }
+.aisg-fold { position: absolute; z-index: 4; left: 8px; right: 8px; bottom: -13px; height: 18px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.aisg-stack[data-depth="1"] .aisg-fold { bottom: -8px; }
+.aisg-fold span {
+  position: absolute; right: 2px; bottom: 0; height: 18px; padding: 0 8px; border-radius: 999px;
+  background: var(--aisg-region); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap;
+}
+
+.aisg-open {
+  display: none; flex-direction: column; gap: 6px; padding: 6px; margin: -6px;
+  background: var(--aisg-stage); border: 1px solid var(--aisg-line); border-radius: var(--aisg-r-lg); box-shadow: var(--aisg-shadow-modal);
+}
+.aisg-callout.is-open { z-index: 10; }
+.aisg-callout.is-open .aisg-stack { display: none; }
+.aisg-callout.is-open .aisg-open { display: flex; }
+.aisg-open__head {
+  display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 999px;
+  background: var(--aisg-raise); color: var(--aisg-ink); box-shadow: var(--aisg-shadow-float); font-size: 12px; font-weight: 600; line-height: 16px;
+}
+.aisg-open__head > span:nth-child(2) { flex: 1; }
+.aisg-close { border: 0; height: 22px; padding: 0 10px; border-radius: 999px; cursor: pointer; background: var(--aisg-region); color: #fff; font-size: 11px; font-weight: 600; line-height: 22px; }
+.aisg-open__list { display: flex; flex-direction: column; gap: 6px; overflow: auto; max-height: var(--aisg-open-max, 480px); padding: 2px; }
+.aisg-open__list .aisg-card { box-shadow: var(--aisg-shadow-card); animation: aisg-fan .28s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k, 0) * 35ms); }
+@keyframes aisg-fan { from { opacity: 0; transform: translateY(calc(var(--k, 0) * -14px - 8px)) scale(.96); } }
+
+.aisg-pill {
+  display: none; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--aisg-raise); color: var(--aisg-ink); box-shadow: var(--aisg-shadow-float);
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.aisg-pill b { font: 600 12px/1 var(--aisg-mono); color: var(--aisg-region); }
+.aisg-callout.is-pill .aisg-stack, .aisg-callout.is-pill .aisg-open { display: none; }
+.aisg-callout.is-pill .aisg-pill { display: flex; width: max-content; }
+.aisg-callout[data-side="left"].is-pill .aisg-pill { margin-left: auto; }
+.aisg-pill:hover { background: var(--aisg-region); color: #fff; }
+.aisg-pill:hover b { color: #fff; }
+.aisg-callouts.is-dim { z-index: 5; }
+.aisg-callouts.is-dim .aisg-callout:not(.is-open) { opacity: .25 !important; pointer-events: none; }
+
+/* ---------- overlay bits ---------- */
+.aisg-tip {
+  position: absolute; z-index: 6; pointer-events: none; padding: 4px 10px; border-radius: var(--aisg-r-sm);
+  background: var(--aisg-surface); color: var(--aisg-ink); font-size: 12px; font-weight: 600; line-height: 18px; box-shadow: var(--aisg-shadow-float);
+  transform: translate(-50%, calc(-100% - 12px)); opacity: 0; transition: opacity .12s; white-space: nowrap;
+}
+.aisg-tip.on { opacity: 1; }
+.aisg-ctrls { position: absolute; right: 16px; bottom: 14px; z-index: 4; display: flex; gap: 6px; }
+.aisg-ctrl {
+  white-space: nowrap; flex: none; height: 30px; padding: 0 12px; border: 1px solid var(--aisg-line); background: var(--aisg-raise); color: var(--aisg-ink);
+  border-radius: var(--aisg-r-sm); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.aisg-ctrl[aria-pressed="true"] { border-color: var(--aisg-brand); color: var(--aisg-brand); }
+.aisg-hint { position: absolute; left: 16px; right: 260px; bottom: 20px; z-index: 4; font-size: 12px; line-height: 16px; color: var(--aisg-muted); pointer-events: none; }
+.aisg-legend { position: absolute; left: 16px; right: 260px; bottom: 44px; z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--aisg-muted); }
+.aisg-legend button { all: unset; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 8px; border-radius: 999px; }
+.aisg-legend button:hover, .aisg-legend button[aria-pressed="true"] { background: var(--aisg-raise); color: var(--aisg-ink); }
+
+/* ---------- expanded detail (fixed overlay, outside the map) ---------- */
+.aisg-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.aisg-modal__scrim { position: absolute; inset: 0; background: rgba(4, 9, 20, .5); animation: aisg-fade .2s ease both; }
+@keyframes aisg-fade { from { opacity: 0; } }
+.aisg-detail {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+  background: var(--aisg-surface); color: var(--aisg-ink); border-radius: var(--aisg-r-lg); box-shadow: var(--aisg-shadow-modal); padding: 24px;
+}
+.aisg-detail__band { position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--aisg-region); }
+.aisg-detail__juris { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--aisg-muted); }
+.aisg-detail__title { margin: 10px 40px 2px 0; font-size: 22px; font-weight: 700; line-height: 30px; }
+.aisg-detail__en { margin: 0 0 12px; font-size: 13px; line-height: 20px; color: var(--aisg-muted); }
+.aisg-detail__chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.aisg-detail__summary { margin: 0 0 16px; font-size: 14px; line-height: 22px; }
+.aisg-detail__h { margin: 0 0 8px; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--aisg-muted); letter-spacing: .04em; }
+.aisg-detail__dates { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.aisg-detail__dates li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; font-size: 13px; line-height: 20px; }
+.aisg-detail__dates time { font: 500 12px/20px var(--aisg-mono); color: var(--aisg-muted); }
+.aisg-detail__stats { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--aisg-line); border-bottom: 1px solid var(--aisg-line); margin-bottom: 16px; font-size: 13px; color: var(--aisg-muted); }
+.aisg-detail__stats b { font: 600 16px/20px var(--aisg-mono); color: var(--aisg-ink); margin-right: 4px; }
+.aisg-detail__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.aisg-detail__sib { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+.aisg-detail__sib .aisg-chip { cursor: pointer; }
+.aisg-btn {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--aisg-r-sm); border: 1px solid var(--aisg-line);
+  background: var(--aisg-surface); color: var(--aisg-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.aisg-btn--primary { background: var(--aisg-brand); border-color: var(--aisg-brand); color: var(--aisg-on-brand); }
+.aisg-btn--ghost { background: transparent; border-color: transparent; color: var(--aisg-brand); padding: 0 6px; }
+.aisg-x {
+  position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 999px;
+  background: var(--aisg-surface-2); color: var(--aisg-ink); font-size: 18px; line-height: 32px; cursor: pointer;
+}
+
+/* narrow containers: no card columns, pins open the detail directly */
+.aisg-root.is-compact .aisg-ctrls [data-c="cards"] { display: none; }
+.aisg-root.is-compact .aisg-hint { display: none; }
+
+/* AISecSight 改（2026-11-26）：站点的状态文字可能很长（如「已签署(2025-12-19)•修正案 2026-03-27•2027-01-01生效」），
+   原来状态标签不换行也不缩，会撑出卡片。改成标签缩到卡片宽度、超出部分显示「…」（鼠标悬停看全文），日期始终一行 */
+.aisg-card__meta { min-width: 0; }
+.aisg-card__meta .aisg-chip { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 20px; }
+.aisg-card__date { flex: none; white-space: nowrap; }
