@@ -8,7 +8,7 @@
  * 只有中文：?lang=en 一律给电脑版。手机版有：首页（今日）、法规库 /laws（十大 /top10 = /laws?t=top10）、法规详情 /law/<id>、合规日历 /calendar、
  * 合规问答 /qa 与 /qa/<编号>、安全动态 /safety（/agent、/vuln）、大事记 /incidents 与 /incidents/<编号>、白皮书 /wp、四个榜、海外观点 /experts（含 /experts/p/、/experts/u/）、
  * 每周要点 /weekly 与 /weekly/<编号>、许愿池 /wish、关于 /about、更多 /more。
- * 其余页面（法规演进、法规关系、处罚量化、源健康）照旧给电脑版（Agent 接入 2026-12-04 起有手机版），页面右下角加「回到手机版」（deskBack）。
+ * 其余页面（法规演进、处罚量化、源健康；法规关系 2026-12-24 起有手机版，关系对照表 ?s=rel 除外）照旧给电脑版（Agent 接入 2026-12-04 起有手机版），页面右下角加「回到手机版」（deskBack）。
  *
  * 内容只维护一份：法规、十大、详情、来源、大事记取自 ai-law-explorer.html（api.loadLaws），问答取自 data/qa-data.json，
  * 今日看点取自 data/daily.json，与电脑版同源。页面内容由 mobile/render.js 生成（服务器与手机页面共用）。
@@ -51,7 +51,8 @@ function cookieHeader(sp, secure, mode) {
 }
 
 /* ---------- 文件：样式写进页面；程序代码带内容版本号，版本对上长期缓存 ---------- */
-const FILES = { 'm.css': 'text/css; charset=utf-8', 'm.js': 'text/javascript; charset=utf-8', 'render.js': 'text/javascript; charset=utf-8', 'glance.js': 'text/javascript; charset=utf-8' };   // glance.js：法规详情「一图看懂」的交互（只在法规详情页引用）
+const FILES = { 'm.css': 'text/css; charset=utf-8', 'm.js': 'text/javascript; charset=utf-8', 'render.js': 'text/javascript; charset=utf-8', 'glance.js': 'text/javascript; charset=utf-8',
+  'plus.js': 'text/javascript; charset=utf-8', 'plus.css': 'text/css; charset=utf-8' };   // plus：攻击手法地图、和我有关，电脑版也引用（2026-12-24）   // glance.js：法规详情「一图看懂」的交互（只在法规详情页引用）
 const FC = {};
 function file(name) {
   if (!FILES[name]) return null;
@@ -70,6 +71,7 @@ function cssFor(kind) {
     for (let i = 1; i < seg.length; i += 2) parts.push({ keys: seg[i].trim().split(/\s+/), css: seg[i + 1] });
     Object.assign(CSSK, { ver: f.ver, base: seg[0], parts, by: {} });
   }
+  if (kind === 'attacks' || kind === 'mine') return CSSK.base + file('plus.css').buf.toString('utf8') + '.pl-h1{margin:14px 16px 0;font-size:21px;font-weight:800;line-height:1.35}.pl-wrap{margin:10px 12px 12px;padding:16px 14px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}';
   return CSSK.by[kind] || (CSSK.by[kind] = CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join(''));
 }
 
@@ -171,14 +173,18 @@ function safetyHead(S, c, now) {
   const ts = i => { const t = new Date(i.date).getTime(); return isNaN(t) ? 0 : t; };
   const first = i => (i.also || []).reduce((t, a) => { const x = new Date(a && a.date).getTime(); return x > 0 && x < t ? x : t; }, ts(i) || Infinity);
   const today = bjDay(now), isToday = t => isFinite(t) && bjDay(t) === today;
-  const byScore = (a, b) => ((b.score || 0) - (a.score || 0)) || (ts(b) - ts(a));
+  /* 论文、收购、汇总稿、评论、产品发布不当头条（ld -1），真实事件与漏洞优先（ld 1）；一条合适的都没有才退回全部（2026-12-24 HL1224，见 lead-rule.js） */
+  { const ok = data.filter(i => i.ld !== -1 && ts(i) >= now - 7 * 864e5); if (ok.length) data = ok; }
+  const byScore = (a, b) => ((b.ld || 0) - (a.ld || 0)) || ((b.score || 0) - (a.score || 0)) || (ts(b) - ts(a));
   const hot = ((c.daily && c.daily.hot) || []).map(x => [x.url, x.link && x.link.url].concat((x.others || []).map(o => o && o[1])).filter(Boolean));
+  /* 首页头条（今日看点第 1 条）不在这里重复：近 24 小时还有别的才让开（2026-12-24 HL1224b） */
+  { const top = new Set((hot[0] || []).map(hlUrlKey)), rest = data.filter(i => !dynUrls(i).some(u => top.has(hlUrlKey(u)))); if (rest.some(i => i.ld !== -1 && ts(i) >= now - 864e5)) data = rest; }
   let pick = null;
   for (const urls of hot) {
     const ks = new Set(urls.map(hlUrlKey)), hits = data.filter(i => dynUrls(i).some(u => ks.has(hlUrlKey(u))));
-    if (hits.length && isToday(Math.min(...hits.map(first)))) { pick = { it: hits[0], badge: '今日头条' }; break; }
+    if (hits.length && isToday(Math.min(...hits.map(first)))) { pick = { it: hits[0], badge: '今天新发生' }; break; }
   }
-  if (!pick) { const fresh = data.filter(i => isToday(first(i))); if (fresh.length) pick = { it: fresh.slice().sort(byScore)[0], badge: '今日头条' }; }
+  if (!pick) { const fresh = data.filter(i => isToday(first(i))); if (fresh.length) pick = { it: fresh.slice().sort(byScore)[0], badge: '今天新发生' }; }
   if (!pick) { const recent = data.filter(i => ts(i) >= now - 864e5); if (recent.length) pick = { it: recent.slice().sort(byScore)[0], badge: '近 24 小时' }; }
   if (!pick) pick = { it: data.slice().sort((a, b) => ts(b) - ts(a))[0], badge: '最新' };
   const th = new Map(Object.entries((c.sthumbs && c.sthumbs.items) || {}).filter(([, v]) => v && v.src).map(([u, v]) => [hlUrlKey(u), v]));
@@ -725,6 +731,31 @@ function calendarHtml(c) {
 /* ---------- 法规向导（2026-12-09，结果由 guide.js 的 compute 算，电脑版同一份）：选项是链接，点一下整页按新网址直出；
    问题一直展开，顶行可以手动收起，收起后显示摘要 ---------- */
 const GUIDE = require('./guide');
+/* 法规关系手机版（2026-12-24）：四大板块读页面 renderAnalysis 里的 clusters（与长图同一份，ogcard.analysisCards），折叠展开；
+   下面一张「关联最多的法规」条形图按 RELS 数出来。?s=cn 等打开时展开那一块 */
+function analysisHtml(c) {
+  const esc = R.esc, by = c.I.law, open = c.sp.get('s');
+  const inl = s => esc(s).replace(/\[\[([a-z0-9_]+)\|([^\]]+)\]\]/g, (m, id, t) => (by.has(id) ? '<a href="/law/' + id + '">' + t + '</a>' : t)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\u3000/g, ' ');
+  const cards = (c.an || []).map(k => {
+    let lead = '', h = '', ul = 0; const cnt = []; const end = () => { if (ul) { h += '</ul>'; ul = 0; } };
+    for (const raw of String(k.md || '').split('\n')) {
+      const ln = raw.trim(); if (!ln) continue;
+      const hd = /^#{2,4}\s+(.+)$/.exec(ln), li = /^(?:-|\d+\.)\s+(.+)$/.exec(ln);
+      if (/^\*\*特点：\*\*/.test(ln)) lead = inl(ln.replace(/^\*\*特点：\*\*/, ''));
+      else if (hd) { end(); cnt.push([hd[1].replace(/（[^）]*）$/, ''), 0]); h += '<h3>' + inl(hd[1]) + '</h3>'; }
+      else if (li) { if (!ul) { h += '<ul>'; ul = 1; } if (cnt.length) cnt[cnt.length - 1][1]++; h += '<li>' + inl(li[1]) + '</li>'; }
+      else { end(); h += '<p>' + inl(ln.replace(/^>\s*/, '')) + '</p>'; }
+    }
+    end();
+    return '<details class="an-m" id="an-' + esc(k.key) + '" style="--an:' + (/^#[0-9a-f]{6}$/i.test(k.color) ? k.color : '#1f8a4c') + '"' + (open === k.key ? ' open' : '') + '><summary><h2>' + esc(String(k.title).replace(/^[①-⑨]\s*/, '')) + '</h2><p>' + lead + '</p><div class="an-k">' +
+      cnt.filter(x => x[1]).map(x => '<span>' + esc(x[0]) + ' <b>' + x[1] + '</b></span>').join('') + '</div></summary><div class="an-b">' + h + '</div></details>';
+  }).join('');
+  const n = new Map(); for (const r of c.L.rels || []) for (const id of [r.source, r.target]) if (by.has(id)) n.set(id, (n.get(id) || 0) + 1);
+  const top = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8), mx = top.length ? top[0][1] : 1;
+  return H.lawSub('analysis') + '<p class="intro">各地 AI 法规怎么分层、互相借鉴、在哪里冲突。点一块看明细。</p>' + cards +
+    (top.length ? '<section class="an-top"><h2>关联最多的法规</h2>' + top.map(([id, k]) => '<a href="/law/' + id + '"><span>' + esc(by.get(id).name) + '</span><i style="width:' + Math.round(k / mx * 100) + '%"></i><b>' + k + '</b></a>').join('') + '<p>数字是与其他法规的关系条数。<a href="/analysis?s=rel">看完整关系对照表（电脑版布局）›</a></p></section>' : '') +
+    (open && /^(intl|cn|us|eu)$/.test(open) ? '<script>(function(){var f=document.getElementById("an-' + open + '");if(f)f.scrollIntoView()})()</script>' : '');
+}
 function guideHtml(c) {
   const M = c.guide; if (!M || !M.opts) throw new Error('法规向导数据缺失');
   const q = M.q, st = Object.fromEntries(M.opts.states.map(x => [x.k, 1]));
@@ -1171,15 +1202,15 @@ const FOOT = '<p class="foot">内容按北京时间显示 · <a href="/about">�
  */
 function page(kind, head, inner, extra) {
   extra = extra || {};
-  const sec = /^(law|qa|qaa|calendar|guide)$/.test(kind) ? 'laws' : /^(safety|incidents|incident|wp|board)$/.test(kind) ? 'dyn' : /^(experts|xp)$/.test(kind) ? 'views' : /^(weekly|about|wish|connect)$/.test(kind) ? 'more' : kind;
-  const title = { today: 'AISecSight', laws: '法规', more: '更多', safety: '动态', incidents: '动态', wp: '动态', board: '榜单', qa: '合规问答', calendar: '合规日历', weekly: '每周要点', experts: '海外观点', about: '关于本站', wish: '许愿池', connect: 'Agent 接入', guide: '法规向导' }[kind] || '';
+  const sec = /^(law|qa|qaa|calendar|guide|analysis)$/.test(kind) ? 'laws' : /^(safety|incidents|incident|wp|board|attacks|mine)$/.test(kind) ? 'dyn' : /^(experts|xp)$/.test(kind) ? 'views' : /^(weekly|about|wish|connect)$/.test(kind) ? 'more' : kind;
+  const title = { today: 'AISecSight', laws: '法规', more: '更多', safety: '动态', incidents: '动态', wp: '动态', board: '榜单', qa: '合规问答', calendar: '合规日历', weekly: '每周要点', experts: '海外观点', about: '关于本站', wish: '许愿池', connect: 'Agent 接入', guide: '法规向导', attacks: '攻击手法地图', mine: '和我有关', analysis: '法规关系' }[kind] || '';
   /* 法规向导的「‹ 法规」直接打开 /laws */
-  const back = { guide: ['/laws', '法规', 1], law: ['/laws', '法规'], incident: ['/incidents', '大事记'], qaa: ['/qa', '问答'], xp: ['/experts', '观点'] }[kind] || null;
+  const back = { attacks: ['/incidents', '大事记', 1], mine: ['/safety', '动态', 1], guide: ['/laws', '法规', 1], law: ['/laws', '法规'], incident: ['/incidents', '大事记'], qaa: ['/qa', '问答'], xp: ['/experts', '观点'] }[kind] || null;
   return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#fbfcfa">\n' +
     head + '\n<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n' +
     RSS_LINKS + '\n<style>' + cssFor(kind) + '</style>\n</head>\n' +
     '<body data-page="' + kind + '"' + (extra.id ? ' data-id="' + R.esc(extra.id) + '"' : '') + (extra.t10 ? ' data-t10="1"' : '') + (extra.tag ? ' data-tag="' + R.esc(extra.tag) + '"' : '') + (kind === 'today' ? ' data-render="' + fileUrl('render.js') + '"' : '') + '>\n' +
-    topBar(title, back, !/<h1[\s>]/.test(inner)) + '\n<main id="main">' + inner + FOOT + '</main>\n' + nav(sec) + '\n' + (kind === 'law' ? '<script src="' + fileUrl('glance.js') + '" defer></script>' : '') + '<script src="' + fileUrl('m.js') + '" defer></script>\n</body></html>\n';
+    topBar(title, back, !/<h1[\s>]/.test(inner)) + '\n<main id="main">' + inner + FOOT + '</main>\n' + nav(sec) + '\n' + (kind === 'law' ? '<script src="' + fileUrl('glance.js') + '" defer></script>' : kind === 'attacks' || kind === 'mine' ? '<script src="' + fileUrl('plus.js') + '" defer></script>' : '') + '<script src="' + fileUrl('m.js') + '" defer></script>\n</body></html>\n';
 }
 
 /**
@@ -1230,6 +1261,8 @@ function render(kind, c, seo, law) {
     return page('qaa', h.head, qaPageHtml(c, law));
   }
   if (kind === 'calendar') return page('calendar', seo.headTags('calendar', c.base, c.cnt || c.lawsN, 'zh'), calendarHtml(c));
+  if (kind === 'analysis') return page('analysis', seo.headTags('analysis', c.base, c.cnt || c.lawsN, 'zh'), analysisHtml(c));   // 2026-12-24
+  if (kind === 'attacks' || kind === 'mine') return page(kind, seo.headTags(kind, c.base, c.cnt || c.lawsN, 'zh'), '<h1 class="pl-h1">' + (kind === 'attacks' ? 'AI 攻击手法地图' : '和我有关') + '</h1><div class="pl-wrap">' + c.plus + '</div>');   // 2026-12-24
   if (kind === 'guide') return page('guide', seo.headTags('guide', c.base, c.cnt || c.lawsN, 'zh'), guideHtml(c));   // 法规向导（2026-12-09）：head 同电脑版，canonical 一律 /guide
   if (kind === 'weekly') {   // law 参数 = { d, no, one }：one = 往期的独立网址 /weekly/<编号>
     const W = law, head = W.one ? seo.weeklyHead(W.d, c.base, W.no, id => (c.I.law.get(id) || {}).name).head : seo.headTags('weekly', c.base, c.cnt || c.lawsN, 'zh');

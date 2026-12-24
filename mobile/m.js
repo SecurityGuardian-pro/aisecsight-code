@@ -116,7 +116,7 @@ const MO = (() => {
   /* 手机版每一页都是整页打开：进站与站内跳转都已算「页面打开」（访问日志）；栏目浏览照电脑版另记一次。首页记 list（电脑版首页的页签名），法规库 laws，十大 top10 */
   /* 问答的答案页、观点详情与作者主页在电脑版是同一个页签（qa、experts），照电脑版记；日历在电脑版记 calendar */
   const TABK = { today: 'list', laws: B.dataset.t10 ? 'top10' : 'laws', more: 'more', safety: 'safety', incidents: 'incidents', wp: 'wp', board: location.pathname.split('/')[1],
-    qa: 'qa', qaa: 'qa', calendar: 'calendar', weekly: 'weekly', experts: 'experts', xp: 'experts', about: 'about', wish: 'wish', connect: 'connect', guide: 'guide' };
+    qa: 'qa', qaa: 'qa', calendar: 'calendar', weekly: 'weekly', experts: 'experts', xp: 'experts', about: 'about', wish: 'wish', connect: 'connect', guide: 'guide', attacks: 'attacks', mine: 'mine' };
   if (TABK[PAGE]) ev('tab', TABK[PAGE]);
   if (PAGE === 'law' && sameSite(document.referrer)) ev('law', B.dataset.id);   // 站内点进来的法规详情（直接打开的只算页面打开，同电脑版）
   if (PAGE === 'law' && window.GL) GL.bind(document);   // 法规详情「一图看懂」：点圆点、‹ › 换日期（/m/glance.js，在本文件之前载入）

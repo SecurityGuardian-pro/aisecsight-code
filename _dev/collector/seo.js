@@ -21,6 +21,9 @@ const META = {
   top10: ['AI 安全十大法规与标准：最值得优先关注的 10 项', '从全球 AI 安全法规与标准中精选 10 项最值得优先关注的，按约束力与是否生效、影响范围、与 AI 安全的直接程度、时效和可操作性综合排序，每项写明入选理由，并关联上下位法与配套标准，点开即看要点与官方原文，适合刚接触 AI 合规的团队从这里读起。'],
   /* 法规向导（2026-12-09）：/guide?r=&g=&s=&t= 的结果随选项变，canonical 一律 /guide */
   guide: ['法规向导：我该看哪些 AI 法规？3 个问题，30 秒', '回答 3 个问题：你是谁、面向哪些地区、涉及什么，列出要遵守和建议参考的 AI 安全法规与标准，以及最近的关键日期。每部附法规库「适用对象」原话和条款号，结果链接可以分享；筛选标签由 AI 标注、站长核对，不构成法律意见。'],
+  /* 2026-12-24 */
+  attacks: ['AI 攻击手法地图：真实事件用了哪些手法、怎么防', '把 AI 安全大事记里的真实事件归到 MITRE ATLAS 的攻击手法上，按准备、进入、执行、拿凭据、取数据、造成损失六步排开。点一个手法，看有哪些事件用过、当时怎么做的、怎么防，每起事件附一手来源。'],
+  mine: ['和我有关：勾选你用的 AI 工具，看相关漏洞、事件和法规日期', '勾选在用的 AI 工具（ChatGPT、Claude、Copilot、Cursor、MCP、Hugging Face 等）和关心的地区，列出近 90 天相关的漏洞与安全事件、大事记，以及接下来要生效或截止的 AI 法规日期。不用注册，选了什么只存在你的浏览器里，不上传。'],
   timeline: ['AI 安全法规演进：中美欧 AI 法规与标准时间线', '中国、美国、欧盟最重要的 AI 法规、标准与政策里程碑，按时间排列、每条可点开法规详情，还可加入美国各州与中国地方立法；附各地区每年发布与修订数量的热力表，看清 AI 立法的节奏与走向；同一页可切到合规日历，看接下来要生效与截止的日期。'],
   calendar: ['AI 合规日历：即将生效、适用与截止的 AI 法规日期', '按时间排出 AI 安全法规与标准接下来的生效、义务开始适用、提交与转化截止、报告与审计和到期日期，同一天同一件事合并成一条并列出相关法规，附倒计时；可按地区筛选，可订阅到 Outlook、苹果、飞书、Google 日历，日期有更新自动同步。'],
   analysis: ['AI 安全法规关系：上下位法、借鉴与冲突', '梳理全球 AI 法规之间的关系：上位法与下位法、相互借鉴、冲突与预占、同源，每条注明关系类型，按效力层级分栏，看清一部法规的上下游链路；也可切到关系图谱，按法域与关系类型筛选，适合做合规映射、判断一部新法会牵动哪些既有规则，数据也可通过 API 读取。'],
@@ -104,7 +107,7 @@ function tags(title, desc, url, base, type, img) {
 }
 /* 英文版页签（2026-11-27）：?lang=en 时 canonical 指向英文网址、标题与描述用英文、og:locale 为 en_US；中英两版互标 hreflang（x-default 指中文）。
    EN_TABS 与页面 isI18nTab 对应（首页 list 与十大 top10 于 2026-11-28 加入，英文网址 /?lang=en、/top10?lang=en）；白皮书 2026-11-27 加入，安全动态、大事记 2026-11-28 加入（大事记单条页 /incidents/<编号> 的英文版只在页面里切换，head 仍是中文、不标 hreflang） */
-const EN_TABS = ['experts', 'weekly', 'board', 'capboard', 'offboard', 'agentboard', 'connect', 'wish', 'about', 'wp', 'safety', 'incidents', 'list', 'top10', 'guide'];   // guide：法规向导 2026-12-09   // safety、incidents、首页（list）与十大（top10）2026-11-28 加入
+const EN_TABS = ['experts', 'weekly', 'board', 'capboard', 'offboard', 'agentboard', 'connect', 'wish', 'about', 'wp', 'safety', 'incidents', 'list', 'top10', 'guide', 'attacks', 'mine'];   // guide：法规向导 2026-12-09   // safety、incidents、首页（list）与十大（top10）2026-11-28 加入
 const META_EN = {
   experts: ['Overseas Views: what overseas AI security and cybersecurity experts are saying', 'Security posts by overseas experts such as Bruce Schneier, Simon Willison, Brian Krebs and Troy Hunt, with links to the originals.'],
   weekly: ['AI Security Weekly Brief: the week in review', 'Every Monday: the past week’s key AI security and governance news, law-related reports, laws under review and leaderboard changes. RSS available.'],
@@ -119,6 +122,8 @@ const META_EN = {
   incidents: ['AI Security Incidents: major AI security incidents since 2023', 'Major AI security incidents since 2023: attacks, model vulnerabilities, data leaks, deepfakes, agents out of control and supply chain attacks.'],
   list: ['Global AI Security Insight & Law: library of AI security laws and standards ({n} entries, excluding lapsed)', 'AI security insight and law: {n} AI security laws, policies and standards (EU, China, US, Asia-Pacific) with status, key dates and official texts.'],   // 英文首页 2026-12-15 改名 Security Insight & Law（EC1215）：标题、描述跟着对齐，描述不超过 150 字符
   top10: ['Top 10 AI Security Laws & Standards', 'The 10 AI security laws and standards most worth prioritising, ranked by binding force, scope, relevance and actionability, with related laws.'],
+  attacks: ['AI Attack Technique Map: how real incidents happened and what to do', 'Real AI security incidents mapped to MITRE ATLAS techniques. See which incidents used each technique, how it was done and how to defend.'],
+  mine: ['My Stack: AI vulnerabilities, incidents and law dates that concern you', 'Pick the AI tools you use to see related vulnerabilities, incidents and upcoming law dates. No sign-up; your choices stay in your browser.'],
   guide: ['Law Finder: which AI laws apply to me? 3 questions, 30 seconds', 'Answer 3 questions to see which AI security laws you must follow or should consult, with each law’s scope and the next key dates. Not legal advice.'],
   wp: ['AI Security White Papers: AI security and governance reports from institutions in China and abroad', 'AI security and governance white papers and research reports from TC260, CAICT, ENISA, OWASP, CSA and others, with links to the official originals.'],
 };

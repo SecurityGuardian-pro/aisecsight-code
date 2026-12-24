@@ -11,4 +11,5 @@ Third-party components:
 - d3-force-3d and dependencies (_dev/collector/vendor) - see the LICENSE files in that folder
 - world-atlas, us-atlas (globe/*.json) - ISC, see globe/LICENSE-*.txt; map data from Natural Earth (public domain)
 - globe/earth.jpg is drawn from the Natural Earth data above
+- MITRE ATLAS technique IDs, names and case study references (_dev/collector/atlas.js) - Copyright The MITRE Corporation, Apache-2.0, https://atlas.mitre.org
 Company logos shown on the leaderboards are trademarks of their owners and are used only to identify them.

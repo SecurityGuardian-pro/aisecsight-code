@@ -14,7 +14,7 @@ PUBLIC_MODE=1 PUBLIC_URL=https://example.com HOST=127.0.0.1 MOBILE=on node serve
 | `MOBILE=on` | 手机访问时给手机版 |
 | `HIDE_TABS` | 隐藏的栏目，逗号分隔。公网模式默认隐藏榜单 |
 | `COLLECT=off` | 只提供网站，不采集 |
-| `GITHUB_URL` | 仓库地址，填了才显示 GitHub 入口 |
+| `GITHUB_URL` | 仓库地址，填了才显示 GitHub 入口，并提供 `/.well-known/security.txt`（指向该仓库的私密漏洞报告） |
 | `INDEXNOW=off` | 不主动通知搜索引擎 |
 | `AIHOT_HOT=on` | 参考 AIHOT 的公开热点接口，默认不请求，开启前请看对方的使用条款 |
 

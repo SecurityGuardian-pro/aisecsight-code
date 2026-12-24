@@ -12,14 +12,19 @@ test.before(async () => {
 test.after(() => srv.kill());
 
 test('电脑版页面都能打开', async () => {
-  for (const p of ['/', '/laws', '/timeline', '/calendar', '/analysis', '/penalty', '/qa', '/safety', '/incidents', '/experts', '/wp', '/weekly', '/board', '/connect', '/wish', '/about', '/law/pipl']) assert.strictEqual((await get(p)).status, 200, p);
+  for (const p of ['/', '/laws', '/timeline', '/calendar', '/analysis', '/penalty', '/qa', '/safety', '/mine', '/incidents', '/attacks', '/experts', '/wp', '/weekly', '/board', '/connect', '/wish', '/about', '/law/pipl']) assert.strictEqual((await get(p)).status, 200, p);
 });
 test('手机版页面都能打开（没有采集数据时也不报错）', async () => {
-  for (const p of ['/', '/laws', '/law/pipl', '/safety', '/incidents', '/wp', '/qa', '/calendar', '/more', '/about', '/connect', '/wish']) { const r = await get(p, PHONE); assert.strictEqual(r.status, 200, p); assert.ok(r.body.includes('m.js?v='), p + ' 是手机版'); }
+  for (const p of ['/', '/laws', '/law/pipl', '/safety', '/mine', '/incidents', '/attacks', '/wp', '/qa', '/calendar', '/analysis', '/more', '/about', '/connect', '/wish']) { const r = await get(p, PHONE); assert.strictEqual(r.status, 200, p); assert.ok(r.body.includes('m.js?v='), p + ' 是手机版'); }
 });
 test('只读接口', async () => {
   const r = await get('/api/v1/laws'); assert.strictEqual(r.status, 200);
   assert.ok(JSON.stringify(JSON.parse(r.body)).includes('pipl'));
+});
+test('攻击手法地图、和我有关：内容、样式和脚本都在', async () => {
+  const j = JSON.parse((await get('/attacks.json')).body); assert.ok(j.html.includes('pl-map'));
+  assert.ok(Array.isArray(JSON.parse((await get('/mine.json')).body).tools));
+  for (const f of [j.css, j.js]) assert.strictEqual((await get(f)).status, 200, f);
 });
 test('信源表：编号不重复，网址是 https', () => {
   const { SOURCES } = require('../_dev/collector/sources');

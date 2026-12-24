@@ -778,7 +778,7 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
   margin:0 0 16px;padding:14px 16px 14px;border:1px solid #dcebe1;border-radius:14px;background:linear-gradient(180deg,#f3f9f5 0,#fff 120px);line-height:1.5}
 .gl *{box-sizing:border-box}
 .gl-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.gl-ttl{font-size:12.5px;font-weight:800;color:var(--gl-gd);letter-spacing:.12em}
+.gl-ttl{font-size:13px;font-weight:800;color:var(--gl-gd);letter-spacing:.12em}
 .gl-sum{font-size:12px;color:var(--gl-mute)}
 
 /* 时间线：上面「今天」标签，中间一条线和圆点，下面年份 */
@@ -806,20 +806,20 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .gl-ct{min-width:0}
 .gl-cd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .gl-cd b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
-.gl-cd em,.gl-one em{font-style:normal;font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
+.gl-cd em,.gl-one em{font-style:normal;font-size:12px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
 .gl-cd em.fut,.gl-one em.fut{background:var(--gl-al);color:var(--gl-a)}
 .gl-ix{margin-left:auto;font-size:11px;color:#9aa59e;font-variant-numeric:tabular-nums}
 .gl-ct p{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
-.gl-x{margin-top:3px;font-size:12.5px}
+.gl-x{margin-top:3px;font-size:13px}
 .gl-x[hidden]{display:none}
 .gl-x a{color:var(--gl-gd);font-weight:700;text-decoration:none}
 .gl-x a:hover{text-decoration:underline}
-.gl-all summary{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--gl-gd);cursor:pointer;list-style:none}
+.gl-all summary{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--gl-gd);cursor:pointer;list-style:none}
 .gl-all summary::-webkit-details-marker{display:none}
 .gl-all summary::after{content:" ▾"}
 .gl-all[open] summary::after{content:" ▴"}
 .gl-all ol{list-style:none;margin:6px 0 0;padding:0}
-.gl-all li{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0;padding:6px 4px;border-top:1px solid var(--gl-line2);font-size:12.5px;line-height:1.55;color:var(--gl-ink2);cursor:pointer}
+.gl-all li{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0;padding:6px 4px;border-top:1px solid var(--gl-line2);font-size:13px;line-height:1.55;color:var(--gl-ink2);cursor:pointer}
 .gl-all li::before{content:none}
 .gl-all li:hover{background:#f6faf7}
 .gl-all li b{font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
@@ -864,7 +864,7 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .gl-bars i{flex:1;max-width:7px;min-width:2px;background:#e3e7e5;border-radius:1.5px 1.5px 0 0}
 .gl-bars i.me{background:#dc2626}
 .gl-rk small{margin-top:4px}
-.gl-go{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--gl-gd);text-decoration:none}
+.gl-go{display:inline-block;margin-top:7px;font-size:13px;font-weight:700;color:var(--gl-gd);text-decoration:none}
 .gl-go:hover{text-decoration:underline}
 /* 「看全部 N 档罚则」滚到的处罚条款：电脑版弹窗、手机版（让出顶栏） */
 #mdPen{scroll-margin-top:12px}
@@ -886,21 +886,21 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .gl.m .gl-yr{font-size:12px}
 .gl.m .gl-cd b{font-size:15px}
 .gl.m .gl-ct p{font-size:14px}
-.gl.m .gl-x{font-size:13.5px}
+.gl.m .gl-x{font-size:14px}
 .gl.m .gl-cap{grid-template-columns:34px 1fr 34px;gap:2px}
 .gl.m .gl-nav{width:34px;height:40px;border-radius:10px;font-size:26px}
-.gl.m .gl-all summary{font-size:13.5px;padding:4px 0}
-.gl.m .gl-all li{grid-template-columns:96px 1fr;font-size:13.5px}
+.gl.m .gl-all summary{font-size:14px;padding:4px 0}
+.gl.m .gl-all li{grid-template-columns:96px 1fr;font-size:14px}
 .gl.m .gl-all li b{font-size:14px}
 .gl.m .gl-cells{grid-template-columns:1fr 1fr;gap:8px}
 .gl.m .gl-cells .gl-who,.gl.m .gl-cells.c2 .gl-c:last-child:nth-child(2),.gl.m .gl-cells.c1 .gl-c{grid-column:1/-1}
 .gl.m .gl-cells.c2.nowho{grid-template-columns:1fr 1fr}
 .gl.m .gl-cells.c2.nowho .gl-c{grid-column:auto}
-.gl.m .gl-who p{font-size:14.5px}
+.gl.m .gl-who p{font-size:15px}
 .gl.m .gl-v{font-size:17px}
 .gl.m .gl-pen .gl-v{font-size:18px}
-.gl.m .gl-c small{font-size:12.5px}
-.gl.m .gl-go{font-size:13.5px;padding:4px 0}
+.gl.m .gl-c small{font-size:13px}
+.gl.m .gl-go{font-size:14px;padding:4px 0}
 /* @@glance-css 结束 */
 /*@connect*/
 /* Agent 接入：结构同电脑版 #panel-connect，文字与列表由服务器取电脑版页面（mobile.js connectHtml） */
@@ -1040,3 +1040,34 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .gd-entry b{font-size:14.5px;font-weight:750}
 .gd-entry span{font-size:13px;color:var(--g2)}
 .gd-entry em{margin-left:auto;font-style:normal;font-size:20px;line-height:1;font-weight:700}
+/*@safety incidents*/
+/* 和我有关、攻击手法地图的入口（2026-12-24） */
+.pl-entry{display:flex;align-items:center;gap:8px;min-height:44px;margin:10px 12px 0;padding:9px 14px;border-radius:14px;background:var(--gl);border:1px solid #cfe5d6;color:var(--g);text-decoration:none}
+.pl-entry b{flex:none;font-size:14.5px;font-weight:750}
+.pl-entry span{min-width:0;font-size:13px;color:var(--g2)}
+.pl-entry em{margin-left:auto;font-style:normal;font-size:20px;line-height:1;font-weight:700}
+/*@analysis*/
+/* 法规关系手机版（2026-12-24） */
+.an-m{margin:10px 12px;border:1px solid var(--line);border-left:4px solid var(--an);border-radius:var(--r);background:var(--card);scroll-margin-top:112px}
+.an-m summary{list-style:none;cursor:pointer;padding:14px 38px 14px 14px;position:relative}
+.an-m summary::-webkit-details-marker{display:none}
+.an-m summary::after{content:"";position:absolute;right:16px;top:22px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.an-m[open] summary::after{transform:rotate(225deg);top:26px}
+.an-m h2{margin:0;font-size:16.5px;line-height:1.45;font-weight:750;color:var(--an)}
+.an-m summary p{margin:6px 0 0;font-size:14px;line-height:1.65;color:var(--ink)}
+.an-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.an-k b{color:var(--ink)}
+.an-b{padding:0 14px 14px;border-top:1px solid var(--line)}
+.an-b h3{margin:14px 0 4px;font-size:15px;font-weight:750}
+.an-b ul{margin:0;padding:0;list-style:none}
+.an-b li{padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.an-b li:first-child{border-top:0}
+.an-b p{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--mute)}
+.an-b a{color:var(--g2);font-weight:600}
+.an-top{margin:14px 12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.an-top h2{margin:0 0 6px;font-size:16.5px;font-weight:750}
+.an-top>a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;min-height:44px;padding:7px 0;color:var(--ink);text-decoration:none;font-size:14px}
+.an-top>a span{grid-column:1/-1;line-height:1.4}
+.an-top>a i{height:7px;border-radius:4px;background:var(--g)}
+.an-top>a b{font-size:14px}
+.an-top p{margin:8px 0 0;font-size:13px;line-height:1.7;color:var(--mute)}

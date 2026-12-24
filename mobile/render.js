@@ -79,7 +79,7 @@
   }
 
   /* ---------- 法规库（十大 /top10 = /laws?t=top10、日历、问答是它的子页） ---------- */
-  const lawSub = cur => '<nav class="subnav" aria-label="法规">' + [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['qa', '/qa', '问答']].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
+  const lawSub = cur => '<nav class="subnav" aria-label="法规">' + [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['analysis', '/analysis', '关系'], ['qa', '/qa', '问答']].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /* 「另有 N 部相关基础法（A、B、C 等）符合条件，已按「只看 AI 专门」隐藏。一起显示」：措辞同 m.js 与电脑版；没有藏的就留空位（hidden），筛选变了 m.js 写 */
   function aiHid(h) {
     const t = h && h.n ? '另有 ' + h.n + ' 部相关基础法（' + h.names.map(esc).join('、') + (h.n > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。<button type="button">一起显示</button>' : '';
@@ -154,13 +154,15 @@
     const W = M.weekly;
     return '<div style="height:4px"></div><div class="listcard">' +
       row('/weekly', I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'), '每周要点', W ? '第 ' + W.no + ' 期 · ' + W.from.slice(5) + ' 至 ' + W.to.slice(5) : '每周一期') +
+      row('/mine', I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'), '和我有关', '勾选你用的 AI 工具，看相关漏洞、事件和法规日期') +
+      row('/attacks', I('<circle cx="5.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="m7 7.5 3.5 3.2M13.5 13.5l3.5 3.2"/>'), '攻击手法地图', '大事记里的事件用了哪些手法、怎么防') +
       row('/wish', I('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'), '许愿池', '想要什么功能，写下来') +
       row('/connect', I('<path d="M8 9 4 12l4 3M16 9l4 3-4 3M13.5 6l-3 12"/>'), 'Agent 接入', '给 AI 助手用的提示词、接口和订阅地址') +
       row('/about', I('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'), '关于本站', '收录口径、核对方法、订阅与免责声明') +
       (M.github ? row(esc(M.github), '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>', 'GitHub', '网站的开源代码', ' target="_blank" rel="noopener"') : '') +
       row('/?lang=en', I('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.8 2.5 14.2 0 17M12 3.5c-2.5 2.8-2.5 14.2 0 17"/>'), 'English', '英文版（电脑版页面，只有有英文的页面）') +
       row('/?m=0', I('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'), '电脑版', '在手机上看电脑版的布局') +
-      '</div><p class="pc-only"><b>只在电脑版提供：</b>法规演进、法规关系、处罚量化三页（每部法规的详情里有关键日期、处罚条款、关联法规），3D 地球和世界地图，源健康，Agent 接入，英文版。在手机上打开这些页面时显示电脑版，右下角有「回到手机版」（英文版除外）。</p>';
+      '</div><p class="pc-only"><b>只在电脑版提供：</b>法规演进、处罚量化两页和法规关系对照表（每部法规的详情里有关键日期、处罚条款、关联法规），3D 地球和世界地图，源健康，Agent 接入，英文版。在手机上打开这些页面时显示电脑版，右下角有「回到手机版」（英文版除外）。</p>';
   }
 
   /* ---------- 动态 · 安全动态（含并入的治理动态；分组、标题取法同电脑版 scxCardHtml） ---------- */
@@ -249,6 +251,7 @@
     const chips = [['', '全部', C.all], ['gov', '治理', C.gov], ['agent', '智能体', C.agent], ['vuln', '漏洞与事件', C.vuln], ['model', '模型安全', C.model]];
     return dynSub('safety') +
       '<div class="dyn-stats"><div><b>' + M.nToday + '</b><span>今天新增</span></div><div><b>' + M.n7 + '</b><span>近 7 天</span></div><a href="/incidents"><b>' + M.incN + '</b><span>大事记收录</span></a></div>' +
+      '<a class="pl-entry" href="/mine"><b>和我有关</b><span>勾选你用的工具，列出相关的</span><em aria-hidden="true">›</em></a>' +
       headCard(M.head) +
       /* 搜索（标题、摘要、推荐理由、来源、类别，同电脑版）（2026-12-02 逐页对照补） */
       '<label class="search">' + ICO.search + '<span class="sr">搜索安全动态</span><input id="dynQ" type="search" placeholder="搜标题、摘要（如：越狱、智能体、漏洞）" autocomplete="off" enterkeyhint="search"></label>' +
@@ -274,6 +277,7 @@
   function incidentsPage(M) {
     const chips = [['', '全部', M.n]].concat(IC_CATS.filter(c => M.counts[c[0]]).map(c => [c[0], c[1], M.counts[c[0]]]));
     let h = dynSub('incidents') + '<p class="intro">共收录 ' + M.n + ' 起 AI 安全事件，最新的在前；每起写明经过、影响、处置与防范要点，并附一手来源。</p>' +
+      '<a class="pl-entry" href="/attacks"><b>攻击手法地图</b><span>这些事件用了哪些手法</span><em aria-hidden="true">›</em></a>' +
       '<div class="chips" id="icF" role="group" aria-label="按类别">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-c="' + k + '" aria-pressed="' + (k === (M.cat || '')) + '">' + esc(n) + '<em>' + c + '</em></button>').join('') + '</div><div id="icList">';
     let y = '';
     M.items.forEach((x, i) => {

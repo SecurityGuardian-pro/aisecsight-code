@@ -504,4 +504,4 @@ function renderAnalysisPoster(key, base, pageFile) {
   return draw('poster-analysis', key, h, PY_POSTER, spec, '法规关系长图');
 }
 
-module.exports = { cardData, cardHash, cardUrl, render, posterData, renderPoster, boardPosterData, renderBoardPoster, analysisPosterData, renderAnalysisPoster, BOARDS, ownRe, DIR, TEMPLATE_V, POSTER_V };
+module.exports = { analysisCards, cardData, cardHash, cardUrl, render, posterData, renderPoster, boardPosterData, renderBoardPoster, analysisPosterData, renderAnalysisPoster, BOARDS, ownRe, DIR, TEMPLATE_V, POSTER_V };

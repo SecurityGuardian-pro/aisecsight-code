@@ -206,7 +206,7 @@ const TECH_SRC_RE = /先知社区|鲸智社区|CSDN|看雪|博客园|掘金|知�
 const TECH_TITLE_RE = /详解|浅析|浅谈|复现|实战|源码|代码审计|利用链|分析|原理|剖析|踩坑|deep dive|write-?up|\bPoC\b/i;
 const isTechSingle = it => TECH_SRC_RE.test(it.source || '') || TECH_TITLE_RE.test((it.titleZh || '') + ' ' + (it.title || ''));
 /* 安全事件（见 INCIDENT_BONUS）：安全动态的六类之一、标题有事件词，且不是周报合集、论文教程、技术解析 */
-const isIncident = it => { const t = (it.titleZh || '') + ' ' + (it.title || ''); return SAFETY_TYPE_RE.test(it.type || '') && INCIDENT_RE.test(t) && !DIGEST_RE.test(t) && !isPaperOrTutorial(it) && !isTechSingle(it); };
+const isIncident = it => { const t = (it.titleZh || '') + ' ' + (it.title || ''); return SAFETY_TYPE_RE.test(it.type || '') && INCIDENT_RE.test(t) && !DIGEST_RE.test(t) && !isPaperOrTutorial(it) && !isTechSingle(it) && !/收购|并购|\bto (?:buy|acquire)\b|\bacquir(?:e|es|ed|ing)\b|\bacquisition\b/i.test(t); };   // 收购不算事件（2026-12-24 HL1224，同 lead-rule.js BIZ_RE）
 const secNewsSingle = it => isIncident(it) && SEC_NEWS.has(String(it.source || '').trim());
 /* 海外专家评论加分：海外观点里直接引用了这件事（帖子链接到这条或同一事件的其他报道，
    experts-data.json 的 about.url / ref）的专家，每人 EXPERT_BONUS 分，最多 EXPERT_MAX 人；同一人发多条算一次。

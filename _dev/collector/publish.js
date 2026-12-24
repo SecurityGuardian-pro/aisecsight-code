@@ -566,6 +566,9 @@ const RETYPE_ATTACK_URLS = new Set([
   'https://the-decoder.com/google-warns-that-fully-automated-cyberattacks-have-arrived-and-will-get-worse-fast/',   // A2 Google 全自动 AI 网络攻击
   'https://www.wiz.io/blog/litellm-compromised-steals-credentials',   // A5 Wiz LiteLLM PyPI 包供应链攻击
 ]);
+/* 论文、收购、评论、产品发布标成「漏洞与事件」的改归「模型安全」（2026-12-24 HL1224，见 lead-rule.js）；往期只改 EVENT_FROM 起的（近 7 天时间线与当前列表一致），更早的不动 */
+const EVENT_FROM = Date.parse('2026-12-17T00:00:00+08:00');
+const eventType = (o, type) => (type === '漏洞与事件' && require('./lead-rule').notEvent(o) ? '模型安全' : type);
 function retypeArch(e) {
   if (!e || !e.type) return;
   const t = String(e.title || '') + ' ' + String(e.titleZh || '');
@@ -1434,7 +1437,7 @@ function decorate(item, kind, now) {
   if (o.score == null) { o.score = localScore(o, now); o.scoreBy = 'local'; }
   o.source = displaySource(item.source, item.url, item.outlet);   // 评分（localScore 按 source）之后再换显示名
   if (kind === 'news' || kind === 'safety') attachEn(o, item);
-  if (kind === 'safety') { o.type = o.type || safetyType(o.title + ' ' + (o.titleZh || ''), o.summary + ' ' + (o.summaryZh || '')); o.sev = sevCap(SEV_NORM[String(o.sev || '').toLowerCase()] || safetySev(o.title + ' ' + (o.titleZh || ''), o.score), o.title, o.titleZh); if (o.sev === 'h' && !String(o.summaryZh || o.summary || '').trim()) o.sev = 'm'; }   // 没有摘要、只凭标题的最多到中（2026-11-21：公众号「AI攻击火力太强，知名网络安全公司也被入侵了！」）   // 风险等级只看标题（2026-11-19）
+  if (kind === 'safety') { o.type = eventType(o, o.type || safetyType(o.title + ' ' + (o.titleZh || ''), o.summary + ' ' + (o.summaryZh || ''))); { const ld = require('./lead-rule').leadRank(o); if (ld) o.ld = ld; else delete o.ld; } o.sev = sevCap(SEV_NORM[String(o.sev || '').toLowerCase()] || safetySev(o.title + ' ' + (o.titleZh || ''), o.score), o.title, o.titleZh); if (o.sev === 'h' && !String(o.summaryZh || o.summary || '').trim()) o.sev = 'm'; }   // 没有摘要、只凭标题的最多到中（2026-11-21：公众号「AI攻击火力太强，知名网络安全公司也被入侵了！」）   // 风险等级只看标题（2026-11-19）
   return o;
 }
 
@@ -1993,7 +1996,7 @@ function mergeArchive(cur, prev, now, drop) {
     { const own = (storyEntry(e) || {}).id, other = x => { const k = own && x && (storyEntry(x) || {}).id; return !!k && k !== own; };
       if (e.also && e.also.some(x => x && (events.notSame(e, x) || other(x)))) { const a = e.also.filter(x => !(x && (events.notSame(e, x) || other(x)))); if (a.length) e.also = a; else delete e.also; } }
     if (e.sev) e.sev = sevCap(e.sev, e.title, e.titleZh);   // 综合周报最多到 m（2026-12-06）
-    retypeArch(e);   // 两处分类修正（2026-12-10），只动标题带新词的
+    retypeArch(e); if (e.type && new Date(e.date).getTime() >= EVENT_FROM) e.type = eventType(e, e.type);   // 两处分类修正（2026-12-10），只动标题带新词的
     e.title = parse.decodeText(e.title).replace(KEYWORD_TAIL_RE, ''); if (e.titleZh) e.titleZh = parse.decodeText(e.titleZh);
     /* 往期卡片原来只去关键词串，标题末尾的站名（「…-新华网」「…_青岛新闻」「… | cyber.gov.au」，12-13 线上往期还有 10 处）与原站截断的标题同当前列表处理（2026-12-13）；另有报道同样 */
     [e].concat(e.also || []).forEach(x => { if (!x || !x.title) return; x.title = stripSite(x.title, x) || x.title; x.title = slugCut(x.title, x.url) || x.title; ['titleZh', 'titleEn'].forEach(k => { if (x[k]) x[k] = stripSite(x[k], x) || x[k]; }); });
