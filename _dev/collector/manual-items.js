@@ -9,6 +9,7 @@
  *   manualZh { title, summary }  人工中文标题与摘要（页面中文版用，不经机器翻译）
  *   alsoManual [{ source, title, titleZh, url, date }]  「另有报道」
  *   sev / type / score  风险等级、类别、评分（可不写，按规则自动判；规则分对媒体稿偏低时手工给）
+ *   archOnly: true  事情已过 7 天、进不了当期列表的，直接补进往期（2026-12-24 TS1224）：日期照实写，不为了上当期改日期；不参与当期视图、送译和 AI 生成
  * 页面不显示「手动」之类的标记。
  */
 'use strict';
@@ -25,7 +26,14 @@ const normT = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 /** 仍在有效期内的人工条目（withManual 并入的就是这些；worker 送译时看有没有，见 publish.alsoTrWithManual） */
 function active(now) {
   const t = now == null ? Date.now() : now;
-  return ITEMS.filter(m => t - new Date(m.date).getTime() <= MAX_AGE_DAYS * 86400e3);
+  return ITEMS.filter(m => !m.archOnly && t - new Date(m.date).getTime() <= MAX_AGE_DAYS * 86400e3);
+}
+/** 直接进往期的人工条目（archOnly），publish 归档时并进去；整理成当期卡片的样子，交给 archSlim */
+function archCards(now) {
+  const t = now == null ? Date.now() : now;
+  return ITEMS.filter(m => m.archOnly && t - new Date(m.date).getTime() <= MAX_AGE_DAYS * 86400e3).map(m => ({
+    date: m.date, title: m.title, titleZh: m.manualZh.title, titleEn: m.titleEn, summary: m.manualZh.summary, summaryZh: m.manualZh.summary, summaryEn: m.summaryEn,
+    enBy: m.titleEn ? 'manual' : undefined, source: m.source, url: m.url, type: m.type, sev: m.sev, score: m.score, added: m.discoveredAt, also: (m.alsoManual || []).slice() }));
 }
 function withManual(items, now) {
   const live = active(now);
@@ -38,4 +46,4 @@ function withManual(items, now) {
   return out;
 }
 
-module.exports = { ITEMS, MAX_AGE_DAYS, active, withManual };
+module.exports = { ITEMS, MAX_AGE_DAYS, active, archCards, withManual };

@@ -47,11 +47,20 @@ const JOBS = [
   /* 每周要点：上一自然周的重要动态、法规动态、待复核与榜单变化（data/digest/）。*/
   { name: 'weekly-digest', at: '06:00', weekday: 1, run: async ctx => {
     publish(ctx.items, ctx.state);   // 先发布一次，保证用的是最新视图与法规动态
-    const d = require('./digest').buildDigest(Date.now());
+    /* 规则 5（WL1222）：先让模型给候选分类（最多等 2 分钟；没有密钥、超额、超时、不合格时退回关键词规则），再生成 */
+    const dg = require('./digest'), aiOff = weeklyAiOff();
+    let cls = null;
+    if (!aiOff && dg.LEAD_RULE >= 5) {
+      try { cls = await require('./weekly-ai').classify(dg.leadCandidates(Date.now()), { L: require('./aigen').ledger(), deadline: Date.now() + WEEKLY_CLS_MS }); }
+      catch (e) { cls = { ok: false, why: '出错：' + String(e && e.message || e).slice(0, 80) }; }
+    }
+    const d = dg.buildDigest(Date.now(), { cls });
     return '第 ' + d.from + ' ~ ' + d.to + ' 期：治理 ' + d.stats.news + ' / 安全 ' + d.stats.safety + ' / 法规动态 ' + d.stats.lawNews + ' 条' + (d.compareWith ? '' : '（首期，无榜单对比）') +
       graphRun() +   // 安全洞察图谱：上周要点换了（2026-12-12）
       await thumbsRun(ctx, [d.id]) +   // 内含整理三件事（HN 来源、外文摘要送翻译）
-      await weeklyLinks(d.id);   // 几件事的链接检查（只查新一期，2026-11-17）
+      await weeklyLinks(d.id) +   // 几件事的链接检查（只查新一期，2026-11-17）
+      (d.leadCls ? '；五件事分类：' + (d.leadCls.by === 'model' ? '模型' : '关键词' + (d.leadCls.why ? '（' + d.leadCls.why + '）' : '')) : '') +
+      await weeklyAi(ctx, d.id, aiOff);   // 五件事的 AI 摘要（WL1222）：页面先用看点，写好后换上
   } },
 
   { name: 'thumbs', at: '05:40', run: ctx => thumbsRun(ctx).then(s => s.replace(/^；/, '')) },
@@ -158,6 +167,20 @@ function dailyLinks() {
 async function weeklyLinks(id) {
   try { const r = await require('./linkcheck').fixWeekly(id); return r ? '；链接检查：换了 ' + r.swapped + ' 条' + (r.problems ? '，' + r.problems + ' 条没有能打开的替代（见飞书日报）' : '') : ''; }
   catch (e) { return '；链接检查失败：' + (e && e.message || e); }
+}
+
+/* 每周要点五件事的 AI 分类与摘要（weekly-ai.js，WL1222）：和事件综述同一个开关（aigen.blocked：公网服务或 AIGEN=on、配了 DeepSeek 密钥）、同一本账（weekly 一项）。
+   分类在生成之前，最多等 WEEKLY_CLS_MS；摘要在新一期写好、配图和链接检查之后，最多 WEEKLY_SUM_MS，不合格的那件页面用看点。出错不影响周报 */
+const WEEKLY_CLS_MS = 120e3, WEEKLY_SUM_MS = 6 * 60e3;
+const weeklyAiOff = () => { try { return require('./aigen').blocked(); } catch (e) { return 'off'; } };
+async function weeklyAi(ctx, id, off) {
+  if (off) return off === 'local' ? '' : '；五件事摘要：' + (require('./aigen').BLOCKED_TEXT[off] || off);
+  try {
+    const r = await require('./weekly-ai').summarize(id, ctx.items, { L: require('./aigen').ledger(), deadline: Date.now() + WEEKLY_SUM_MS });
+    if (r.why) return '；五件事摘要：' + r.why;
+    return '；五件事摘要：写好 ' + r.done + ' 件' + (r.skipped ? '，已有 ' + r.skipped : '') +
+      (r.failed.length ? '，没写成 ' + r.failed.length + ' 件（' + r.failed.map(x => x.why).join('；').slice(0, 240) + '）' : '') + (r.stopped ? '，已停（' + r.stopped + '）' : '');
+  } catch (e) { return '；五件事摘要出错：' + (e && e.message || e); }
 }
 
 /* 新闻缩略图：失败不影响周报 */
@@ -299,6 +322,14 @@ async function tick(ctx, opts) {
     const { result, health } = publish(ctx.items, ctx.state);
     ctx.dirty = false; ctx.lastPublish = Date.now();
     log('发布视图 ' + JSON.stringify(result) + '，源健康 ' + health.summary.ok + '/' + health.summary.total + ' 正常' + dailyRun());
+    /* 漏洞类卡片的「怎么办」取数（2026-12-23 WL1223 B1，见 vulnfix.js）：发布之后跑，不拖慢发布；限时限次、两轮之间至少隔 10 分钟，缓存在 state/vulnfix.json。
+       取到新数据时下一轮重新发布挂上；出错沿用上次结果。只在公网服务（或 VULNFIX=on）跑，本机和测试不发外部请求 */
+    const vfOn = String(process.env.VULNFIX || '').toLowerCase();
+    if (vfOn !== 'off' && (vfOn === 'on' || /^(1|true|yes|on)$/i.test(process.env.PUBLIC_MODE || ''))) {
+      PH.set('vulnfix');
+      try { const r = await require('./vulnfix').run(); if (r.line) log(r.line); if (r.changed) ctx.dirty = true; }
+      catch (e) { log('漏洞「怎么办」取数出错（沿用上次结果）：' + (e && e.message || e)); }
+    }
   }
   PH.beat({   // 一轮结束：心跳（阶段记为 idle）
     pid: process.pid, beat: new Date().toISOString(), lastPublish: ctx.lastPublish ? new Date(ctx.lastPublish).toISOString() : null,
@@ -354,8 +385,10 @@ async function healDigest(ctx) {
     const d = store.readJSON(require('path').join(dg.DIR, id + '.json'), null);
     if (!d) return;
     const bad = [].concat(d.lead || [], d.news || [], d.safety || []).filter(x => isRumorRoundup(x.title) || isRumorRoundup(x.titleZh));
+    /* 已发布的这一期按它原来的规则（leadRule）重做 / 重选，不借启动自检换成新规则 */
+    const rule0 = Math.min(dg.LEAD_RULE, Math.max(4, d.leadRule || 0));
     if (bad.length) {
-      dg.buildDigest(Date.now());
+      dg.buildDigest(Date.now(), { rule: rule0 });
       log('每周要点第 ' + id + ' 期按现行收录规则重做（去掉 ' + bad.length + ' 处：' + bad[0].title.slice(0, 30) + '…）' + await thumbsRun(ctx, [id]));
       return;
     }
@@ -370,7 +403,7 @@ async function healDigest(ctx) {
        各栏与榜单不动，原来就在里面的保留配图与看点，新选上的补看点、英文与配图。重选后都记了 ic，下次启动不会再重选 */
     const miss = dg.missingIc(d);
     if (miss.length) {
-      dg.reselect(d);
+      dg.reselect(d, dg.LEAD_N, rule0);
       store.writeJSON(require('path').join(dg.DIR, id + '.json'), d);
       log('每周要点第 ' + id + ' 期补进大事记事件（' + miss.join('、') + '）重选几件事：' + d.lead.map(e => (e.label || (e.kind === 'gov' ? '治理' : '安全')) + (e.ic ? '[大事记]' : '') + '·' + String(e.titleZh || e.title).slice(0, 20)).join(' / ') + await thumbsRun(ctx, [id]));
     }

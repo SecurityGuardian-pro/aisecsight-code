@@ -3116,7 +3116,7 @@ export function mount(host, data, options = {}) {
     for (const i of ord) { const n = N[i], q = pp[i], r = Math.max(1.4, size[i] * k * 0.5 * 0.9); svg += n.type === 'hub' ? `<circle cx="${X(q)}" cy="${Y(q)}" r="${r.toFixed(1)}" fill="none" stroke="${colorOf(n)}" stroke-width="1.4"/>` : `<circle cx="${X(q)}" cy="${Y(q)}" r="${r.toFixed(1)}" fill="${colorOf(n)}" fill-opacity="${n.shell === 2 ? 0.6 : 0.95}"/>`; }
     for (const i of prioOrder.filter((i) => pp[i] && (N[i].type === 'hub' ? (N[i].hub === 'region' || N[i].hub === 'newsgroup') : N[i].top10)).slice(0, 22)) { const q = pp[i]; svg += `<text x="${X(q)}" y="${(+Y(q) + size[i] * k * 0.5 + 13).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="${N[i].type === 'hub' ? '#9fb6d2' : '#e8eefb'}" stroke="#06120d" stroke-width="3" paint-order="stroke">${esc(labelText(N[i], false))}</text>`; }
     svg += '</svg>';
-    const fb = h('div', { class: 'ag-fallback' }, svg + `<div class="ag-fallback-note">你的浏览器不支持 WebGL，这是安全洞察图谱的静态画面<a class="ag-primary" href="${esc(opt.linkBase + opt.analysisUrl)}" target="${esc(opt.linkTarget)}">去关系对照表 ${ICON.out}</a></div>`);
+    const fb = h('div', { class: 'ag-fallback' }, svg + `<div class="ag-fallback-note">当前没有启用 3D 显示，这是安全洞察图谱的静态画面。关掉所有浏览器窗口再打开，通常可以恢复<a class="ag-primary" href="${esc(opt.linkBase + opt.analysisUrl)}" target="${esc(opt.linkTarget)}">去关系对照表 ${ICON.out}</a></div>`);
     stage.appendChild(fb);
     return { fallback: true, destroy() { host.innerHTML = ''; }, stats: () => ({ fallback: true }) };
   }

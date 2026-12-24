@@ -28,7 +28,7 @@ const fs = require('fs');
 /* 阶段名（worker.js 写 phase 的取值；定时任务是 job:<任务名>） */
 const PHASE_NAME = {
   start: '启动（读条目库、启动时生成图谱）', fetch: '抓取信源', aihot: 'AIHOT 热点', translate: '翻译外文条目', english: '中文条目译英文',
-  aigen: 'AI 生成（事件综述、相关法规）', publish: '发布视图', daily: '近日看点 / 安全洞察图谱', heal: '复查本周每周要点', idle: '空闲（一轮已结束）',
+  aigen: 'AI 生成（事件综述、相关法规）', publish: '发布视图', vulnfix: '漏洞「怎么办」取数（CVE 记录、GitHub 公告、CISA KEV）', daily: '近日看点 / 安全洞察图谱', heal: '复查本周每周要点', idle: '空闲（一轮已结束）',
 };
 const phaseName = p => !p ? '未知' : /^job:/.test(p) ? '定时任务 ' + p.slice(4) : PHASE_NAME[p] || p;
 

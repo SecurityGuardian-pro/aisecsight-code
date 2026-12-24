@@ -64,6 +64,15 @@ const sha = s => crypto.createHash('sha1').update(String(s || '')).digest('hex')
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* 计费字符数：按 Unicode 字符数（汉字算 1 个），与各家翻译服务的计法一致 */
 const chars = s => [...String(s || '')].length;
+/* 缩写后面的点不是句末（2026-12-24 TX1224）：「WASHINGTON, D.C. – The Future…」「against U.S. Hospitals」「Nov. 18」原来在缩写处断句，后半句没送译。
+   认：单个大写字母加点（U.S.、D.C.、Stephen A.）、e.g. / i.e.、称谓、月份、公司后缀、No. / vs. / Del. 等。缩写正好在真正的句末时会退到再前一句，宁可少一句也不送半句 */
+const ABBR_END = /(?:^|[^A-Za-z])(?:[A-Z]|[A-Za-z]\.[A-Za-z]|Mr|Mrs|Ms|Dr|Prof|Gov|Sen|Rep|Gen|Lt|Col|Sgt|Hon|Rev|Inc|Corp|Co|Ltd|vs|No|St|Jr|Sr|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Fig|Del|Calif|Mass|Va|approx)\.$/;
+/** 最后一个完整句末的位置（不含缩写的点）；没有返回 0 */
+function lastSentenceEnd(t) {
+  const re = /[.!?。！？](?=\s|$)/g; let m, end = 0;
+  while ((m = re.exec(t))) { const e = m.index + 1; if (m[0] !== '.' || !ABBR_END.test(t.slice(Math.max(0, e - 12), e))) end = e; }
+  return end;
+}
 /**
  * RSS 摘要多是截断片段（以“…”结尾）：送译前截到最后一个完整句子，避免译出半句话。
  * 截完不足原文 30%（找不到合适的句末）时保留原样并留着“…”，让读者知道是节选。
@@ -72,8 +81,8 @@ function wholeSentences(text) {
   const raw = String(text || '').trim();
   if (!/(…|\.\.\.)$/.test(raw)) return raw;                         // 本来就完整
   const t = raw.replace(/\s*(…|\.\.\.)$/, '');
-  const m = t.match(/^[\s\S]*[.!?。！？](?=\s|$)/);
-  return m && m[0].length >= t.length * 0.3 ? m[0].trim() : raw;
+  const end = lastSentenceEnd(t);
+  return end && end >= t.length * 0.3 ? t.slice(0, end).trim() : raw;
 }
 /**
  * 送译的摘要截到 max 个字符以内、按整句截（2026-12-06）：原来按字符硬截（slice），常把最后一句截成半句送译。
@@ -83,8 +92,8 @@ function cutSentences(text, max) {
   const raw = String(text || '').trim();
   if (raw.length <= max) return wholeSentences(raw);
   const head = raw.slice(0, max);
-  const m = head.match(/^[\s\S]*[.!?。！？](?=\s|$)/);
-  if (m && m[0].length >= max * 0.3) return m[0].trim();
+  const end = lastSentenceEnd(head);
+  if (end && end >= max * 0.3) return head.slice(0, end).trim();
   const w = head.replace(/\s+\S*$/, '');
   return (w.length >= max * 0.3 ? w : head).trim() + '…';
 }

@@ -25,7 +25,8 @@ const dsKey = () => T.envValue('DEEPSEEK_API_KEY');
 const TOTAL_DEFAULT = 5000000;
 /* 同一事件合并（llm-merge.js，2026-12-10）：原来合并 merge 20 万、复核 mergeReview 10 万（试算第二轮 15 天 75,554 + 34,796，折算每月约 22 万，留三成）。
    口径 f 让提示词变长。 */
-const CAP_DEFAULT = { brief: 2500000, laws: 1500000, merge: 300000, mergeReview: 300000 };
+/* 每周要点五件事的分类与摘要：每周一次，估每月约 12 万，上限 25 万，算在总额里 */
+const CAP_DEFAULT = { brief: 2500000, laws: 1500000, merge: 300000, mergeReview: 300000, weekly: 250000 };
 const monthBJ = t => new Date((t || Date.now()) + 8 * 3600e3).toISOString().slice(0, 7);
 const num = v => { const n = parseInt(String(v || '').replace(/[_,\s]/g, ''), 10); return Number.isFinite(n) && n >= 0 ? n : null; };
 const blank = () => ({ input: 0, cacheHit: 0, output: 0, billed: 0, calls: 0, fails: 0 });
@@ -253,7 +254,9 @@ function textErrors(label, s, lang, max, min) {
   if (MARKUP.test(t)) e.push(label + ' 带网址或标记');
   if (lang === 'zh') {
     const c = nCjk(t), letters = (t.match(/[A-Za-z]/g) || []).length;
-    if (c < 2 || c < letters * 0.25) e.push(label + ' 不是中文');
+    /* 句子短、名称多的中文（「Palo Alto Networks 拟收购 Terra Security」：汉字 3、字母 29）按字母比例会误判：再看英文虚词和英文词数，没有虚词、汉字数不少于英文词数一半的算中文（2026-12-24 TX1224） */
+    const words = (t.match(/[A-Za-z][A-Za-z0-9.'’&-]*/g) || []).length, fn = (t.match(/\b(?:the|of|and|to|in|is|are|was|were|has|have|that|with|for|by|on|from|said)\b/g) || []).length;
+    if (c < 2 || (c < letters * 0.25 && (fn >= 2 || c * 2 < words))) e.push(label + ' 不是中文');
     if (max && zhLen(t) > max) e.push(label + ' 超长（' + zhLen(t) + ' > ' + max + '）');
   } else {
     if (nCjk(t) > 4) e.push(label + ' 英文里夹中文');

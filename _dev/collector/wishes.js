@@ -113,8 +113,9 @@ function loadStatus() {
   return ST;
 }
 
-/* 公开显示：未隐藏；*/
-const isPublic = (w, s) => !(s && s.status === 'hidden') && (!w.held || (s && s.status === 'show'));
+/* 公开显示：未隐藏；
+   12-24 改成 wontdo 后整条从许愿池消失（2026-12-24 TS1224b） */
+const isPublic = (w, s) => !(s && s.status === 'hidden') && (!w.held || !!(s && ['show', 'done', 'wontdo'].includes(s.status)));
 /* 结果链接只放本站路径或 http(s) 地址 */
 const safeLink = l => /^\/[A-Za-z0-9/_.?=&%#-]*$/.test(l) || /^https?:\/\/[^\s"<>]+$/.test(l) ? l : '';
 function view(w, s, votes) {

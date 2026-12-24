@@ -4,6 +4,77 @@
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const B = document.body, PAGE = B.dataset.page || '';
+/* MO-CORE-START 界面动效公共部分（2026-12-24 MO1224）：电脑版页面与手机版 m.js 各放一份，两份一字不差（测试会比对），改一处要同步另一处。
+   原则：打开 280ms、收起 220ms；很长的内容只动屏幕里看得见的那一段；系统设了「减少动态效果」时全部直接切换；动画只是视觉，点下去状态立刻就变 */
+const MO = (() => {
+  const OUT = 'cubic-bezier(.22,1,.36,1)', IN = 'cubic-bezier(.4,0,1,1)', live = new WeakMap();
+  const still = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hOf = el => el.getBoundingClientRect().height;
+  /* 高度从 from 到 to；done 在走完后执行（中途又被点到时不执行，由后一次接手） */
+  function slide(el, from, to, done) {
+    const old = live.get(el); if (old) old.stop();
+    const see = Math.max(80, innerHeight - el.getBoundingClientRect().top + 24), a = Math.min(from, Math.max(see, Math.min(from, to))), b = Math.min(to, Math.max(see, Math.min(from, to)));
+    if (still() || Math.abs(a - b) < 2) { if (done) done(); return; }
+    const s = el.style, keep = [s.overflow, s.boxSizing]; s.overflow = 'clip'; s.boxSizing = 'border-box';
+    const an = el.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: b > a ? 280 : 220, easing: b > a ? OUT : 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    const end = () => { live.delete(el); s.overflow = keep[0]; s.boxSizing = keep[1]; };
+    live.set(el, { stop() { an.onfinish = null; an.cancel(); end(); } });
+    an.onfinish = () => { if (done) done(); an.cancel(); end(); };
+  }
+  const fade = (el, ms, from) => { if (el && !still()) el.animate([{ opacity: from || 0 }, { opacity: 1 }], { duration: ms || 160, easing: 'ease-out' }); };
+  /* 新出现的一批：前 6 个依次淡入，其余直接在 */
+  const fresh = els => { if (!still()) [...els].filter(x => x.nodeType === 1 && x.getClientRects().length).slice(0, 6).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 30, easing: OUT, fill: 'backwards' })); };
+  /* 「显示更多」点到底：先说一声再收走，不突然消失 */
+  function gone(b, txt) {
+    if (!b || !b.isConnected) return; b.disabled = true; b.textContent = txt;
+    setTimeout(() => { if (still()) { b.remove(); return; } b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: IN, fill: 'forwards' }).onfinish = () => b.remove(); }, 1100);
+  }
+  /* 文字里的数字滚到新值（个数对得上才滚，否则直接换） */
+  const rolls = new WeakMap();
+  function roll(el, txt) {
+    const now = (el.textContent.match(/\d+/g) || []).map(Number), to = (txt.match(/\d+/g) || []).map(Number), id = {}; rolls.set(el, id);
+    if (still() || now.length !== to.length || !to.length || el.textContent === txt || Math.max(...now, ...to) > 99999) { el.textContent = txt; return; }
+    const t0 = performance.now(), f = t => { if (rolls.get(el) !== id) return; const q = Math.min(1, Math.max(0, (t - t0) / 360)), e = 1 - Math.pow(1 - q, 3); let i = 0; el.textContent = q < 1 ? txt.replace(/\d+/g, () => { const k = i++; return Math.round(now[k] + (to[k] - now[k]) * e); }) : txt; if (q < 1) requestAnimationFrame(f); };
+    f(t0); setTimeout(() => { if (rolls.get(el) === id) { rolls.delete(el); el.textContent = txt; } }, 480);   // 页面在后台时画面帧会停，到点直接写成最终值
+  }
+  /* 折叠块（details）：全站统一展开、收起 */
+  document.addEventListener('click', e => {
+    const s = e.target.closest && e.target.closest('summary'), d = s && s.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || e.defaultPrevented || still() || e.target.closest('a,button,input,select')) return;
+    e.preventDefault();
+    const from = hOf(d), open = d.open && !d.hasAttribute('data-mo-shut');
+    if (open) {
+      const c = getComputedStyle(d), to = s.getBoundingClientRect().bottom - d.getBoundingClientRect().top + parseFloat(getComputedStyle(s).marginBottom || 0) + parseFloat(c.paddingBottom) + parseFloat(c.borderBottomWidth);
+      d.setAttribute('data-mo-shut', ''); slide(d, from, to, () => { d.removeAttribute('data-mo-shut'); d.open = false; });
+    } else {
+      d.removeAttribute('data-mo-shut'); const old = live.get(d); if (old) old.stop(); d.open = true;
+      slide(d, from, hOf(d)); [...d.children].forEach(x => { if (x !== s) fade(x, 220); });
+    }
+  });
+  /* 其他展开、收起：[点哪里, 哪一块变高]。点之前量一次，处理完、画出来之前再量一次，差出来的高度走一遍；原来的点击处理不用改 */
+  const GROW = [];
+  document.addEventListener('click', e => {
+    if (!e.target.closest || still()) return;
+    for (const [sel, box, after] of GROW) {
+      const t = e.target.closest(sel); if (!t) continue; const el = box(t); if (!el) continue;
+      const from = hOf(el), txt = el.textContent.length;
+      requestAnimationFrame(() => { if (!el.isConnected) return; const old = live.get(el); if (old) old.stop(); const to = hOf(el); if (from && to && Math.abs(to - from) > 1) slide(el, from, to); if (after) after(t, el, from, to, txt); });
+      return;
+    }
+  }, true);
+  /* 法规图解换日期：往后翻从右边进来，往前翻从左边进来；说明区高度变了就走一遍 */
+  const glCap = ['.gl-dot,.gl-nav', t => { const g = t.closest('.gl'), c = g && g.querySelector('.gl-cap'); if (c) c.moI = [...g.querySelectorAll('.gl-dot')].findIndex(x => x.classList.contains('on')); return c; }, (t, el) => {
+    const i = [...el.closest('.gl').querySelectorAll('.gl-dot')].findIndex(x => x.classList.contains('on')), d = Math.sign(i - el.moI); if (!d) return;
+    [...el.children].filter(x => !x.classList.contains('gl-nav')).forEach(x => x.animate([{ opacity: 0, transform: 'translateX(' + d * 14 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: OUT })); }];
+  return { still, slide, fade, fresh, gone, roll, hOf, glCap, grow: (...r) => GROW.push(...r), OUT, IN };
+})();
+/* MO-CORE-END */
+  /* 手机版的接线（MO1224）：新闻、白皮书、榜单、相关基础法展开收起时高度走一遍，下面的内容不再一下被推走 */
+  MO.grow(
+    ['.ev-h', t => t.closest('article'), (t, el, a, b) => { if (b > a) MO.fade(t.nextElementSibling, 220); }],
+    ['.bc-h', t => t.closest('article'), (t, el, a, b) => { if (b > a) MO.fade(t.nextElementSibling, 220); }],
+    MO.glCap
+  );
   let toastT = 0;
   function toast(m) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); B.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
   const sameSite = u => { try { return !!u && new URL(u).origin === location.origin; } catch (e) { return false; } };
@@ -135,7 +206,9 @@
   }
   /* ---------- 分享图：服务器现画的长图（带二维码，/poster/<类别>/<编号>.png，同电脑版 posterOpen），浮层里显示，长按保存或发给朋友；
      文案同电脑版 BOARD_I18N 的 poster.* ---------- */
-  function posterClose() { const o = $('#pstOv'); if (o) { o.classList.remove('on'); document.documentElement.classList.remove('pst-lock'); } }
+  /* 开合过渡在 m.css（2026-12-23 MO1223 第 5 条）；这里管焦点：打开放到关闭按钮，关掉回到打开它的那个按钮，Tab 不跑到背后 */
+  let pstRet = null;
+  function posterClose() { const o = $('#pstOv'); if (!o || !o.classList.contains('on')) return; o.classList.remove('on'); document.documentElement.classList.remove('pst-lock'); const r = pstRet; pstRet = null; if (r && r.isConnected && r.offsetParent !== null) try { r.focus({ preventScroll: true }); } catch (e) {} }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-poster]'); if (!b) { if (e.target.id === 'pstOv' || e.target.closest('.pst-x')) posterClose(); return; }
     const p = b.getAttribute('data-poster');
@@ -152,9 +225,21 @@
     img.onerror = () => { st.textContent = '分享图暂时生成不了，请稍后再试'; };
     img.src = src; dl.href = src; dl.setAttribute('download', 'aisecsight' + p.replace(/\//g, '-') + '.png'); dl.hidden = touch;
     $('.pst-tip', o).textContent = touch ? '长按图片，可以保存到手机或直接发给朋友' : '在图片上右键「另存为」，或点下面的按钮下载';
+    if (!o.classList.contains('on')) { pstRet = document.activeElement; void o.offsetWidth; }   // 第一次打开时这个框刚建出来，先让浏览器算一次样式，否则没有滑入过渡
     o.classList.add('on'); document.documentElement.classList.add('pst-lock');
+    try { $('.pst-x', o).focus({ preventScroll: true }); } catch (e) {}
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') posterClose(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { posterClose(); return; }
+    const box = e.key === 'Tab' && $('#pstOv.on .pst-box'); if (!box) return;
+    const fs = $$('a[href],button:not([disabled])', box).filter(x => x.offsetParent !== null && !x.hidden); if (!fs.length) return;
+    const i = fs.indexOf(document.activeElement);
+    if (i < 0) { e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); }
+    else if (e.shiftKey && i === 0) { e.preventDefault(); fs[fs.length - 1].focus(); }
+    else if (!e.shiftKey && i === fs.length - 1) { e.preventDefault(); fs[0].focus(); }
+  });
+  /* 按下反馈（MO1223 第 2 条）：iOS Safari 要有 touchstart 监听，:active 才会生效 */
+  document.addEventListener('touchstart', function () {}, { passive: true });
 
   /* 往期钉在上方的那一条：「收起」 */
   document.addEventListener('click', e => { if (e.target.closest('.pin-x')) { const p = $('#dynPin'); if (p) p.remove(); } });
@@ -179,7 +264,10 @@
     /* 规则同电脑版 renderCards：选了状态就只看那个状态（含「已失效 / 搁置」）；没选时默认不列已失效、搁置的，勾「含已失效 / 搁置」才列 */
     /* 「只看 AI 专门」默认勾上（同电脑版）；地区按钮上的数字按其他条件算；被它挡住的相关基础法在列表上方提示「另有 N 部相关基础法…一起显示」（同电脑版 #aiHidden；2026-12-19 LB1219 起默认列表也提示，服务器先写好，这里随筛选重算） */
     const ah = $('#lawAiH');
-    if (ah) ah.addEventListener('click', e => { if (e.target.closest('button') && ai) { ai.checked = false; apply(); } });
+    if (ah) ah.addEventListener('click', e => { if (!e.target.closest('button') || !ai) return;
+      const was = new Set(rows.filter(r => !r.hidden)), n0 = $('#lawN').textContent; ai.checked = false; apply();
+      const n1 = $('#lawN').textContent; $('#lawN').textContent = n0; MO.roll($('#lawN'), n1);   // 部数滚到新值，多出来的几部闪一下浅绿（MO1224 第 20 条）
+      if (!MO.still()) rows.filter(r => !r.hidden && !was.has(r)).forEach(r => r.animate([{ backgroundColor: '#cfe9d6' }, { backgroundColor: '#cfe9d6', offset: .4 }, { backgroundColor: '#fff' }], { duration: 1600, easing: 'ease-out' })); });
     /* 搜索规则同电脑版 LAW_SEARCH：去掉空格与标点后比，每个词连同它的同义词（同义词组与去字规则在 /m/laws-hay.json 里，第一次点搜索框时取；取到之前先按页面里的字找） */
     let LH = null, asked = false, NR = /\s+/g, SYN = [];
     const norm = s => String(s || '').toLowerCase().replace(NR, '');
@@ -304,7 +392,7 @@
     if (more.disabled) return; more.disabled = true; more.textContent = '正在取…';
     fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || ''), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { dynList.insertAdjacentHTML('beforeend', j.html); dynSort(); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = '看更早的'; } else more.remove(); })
+      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); dynSort(); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = '看更早的'; } else MO.gone(more, '已显示全部'); MO.fresh([...dynList.children].slice(n0)); })
       .catch(() => { more.disabled = false; more.textContent = '没取到，再试一次'; });
   });
   /* 大事记：类别写进网址 ?cat= */
@@ -345,10 +433,10 @@
       body.innerHTML = '<p class="empty" style="padding:14px">正在取…</p>';
       fetch('/m/board-detail.json?tab=' + encodeURIComponent(bList.dataset.tab) + '&dim=' + encodeURIComponent(bList.dataset.dim || '') + '&k=' + encodeURIComponent(h.dataset.k), { cache: 'no-cache' })
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
-        .then(j => { body.innerHTML = j.html || '<p class="empty" style="padding:14px">没有这一项的成绩</p>'; })
+        .then(j => { const h0 = MO.hOf(body); body.innerHTML = j.html || '<p class="empty" style="padding:14px">没有这一项的成绩</p>'; MO.slide(body, h0, MO.hOf(body)); MO.fade(body, 220); })
         .catch(() => { body.innerHTML = ''; body.hidden = true; h.setAttribute('aria-expanded', 'false'); toast('没取到，再点一次试试'); });
     });
-    const bm = $('#bMore'); if (bm) bm.addEventListener('click', () => { $$('#bList [data-more]').forEach(x => { x.hidden = false; }); bm.remove(); });
+    const bm = $('#bMore'); if (bm) bm.addEventListener('click', () => { const add = $$('#bList [data-more]').filter(x => x.hidden); add.forEach(x => { x.hidden = false; }); MO.fresh(add); MO.gone(bm, '已显示全部'); });
   }
 
   /* ---------- 合规问答：搜索 + 地区 / 主题 / 难度 + 法规（从法规详情点「全部相关问答」进来），条件写进网址（参数同电脑版 qaQuery） ---------- */
@@ -413,8 +501,8 @@
     if (xm.disabled) return; xm.disabled = true; const txt = xm.textContent; xm.textContent = '正在取…';
     fetch('/m/experts-more.json?tab=' + encodeURIComponent(xm.dataset.tab || '') + '&skip=' + encodeURIComponent(xm.dataset.skip || '0'), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { $('#xpList').insertAdjacentHTML('beforeend', j.html || '');
-        if (j.left > 0) { xm.dataset.skip = String(j.next); xm.textContent = '显示更多（还有 ' + j.left + ' 条）'; xm.disabled = false; } else xm.remove(); })
+      .then(j => { const n0 = $('#xpList').children.length; $('#xpList').insertAdjacentHTML('beforeend', j.html || ''); MO.fresh([...$('#xpList').children].slice(n0));
+        if (j.left > 0) { xm.dataset.skip = String(j.next); xm.textContent = '显示更多（还有 ' + j.left + ' 条）'; xm.disabled = false; } else MO.gone(xm, '已显示全部'); })
       .catch(() => { xm.disabled = false; xm.textContent = txt; toast('没取到，再点一次试试'); });
   });
 
@@ -459,7 +547,10 @@
     let fromV = ($('#wishCtx') || { dataset: {} }).dataset.from || '';
     const ctxX = $('#wishCtxX'); if (ctxX) ctxX.addEventListener('click', () => { fromV = ''; $('#wishCtx').remove(); });
     /* 页底「看全部更新记录」：其余的更新记录点了再取 */
-    const wm = $('#wlogMore'); if (wm) wm.addEventListener('click', () => { wm.disabled = true; fetch('/m/wish-log.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { $('#wlog').insertAdjacentHTML('beforeend', j.html || ''); wm.remove(); }).catch(() => { wm.disabled = false; toast('没取到，再点一次试试'); }); });
+    /* 更新记录一次多看 20 条（MO1224 第 8 条）：原来点一下全部 200 多条冒出来，页面长了几十屏 */
+    let wlogQ = null;
+    const wlogNext = b => { const add = wlogQ.splice(0, 20); $('#wlog').append(...add); MO.fresh(add); if (wlogQ.length) b.textContent = '再看 20 条（还有 ' + wlogQ.length + ' 条）'; else MO.gone(b, '已显示全部'); };
+    const wm = $('#wlogMore'); if (wm) wm.addEventListener('click', () => { if (wlogQ) { wlogNext(wm); return; } wm.disabled = true; fetch('/m/wish-log.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const tp = document.createElement('template'); tp.innerHTML = j.html || ''; wlogQ = [...tp.content.children]; wm.disabled = false; wlogNext(wm); }).catch(() => { wm.disabled = false; toast('没取到，再点一次试试'); }); });
     const PRE = /^(希望收录|这里有错|推荐信源|希望增加|Please add|Error here|Suggested source|Feature request)\s*[：:]\s*/i;   // 同电脑版 WISH_PRE_RE
     let cat = 'other', busy = false;
     nick.value = ls.get('nick', '') || '';
@@ -490,7 +581,7 @@
     $('#wishForm').addEventListener('submit', e => {
       e.preventDefault(); if (busy) return;
       const text = ta.value.trim();
-      if (text.replace(PRE, '').length < 4) { msg.className = 'wmsg err'; msg.textContent = t('short'); ta.focus(); return; }
+      if (text.replace(PRE, '').length < 4) { msg.className = 'wmsg err'; msg.textContent = t('short'); MO.fade(msg, 200); if (!MO.still()) ta.animate([0, -5, 5, -3, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 280, easing: 'ease-out' }); ta.focus(); return; }
       if (cat === 'other') { const b = $$('#wishStarts .chip').find(x => text.startsWith(x.dataset.pre)); if (b) setCat(b.dataset.cat); }   // 手动打的开头也归类
       busy = true; sub.disabled = true; msg.className = 'wmsg'; msg.textContent = t('sending');
       const nk = nick.value.trim();

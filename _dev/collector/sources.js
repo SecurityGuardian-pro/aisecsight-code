@@ -14,6 +14,7 @@
  *   aiOnly / aiStrict   入库前只留 AI 相关条目（aiStrict 不认“网络安全/数据安全”等泛安全词）
  *   aiTitle            只看标题（与译文）判断是否 AI 相关，摘要里顺带提到 AI 的不算（综合安全媒体与技术社区，2026-11-19）
  *   excludeTitle        标题命中这个正则的条目不收（厂商博客的营销稿、月度资源汇总等）
+ *   safetyLoose         进安全动态时不要求标题 / 摘要带安全词（publish.js isSafety）；其余规则（不对题、推广、排除词、评分、配额）照旧，也不占研究机构保底（2026-12-23，Bloom Security）
  *   sourceName          站内检索源固定显示的机构名（不用 Google News 给的媒体名）
  *   maxBytes            订阅体积上限（默认 4MB），个别超大订阅按源放宽
  *   linkRe / dateIn / descRe / monthRe / detail   kind 为 pagelist（没有 RSS 的官网文章列表页，见 parse.js 的 parsePageList）时用

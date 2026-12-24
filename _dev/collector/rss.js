@@ -95,11 +95,14 @@ function build(p, base, lawNames) {
     const idx = rd('digest/index.json');
     if (!idx || !Array.isArray(idx.weeks)) return channel(base, p, 'AISecSight · 每周要点', '每周一生成上一周的重要动态、法规动态、待复核与榜单变化', '/weekly', [], Date.now());
     const LEAD_RANK = k => k === 'incident' ? 0 : k === 'safety' ? 1 : 2;   // 本周几件事：事件或漏洞 → 安全动态 → 治理（2026-11-13）
-    const { leadTitle } = require('./digest');   // 标题按这一期的条数（第 1–6 期三件事，第 7 期起五件事，2026-11-15）
+    const { leadTitle } = require('./digest');
+    /* 几件事的一句话：规则 5 起的期有 AI 摘要的用摘要（标「AI 生成」），没有的用看点，看点是套话或半句的不写（WL1222，同页面） */
+    const WAI = require('./weekly-ai');
+    const leadPt = (d, i) => { const ab = WAI.aiOf(d, i); if (ab) return '：' + esc(WAI.textOf(ab, 'zh')) + '（AI 生成）'; return i.point && ((d.leadRule || 0) < 5 || WAI.pointOk(i.point, i.titleZh || i.title)) ? '：' + esc(i.point) : ''; };   // 标题按这一期的条数（第 1–6 期三件事，第 7 期起五件事，2026-11-15）
     const items = idx.weeks.slice(0, 20).map(w => {
       const d = rd('digest/' + w.id + '.json') || {};
       const li = arr => '<ul>' + arr.map(i => '<li><a href="' + esc(i.url) + '">' + esc(i.titleZh || i.title) + '</a>（' + esc(i.source) + '）' + (i.point ? '<br>' + esc(i.point) : '') + '</li>').join('') + '</ul>';
-      const html = ((d.lead || []).length ? '<h3>' + leadTitle(d.lead.length) + '</h3><ol>' + d.lead.slice().sort((a, b) => LEAD_RANK(a.kind) - LEAD_RANK(b.kind)).map(i => '<li>' + (i.kind === 'incident' ? '【' + esc(i.label || '事件') + '】' : '') + '<a href="' + esc((i.link && i.link.url) || i.url) + '">' + esc(i.titleZh || i.title) + '</a>' + (i.point ? '：' + esc(i.point) : '') + '（' + esc(i.source) + '）</li>').join('') + '</ol>' : '') +
+      const html = ((d.lead || []).length ? '<h3>' + leadTitle(d.lead.length) + '</h3><ol>' + d.lead.slice().sort((a, b) => LEAD_RANK(a.kind) - LEAD_RANK(b.kind)).map(i => '<li>' + (i.kind === 'incident' ? '【' + esc(i.label || '事件') + '】' : i.label === '研究' ? '【研究】' : '') + '<a href="' + esc((i.link && i.link.url) || i.url) + '">' + esc(i.titleZh || i.title) + '</a>' + leadPt(d, i) + '（' + esc(i.source) + '）</li>').join('') + '</ol>' : '') +
         '<p>' + esc(w.from) + ' ～ ' + esc(w.to) + '：AI 安全动态 ' + w.stats.safety + ' 条、治理动态 ' + w.stats.news + ' 条、法规相关报道 ' + w.stats.lawNews + ' 条。</p>' +
         /* 与页面同序：法规动态 → 待复核 → AI 安全动态 → AI 治理动态 */
         ((d.laws || []).length ? '<h3>法规动态</h3><ul>' + d.laws.map(x => '<li>' + esc(lawName(x.id) || x.id) + '：' + x.count + ' 条报道</li>').join('') + '</ul>' : '') +

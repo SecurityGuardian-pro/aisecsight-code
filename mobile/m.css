@@ -205,6 +205,17 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .ev-l .ai-h{display:block;font-size:12.5px;font-weight:650;color:var(--mute)}
 .ev-ai-c{font-size:13.5px}.ev-ai-c b{color:var(--g);margin-right:6px}
 .ev-l a,.ev-a a{color:var(--g2);text-decoration:underline;text-underline-offset:2px}
+/* 漏洞「怎么办」（2026-12-23）：标题下一行（不收起）+ 展开区「受影响版本」；每周要点几件事同一行 */
+.ev-fx{margin-top:-5px;padding:0 16px 12px;font-size:13px;line-height:1.6;color:var(--ink2);overflow-wrap:anywhere}
+.ev-fx b,.ev-fxv>b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;font-size:11.5px;font-weight:700;background:#fdf0ee;color:#9f1d14}
+.ev-fx a,.ev-fxv a{color:var(--g2);text-decoration:underline;text-underline-offset:2px}
+.ev-fx a.kev,.ev-fxv a.kev{color:#9f1d14}
+.ev-fxv{margin-top:8px;font-size:13.5px;line-height:1.65;overflow-wrap:anywhere}
+.ev-fxv>b{margin-bottom:4px}
+.ev-fxv ul{margin:2px 0 0;padding-left:1.1em}
+.ev-fxv p{margin-top:4px}
+.ev-fxv .n{color:var(--mute)}
+.wlead .ev-fx{margin-top:8px;padding:0;font-size:13px}
 .ev-x{display:flex;gap:8px;margin-top:10px}
 .mini{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;color:var(--ink)}
 .ev-h[aria-expanded="true"]{background:var(--gll)}
@@ -275,6 +286,34 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .bx-b p{margin-top:8px;line-height:1.7;font-size:13.5px;color:var(--ink2)}
 .bx-b p.dim{color:var(--mute);font-size:12.5px}
 .rel[aria-current="page"]{background:var(--gll)}
+
+/* 按下反馈（2026-12-23 MO1223 第 2 条）：系统自带的点按高亮关掉了（body 的 -webkit-tap-highlight-color），手机版每次跳转是整页打开，原来按下去屏幕毫无变化。
+   可点的行、首页搜索入口、折叠标题按下底色变浅灰；按钮、标签、底部导航、站标按下缩到 0.97；文字链接按下变淡；法规图解时间轴的点按下放大。按下立即变（:active 时过渡 0s），松开 200ms 恢复。
+   放在共用段（第一个按页分发标记之前），每一页都收到；选择器前加 html 提高一级，免得后面各页自己的底色、过渡把它盖掉（测试逐页检查 cssFor 的输出）。
+   带输入框的搜索栏（label.search）、下拉框不做：按下是要打字或选。返回只认 a.back（底部导航自己也会带 .back 类，见 m.js，不能整条缩）。iOS Safari 要页面上有 touchstart 监听 :active 才生效（m.js 加了一个空的）。
+   滑动列表时浏览器会取消按下状态，只有手指起点那一行闪一下，不会一路闪 */
+html :is(.lawrow,.qrow,.inc,.xpc,.mrow,.ev-h,.bc-h,.rel,.src,.wk,.hot,.t10,.tdx-i,.sx-a,.oneline,.cal,.gd-entry,a.search,summary){transition:background-color .2s cubic-bezier(.22,1,.36,1),filter .2s cubic-bezier(.22,1,.36,1)}
+html :is(.lawrow,.qrow,.inc,.xpc,.mrow,.ev-h,.bc-h,.rel,.src,.wk,.hot,.t10,.tdx-i,.sx-a,.oneline,.cal,.gd-entry,a.search,summary):active{background-color:#eef2ee;transition-duration:0s}
+html .cal:active{background-color:var(--gl)}
+html .lead{transition:filter .2s cubic-bezier(.22,1,.36,1)}
+html .lead:active{filter:brightness(.97);transition-duration:0s}
+html :is(.btn,.btn2 > *,.mini,.chip,.tbtn,.lang,.logo,.ab-btn,.gl-nav,.gl-go,.bnav a,.subnav a,.sh .more,a.back,.pst-x,a.tag,button.tag,.pst-dl,#lawAiH button){transition:transform .2s cubic-bezier(.22,1,.36,1)}
+html :is(.btn,.btn2 > *,.mini,.chip,.tbtn,.lang,.logo,.ab-btn,.gl-nav,.gl-go,.bnav a,.subnav a,.sh .more,a.back,.pst-x,a.tag,button.tag,.pst-dl,#lawAiH button):active{transform:scale(.97);transition-duration:0s}
+html :is(.lk,a.t,.foot a){transition:opacity .2s cubic-bezier(.22,1,.36,1)}
+html :is(.lk,a.t,.foot a):active{opacity:.55;transition-duration:0s}
+html .gl-dot:active::after{transform:scale(1.3);transition-duration:0s}
+/* 正文、列表、标题里的小文字链接（2026-12-24 MO1224）：按下变淡。用 :where 不加权重，上面整行变灰、按钮缩小的照旧，已经那样反馈的不再叠一层变淡 */
+:where(h2 a,.more,.tdb-g,.dyn-stats a,.sx-by a,.wishline a,.wres a,.wl-s,.wl-go,p a,li a):where(:not(.btn,.mini,.chip,.tag,.lawrow,.qrow,.rel,.src,.oneline,.hot,.cal)){transition:opacity .2s cubic-bezier(.22,1,.36,1)}
+:where(h2 a,.more,.tdb-g,.dyn-stats a,.sx-by a,.wishline a,.wres a,.wl-s,.wl-go,p a,li a):where(:not(.btn,.mini,.chip,.tag,.lawrow,.qrow,.rel,.src,.oneline,.hot,.cal)):active{opacity:.55;transition-duration:0s}
+@media (prefers-reduced-motion:reduce){html :is(.btn,.btn2 > *,.mini,.chip,.tbtn,.lang,.logo,.ab-btn,.gl-nav,.gl-go,.bnav a,.subnav a,.sh .more,a.back,.pst-x,a.tag,button.tag,.pst-dl,#lawAiH button):active{transform:none}html .gl-dot:active::after{transform:none}}
+/* 换页过渡（2026-12-24 MO1224 第 6 条）：浏览器自带的跨页过渡，旧页 90ms 淡出、新页 150ms 淡入；底部导航原地不动。不支持的浏览器照旧直接打开 */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+.bnav{view-transition-name:bnav}
+::view-transition-group(*){animation-duration:.15s}
+::view-transition-old(root){animation-duration:.09s;animation-timing-function:ease-in}
+::view-transition-new(root){animation-duration:.15s;animation-timing-function:ease-out}
+}
 
 /*@qa qaa*/
 /* 合规问答 */
@@ -352,6 +391,7 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .wl-t span:first-of-type{background:#f3f4f2;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
 .wlead h3{margin-top:8px;font-size:16.5px;line-height:1.5;font-weight:750}
 .wlead p{margin-top:6px;font-size:14px;line-height:1.65;color:var(--ink2)}
+.wl-t .wl-ai{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}   /* 五件事的 AI 摘要（WL1222） */
 .wl-s{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--mute)}
 .wl-s span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-s a{flex:none;color:var(--g2);font-weight:650}
@@ -517,7 +557,7 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .wform .btn{margin:10px 12px 0}
 .wform .btn:disabled{opacity:.6}
 .wmsg{margin:8px 14px 0;font-size:13px;line-height:1.6;color:var(--mute)}
-.wmsg:empty{display:none}
+.wmsg{min-height:21px}
 .wmsg.ok{color:var(--g)}.wmsg.err{color:var(--red)}
 #wishList{margin-top:8px}
 .wcard{padding:12px 16px;background:#fff;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin-bottom:-1px}
@@ -543,8 +583,12 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 12px 0}
 .btn2 .btn{width:auto;margin:0}
 /* 分享图浮层（同电脑版 posterOpen） */
-.pst{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,15,.62)}
-.pst.on{display:flex}
+/* 分享图开合（2026-12-23 MO1223 第 5 条）：背景 200ms 变暗、图从屏幕底部滑上来 280ms；关闭 180ms 滑回去，visibility 等收完再藏（关到一半再打开会原地掉头）。减少动态时直接显示 */
+.pst{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,15,.62);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s cubic-bezier(.4,0,1,1),visibility 0s linear .18s}
+.pst.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .2s ease-out,visibility 0s}
+.pst .pst-box{transform:translateY(calc(50vh + 50%));transition:transform .18s cubic-bezier(.4,0,1,1)}
+.pst.on .pst-box{transform:none;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){.pst,.pst .pst-box{transition:none!important;transform:none!important}}
 html.pst-lock,html.pst-lock body{overflow:hidden}
 .pst-box{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:calc(100vh - 32px);border-radius:18px;background:#fff;overflow:hidden}
 .pst-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line2);font-size:15px}

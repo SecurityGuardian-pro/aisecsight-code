@@ -34,7 +34,7 @@ const GRACE_MS = 60e3;              // 已开始的调用最多再等 1 分钟�
 const MIN_SOURCES = 3, KEEP_DAYS = 30, MAX_REPORTS = 10;
 /* 综述的生成版本（缓存条目的 v；没有 v 的是 1）。校验或选报道的规则改了就加 1：旧版本的综述下一轮就重做（不等 6 小时，报道没变也重做），
    重做前旧综述照挂；重做验不过的，旧综述撤下（它就是按旧规则写的，有已知问题），这组报道满 6 小时带上次的原因再试一次，再不过就停（12-09，FAIL_TRIES）。网络出错、本轮时间到的不算重做过，旧综述照挂、1 小时后再试。
-   v2（12-09 A2，AISecSight 核线上首批 8 篇）：非当事方的社交账号不给模型（buildReports）、via 和第一个分句里的自引、latest 写成报道本身。
+   v2：非当事方的社交账号不给模型（buildReports）、via 和第一个分句里的自引、latest 写成报道本身。
    综述对象自己也存 v（pack 的 meta，A2b）：publish mergeArchive 沿用上一版往期卡片的综述时只认当前版本，免得重做验不过撤下的旧综述又被往期带回来 */
 const BRIEF_V = 2;
 /* 一次性重做：按 12-10 的新提示词和校验重做一次，只重做有问题的那一部分——
@@ -57,6 +57,9 @@ const TRIAL = { month: '', input: 0, cacheHit: 0, output: 0, billed: 0, calls: 0
 /* 12-09 法规向导标签试算（服务器只读，guide-trial1.out 的 usage；107 部里 106 部送模型、11 次调用）：记进 12 月账本的 guide 项 */
 const GUIDE_TRIAL = { month: '', input: 0, cacheHit: 0, output: 0, billed: 0, calls: 0, fails: 0, note: '' };
 
+/* 12-22、12-23 每周要点分类与摘要试跑两次（服务器只读，wl-trial-1a.out、wl-trial-1.out 的合计）：单独一项，不占 weekly 的分项上限 */
+const WEEKLY_TRIAL = { month: '2026-12', input: 50257, cacheHit: 20864, output: 8109, billed: 37502, calls: 31, fails: 9, note: '12-23 每周要点摘要试跑 2 次（服务器只读）' };
+
 /* ---------- 开关 ---------- */
 /** 不生成的原因：'' 可以生成；'off' AIGEN=off；'local' 本机运行（没有 PUBLIC_MODE=1 也没有 AIGEN=on）；'nokey' 没配 DEEPSEEK_API_KEY */
 function blocked() {
@@ -76,6 +79,7 @@ function seedTrial(j) {
   j.features = j.features || {};
   if (!j.features.trial) { const t = Object.assign({}, TRIAL); delete t.month; j.features.trial = t; }
   if (!j.features.guide) { const t = Object.assign({}, GUIDE_TRIAL); delete t.month; j.features.guide = t; }
+  if (!j.features.weeklyTrial) { const t = Object.assign({}, WEEKLY_TRIAL); delete t.month; j.features.weeklyTrial = t; }
   return j;
 }
 let LEDGER = null;
@@ -84,7 +88,7 @@ function ledger() {
   return LEDGER;
 }
 /** /api/status 用：本月已用、上限、各功能。
- *  每次按文件现读（12-09 A2，AISecSight 核出线上一直是 0）：调用模型、记账的是 worker 进程，/api/status 在 server.js 进程里；
+ *  每次按文件现读：调用模型、记账的是 worker 进程，/api/status 在 server.js 进程里；
  *  ledger() 单例只在第一次读文件，之后看不到 worker 写进去的用量，所以这里另起一个只读的账本（不给 save），不复用单例 */
 function usageSummary() {
   const L = llm.ledger({ load: () => seedTrial(store.readJSON(FILE.usage, null)) }), snap = L.snapshot(), f = snap.features || {};
@@ -134,13 +138,20 @@ function moreOf(items) {
 
 /* ---------- 英文来源名（接口用；同页面 srcName 的主要规则：SRC_EN、公众号） ---------- */
 const SRC_EN = { at: -1, map: {} };
+/** 从页面源码读来源英文名：第一张表加后面所有 Object.assign(SRC_EN, {…}) 的补表（2026-12-24 TX1224：原来只读第一张，12-13、12-20 补的网易、安全牛等读不到）；手机版白皮书搜索也用 */
+function srcEnTable(html) {
+  const a = html.indexOf('\nconst SRC_EN = {'), b = a < 0 ? -1 : html.indexOf('};', a), objs = [];
+  if (b < 0) return {};
+  objs.push(html.slice(html.indexOf('{', a), b + 1));
+  for (const re = /\nObject\.assign\(SRC_EN, (\{[^\n]*?\})\);/g; ;) { const m = re.exec(html); if (!m) break; objs.push(m[1]); }
+  return Object.assign({}, ...objs.map(o => new Function('return ' + o)()));
+}
 function srcEnMap() {
   const file = path.join(store.ROOT, 'ai-law-explorer.html');
   try {
     const st = fs.statSync(file);
     if (st.mtimeMs !== SRC_EN.at) {
-      const html = fs.readFileSync(file, 'utf8'), a = html.indexOf('\nconst SRC_EN = {'), b = a < 0 ? -1 : html.indexOf('};', a);
-      SRC_EN.map = a < 0 || b < 0 ? {} : new Function('return ' + html.slice(html.indexOf('{', a), b + 1))();
+      SRC_EN.map = srcEnTable(fs.readFileSync(file, 'utf8'));
       SRC_EN.at = st.mtimeMs;
     }
   } catch (e) { /* 页面读不到：英文出处照中文名 */ }
@@ -316,7 +327,7 @@ function attach(arr) {
   return { brief: nb, laws: nl };
 }
 
-module.exports = { run, attach, briefFits, blocked, BLOCKED_TEXT, usageSummary, ledger, srcEn, srcEnMap, sigOf, seedTrial, FILE, TRIAL, GUIDE_TRIAL, BRIEF_V, REDO_ONCE,
+module.exports = { srcEnTable, run, attach, briefFits, blocked, BLOCKED_TEXT, usageSummary, ledger, srcEn, srcEnMap, sigOf, seedTrial, FILE, TRIAL, GUIDE_TRIAL, WEEKLY_TRIAL, BRIEF_V, REDO_ONCE,
   REDO_MS, ERR_RETRY_MS, FAIL_TRIES, ROUND_MS, GRACE_MS, BRIEF_PER_ROUND, LAW_BATCHES_PER_ROUND, MIN_SOURCES, _reset: () => { LEDGER = null; LAWS = { at: -1, list: [] }; } };
 
 /* ---------- 接口（/api/v1/news）用的字段（2026-12-09） ----------

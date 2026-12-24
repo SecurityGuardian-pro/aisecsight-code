@@ -192,17 +192,26 @@
     return '<p class="ev-l" data-aigc="' + esc(l.g) + '"><b class="ai-h">相关法规（AI 生成，仅供参考）</b>' + l.laws.map(w => '<a href="/law/' + esc(w.id) + '"' + (w.why ? ' title="' + esc(w.why) + '"' : '') + '>' + esc(w.name) + '</a>').join('、') + '</p>' +
       (l.note ? '<p class="ev-ai-c"><b>对合规意味着什么</b>' + esc(l.note) + '</p>' : '');
   }
+  /* 漏洞「怎么办」（2026-12-23，x.fx 见 mobile.js fxOf）：标题下一行（不收起），标签 + 单行 + 官方公告 / CVE 记录 / 已被利用链接；展开区「受影响版本」 */
+  const fxLinks = l => (l || []).map(a => '<a href="' + esc(a.u) + '" target="_blank" rel="noopener"' + (/KEV/.test(a.t) ? ' class="kev"' : '') + '>' + esc(a.t) + '</a>').join(' · ');
+  function fxLine(f) { return f ? '<p class="ev-fx"><b>怎么办</b>' + esc(f.s) + (f.l.length ? ' · ' + fxLinks(f.l) : '') + '</p>' : ''; }
+  function fxMore(f) {
+    if (!f) return '';
+    const one = y => (y.b.length > 1 || y.n ? '<ul>' + y.b.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' + (y.n ? '<p class="n">' + esc(y.n) + '</p>' : '') : '');
+    if (f.m.length) return '<div class="ev-fxv"><b>受影响版本</b>' + f.m.map(y => '<p>' + esc(y.s) + (y.l.length ? ' · ' + fxLinks(y.l) : '') + '</p>' + one(y)).join('') + '</div>';
+    const h = one(f); return h ? '<div class="ev-fxv"><b>受影响版本</b>' + h + '</div>' : '';
+  }
   function safetyCard(x, focus) {
     return '<article class="ev' + (focus ? ' is-flash' : '') + '" data-g="' + (G_KEY[x.g] || 'model') + '"' + (x.tier ? ' data-tier="' + x.tier + '"' : '') + (x.en ? ' data-en="' + esc(x.en) + '"' : '') + (x.x ? ' data-x="' + esc(x.x) + '"' : '') + (focus ? ' id="focus"' : '') +
       ' data-src="' + esc(x.src) + '" data-n="' + (x.n || 1) + '"' + (x.sc != null ? ' data-sc="' + esc(x.sc) + '"' : '') + ((x.hd || []).length ? ' data-hd="' + x.hd.join(',') + '"' : '') + '>' +
       '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (G_TONE[x.g] || 'b') + '">' + (G_SHORT[x.g] || '模型安全') + '</span>' + (x.ai ? '<span class="tag ai">AI 生成</span>' : '') + (x.pick ? '<span class="tag a">精选</span>' : '') +
         /* 来源级别（同电脑版 tierChip：官方 = 政府、监管、立法与标准机构的原文；机构 = 企业与研究机构的自家发布；媒体 = 新闻媒体、个人博客、社交账号与转载） */
         (TIER[x.tier] ? '<span class="tier t-' + x.tier + '">' + TIER[x.tier] + '</span>' : '') + '<span class="ev-s">' + esc(x.src) + ' · ' + hm(x.date) + '</span></span>' +
-        '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + (x.tr ? '<i class="trm" title="标题和摘要为机器翻译，以原文为准">译</i>' : '')) + '</span></button>' +
+        '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + (x.tr ? '<i class="trm" title="标题和摘要为机器翻译，以原文为准">译</i>' : '')) + '</span></button>' + fxLine(x.fx) +
       '<div class="ev-b"' + (focus ? '' : ' hidden') + '>' +
         /* 报道家数与推荐度（同电脑版 scxMetaHtml；来源级别与来源名已在标题上方） */
         '<p class="ev-n">' + (x.n || 1) + ' 个来源' + (x.sc != null ? ' · ' + (x.sb === 'benchmark' ? '基准分 ' : '推荐度 ') + esc(x.sc) : '') + '</p>' + aiBlock(x) + (x.reason ? '<p class="ev-r"><b>推荐理由</b>' + esc(x.reason) + '</p>' : '') +
-        aiLaws(x) +
+        fxMore(x.fx) + aiLaws(x) +
         ((x.also || []).length ? '<p class="ev-a">另有报道：' + x.also.map(a => '<a' + extA(a.u, a.n, 'safety') + '>' + esc(a.n) + '</a>').join('、') + '</p>' : '') +
         '<div class="ev-x"><a class="mini"' + extA(x.url, x.src, 'safety') + '>看原文 ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">复制链接</button></div></div></article>';
   }
@@ -321,5 +330,5 @@
 
   return { esc, BJ, heat, statusShort, today, lawsPage, lawPage, morePage, safetyPage, safetyList, incidentsPage, incidentPage, wpPage,
     /* 服务器拼其他页面时共用的小件（_dev/collector/mobile.js） */
-    H: { ICO, regionTag, statusTag, extA, dynSub, lawSub, icTag, p2, WD, shareRow } };
+    H: { ICO, regionTag, statusTag, extA, dynSub, lawSub, icTag, p2, WD, shareRow, fxLine } };
 });

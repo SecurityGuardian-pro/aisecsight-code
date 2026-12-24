@@ -431,7 +431,7 @@ const SAFETY_KW = ['安全', '风险', '漏洞', '攻击', '越狱', '注入', '
   '隐私', '泄露', '合规', '监管', '审查', '可控', '护栏', '审计', '水印', '深度伪造', '换脸',
   '内容安全', '数据投毒', '后门', '对抗', '威胁', '恶意', '欺诈', '权限', '逃逸', '沙箱', '入侵',
   'safety', 'security', 'jailbreak', 'prompt injection', 'alignment', 'red team', 'red-team',
-  'vulnerability', 'cve', 'exploit', 'adversarial', 'guardrail', 'deepfake', 'watermark',
+  'vulnerab', 'cve', 'exploit', 'adversarial', 'guardrail', 'deepfake', 'watermark',
   'poisoning', 'backdoor', 'misuse', 'abuse', 'harmful', 'hallucination', 'privacy', 'breach',
   'leak', 'moderation', 'refusal', 'malicious', 'threat',
   /* 密码与加密。不收单独的「加密」：会命中「加密货币」 */
@@ -454,7 +454,7 @@ const SAFETY_TYPES = [
   /* titleKw 只看标题（含中文标题），标题判断不出再看摘要那一步不用：
      例 Wiz LiteLLM 供应链攻击、Copilot 零点击攻击链、CNCERT「银狐」团伙攻击态势原来归模型安全，Google 全自动 AI 网络攻击原来归智能体安全。
      单字「攻击」不加（「混淆攻击」「更易受攻击」不是事件），英文 attack 照旧；「网络攻击能力」是能力评测（Vals AI 那张），不算 */
-  { type: '漏洞与事件', kw: ['漏洞', 'vulnerability', 'cve', 'exploit', 'attack', 'incident', 'breach', '泄露', '蠕虫', 'ransomware', '入侵', '攻入', 'intrusion', /黑客(?!松|马拉松)/, /(?<!growth |life )\bhack(?:ed|ers?)\b/],
+  { type: '漏洞与事件', kw: ['漏洞', 'vulnerab', 'cve', 'exploit', 'attack', 'incident', 'breach', '泄露', '蠕虫', 'ransomware', '入侵', '攻入', 'intrusion', /黑客(?!松|马拉松)/, /(?<!growth |life )\bhack(?:ed|ers?)\b/],
     titleKw: [/网络攻击(?!能力)/, '供应链攻击', '攻击链', '攻击态势', '团伙'] },
   { type: '红队与评估', kw: ['红队', 'red team', 'red-team', 'eval', '评估', 'benchmark', '基准', '测评', 'leaderboard', '榜单', '审计', 'audit', 'system card', '系统卡'] },   // 审计、系统卡（2026-11-19：「OpenAI 首次向 Apollo Research 等开放现场审计」摘要带「训练数据」被归成数据隐私）
   { type: '对齐与可控', kw: ['对齐', 'alignment', '可控', 'control', 'guardrail', '护栏', 'refusal', '拒答', '幻觉', 'hallucination'] },
@@ -749,7 +749,7 @@ const alsoTr2 = (a, x) => { if (x && x.titleEn && !a.titleEn) a.titleEn = x.titl
    当前列表（alsoOf、storyMain）、往期（archSlim、mergeArchive）都排；页面、手机版、接口显示时也再排一次（往期里已存着的卡片下次发布前也是新的在上） */
 const alsoTs = a => { const t = Date.parse(a && a.date); return Number.isFinite(t) ? t : -Infinity; };
 const alsoByTime = arr => (Array.isArray(arr) ? arr.map((a, i) => [a, i]).sort((x, y) => (alsoTs(y[0]) - alsoTs(x[0])) || (x[1] - y[1])).map(x => x[0]) : arr);
-/* 往期卡片最多存 ARCH_ALSO 条另有报道：超过时留最新的 ARCH_ALSO - 1 条，再加最早的 1 条，「首报」那一行不被挤掉（2026-12-08，AISecSight 同意） */
+/* 往期卡片最多存 ARCH_ALSO 条另有报道：超过时留最新的 ARCH_ALSO - 1 条，再加最早的 1 条，「首报」那一行不被挤掉 */
 const ARCH_ALSO = 6;
 function alsoKeep(arr, max) {
   const s = alsoByTime(arr || []);
@@ -1626,13 +1626,14 @@ function buildViews(items, now) {
   /* 专门的安全源（只进模型安全视图、非 AIHOT 聚合）允许摘要命中；其余要求标题带安全词 */
   const dedicated = id => { const s = byId.get(id); return s && s.kind !== 'aihot' && !s.general && s.views.length === 1 && s.views[0] === 'safety'; };
   const isResearch = f => f.some(id => byId.get(id) && byId.get(id).research);
+  const isLoose = f => f.some(id => byId.get(id) && byId.get(id).safetyLoose);   // 只放宽安全词（2026-12-23 Bloom Security，sources.js safetyLoose）；不对题等规则照旧、不占研究保底
   const safeGroups = new Map();
   const safePool = dedupByTitle(all.map(it => ({ it, f: inView(it, 'safety') })).filter(x => x.f.length)
     .filter(({ it }) => !SAFETY_PROMO_RE.test(fullTitle(it)) && !SAFETY_EXCL_RE.test(fullTitle(it)) && !safetyGovOnly(it.title) && !arxivStale(it) && !hideNoSummary(it) && !manualExcluded(it))
     /* 研究机构（research: true）不按关键词判主题，只挡融资、招聘、活动类 */
     .filter(({ it, f }) => isResearch(f) ? !RESEARCH_SKIP_RE.test(fullTitle(it)) : !safetyOffTopic(it.titleFull ? Object.assign({}, it, { title: it.titleFull }) : it, zhOf(it)))   // 模型与产品发布、产业稿、厂商营销、无关研究不进（2026-11-14 B1 第二步）
-    .filter(({ it, f }) => f.includes('cybergym') || isResearch(f) || isSafety(it.title, it.summary, !f.some(dedicated), zhOf(it)))   // 严格模式也看中文译文（2026-12-08）
-    .filter(({ it, f }) => isResearch(f) || !dupSum(it) || isSafety(it.title, '', true, zhOf(it)))
+    .filter(({ it, f }) => f.includes('cybergym') || isResearch(f) || isLoose(f) || isSafety(it.title, it.summary, !f.some(dedicated), zhOf(it)))   // 严格模式也看中文译文（2026-12-08）
+    .filter(({ it, f }) => isResearch(f) || isLoose(f) || !dupSum(it) || isSafety(it.title, '', true, zhOf(it)))
     .filter(({ it, f }) => f.includes('cybergym') || age(it) <= 30 * 86400e3)
     .filter(x => x.f.includes('cybergym') || staleGate('安全')(x))   // 旧文章晚进库（2026-12-06）；基准榜单快照不算
     .map(({ it, f }) => withFeed(it, f)), safeGroups);
@@ -1895,6 +1896,7 @@ function archSlim(o, now) {
   /* AI 生成的事件综述与相关法规（2026-12-09）：随卡片进往期，往期不回填、不重新生成 */
   if (o.aiBrief) a.aiBrief = o.aiBrief;
   if (o.aiLaws) a.aiLaws = o.aiLaws;
+  if (o.fix) a.fix = o.fix;   // 漏洞「怎么办」（2026-12-23 WL1223 B1）：随卡片进往期
   if ((o.also || []).length) a.also = alsoKeep(o.also, ARCH_ALSO).map(x => alsoTr2(withBing({ source: x.source, url: x.url, title: x.title, date: x.date }, x), x));   // 另有报道的译文标题一起存（2026-12-06）
   const cite = aiidCite(o); if (cite) a.aiid = cite;   // AI 事件库事件编号：摘要截短后往期去重仍认得（2026-12-02）
   a.lastShown = new Date(now).toISOString().slice(0, 10);
@@ -2028,6 +2030,8 @@ function publish(items, state, opts) {
   const views = buildViews(require('./manual-items').withManual(items, now), now);   // 人工补录条目（2026-12-11，见 manual-items.js）：并进条目库的副本，不写回 state/items.json
   /* AI 生成的事件综述与相关法规（2026-12-09）：worker 发布前生成、存在 state/ai-brief.json、ai-laws.json，这里按卡片网址挂上；出错不影响发布 */
   try { const n = require('./aigen').attach(views.safety); if (n.brief || n.laws) Object.assign(result0, { aiBrief: n.brief, aiLaws: n.laws }); } catch (e) { result0.aiError = String(e && e.message || e).slice(0, 120); }
+  /* 漏洞类卡片的「怎么办」（2026-12-23 WL1223 B1，见 vulnfix.js）：只读 state/vulnfix.json 缓存（worker 发布后取数），不发请求；出错不影响发布 */
+  try { const n = require('./vulnfix').attach(views.safety); if (n) result0.vulnFix = n; } catch (e) { result0.vulnFixError = String(e && e.message || e).slice(0, 120); }
   const extra = { news: { window: '24h', mode: 'multi' }, safety: { window: '7d', mode: 'multi' }, wp: { window: 'all', mode: 'wp' } };
   const result = result0;
   if (views.skipped && views.skipped.length) result.skipped = views.skipped;   // 单条出错跳过的（2026-12-15 HF1215），worker 的「发布视图」日志里看得到
@@ -2052,8 +2056,11 @@ function publish(items, state, opts) {
   /* 旧文章晚进库（2026-12-06）：收录后很快就读到原文发布日期、被挡下的媒体条目（补全前可能上过一轮列表），往期里也去掉；其余往期卡片不动 */
   const staleDrop = new Set(((views.stale && views.stale.blocked) || []).filter(r => r.early).map(r => r.url));
   Object.keys(archKeys).forEach(k => {
-    const arch = mergeArchive(views[k].map(o => archSlim(o, now)), prevArch[k] || (filled && filled[k]) || [], now, staleDrop);
+    const manualArch = k === 'safety' ? require('./manual-items').archCards(now).filter(o => !views.safety.some(v => v.url === o.url)) : [];   // 事情已过 7 天才补录的，直接进往期（2026-12-24 TS1224）
+    const arch = mergeArchive(views[k].concat(manualArch).map(o => archSlim(o, now)), prevArch[k] || (filled && filled[k]) || [], now, staleDrop);
     arch.forEach(archEn);   // 往期的中文条目补英文（2026-11-28）
+    /* 漏洞「怎么办」（2026-12-23 WL1223 B1）：往期里近 30 天、不在当前列表的卡片按缓存补上或更新（当前列表的卡片已在上面挂好，随 archSlim 进来）；更早的不回头改 */
+    if (k === 'safety') { try { const VF = require('./vulnfix'), curU = new Set(views.safety.map(o => o.url)); VF.attach(arch.filter(e => !curU.has(e.url)), { since: now - VF.RECENT_DAYS * 86400e3 }); } catch (e) { result.vulnFixError = String(e && e.message || e).slice(0, 120); } }
     store.writeJSON(FILES[archKeys[k]], { updated: new Date(now).toISOString(), windowDays: ARCHIVE_DAYS, items: arch });
     result[k + 'Archive'] = arch.length;
   });

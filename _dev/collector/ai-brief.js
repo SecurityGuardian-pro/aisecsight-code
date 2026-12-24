@@ -84,8 +84,7 @@ const normName = s => String(s || '').replace(/\s+/g, '').toLowerCase();
 /** 事件里有几个不同来源（主条目 + 另有报道，按来源名去重） */
 const distinctSources = card => new Set([card.source].concat((card.also || []).map(a => a && a.source)).filter(Boolean).map(normName)).size;
 
-/* 社交账号是不是当事方（12-09 A2，AISecSight 核线上首批 8 篇：#3、#4 大量引 Rohan Paul、indigo 等转帖账号，同一件事明明有 OpenAI News、Anthropic、CSO Online 的原文；
-   提示词 4a 没管住，改由程序把关，见 buildReports）：账号名（去掉「（X）」）或括号里的机构名（「Aravind Srinivas（Perplexity CEO）」里的 Perplexity），
+/* 社交账号是不是当事方：账号名（去掉「（X）」）或括号里的机构名（「Aravind Srinivas（Perplexity CEO）」里的 Perplexity），
    与主条目的 title / titleZh 有相同的词——拉丁词 ≥3 个字母（CEO、News 这类通用词不算），或连续 2 个以上汉字 */
 const PARTY_STOP = new Set(['ceo', 'cto', 'cfo', 'coo', 'founder', 'cofounder', 'the', 'and', 'for', 'news', 'official', 'team', 'lab', 'labs', 'inc', 'ltd', 'llc', 'research', 'security', 'blog', 'says', 'said']);
 const latinWords = s => new Set((String(s || '').match(/[A-Za-z][A-Za-z0-9]{2,}/g) || []).map(w => w.toLowerCase()).filter(w => !PARTY_STOP.has(w)));
@@ -147,11 +146,11 @@ const SYSTEM = [
   '4. 每句的 src 列出这句依据的报道编号（如 "r1"），只能用报道列表里的编号。网站会在每句前面自动加上「据某某报道 / 某某称」，所以句子里不要再写出处：不写「据……」，也不要把 src 里的来源自己写成说话人（例如 src 是 Arena，就不要写「Arena 称」「Arena 表示」）；来源名的中文写法和它的下属部门也一样（src 是 Microsoft Security，就不要写「微软称」「微软威胁情报部门称」），也不要用「该机构称」「该公司称」指代来源自己。说话人也不要放进句子开头的分句里（src 是 Aravind Srinivas 时，不要写「Perplexity CEO Aravind Srinivas 披露，……」）。只有说话的是报道里提到的第三方（例如 FBI、亚马逊、某公司发言人）时，才写「某某称」。来源本身可以作为做事的一方来写（例如「Perplexity 拦截了所有尝试」），只是不要写成说话人。每句要能单独读懂：不要用「其」「该公司」去指代句子里没出现过的对象。',
   '4a. 选 src 时，同一内容有官方或媒体报道的，优先引用它们；社交账号（type 为「社交账号」）只在说话的就是账号本人（当事公司、当事人）时，或这条内容只有它有时，才引用。',
   '4b. 某篇报道转述别家媒体的报道（例如联合早报援引《纽约时报》）时，这句加 via 写原始出处，照报道里的写法（例如 "《纽约时报》"），viaEn 写它的英文名（例如 "The New York Times"）；网站会拼成「据联合早报援引《纽约时报》报道」。句子里不要再写「有报道称」「据报道」，也不要把原始出处写成说话人（不写「《纽约时报》报道」「《纽约时报》引述」）。via 只用于只引一篇报道的句子。',
-  '5. title：概括整件事的中立标题，不照抄任何一篇的原标题，中文不超过 28 个字；titleEn 是对应的英文标题。标题要围绕 main 为 true 的那篇（网站这张卡片的主报道）和最新的进展来写，不要只概括最早的那篇。',
+  '5. title：概括整件事的中立标题，不照抄任何一篇的原标题，中文不超过 28 个字；titleEn 是对应的英文标题。标题要围绕 main 为 true 的那篇（网站这张卡片的主报道）和最新的进展来写，不要只概括最早的那篇。写之前先看每篇的 title、titleZh、titleEn，换一个写法：换主语或词序，或者把两篇的信息合在一句里；只改一两个字算照抄。写完数一数字数，超过 28 个字就删掉次要的修饰（汉字和标点每个算 1 个字，英文字母和数字每两个算 1 个字）。',
   '5a. 报道里如果有会改变标题含义的关键前提——更正、否认、未经证实、测试条件受限（例如靶场或测试环境配置失误、模型拿到了额外权限、只在实验环境里）——标题要把它带上，或者改用中性说法（例如「…称」「测试中…」），不能只写结论。例如报道写明「一次配置失误让模型开局就拿到了内部权限」，标题就不要只写「五小时攻破」。',
-  '6. points：3 到 5 句，按事情发展的先后，每句中文不超过 60 个字；先写发生了什么，再写各方回应或后续。',
+  '6. points：必须是 3、4 或 5 句，不能是 1、2 句，也不能多于 5 句。内容多就合并成 5 句以内；内容少就把时间、范围、影响、各方回应分开写，不要换个说法重复前面的句子来凑数，还是不够 3 句的按第 10 条跳过。按事情发展的先后，每句中文不超过 60 个字；先写发生了什么，再写各方回应或后续。',
   '7. latest：用时间最晚的那篇或几篇报道写一句事情本身的最新进展（新的事实、回应、处置或数据），必须是 points 里没写过的内容。不要写关于报道本身的话（例如「某某报道了此事」「某文章提醒尽快修复」）。没有这样的新进展时，latest 写 null。',
-  '8. 每句的 en 是对应中文的英文表述，意思一致；专有名词（公司、产品、模型、法规名）保留原文写法。英文句子不要以 According to 开头，也不要以来源名加 said / reported 开头。',
+  '8. title 和每句 zh 都必须是中文句子：报道是英文的要翻译过来，不能照抄英文；只有公司、产品、模型、人名这类名称可以保留英文。每句的 en 是对应中文的英文表述，意思一致；专有名词（公司、产品、模型、法规名）保留原文写法。英文句子不要以 According to 开头，也不要以来源名加 said / reported 开头。',
   '9. 引用原话时用「」，并且必须和报道里的文字一字不差；没把握就不要用引号。英文句里也不要给自己译出来的名称或说法加引号。',
   '10. 这些报道如果讲的不是同一件事（例如几起不同的事件被放在了一起），不要硬写成一篇，只输出 {"skip":"不是同一事件：一句话说明"}。报道信息不足以写出 3 句时，只输出 {"skip":"信息不足"}。',
   '11. ' + llm.INJECT_NOTE,
@@ -179,7 +178,7 @@ function userMsg(reports) {
      ③ 来源名后面带括号里的简称：「英国人工智能安全研究所（AISI）称」；
      ④ 「中文描述」结尾的来源名：「Together AI 研究与产品博客」也认「Together AI」；
      ⑤ 「……，该机构称」：这句只引官方、个人、社交来源（没有媒体）时，「该机构 / 该公司 / 该研究所……称」说的就是来源自己（媒体报道里的「该公司称」是报道里的第三方，不算）
-   线上首批 8 篇又漏掉两种（12-09 A2，AISecSight 核出）：
+   线上首批 8 篇又漏掉两种：
      ⑥ 转引的原始出处（via）写成说话人：「据联合早报援引《纽约时报》报道，《纽约时报》引述美国官员消息报道」——via（带不带《》）也算来源自己；SAY 加「引述」；
      ⑦ 说话人藏在第一个分句里：「据 Aravind Srinivas（Perplexity CEO）在 X 上称，Perplexity CEO Aravind Srinivas 披露，」——第一个逗号前的分句里出现所引来源的别名（≥4 个字符），
         且这个分句以说话动词结尾，也算；别名前面是「向 / 对 / 告诉 / 接受」的不算（「Perplexity 向 The Hacker News 透露」说话的是 Perplexity） */
@@ -242,6 +241,8 @@ const SELF_SRC_EN = /^(?:The|This|That)\s+(?:report|article|post|story|piece|blo
 /* 英文 report 既是「报道」也是「报告」：同一句中文以「报告 / 研报」开头时，The report 说的是那份研究报告，不拦（12-08 中信建投研报那张：「研报称，……」/「The report states that ……」） */
 const REPORT_ZH = /^(?:该|这份|此份|这|此|相关|原)?(?:研究)?(?:研报|报告)/;
 const selfSrcEn = (zh, en) => { const m = SELF_SRC_EN.exec(en); return m && !(/^\w+\s+report\b/i.test(m[0]) && REPORT_ZH.test(zh)) ? m : null; };
+/* 日期漏字（2026-12-24 TX1224 试算：「美国政府在 12 2 日公告中提及」） */
+const BAD_DATE_ZH = /(?:^|[^\d.])\d{1,2}\s+\d{1,2}\s*日/;
 const HEARSAY_ZH = /^(有报道(称|指出|说)|据报道|报道称|有媒体(报道|称))/;
 /** 校验并整理：返回 { errors, data }；data = { skip, notSame } 或 { title, titleEn, points:[{zh,en,src}], latest:{zh,en,src,date} 或 null } */
 function validate(obj, reports) {
@@ -264,6 +265,7 @@ function validate(obj, reports) {
     const bad = src.filter(id => !byId.has(id)); if (bad.length) e.push(label + ' 的 src 不在报道列表里：' + bad.join('、'));
     e.push(...llm.textErrors(label + ' zh', zh, 'zh', 72, 6), ...llm.textErrors(label + ' en', en, 'en', 400, 15));
     if (/^(据|根据|按照)/.test(zh)) e.push(label + ' zh 自带了出处（「据……」由网站加）');
+    if (BAD_DATE_ZH.test(zh)) e.push(label + ' 日期写法不完整（「12 2 日」少了「月」）');
     if (HEARSAY_ZH.test(zh)) e.push(label + ' 以「有报道称」开头：转引别家时写 via（原始出处），不是转引就删掉这几个字');
     else { const m = SELF_SRC_ZH.exec(zh); if (m) e.push(label + ' zh 以「' + m[0] + '」开头：网站已经加了「据……称」，删掉这几个字'); }
     const via = llm.clean(p.via, 40), viaEn = llm.clean(p.viaEn, 80);
@@ -358,18 +360,20 @@ function aigc(url, at) {
   return { AIGC: { Label: '1', ContentProducer: 'AISecSight', ProduceID: id, ReservedCode1: '', ContentPropagator: 'AISecSight', PropagateID: id, ReservedCode2: '' } };
 }
 
+/* 重试时的说明（2026-12-24 TX1224）：到 12-24 本月 206 次调用 112 次不合格，重试里最多的是「不是中文」，原来的提示没说怎么改 */
+const RETRY_HINT = '只改上面点名的地方，其余照抄上一版。说「不是中文」的，把整句翻译成中文，只有公司、产品、人名保留英文；说「超长」的，删掉次要内容；说「照抄」的，换主语或词序重写标题；说「写成了说话人」的，去掉「某某称」这几个字，直接写事实。重新输出完整的 JSON。';
 /** ctl（可选）：{ deadline, minLeftMs, chat }，原样交给 llm.run（aigen 的一轮时限，12-09）。
  *  prev：同一组报道上一版没通过的校验原因，写在报道数据后面，提示这次避免（输入变了，temperature 0 也不会原样再错一次） */
 async function generate(L, reports, ctl, prev) {
   const user = userMsg(reports) + (prev ? '\n\n上一版没通过：' + llm.clean(prev, 400) + '。请避免这些问题，按原来的规则重新写。' : '');
-  const r = await llm.run(L, 'brief', Object.assign({ system: SYSTEM, user, maxTokens: 2500, expectOut: 900, validate: o => validate(o, reports), failRules: FAIL_RULES }, ctl || {}));
+  const r = await llm.run(L, 'brief', Object.assign({ system: SYSTEM, user, maxTokens: 2500, expectOut: 900, validate: o => validate(o, reports), failRules: FAIL_RULES, retryHint: RETRY_HINT }, ctl || {}));
   return r;
 }
 /* 不合格原因 → 规则名（llm.failKey，账本 failBy 用，2026-12-10）：和 validate 里的原因一一对应；认不出的（textErrors 的「title 超长」「句子 zh 不是中文」等）交给通用归一 */
 const FAIL_RULES = [
   [/标题几乎照抄了/, '标题照抄原标题'], [/^标题里的数字/, '标题数字不在报道里'], [/^标题引号里的话/, '标题引号找不到'],
   [/ 格式不对$/, '句子格式不对'], [/ 没有 src$/, '句子没有 src'], [/的 src 不在报道列表里/, 'src 不在报道列表里'],
-  [/自带了出处/, '句子自带出处'], [/以「有报道称」开头/, '以「有报道称」开头'],
+  [/日期写法不完整/, '日期漏字'], [/自带了出处/, '句子自带出处'], [/以「有报道称」开头/, '以「有报道称」开头'],
   [/ zh 以「[^」]*」开头：网站已经加了/, '句首拿报道当说话人'], [/ en 以「[^」]*」开头：网站已经加了/, 'en 句首拿报道当说话人'],
   [/的 via 只能用于/, 'via 用在多篇的句子'], [/via、viaEn 要一起写/, 'via 不成对'], [/的 via「[^」]*」在 \S+ 里找不到/, 'via 在报道里找不到'], [/的 viaEn 不是英文/, 'viaEn 不是英文'],
   [/en 以 According to 开头/, 'en 以 According to 开头'], [/en 和 zh 相同/, 'en 和 zh 相同'],

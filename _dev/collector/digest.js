@@ -64,7 +64,9 @@ const brief = it => {
        保底 事件或漏洞 1 + 安全动态 1 + 治理动态 1，另 2 件不限类别、从剩下的条目里按排序分取最高的；哪一类本周没有也由这 2 个名额按分数补，不凑数。
    已发布的期不按规则 3 重选（第 1–6 期保持三件事），见 relead */
 /* 4 = 规则 3 + 大事记必选：本周的大事记事件先进几件事，其余照规则 3 */
-const LEAD_RULE = 4;
+/* 5 = 规则 4 + 研究类最多 1 件、论文排最后、评论与汇总后排或不进、真实事件与治理进展加分、多家报道加权、要和 AI 有关（2026-12-22 WL1222，见 weekly-pick.js）；
+   已发布的期不自动按规则 5 重选 */
+const LEAD_RULE = 5;
 const LEAD_N = 5;   // 每期几件
 const LEAD_MIX = { 3: { incident: 1, safety: 1, gov: 1 }, 5: { incident: 1, safety: 1, gov: 1 } };   // 保底各几件；5 件时其余按分数不限类别（见 pickLead）
 /** 标题按这一期 lead 的实际条数：3 → 本周三件事，5 → 本周五件事（页面、RSS、/weekly/<日期> 共用同一写法） */
@@ -80,6 +82,32 @@ const typeOf = it => it.type || require('./publish')._safety.safetyType(titleOf(
 /*
    改为标题本身要讲到漏洞、攻击、泄露等（INC_RE）才算事件；线上近 30 天分类为「漏洞与事件」而标题不带这些词的 3 条都是评论或研究框架 */
 const isIncident = it => INC_RE.test(titleOf(it)) && !NOT_INC_RE.test(titleOf(it));
+
+/* ---- 规则 5----
+   选法与分类在 weekly-pick.js（研究类最多 1 件、论文排最后、评论与汇总后排或不进、真实事件与治理进展加分、多家报道每家 +5 封顶 +20、要和 AI 有关）；
+   分类先看模型（weekly-ai.classify，每周一次，存进这一期的 leadCls），没有就用关键词规则。已发布的期不自动按规则 5 重选（见 healDigest、digest-relead） */
+const WP = () => require('./weekly-pick');
+const CLS_SAFETY = 20, CLS_NEWS = 10;   // 送模型分类、存进 leadCls 的候选：安全前 20、治理前 10（按关键词规则的排序分）
+const nAlsoOf = it => (it.also && it.also.length) || it.alsoCount || 0;
+/** 给候选挂上分类：cls = leadCls.items（[{ u, c, ai }]，c 是模型给的类别，没有模型时为空）；返回副本，不改原条目 */
+function withCls(arr, cls) {
+  const m = new Map((cls || []).filter(x => x && x.u && x.c).map(x => [x.u, x]));
+  return (arr || []).map(it => { const x = m.get(it.url); return x ? Object.assign({}, it, { _cls: x.c, _ai: x.ai !== false }) : it; });
+}
+/** 送分类的候选（安全前 CLS_SAFETY、治理前 CLS_NEWS，按关键词规则的排序分；个人刑事案件不送） */
+function clsCandidates(news, safety) {
+  const wp = WP(), rk = wp.rank5(nAlsoOf), pc = require('./publish')._topic.personalCaseOf;
+  const top = (arr, k, g) => arr.filter(it => !pc(it)).slice().sort((a, b) => rk(b, g) - rk(a, g)).slice(0, k);
+  return top(safety, CLS_SAFETY, false).map(it => ['safety', it]).concat(top(news, CLS_NEWS, true).map(it => ['gov', it]));
+}
+/** 这一期的分类存档：{ by: 'model' | 'keyword', model?, at, why?（没用模型的原因）, items: [{ u, t, col, c?, ai?, kw }] }；kw 是关键词规则的分类（对照用）。
+    这份文件是公开的（data/digest/<id>.json），模型写的逐条理由不存（2026-12-23） */
+function clsRecord(cands, res) {
+  const wp = WP(), m = new Map(((res && res.items) || []).map(x => [x.u, x]));
+  const items = cands.map(([col, it]) => { const x = m.get(it.url), o = { u: it.url, t: String(it.titleZh || it.title || '').slice(0, 80), col, kw: wp.classOf(it, col) };
+    if (x && x.c) { o.c = x.c; o.ai = x.ai !== false; } return o; });
+  return Object.assign({ by: res && res.ok ? 'model' : 'keyword', at: new Date().toISOString() }, res && res.model ? { model: res.model } : {}, res && !res.ok && res.why ? { why: res.why } : {}, { items });
+}
 
 /* ---- 大事记必选----
    起因：第 11-23 期漏了大事记「瑞士首次确认 AI 智能体参与的网络攻击」——事件保底只有一个名额（被同周的 MONAI Label 零日占了），
@@ -136,8 +164,9 @@ function missingIc(d) {
  *          （补进来的安全条目是事件或漏洞的照样标红）；3 件（旧规则）时照旧先用剩下的安全、再用剩下的治理补；
  *          整期可用条目不足 n 件时有几件给几件，不凑数。同一条（同一对象、同一网址或同一件事）只选一次
  */
-function pickLead(news, safety, rk, n, must) {
+function pickLead(news, safety, rk, n, must, rule) {
   n = n || LEAD_N;
+  if ((rule || 0) >= 5 && n !== 3) return WP().pick5(news, safety, nAlsoOf, n, must);   // 规则 5：rk 不用（排序分见 weekly-pick.rank5）
   const mix = LEAD_MIX[n] || LEAD_MIX[LEAD_N];
   /* 个人刑事案件不进「本周几件事」：安全动态列表里照收，治理动态已由 GOV_OFFTOPIC 挡掉；这里两边都再查一次 */
   const pc = require('./publish')._topic.personalCaseOf, ok = it => !pc(it);   // 人工保留表里的放行（1.29 亿美元 AI 冒充高管案）
@@ -176,9 +205,19 @@ const leadAlt = (o, it) => {
   if (others.length) o.others = others;
   if (it.aihotUrl && it.aihotUrl !== it.url) o.aihotUrl = it.aihotUrl;
   const off = daily.officialOf(it); if (off && off.url !== it.url) o.off = off;
+  if (it.fix && it.fix.zh) o.fix = it.fix;   // 漏洞「怎么办」（2026-12-23 WL1223 B1）：几件事照抄安全动态卡片上的，第 13 期起（已发布的期不重写）
   return o;
 };
-const leadEntry = (kind, o) => Object.assign({ kind }, kind === 'incident' ? { label: VULN_RE.test(titleOf(o)) ? '漏洞' : '事件' } : {}, o);
+/* 规则 5：标签按 weekly-pick.labelOf（看模型分类，没有就看关键词）；研究类（论文、机构测试）kind 仍是 safety，标 label「研究」
+   （页面、手机版、RSS 显示「研究 / Research」，不显示严重度）。src：挂着分类（_cls）的候选条目，o 是整理后的条目（brief 不带 _cls）。
+   o 里原有的 label（重选时从旧条目复制来的）按这次的判断重写 */
+const leadEntry = (kind, o, rule, src) => {
+  const e = Object.assign({ kind }, o);
+  delete e.label; delete e._cls; delete e._ai;
+  const label = (rule || 0) >= 5 ? WP().labelOf(kind, src || o) : kind === 'incident' ? (VULN_RE.test(titleOf(o)) ? '漏洞' : '事件') : '';
+  if (label) e.label = label;
+  return Object.assign({ kind }, e.label ? { label: e.label } : {}, e);
+};
 /**
  * 2026-11-13 的迁移：规则 1 选的期按规则 2（事件或漏洞 + 安全 + 治理，三件）重选（只换 lead，不动各栏与榜单）；候选取这一期里存的安全、治理两栏；
  * 原来就在三件事里的条目保留已取好的配图与看点。返回是否改动。
@@ -196,28 +235,31 @@ function relead(d) {
  */
 function reselect(d, n, rule) {
   n = n || LEAD_N;
+  rule = rule || LEAD_RULE;
   const rk = it => (it.score || 0) + Math.min(12, 4 * (it.alsoCount || 0));
+  /* 规则 5：候选挂上这一期存的分类（leadCls，模型给的；没有就用关键词） */
+  const cls = rule >= 5 && d.leadCls && d.leadCls.items;
   const byScore = arr => (arr || []).slice().sort((a, b) => rk(b) - rk(a));
   const before = (d.lead || []).map(e => e.url);
   const old = new Map((d.lead || []).map(e => [e.url, e]));
-  const keep = ['img', 'imgNo', 'point', 'site', 'source', 'others', 'aihotUrl', 'off', 'link', 'en'];
+  const keep = ['img', 'imgNo', 'point', 'site', 'source', 'others', 'aihotUrl', 'off', 'link', 'en', 'ai'];   // ai：AI 摘要（WL1222，同一网址的摘要照用）
   /* 规则 4（五件事才用）：本周的大事记事件。找报道先看这一期存的两栏与原来的几件事，再看现在的视图（本周的条目；过了展示窗口的就没有了），都没有用大事记自己的内容 */
   let must = [];
-  if (n === LEAD_N && (rule || LEAD_RULE) >= 4 && d.from && d.to) {
+  if (n === LEAD_N && rule >= 4 && d.from && d.to) {
     const to = nextDay(d.to), rd = f => store.readJSON(path.join(store.DATA_DIR, f), null) || {};
     const inW = it => { const x = String(it.date || '').slice(0, 10); return x >= d.from && x < to; };
     const view = (rd('model-safety-data.json').items || []).concat(rd('ai-news-data.json').items || []).filter(inW)
       .map(it => Object.assign({}, it, { _raw: true })).sort((a, b) => rk(b) - rk(a));
     must = mustLead(d.from, to, byScore([].concat(d.safety || [], d.news || [], (d.lead || []).filter(e => e.ic || isIncident(e)))).concat(view));
   }
-  d.lead = pickLead(byScore(d.news), byScore(d.safety), rk, n, must).map(([kind, it]) => {
-    const e = it._raw ? leadEntry(kind, leadAlt(brief(it), it)) : leadEntry(kind, Object.assign({}, it)), o = old.get(it.url);
+  d.lead = pickLead(withCls(byScore(d.news), cls), withCls(byScore(d.safety), cls), rk, n, rule >= 5 ? withCls(must, cls) : must, rule).map(([kind, it]) => {
+    const e = it._raw ? leadEntry(kind, leadAlt(brief(it), it), rule, it) : leadEntry(kind, Object.assign({}, it), rule, it), o = old.get(it.url);
     if (o) keep.forEach(k => { if (o[k] !== undefined) e[k] = o[k]; });
     delete e._ic; delete e._raw;
     if (it._ic) e.ic = it._ic; else delete e.ic;
     return e;
   });
-  d.leadRule = rule || LEAD_RULE;
+  d.leadRule = rule;
   return { before, after: d.lead.map(e => e.url) };
 }
 
@@ -379,8 +421,8 @@ async function enrichEnAll(items) {
   return { issues: ids.length, changed: n };
 }
 
-function buildDigest(now) {
-  now = now || Date.now();
+/** 这一周（lastWeek(now)）的候选：治理 newsAll、安全 safetyAll（都按排序分从高到低，同一件事已合并），safety = 去掉治理前 DIGEST_TOP 里同一件事的安全条目 */
+function weekPools(now) {
   const w = lastWeek(now);
   const rd = f => store.readJSON(path.join(store.DATA_DIR, f), null) || {};
   /* 按评分排序，多家报道的事件加分（每多一家 +4，最多 +12；周报不按 48 小时衰减） */
@@ -394,6 +436,18 @@ function buildDigest(now) {
   /* 两个视图都有的同一件事（如政策 + 安全）只在治理动态里出现：原来只比网址，现在同一件事也算 */
   const newsTop = newsAll.slice(0, DIGEST_TOP);
   const safety = safetyAll.filter(i => !newsTop.some(n => ev.sameEvent(n, i, WEEK_MS)));
+  return { w, rd, rk, newsAll, safetyAll, safety };
+}
+/** 规则 5 送模型分类的候选（worker 每周任务在 buildDigest 之前调 weekly-ai.classify 用）：[[栏目, 条目], …] */
+function leadCandidates(now) { const P = weekPools(now || Date.now()); return clsCandidates(P.newsAll, P.safety); }
+/**
+ * opts.rule（可选）：按哪版规则选几件事，默认 LEAD_RULE；启动自检重做本期时传这一期原来的规则（healDigest），不借重做把已发布的期换成新规则。
+ * opts.cls（可选，规则 5）：模型分类的结果（weekly-ai.classify 的返回：{ ok, model, items: [{ u, c, ai, why }] } 或 { ok: false, why }）；没有就用关键词规则
+ */
+function buildDigest(now, opts) {
+  now = now || Date.now();
+  const rule = (opts && opts.rule) || LEAD_RULE;
+  const { w, rd, rk, newsAll, safetyAll, safety } = weekPools(now);
 
   const lnLaws = (rd('law-news.json').laws) || {};
   const laws = Object.entries(lnLaws).map(([id, arr]) => ({ id, items: arr.filter(e => inWeek(e.date, w)) }))
@@ -432,8 +486,11 @@ function buildDigest(now) {
   /* 本周五件事（页面顶部导语，2026-11-15 起；此前三件事）：事件或漏洞、安全动态、治理各保底一件，另两件按分数不限类别（见 pickLead）；每件 = 标题 + 一句看点 */
   /* 规则 4：本周的大事记事件必进（mustLead；找报道用本周全部条目，不只前 8 条） */
   const must = mustLead(ymd(w.start), ymd(w.end), newsAll.concat(safetyAll).sort((a, b) => rk(b) - rk(a)));
-  d.lead = pickLead(newsAll, safety, rk, LEAD_N, must).map(([kind, it]) => { const e = leadAlt(leadEntry(kind, brief(it)), it); if (it._ic) e.ic = it._ic; return e; });
-  d.leadRule = LEAD_RULE;
+  /* 规则 5：分类存进这一期（leadCls：模型给的，或关键词规则的），候选挂上分类再选；reselect 重选时用同一份 */
+  const lc = rule >= 5 ? (d.leadCls = clsRecord(clsCandidates(newsAll, safety), opts && opts.cls)).items : null;
+  const C = arr => (rule >= 5 ? withCls(arr, lc) : arr);
+  d.lead = pickLead(C(newsAll), C(safety), rk, LEAD_N, C(must), rule).map(([kind, it]) => { const e = leadAlt(leadEntry(kind, brief(it), rule, it), it); if (it._ic) e.ic = it._ic; return e; });
+  d.leadRule = rule;
   fs.mkdirSync(DIR, { recursive: true });
   store.writeJSON(path.join(DIR, id + '.json'), d);
   const idx = (store.readJSON(INDEX, null) || { weeks: [] }).weeks.filter(x => x.id !== id);
@@ -443,4 +500,4 @@ function buildDigest(now) {
   return d;
 }
 
-module.exports = { leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, diffBoard, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };
+module.exports = { weekPools, leadCandidates, clsCandidates, clsRecord, withCls, leadEntry, leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, diffBoard, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };

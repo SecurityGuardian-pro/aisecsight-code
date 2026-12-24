@@ -79,7 +79,7 @@ const lapsed = l => /失效|搁置|撤销|撤回|废止/.test(l.status || '');  
 const bjDay = t => new Date((t == null ? Date.now() : new Date(t).getTime()) + 8 * 36e5).toISOString().slice(0, 10);
 const whyHead = why => (String(why || '').match(/^<b>([^<]*?)：?<\/b>/) || [])[1] || '';
 /* 每周要点的分类标签（同页面每周要点）：事件 / 漏洞、治理、安全动态的类型 */
-const wkLabel = x => x.kind === 'incident' ? (x.label || '事件') : x.kind === 'gov' ? '治理' : (x.type && x.type !== '漏洞与事件' ? x.type : '安全');
+const wkLabel = x => x.kind === 'incident' ? (x.label || '事件') : x.kind === 'gov' ? '治理' : x.label === '研究' ? '研究' : (x.type && x.type !== '漏洞与事件' ? x.type : '安全');
 
 /* ---------- 安全动态（含并入的治理动态）：分组与治理条目的筛选规则照电脑版（ai-law-explorer.html 的 sGroup、govShown、govHot、govKept、safetyMerged），
    改规则两处都要改 ---------- */
@@ -123,8 +123,10 @@ function safetyCard(i, c) {
     sum: strip(i.summaryZh || i.summary || ''), reason: strip(i.reason || ''),
     also: alsoByTime(i.also).filter(a => a && /^https?:\/\//.test(a.url || '')).slice(0, 6).map(a => ({ n: a.source || host(a.url), u: a.url })),
     laws: A.al ? [] : (Array.isArray(i.related) ? i.related : []).filter(id => law && law.has(id)).map(id => ({ id, name: law.get(id).name })),
-    ai: A.ai, al: A.al };
+    ai: A.ai, al: A.al, fx: fxOf(i) };
 }
+/* 漏洞「怎么办」（2026-12-23，见 vulnfix.js）：手机只有中文，取 fix.zh = { s 单行, l 链接, b 受影响版本, n 说明, m 其余漏洞 }；没有的老卡片为 null */
+const fxOf = i => { const z = i && i.fix && i.fix.zh; return z && z.s ? { s: z.s, l: (z.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: z.b || [], n: z.n || '', m: (z.m || []).filter(y => y && y.s).map(y => ({ s: y.s, l: (y.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: y.b || [], n: y.n || '' })) } : null; };
 const govHotOf = daily => { const hot = new Set(((daily && daily.hot) || []).flatMap(x => [x.url, x.link && x.link.url]).filter(Boolean)); return i => hot.has(i.url) || (i.also || []).some(a => a && hot.has(a.url)); };
 const byDate = (a, b) => new Date(b.date) - new Date(a.date);
 const tally = cards => { const n = { all: cards.length, gov: 0, agent: 0, vuln: 0, model: 0, tier: { gov: 0, org: 0, media: 0 } }; cards.forEach(x => { if (x.tier) n.tier[x.tier]++; }); cards.forEach(x => { n[{ '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln' }[x.g] || 'model']++; }); return n; };
@@ -406,7 +408,7 @@ function dynEn(pageFile) {
   const st = fs.statSync(pageFile); if (DYN_EN.at === st.mtimeMs) return DYN_EN;
   const html = fs.readFileSync(pageFile, 'utf8');
   const obj = name => { const a = html.indexOf('\nconst ' + name + ' = {'); if (a < 0) return {}; const b = html.indexOf('{', a), e = html.indexOf('};', b); try { return vm.runInNewContext('(' + html.slice(b, e + 1) + ')'); } catch (er) { return {}; } };
-  return Object.assign(DYN_EN, { at: st.mtimeMs, src: obj('SRC_EN'), type: obj('TYPE_EN') });
+  return Object.assign(DYN_EN, { at: st.mtimeMs, src: require('./aigen').srcEnTable(html), type: obj('TYPE_EN') });
 }
 function wpHay(c) {
   const E = c.L && c.L.file ? dynEn(c.L.file) : DYN_EN, o = {};
@@ -786,15 +788,19 @@ function weeklyHtml(c, W) {
   const rank = k => k === 'incident' ? 0 : k === 'safety' ? 1 : 2;
   const lead = (d.lead || [['gov', (d.news || [])[0]], ['safety', (d.safety || [])[0]], ['gov', (d.news || [])[1]]].filter(x => x[1]).map(([kind, it]) => Object.assign({ kind }, it))).slice().sort((a, b) => rank(a.kind) - rank(b.kind));
   const tone = i => { if (i.kind === 'incident') return 'vuln'; if (i.kind === 'gov') return 'gov'; const g = sGroup(i.type); return g === '智能体安全' ? 'agent' : g === '漏洞与事件' ? 'vuln' : 'model'; };
-  const kind = i => i.kind === 'incident' ? (i.label || '事件') : i.kind === 'gov' ? '治理' : i.type && i.type !== '漏洞与事件' ? i.type : '安全';
-  const sev = i => i.kind === 'gov' ? '' : i.sev === 'h' ? '高危' : i.sev === 'm' ? '中危' : '';
+  const kind = i => i.kind === 'incident' ? (i.label || '事件') : i.kind === 'gov' ? '治理' : i.label === '研究' ? '研究' : i.type && i.type !== '漏洞与事件' ? i.type : '安全';
+  const sev = i => i.kind === 'gov' || i.label === '研究' ? '' : i.sev === 'h' ? '高危' : i.sev === 'm' ? '中危' : '';
   const ab = i => { const l = wkLk(i); return l && (l.abroad || l.dead) ? (l.abroad ? '境外' : '可能失效') : ''; };
+  /* AI 摘要（规则 5 起的期，WL1222）：有就代替看点、标「AI 生成」（data-aigc）；没有时用看点，规则 5 起的期看点是套话或半句的不显示（同电脑版 wkPt） */
+  const WAI = require('./weekly-ai');
+  const aiTag = (i, b) => '<span class="wl-ai" data-aigc="' + esc(JSON.stringify(AIB.aigc(i.url, b.at))) + '" title="摘要由 AI 根据 ' + esc(b.n) + ' 篇报道生成，事实以原报道为准">AI 生成</span>';
+  const lpt = i => { const pt = ptOf(i); return pt && (d.leadRule || 0) >= 5 && !WAI.pointOk(pt, ttl(i)) ? '' : pt; };
   let h = '<div class="d-head"><div class="d-tags">' + (W.no ? '<span class="tag g">第 ' + W.no + ' 期</span>' : '') + '<span class="tag">' + esc(String(d.from).slice(0, 4) + '.' + md(d.from) + '–' + md(d.to)) + '</span></div>' +
     '<h1 class="d-h">AI 安全每周要点</h1><p class="d-sub">' + esc(bjFmt(d.generated)) + ' 生成 · 每周一 06:00 汇总上一周</p></div>';
   if (issues.length > 1) h += '<details class="acc bx"><summary>往期 · 共 ' + issues.length + ' 期</summary>' + issues.map(w => '<a class="rel" href="/weekly/' + esc(w.id) + '"' + (w.id === d.id ? ' aria-current="page"' : '') + '><span class="q" style="background:var(--gl);color:var(--g)">' + w.no + '</span><span>第 ' + w.no + ' 期<small class="dim" style="display:block;font-weight:500;font-size:12px">' + esc(w.from + ' ～ ' + w.to) + '</small></span>' + H.ICO.chev + '</a>').join('') + '</details>';
-  h += '<div class="sec">本周 ' + lead.length + ' 件事</div>' + (lead.length ? '<p class="bnote" style="padding-top:2px">本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，这 ' + lead.length + ' 件最值得关注。</p>' + lead.map((i, k) => { const l = wkLk(i), pt = ptOf(i), t = ttl(i);
-      return '<article class="wlead" style="--c:' + WK_TONE[tone(i)] + '"><div class="wl-t"><b>' + String(k + 1).padStart(2, '0') + '</b>' + [kind(i), sev(i), md(bjDay(i.date)), ab(i)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' +
-        '<h3>' + esc(t) + '</h3>' + (pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + '<div class="wl-s"><span>' + (i.source ? '来源：' + esc(i.source) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', '阅读原文 ›') + '</div></article>'; }).join('') : '<p class="prose">本周暂无重大事件。</p>');
+  h += '<div class="sec">本周 ' + lead.length + ' 件事</div>' + (lead.length ? '<p class="bnote" style="padding-top:2px">本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，这 ' + lead.length + ' 件最值得关注。</p>' + lead.map((i, k) => { const l = wkLk(i), b = WAI.aiOf(d, i), pt = b ? '' : lpt(i), t = ttl(i);
+      return '<article class="wlead" style="--c:' + WK_TONE[tone(i)] + '"><div class="wl-t"><b>' + String(k + 1).padStart(2, '0') + '</b>' + [kind(i), sev(i), md(bjDay(i.date)), ab(i)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + (b ? aiTag(i, b) : '') + '</div>' +
+        '<h3>' + esc(t) + '</h3>' + (b ? '<p class="wl-x">' + esc(WAI.textOf(b, 'zh')) + '</p>' : pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + H.fxLine(fxOf(i)) + '<div class="wl-s"><span>' + (i.source ? '来源：' + esc(i.source) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', '阅读原文 ›') + '</div></article>'; }).join('') : '<p class="prose">本周暂无重大事件。</p>');
   h += '<div class="sec">本周概览 · ' + md(d.from) + '–' + md(d.to) + '</div><p class="prose" style="font-size:14px">本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，' + st.lawNews + ' 条报道涉及 ' + st.laws + ' 部已收录法规，' + st.review + ' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。</p>' +
     '<div class="wtiles">' + [['#b42318', st.safety, '条 AI 安全动态'], ['#15803d', st.news, '条 AI 治理动态'], ['#1d4ed8', st.laws, '部已收录法规有新报道（' + st.lawNews + ' 条）'], ['#b45309', st.review, '部法规有重要进展']].map(([cl, n, t]) => '<div style="--c:' + cl + '"><b>' + (n == null ? '—' : n) + '</b><span>' + esc(t) + '</span></div>').join('') + '</div>';
   const revMap = new Map((d.review || []).map(x => [x.id, x]));
@@ -1237,5 +1243,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, todayModel, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
+module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, todayModel, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

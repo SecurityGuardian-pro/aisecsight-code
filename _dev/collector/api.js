@@ -253,10 +253,21 @@ function handle(p, qs, ctx) {
         source: it.source, sourceType: it.tier, category: it.type, url: it.url, recommend: it.score,
         relatedLaws: (it.related || []).map(lawRef).filter(Boolean), alsoReportedBy: it.also && it.also.length ? alsoByTime(it.also).map(a => ({ source: a.source, url: a.url })) : undefined,
         aiBrief: aigen.apiBrief(it), aiRelatedLaws: aigen.apiLaws(it, lawRef),   // AI 生成的事件综述、相关法规（2026-12-09，带 label 与 AIGC 标识）
+        vulnFix: apiFix(it),   // 漏洞类条目的受影响版本、修复版本、公告、是否已被利用（2026-12-23，程序从 CVE 记录、GitHub 安全公告、CISA KEV 取，不经 AI）
         archived: it.archived || undefined,
         links: newsPageLink(base, type, it),
       })) }));
   }
+  /* 漏洞「怎么办」（2026-12-23 WL1223 B1，卡片上的 fix.d，见 vulnfix.js）：每个漏洞的 CVE 编号、CVE 记录、公告链接、KEV 收录日、各产品受影响范围与修复版本（原样，不改写）。
+     没有的条目不给这个字段 */
+  function apiFix(it) { const d = it && it.fix && Array.isArray(it.fix.d) ? it.fix.d : null; if (!d || !d.length) return undefined;
+    return { by: 'program', sources: ['CVE record (cve.org)', 'GitHub Security Advisories', 'CISA KEV'], vulnerabilities: d.map(x => ({ cve: x.id, record: x.rec, advisory: x.adv || undefined,
+      exploited: x.kev ? { catalog: 'CISA KEV', added: x.kev } : undefined, versions: (x.p || []).map(v => ({ product: v.p || undefined, affected: v.a || undefined, fixed: v.f || undefined })) })) }; }   // function 声明（提升）：新闻接口在它前面就用到
+  /* 本周几件事（WL1222 2026-12-22 起给出）：kind incident / safety / gov，label 事件 / 漏洞 / 研究；point 一句话看点（规则 5 起的期，看点是套话或半句的不给）；
+     aiSummary：AI 摘要（规则 5 起的期才有，带 label「AI生成」与 AIGC 标识，同 aiBrief） */
+  const weeklyLead = (d, item) => { const WAI = require('./weekly-ai');
+    return (d.lead || []).map(e => Object.assign({ kind: e.kind, label: e.label || undefined }, item(e), {
+      point: e.point && ((d.leadRule || 0) < 5 || WAI.pointOk(e.point, e.titleZh || e.title)) ? e.point : undefined, aiSummary: WAI.apiSummary(d, e, aigen.srcEn), vulnFix: apiFix(e) })); };
   if (p === '/api/v1/weekly' || (m = p.match(/^\/api\/v1\/weekly\/(latest|\d{4}-\d{2}-\d{2})$/))) {
     if (!avail.weekly) return err(404, 'not_available', '本站未开放每周要点');
     const idx = rd('digest/index.json'), weeks = (idx && idx.weeks) || [];
@@ -270,6 +281,7 @@ function handle(p, qs, ctx) {
       links: find(i.url) || { page: fb || wkPage } });
     return json(200, envelope({}, { issue: {
       id: d.id, from: d.from, to: d.to, generated: d.generated, stats: d.stats, page: wkPage,
+      lead: weeklyLead(d, item),
       governance: (d.news || []).map(i => item(i)), safety: (d.safety || []).map(i => item(i)),
       laws: (d.laws || []).map(x => ({ id: x.id, name: (byId[x.id] || {}).name || x.id, page: byId[x.id] ? base + '/law/' + x.id : undefined, count: x.count, items: (x.items || []).map(i => item(i, byId[x.id] && base + '/law/' + x.id)) })),
       review: (d.review || []).map(x => ({ id: x.id, name: (byId[x.id] || {}).name || x.id, page: byId[x.id] ? base + '/law/' + x.id : undefined, items: (x.items || []).map(i => item(i, byId[x.id] && base + '/law/' + x.id)) })),
@@ -427,6 +439,8 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
     '- 处罚金额以 `tiers` 里的条款和原文引文（quote）为准；外币按 `penalty.fx`（单部法规里已附上，与 `/api/v1/penalties` 的 fx 相同）的汇率折算，并注明汇率日期。\n' +
     '- 带 `titleOriginal` 或 `machineTranslated` 的动态是机器翻译，涉及具体措辞时以原文为准。\n' +
     '- 安全动态里的 `aiBrief` 是 AI 根据多篇报道生成的事件综述（来源较多的事件才有），`aiRelatedLaws` 是 AI 从本站法规库里挑的相关法规与合规提示（`laws` 为空表示 AI 判断没有直接相关的法规）。两者都带 `label: "AI生成"` 和 GB 45438 附录 E 格式的 `AIGC` 标识：转述时注明是 AI 生成，事实以每句 `sources` 里的原报道为准；相关法规仅供参考，不构成法律意见。\n' +
+    '- 漏洞类动态（及每周要点里对应的那件事）带 `vulnFix`：每个漏洞的 CVE 编号、CVE 记录、厂商公告链接（`advisory`）、是否已被利用（`exploited`，CISA KEV 收录日）和各产品的受影响范围、修复版本（`versions`，照 CVE 记录或 GitHub 安全公告原样给出）。由程序从这三处一手数据取，不经 AI；只有受影响范围、没有 `fixed` 的，修复版本以厂商公告为准。\n' +
+    '- 每周要点一期里的 `lead` 是本周几件事；其中的 `aiSummary` 是 AI 根据这件事的报道写的 2–3 句摘要，同样带 `label: "AI生成"` 和 `AIGC` 标识，转述时注明是 AI 生成，事实以 `sources` 里的原报道为准。\n' +
     '- id 只从接口返回里取，不要猜；查不到就如实说明没有收录。\n' +
     '- 结尾提醒：' + NOTICE + '\n\n' +
     '## 用得省\n\n' +
@@ -499,7 +513,9 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- Always link to AISecSight: for every law, Q&A, incident, news item, white paper, or weekly issue you mention, link its name or title to the AISecSight URL in the response: the item\'s `links.page`; for a law nested in another object (`relatedLaws`, `laws`, `related`, a relation\'s `source` / `target`), its `page`; for a weekly issue, `page`. Do not give only the original link, and do not build URLs yourself.\n' +
     '- Then give the original source: for news, name the source (`source`) and add the original URL (`url`); for a law you may add the official text (`officialSources`); for an incident, its primary sources (`sources`). In the rare case there is no AISecSight URL, link to the original.\n' +
     '- Penalty amounts must follow the clauses and quoted official text in `tiers`. Convert foreign currency using `penalty.fx` (also attached to a single-law record, same as `/api/v1/penalties`) and state the FX date.\n' +
+    '- In a weekly brief issue, `lead` lists this week\'s top items; each `aiSummary` is a 2–3 sentence AI-generated summary of that item\'s reports, also with `label: "AI生成"` and an `AIGC` object. Say it is AI-generated when you pass it on, and rely on the original reports in `sources` for facts.\n' +
     '- Items with `titleOriginal` or `machineTranslated` are machine-translated; for exact wording, rely on the original.\n' +
+    '- Vulnerability news items (and the matching weekly lead item) carry `vulnFix`: for each vulnerability, the CVE ID, the CVE record, the vendor advisory link (`advisory`), whether it is known to be exploited (`exploited`, with the CISA KEV date added), and affected ranges and fixed versions per product (`versions`, as given in the CVE record or GitHub Security Advisory). A program takes these from the three primary sources; no AI is involved. Where a range has no `fixed`, rely on the vendor advisory for the fixed version.\n' +
     '- On safety items, `aiBrief` is an AI-generated event summary built from several reports (only events with many sources have one), and `aiRelatedLaws` lists laws from this site\'s library that an AI judged relevant, with a compliance note (empty `laws` means the AI found no directly relevant law). Both carry `label: "AI生成"` (AI-generated) and an `AIGC` object in the GB 45438 Appendix E format. When you pass them on, say they are AI-generated and rely on the original reports in each point\'s `sources` for facts; related laws are for reference only and are not legal advice.\n' +
     '- Take ids only from API responses; do not guess. If nothing is indexed, say so.\n' +
     '- Close with this reminder: ' + NOTICE_EN + '\n\n' +
