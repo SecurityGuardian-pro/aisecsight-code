@@ -7,7 +7,7 @@ const CAT={attack:['AI 用于攻击','AI used in attacks'],vuln:['模型与应�
 const T={
  say:['{a} 起事件，最多从「{t}」进来，{n} 起','{a} incidents. Top way in: {t} ({n})'],
  route:['最常一起出现：{x}，各 {n} 起。','Most often together: {x} ({n} each).'],
- legend:['一行是一起事件。连线只表示它用到了这些手法，不代表先后。日期的底色是事件类别，和安全大事记一致。','One row is one incident. The line shows techniques used, not their order in time. The date color is the incident category, as in the incident log.'],
+ legend:['一行是一起事件。连线只表示它用到了这些手法，不代表先后。日期的底色是事件类别，和安全大事记一致。标题变淡的，没有用到所选的手法。','One row is one incident. The line shows techniques used, not their order in time. The date color is the incident category, as in the incident log. Faded titles did not use the selected technique.'],
  legendM:['圆点表示这起事件用到了这一步，数字是用了几个手法，不代表先后。日期的底色是事件类别。','A dot means the incident used that step. A number is how many techniques. Not an order in time. The date color is the category.'],
  map:['事件与手法对照表','Incidents by technique'],cols:['手法','Techniques'],steps:['攻击步骤','Attack steps'],
  filter:['筛选事件','Filter incidents'],byCat:['按类别','By category'],byTime:['按时间','By time'],all:['全部','All'],before:['{y} 及以前','{y} and earlier'],ai:['AI 自己动手','AI acting alone'],

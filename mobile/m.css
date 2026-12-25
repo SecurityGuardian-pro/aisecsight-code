@@ -193,7 +193,7 @@ body[data-page="attacks"]{background:#eef4f0}
 .ev.is-flash .ev-h[aria-expanded="true"]{background:transparent}
 
 /* 动态 · 大事记（类别颜色同电脑版 IC_CATS）、白皮书 */
-.tag.ic{color:var(--c);background:#f3f4f2;background:color-mix(in srgb,var(--c) 11%,#fff)}
+.tag.ic{color:var(--ci,var(--c));background:#f3f4f2;background:color-mix(in srgb,var(--c) 16%,#fff)}
 .day.yr{font-family:var(--num);font-size:15px;color:var(--ink)}
 .inc{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:13px 14px 13px 16px;background:#fff;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin-bottom:-1px}
 .inc[hidden]{display:none}

@@ -11,9 +11,9 @@
 /* 六个步骤各一种颜色：--sc 原色，--sm 变淡的点，--st 箭头与选中列的底，--sb 列底。避开红（高风险）和琥珀（14 天内） */
 .at-g0{--sc:#0078a3;--sm:#8ac0d0;--st:#b2d5dd;--sb:#d9e9e9}.at-g1{--sc:#17803f;--sm:#94c3a6;--st:#b8d7c4;--sb:#dbeae0}.at-g2{--sc:#7c3aed;--sm:#bea6ef;--st:#d2c6ef;--sb:#e4e3f0}.at-g3{--sc:#6b7a10;--sm:#b7c192;--st:#cdd6b8;--sb:#e2e9dc}.at-g4{--sc:#1f5fd0;--sm:#97b5e3;--st:#bacfe8;--sb:#dbe7ed}.at-g5{--sc:#b0308f;--sm:#d4a2c7;--st:#dec3d8;--sb:#e8e2e7}
 
-/* 事件类别六色，同电脑版大事记 IC_CATS：--kc 实底（配白字），--kt 淡底，--ki 淡底上的字 */
-.at-k-attack{--kc:#b42318}.at-k-vuln{--kc:#c2410c}.at-k-leak{--kc:#7c3aed}.at-k-fake{--kc:#0e7490}.at-k-agent{--kc:#b45309}.at-k-supply{--kc:#1d4ed8}
-[class*=at-k-]{--kt:color-mix(in srgb,var(--kc) 16%,var(--bg));--ki:color-mix(in srgb,var(--kc) 75%,var(--ink))}
+/* 事件类别六色，同电脑版大事记 IC_CATS（2026-12-25 换成两两色差 ≥19 的一组，色弱也分得开）：--kc 实底，--kf 实底上的字（亮黄配深字，其余白字） */
+.at-k-attack{--kc:#d92211}.at-k-vuln{--kc:#e8ab1c;--kf:#2a1d00}.at-k-leak{--kc:#8823fd}.at-k-fake{--kc:#21834f}.at-k-agent{--kc:#a7118b}.at-k-supply{--kc:#2760b7}
+/* 日期永远是类别的实色：同一类不分深浅；没用到所选手法的事件只把标题、圆点变淡 */
 
 /* 对照表 */
 .at-mob{display:none}
@@ -42,8 +42,8 @@ html[lang^=en] .at-cn span{transform:rotate(180deg);text-align:left;font-size:14
 .at .at-yr{position:relative;font-size:16px;font-weight:700;line-height:24px;padding:14px 0 2px}
 .at .at-r{position:relative;width:100%;height:25px;grid-template-columns:54px minmax(0,1fr) var(--tw);align-items:center;font-size:14px;border-radius:5px;color:var(--mut)}
 .at-r{scroll-margin:calc(var(--at-off) + 330px) 0 76px}.at-mob button,.at-mob a,.at-ft a{scroll-margin:calc(var(--at-off) + 44px) 0 calc(var(--at-dock) + 12px)}
-.at-dt{font-size:13px;font-variant-numeric:tabular-nums}.at-dt[class*=at-k-]{justify-self:start;display:inline-block;padding:0 7px;line-height:21px;border-radius:4px;background:var(--kt);color:var(--ki)}.at .at-on .at-dt[class*=at-k-],.at .at-ml .at-dt[class*=at-k-],.at .at-r[aria-pressed=true] .at-dt{background:var(--kc);color:#fff}
-.at .at-kt{width:fit-content;margin-top:6px;padding:0 9px;font-size:14px;font-weight:600;line-height:24px;border-radius:4px;background:var(--kc);color:#fff}.at-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:14px}
+.at-dt{font-size:13px;font-variant-numeric:tabular-nums}.at .at-dt[class*=at-k-]{justify-self:start;display:inline-block;padding:0 7px;line-height:21px;border-radius:4px;background:var(--kc);color:var(--kf,#fff)}
+.at .at-kt{width:fit-content;margin-top:6px;padding:0 9px;font-size:14px;font-weight:600;line-height:24px;border-radius:4px;background:var(--kc);color:var(--kf,#fff)}.at-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:14px}
 .at-on .at-nm{color:var(--ink)}.at-on .at-dt{color:var(--ink)}.at-r .at-tr{height:100%}.at-r:hover{background:rgba(23,102,58,.09)}.at-r:hover .at-nm{color:var(--ink)}
 .at-ln{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:#c6d2ca}.at-tr .at-ln{left:calc(var(--u)*var(--c) + var(--g)*var(--s));width:calc(var(--u)*var(--w) + var(--g)*var(--v))}
 .at-d{position:absolute;top:50%;left:calc(var(--u)*var(--c) + var(--g)*var(--s));width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--sm)}

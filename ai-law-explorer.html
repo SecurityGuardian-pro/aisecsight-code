@@ -2559,7 +2559,7 @@
   .ts-card{width:100%;border:1px solid #e3ebe6;border-top:3px solid var(--c);border-radius:12px;padding:9px 11px;background:#fff;box-shadow:0 2px 8px rgba(20,32,26,.05)}
   .ts-n.fut .ts-card{border-style:dashed;border-top-style:solid;background:#fcfdfc}
   .ts-d{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:#55655c;font-variant-numeric:tabular-nums}
-  .ts-g{font-size:12px;font-weight:800;color:#fff;background:var(--c);border-radius:6px;padding:0 6px;line-height:18px}
+  .ts-g{font-size:12px;font-weight:800;color:var(--cf,#fff);background:var(--c);border-radius:6px;padding:0 6px;line-height:18px}
   .ts-t{margin-top:5px;font-size:14px;font-weight:800;color:#14201a;line-height:1.45}
   .ts-s{margin-top:3px;font-size:12px;color:#6b7a72;line-height:1.55}
   .ts-l{margin-top:6px;display:flex;flex-direction:column;gap:2px}
@@ -2656,8 +2656,8 @@
   .icb-cats{display:grid;gap:2px;margin:12px 0 0}
   .icb-lg{display:flex;justify-content:space-between;align-items:center;height:26px;margin:0 -8px;padding:0 8px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;transition:opacity var(--base) var(--e-std),background-color var(--fast) var(--e-std)}
   .icb-lg:hover{background:var(--sunken)}
-  .icb-lg .nm{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--c)}
-  .icb-lg .nm::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .icb-lg .nm{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ci,var(--c))}
+  .icb-lg .nm::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
   .icb-lg b{font-size:12px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
   .icb-lg.zero,.icb-cats.filtering .icb-lg:not(.on){opacity:.38}
   .icb-lg.on{background:#f1f4f2;background:color-mix(in srgb,var(--c) 9%,transparent)}
@@ -2709,9 +2709,9 @@
   .icb-when b{margin-left:8px;font-family:inherit;font-weight:400}
   .icb-when .icb-reg{margin-left:8px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:400}
   .icb-new{margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--ink);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:11px;font-weight:600;vertical-align:1px}
-  .icb-tag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;font-weight:600;color:var(--c);white-space:nowrap;
+  .icb-tag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ci,var(--c));white-space:nowrap;
     background:#f4f6f5;box-shadow:inset 0 0 0 1px #e3ebe6;background:color-mix(in srgb,var(--c) 10%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent)}
-  .icb-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .icb-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
   .icb-t{margin:0 0 6px;font-size:18px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
   .icb-s{margin:0;font-size:14px;line-height:1.65;color:var(--ink-2)}
   .icb-card .ic-note{margin-top:8px;font-size:13px}
@@ -15181,7 +15181,10 @@ const qaSlug = id=>String(id||'').replace(/^q-/, '');   // 合规问答的网址
 /* 大事记编号（日期，同一天多起加 b、c…）；大事记按需加载时先是空表，数据到了由 pageDataApplied 重建 */
 function icIdMap(){ const seen = {}, m = new Map(); (INCIDENTS || []).forEach(v=>{ if(v.id){ m.set(v, v.id); return; } const n = seen[v.d] = (seen[v.d]||0)+1; m.set(v, v.d+(n>1 ? String.fromCharCode(96+n) : '')); }); return m; }
 let IC_ID = icIdMap();
-const IC_CATS = [['attack','AI 用于攻击','#b42318'],['vuln','模型与应用漏洞','#c2410c'],['leak','数据泄露','#7c3aed'],['fake','深度伪造与诈骗','#0e7490'],['agent','智能体失控','#b45309'],['supply','供应链与基础设施','#1d4ed8']];
+const IC_CATS = [['attack','AI 用于攻击','#d92211'],['vuln','模型与应用漏洞','#e8ab1c'],['leak','数据泄露','#8823fd'],['fake','深度伪造与诈骗','#21834f'],['agent','智能体失控','#a7118b'],['supply','供应链与基础设施','#2760b7']];
+/* 亮黄当文字看不清：--ci 当文字用时的深色，--cf 实底上的字色；没列的用本色、配白字 */
+const IC_INK = {vuln:['#7a5200','#2a1d00']};
+const icSty = c => '--c:'+c[2]+(IC_INK[c[0]] ? ';--ci:'+IC_INK[c[0]][0]+';--cf:'+IC_INK[c[0]][1] : '');
 /* ---------- AI 安全大事记（2026-11-26 改版，按 aisecsight-incidents-handoff SPEC）：左侧竖向脊线时间线（最新在前）+ 右侧固定统计栏（当年分布、类别筛选、年份索引）。
    原「各类事件分布」热力图与 S 形时间线已删除；卡片点开在原地展开一手来源与「相关」法规，「查看完整事件页 ›」进单条独立页。卡片不用 role=button：里面有链接，嵌套可交互元素读屏和 Lighthouse 都会报；整张卡片可点，键盘用底部「详情」按钮 ---------- */
 const IC = {sel:new Set(), bound:false, built:null, open:null, cur:null, els:null};   // sel：选中的类别（可多选）；built：建 DOM 时的数据（换了就重建）
@@ -15249,7 +15252,7 @@ function icItemHtml(e, first){
   /* 整张卡片照旧点开展开区；
      键盘与读屏靠标题按钮（aria-expanded），不把整张卡片做成按钮（里面有链接） */
   const full = ROUTES ? '<a class="icb-full" href="/incidents/'+id+icLangQ()+'" data-ivd="'+id+'">'+L('完整事件详情', 'Full incident details')+' ›</a>' : '';
-  return '<div class="icb-item'+(icReduce() ? '' : ' rv')+'" data-iid="'+id+'" data-cat="'+escH(m.cat)+'" data-year="'+e.y+'" style="--c:'+c[2]+'">'+
+  return '<div class="icb-item'+(icReduce() ? '' : ' rv')+'" data-iid="'+id+'" data-cat="'+escH(m.cat)+'" data-year="'+e.y+'" style="'+icSty(c)+'">'+
     '<span class="icb-node" aria-hidden="true"></span><span class="icb-sheet" aria-hidden="true"></span>'+
     '<article class="icb-card"><span class="icb-glare" aria-hidden="true"></span><div class="icb-in">'+
       '<div class="icb-ch"><span class="icb-when">'+escH(m.d)+(m.reg ? '<span class="icb-reg">'+escH(icRegName(m.reg))+'</span>' : '')+(first ? '<span class="icb-new">'+L('最新', 'Latest')+'</span>' : '')+'</span><span class="icb-tag">'+escH(icCatName(c))+'</span></div>'+
@@ -15272,7 +15275,7 @@ function icBuild(){
   for(let y=maxY; y>=minY; y--) YEARS.push(String(y));
   let h = '<aside class="icb-rail" aria-label="'+L('当年分布与筛选', 'This year’s breakdown and filters')+'"><div class="icb-now"><span class="icb-roller" role="img" id="icRoll"></span></div><div class="icb-cnt" id="icYrCnt"></div>'+
     '<div class="icb-bar" aria-hidden="true">'+IC_CATS.map(c=>'<i data-cat="'+c[0]+'" style="--c:'+c[2]+';width:0"></i>').join('')+'</div>'+
-    '<div class="icb-cats" role="group" aria-label="'+L('按类别筛选（可多选）', 'Filter by category (multiple choice)')+'">'+IC_CATS.map(c=>'<button type="button" class="icb-lg" data-cat="'+c[0]+'" style="--c:'+c[2]+'" aria-pressed="false"><span class="nm">'+escH(icCatName(c))+'</span><b></b></button>').join('')+'</div>'+
+    '<div class="icb-cats" role="group" aria-label="'+L('按类别筛选（可多选）', 'Filter by category (multiple choice)')+'">'+IC_CATS.map(c=>'<button type="button" class="icb-lg" data-cat="'+c[0]+'" style="'+icSty(c)+'" aria-pressed="false"><span class="nm">'+escH(icCatName(c))+'</span><b></b></button>').join('')+'</div>'+
     '<div class="icb-ff"><span id="icShow"></span><button type="button" class="icb-clear" id="icClear">'+L('清除筛选', 'Clear filters')+'</button></div>'+
     '<nav class="icb-yrs" aria-label="'+L('跳转到年份', 'Jump to year')+'"><span class="icb-ind"></span>'+YEARS.map(y=>'<button type="button" data-y="'+y+'">'+y+'<span></span></button>').join('')+'</nav></aside>'+
     '<section class="icb-tl" aria-labelledby="icTlH"><div class="icb-mbar" aria-hidden="true"><span><span class="icb-roller" id="icRoll2"></span></span></div>'+
@@ -16079,7 +16082,7 @@ function ivIncident(id, keep){   // keep：换语言重画，不回到顶部
     (rel.length ? '<div class="iv-sbox iv-wide"><h4>'+L('相关法规', 'Related laws')+'</h4><ul>'+rel.map(r=>{ const k = qaCountOf(r);
       return '<li><a href="/law/'+r+'" data-id="'+r+'">'+escH(lawNameUi(r))+' ›</a>'+(k ? '<br><a class="sub" href="/qa" data-qalaw="'+r+'">'+L('相关合规问答 '+k+' 道', 'Compliance Q&A in Chinese ('+k+')')+' ›</a>' : '')+'</li>'; }).join('')+'</ul></div>' : '');
   $('#ivBody').innerHTML = '<div class="iv-grid"><div class="iv-pic" id="ivPic" hidden></div>'+
-    '<div class="iv-main"><div class="ts-card" style="--c:'+c[2]+'">'+icCardInner(v)+'</div>'+icDetail(v)+'</div>'+
+    '<div class="iv-main"><div class="ts-card" style="'+icSty(c)+'">'+icCardInner(v)+'</div>'+icDetail(v)+'</div>'+
     '<aside class="iv-side">'+side+sibHtml+'</aside></div>';
   icThumb(id);
   exRefFill();

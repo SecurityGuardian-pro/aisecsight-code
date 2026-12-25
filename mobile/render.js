@@ -216,9 +216,9 @@
   }
 
   /* ---------- 动态 · AI 安全大事记（类别、颜色、详情四块的标题同电脑版 IC_CATS、IC_X） ---------- */
-  const IC_CATS = [['attack', 'AI 用于攻击', '#b42318'], ['vuln', '模型与应用漏洞', '#c2410c'], ['leak', '数据泄露', '#7c3aed'], ['fake', '深度伪造与诈骗', '#0e7490'], ['agent', '智能体失控', '#b45309'], ['supply', '供应链与基础设施', '#1d4ed8']];
+  const IC_CATS = [['attack', 'AI 用于攻击', '#d92211'], ['vuln', '模型与应用漏洞', '#e8ab1c'], ['leak', '数据泄露', '#8823fd'], ['fake', '深度伪造与诈骗', '#21834f'], ['agent', '智能体失控', '#a7118b'], ['supply', '供应链与基础设施', '#2760b7']]; const IC_INK = { vuln: '#7a5200' };
   const icCat = id => IC_CATS.find(c => c[0] === id) || [id, id, '#55655c'];
-  const icTag = id => { const c = icCat(id); return '<span class="tag ic" style="--c:' + c[2] + '">' + esc(c[1]) + '</span>'; };
+  const icTag = id => { const c = icCat(id); return '<span class="tag ic" style="--c:' + c[2] + (IC_INK[c[0]] ? ';--ci:' + IC_INK[c[0]] : '') + '">' + esc(c[1]) + '</span>'; };
   /** 列表：M = { n, cat, counts:{cat:n}, items:[{ id, d, reg, cat, t, s, note, srcN, relN, exN }] }（最新在前，按年份分组）
    *  每起同电脑版时间线卡片：摘要（手机上先显示三行，全文在详情页）、待官方确认的注记、底部「N 个来源 · 关联 N 部法规 · 💬 N 位海外专家评论」，最新一起标「最新」 */
   function incidentsPage(M) {
