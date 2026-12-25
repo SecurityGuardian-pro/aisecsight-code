@@ -23,7 +23,7 @@ test('只读接口', async () => {
 });
 test('攻击手法地图、和我有关：内容、样式和脚本都在', async () => {
   const j = JSON.parse((await get('/attacks.json')).body); assert.ok(j.html.includes('pl-map'));
-  assert.ok(Array.isArray(JSON.parse((await get('/mine.json')).body).tools));
+  assert.ok(Array.isArray(JSON.parse((await get('/mine.json')).body).news));
   for (const f of [j.css, j.js]) assert.strictEqual((await get(f)).status, 200, f);
 });
 test('信源表：编号不重复，网址是 https', () => {
