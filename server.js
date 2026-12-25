@@ -662,7 +662,7 @@ function pgData(tab) {
     const S = rd('model-safety-data.json'), N = rd('ai-news-data.json'), SA = rd('model-safety-archive.json'), NA = rd('ai-news-archive.json');
     let cal = null; if (!HIDE_TABS.includes('timeline')) { try { cal = calData(); } catch (e) { cal = null; } }
     const c = { safety: S, news: N, sarch: SA, narch: NA, daily, I }, cards = safe ? mobile.weekCards(c) : [];
-    v = pages.home({ daily, cards, items: [S, SA, N, NA].map(j => (j && j.items) || []), cal, laws, detail: LD.detail, lawsEn: (rd('laws-en.json') || {}).items, feed: safe ? JSON.parse(mineFeed()) : null, incidents: [...I.incidents.values()], hide: HIDE_TABS, poster: graphFiles().poster });
+    v = pages.home({ daily, cards, items: [S, SA, N, NA].map(j => (j && j.items) || []), cal, laws, detail: LD.detail, lawsEn: (rd('laws-en.json') || {}).items, feed: safe ? JSON.parse(mineFeed()) : null, incidents: [...I.incidents.values()], hide: HIDE_TABS, poster: graphFiles().poster, mark: v => { try { return mobile.vendorMark(mobile.boardText(PAGE_FILE), v); } catch (e) { return null; } } });
   }
   PG_C[tab] = { key, v };
   return v;

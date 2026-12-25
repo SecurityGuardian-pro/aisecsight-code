@@ -83,9 +83,9 @@ function home(o) {
     return { d: e.d, r: regionOf(e.group), k: Math.max(1, ids.length), t, id: ids[0] || '', en: (byId.get(ids[0]) || {}).en || '',
       name: c > 0 ? t.slice(0, c) : t, what: c > 0 ? t.slice(c + 1) : '', nameEn: lawNameEn(byId.get(ids[0])), whatEn: lawWhatEn(e, o.detail, o.lawsEn) };
   });
-  const ex = hide.includes('experts') || !dy.expert || !dy.expert.who ? [] : [dy.expert].concat(dy.expert.more || []).filter(e => e && e.who && e.line && AV_RE.test(e.avatar || '')).map(e => {
+  const ex = hide.includes('experts') ? [] : (dy.expert && dy.expert.who ? [dy.expert].concat(dy.expert.more || []) : []).concat(dy.expertRecent || []).filter(e => e && e.who && e.line && AV_RE.test(e.avatar || '')).map(e => {
     const name = String(e.name || '').replace(/（.*$/, '').trim(), en = String(e.lineEn || '');
-    return { who: e.who, name: e.zh || name, nameEn: name, role: e.role || '', ch: e.channel || '', line: String(e.line).replace(/^[^：:]{1,14}[：:]\s*/, ''), lineEn: en.startsWith(name + ': ') ? en.slice(name.length + 2) : en, avatar: e.avatar };
+    return { who: e.who, name: e.zh || name, nameEn: name, role: e.role || '', ch: e.channel || '', line: String(e.line).replace(/^[^：:]{1,14}[：:]\s*/, ''), lineEn: en.startsWith(name + ': ') ? en.slice(name.length + 2) : en, avatar: e.avatar, d: e.date ? bjDay(e.date) : '' };
   });
   /* 近 7 天每天几条（北京时间，含今天），口径同安全动态页「近 7 天」的列表 */
   const days = Array.from({ length: 7 }, (_, i) => bjDay(now - (6 - i) * 864e5)), week = safe ? days.map(d => ({ d, c: [0, 0, 0, 0] })) : [];
@@ -98,7 +98,7 @@ function home(o) {
   A.techniques.forEach(t => t.incidents.forEach(i => { const e = seen.get(i.id) || { y: i.date.slice(0, 4), s: new Set() }; e.s.add(t.stage); seen.set(i.id, e); }));
   const stages = A.stages.map(s => { const years = {}; seen.forEach(e => { if (e.s.has(s.id)) years[e.y] = (years[e.y] || 0) + 1; }); return { id: s.id, years }; });
   const boards = (dy.boards || []).filter(b => BOARD_EN[b.tab] && !hide.includes(b.tab)).map(b => ({ key: b.key, tab: b.tab, kind: b.tab === 'board' || b.tab === 'capboard' ? 'safe' : 'attack', name: b.name, nameEn: BOARD_EN[b.tab],
-    top3: (b.top3 || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3), changes: (b.changes || []).filter(c => c && c.name && /^(up|down|new|out)$/.test(c.kind)) }));
+    top3: (b.top3 || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3).map(e => { const m = o.mark && o.mark(e.vendor || (/（([^（）]*)）$/.exec(e.name) || [])[1] || e.name); return m ? Object.assign({}, e, { m }) : e; }), changes: (b.changes || []).filter(c => c && c.name && /^(up|down|new|out)$/.test(c.kind)) }));
   return withV({ today, updated: dy.updated || null, hours: dy.hours || 48, poster: o.poster || ['', ''], hot, laws, experts: ex, tiles: { week, library, mine: tools, incidents: inc, attacks: { mapped: A.totals.mapped, stages } }, boards });
 }
 const minePage = (feed, now) => withV(Object.assign({ today: bjDay(now), tools: mine.TOOLS.map(t => ({ id: t[0], zh: t[1], en: t[2], group: t[3] })), groups: mine.GROUPS, regions: mine.REGIONS }, feed));

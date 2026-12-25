@@ -418,6 +418,12 @@ function bAvatar(bt, v, co) {
   const t = String(v || '?').replace(/^Moonshot AI$/, 'Kimi').replace(/^Z\.ai$/, 'Z').slice(0, 1).toUpperCase();
   return '<span class="bav" style="background:' + R.esc(bt.colors[v] || '#64748b') + '">' + R.esc(t) + '</span>';
 }
+/** 同一套规则的数据版（首页榜单用，2026-12-25 BL1225）：{ u 图地址, k 深底 } 或 { t 首字母, c 颜色 } */
+function vendorMark(bt, v) {
+  const k = bt.logoOf[v], lg = k && bt.logos[k];
+  if (lg) return Object.assign({ u: '/m/logo/' + k + '.svg?v=' + lg.ver }, bt.logoDark.has(k) ? { k: 1 } : {});
+  return { t: String(v || '?').replace(/^Moonshot AI$/, 'Kimi').replace(/^Z\.ai$/, 'Z').slice(0, 1).toUpperCase(), c: bt.colors[v] || '#64748b' };
+}
 const JC = {};
 function jsonCached(file) {
   let st; try { st = fs.statSync(file); } catch (e) { return null; }
@@ -1246,5 +1252,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
+module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

@@ -37,6 +37,8 @@ const MIN_SOURCES = 3, KEEP_DAYS = 30, MAX_REPORTS = 10;
    v2：非当事方的社交账号不给模型（buildReports）、via 和第一个分句里的自引、latest 写成报道本身。
    综述对象自己也存 v（pack 的 meta，A2b）：publish mergeArchive 沿用上一版往期卡片的综述时只认当前版本，免得重做验不过撤下的旧综述又被往期带回来 */
 const BRIEF_V = 2;
+/* 校验规则的批次（2026-12-25 BR1225）：放宽或改了校验后换一个值。按旧批次验不过、已经停了的，照新规则重新算起（满 6 小时再试，共 FAIL_TRIES 次）；合格的、跳过的不动，不像 BRIEF_V 那样全部重做 */
+const RULE_V = '2026-12-25';
 /* 一次性重做：按 12-10 的新提示词和校验重做一次，只重做有问题的那一部分——
    #27 #28 #33 只重做相关法规（#28 的综述是好的，不动），#35 只重做综述。
    模型给了结果（不论合格与否）就在缓存条目上记 redo: REDO_ONCE.id，之后再发布、重启都不再做；网络出错、本轮时间到的不算做过，1 小时后再试。
@@ -218,7 +220,8 @@ async function run(cards, items, opts) {
     const old = !!(e && (e.v || 1) < BRIEF_V && (e.brief || e.skip || e.failSig));
     /* 验不过的同一组报道：满 6 小时（下面的 REDO_MS）带上次的原因再试一次，再不过就停（failN；12-09 前的记录没有 failN，算 1 次）。
        版本重做验不过的也算（线上联合声明那条：e.sig 就是这组报道、旧综述已撤下） */
-    const retry = !!(e && !old && e.failSig === sig && (e.failN || 1) < FAIL_TRIES);
+    const failNow = e ? (e.failR === RULE_V ? e.failN || 1 : 0) : 0;
+    const retry = !!(e && !old && e.failSig === sig && failNow < FAIL_TRIES);
     if (e && !old && !retry && (e.sig === sig || e.failSig === sig)) continue;
     /* 旧综述已经对不上（拆开了错并的报道）：发布时不再挂，不等 6 小时就重做；出错的照旧 1 小时后再试。
        重做验不过、带原因再试（retry）的照样等满 6 小时（AISecSight 12-09 复审：对不上的旧综述还留在 e.brief，unfit 一直为真，原来下一轮就再试） */
@@ -243,7 +246,7 @@ async function run(cards, items, opts) {
       } else {
         out.brief.done++; out.redo.brief++;
         Object.assign(e, { sig, at, tried: at, v: BRIEF_V, redo: REDO_ONCE.id, brief: B.pack(r.data, reports, { at, model: r.model || llm.dsModel(), v: BRIEF_V }) });
-        for (const k of ['skip', 'failSig', 'fail', 'failN', 'err', 'redoErr', 'redoFail', 'redoTried']) delete e[k];
+        for (const k of ['skip', 'failSig', 'fail', 'failN', 'failR', 'err', 'redoErr', 'redoFail', 'redoTried']) delete e[k];
       }
       bc.items[c.url] = e;
       writeCache(FILE.brief, bc);
@@ -252,12 +255,12 @@ async function run(cards, items, opts) {
     const e = Object.assign({}, bc.items[c.url] || {}, { tried: iso() });
     delete e.err;
     if (r.error) { if (r.late) out.late++; else out.brief.fail++; e.err = r.error.slice(0, 200); if (r.stop) out.stop = r.error; }
-    else if (!r.ok) { out.brief.fail++; e.failN = !old && e.failSig === sig ? (e.failN || 1) + 1 : 1; e.failSig = sig; e.fail = (((r.tries || []).slice(-1)[0] || {}).errors || []).slice(0, 4).join('；').slice(0, 400); e.v = BRIEF_V; if (old) delete e.brief; }   // 版本重做验不过：旧版综述撤下
-    else if (r.data.skip) { out.brief.skip++; Object.assign(e, { sig, at: e.tried, skip: r.data.skip, v: BRIEF_V }); delete e.brief; delete e.failSig; delete e.fail; delete e.failN; delete e.redoFail; }
+    else if (!r.ok) { out.brief.fail++; e.failN = !old && e.failSig === sig && e.failR === RULE_V ? (e.failN || 1) + 1 : 1; e.failR = RULE_V; e.failSig = sig; e.fail = (((r.tries || []).slice(-1)[0] || {}).errors || []).slice(0, 4).join('；').slice(0, 400); e.v = BRIEF_V; if (old) delete e.brief; }   // 版本重做验不过：旧版综述撤下
+    else if (r.data.skip) { out.brief.skip++; Object.assign(e, { sig, at: e.tried, skip: r.data.skip, v: BRIEF_V }); delete e.brief; delete e.failSig; delete e.fail; delete e.failN; delete e.failR; delete e.redoFail; }
     else {
       out.brief.done++;
       Object.assign(e, { sig, at: e.tried, v: BRIEF_V, brief: B.pack(r.data, reports, { at: e.tried, model: r.model || llm.dsModel(), v: BRIEF_V }) });   // 综述自己也带版本号（A2b）：往期沿用时认版本
-      delete e.skip; delete e.failSig; delete e.fail; delete e.failN; delete e.redoFail;   // 一次性重做没通过时留的原因：换了新版就不再列
+      delete e.skip; delete e.failSig; delete e.fail; delete e.failN; delete e.failR; delete e.redoFail;   // 一次性重做没通过时留的原因：换了新版就不再列
     }
     if (!r.error && REDO_ONCE.brief.includes(c.url)) e.redo = REDO_ONCE.id;   // 上线后才首次生成的，已按新规则做过，不再重做
     bc.items[c.url] = e;
@@ -327,7 +330,7 @@ function attach(arr) {
   return { brief: nb, laws: nl };
 }
 
-module.exports = { srcEnTable, run, attach, briefFits, blocked, BLOCKED_TEXT, usageSummary, ledger, srcEn, srcEnMap, sigOf, seedTrial, FILE, TRIAL, GUIDE_TRIAL, WEEKLY_TRIAL, BRIEF_V, REDO_ONCE,
+module.exports = { srcEnTable, run, attach, briefFits, blocked, BLOCKED_TEXT, usageSummary, ledger, srcEn, srcEnMap, sigOf, seedTrial, FILE, TRIAL, GUIDE_TRIAL, WEEKLY_TRIAL, BRIEF_V, RULE_V, REDO_ONCE,
   REDO_MS, ERR_RETRY_MS, FAIL_TRIES, ROUND_MS, GRACE_MS, BRIEF_PER_ROUND, LAW_BATCHES_PER_ROUND, MIN_SOURCES, _reset: () => { LEDGER = null; LAWS = { at: -1, list: [] }; } };
 
 /* ---------- 接口（/api/v1/news）用的字段（2026-12-09） ----------

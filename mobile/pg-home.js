@@ -3,10 +3,10 @@
 (function(){'use strict';
 const N='target="_blank" rel="noopener"';
 const T={
- brand:['全球 AI 安全洞察','Global AI Security Insight'],h1:['近 {n} 小时最受关注','Most covered in the past {n} hours'],by:['图：','Image: '],outlets:['{n} 家报道','{n} outlets'],detail:['看详情','Details'],
+ brand:['全球 AI 安全洞察','Global AI Security Insight'],h1:['近 {n} 小时最受关注','Most covered in the past {n} hours'],by:['图：','Image: '],outlets:['{n} 家报道','{n} outlets'],detail:['看详情','Details'],more5:['查看全部安全动态 ›','All AI safety news ›'],
  hint:['点一条新闻，图谱飞过去','Pick a story, the map flies to it'],toAll:['回到全景','Whole map'],exk:['海外关注','Expert views'],exT:['{x} 评论了这件事，点开看','{x} commented on this. Open'],etc:[' 等',' and others'],hintLoad:['图谱加载中','Loading the map'],hintFail:['图谱没有加载出来，其他内容不受影响','The map did not load. Everything else still works'],hintNo:['这台设备没有启用 3D，显示静态图','3D is off here, showing a still image'],openMap:['打开全图','Open full map'],mapAlt:['安全洞察图谱：法规、事件和观点之间的关系','Security insight map: how laws, incidents and views connect'],
  days:['天后','days'],lawsMany:['{x}法规到期或生效','{k} laws due or in force: {x}'],lawK:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],
- exp:['海外专家在说什么','What experts abroad are saying'],all:['看全部','See all'],on:['{c}','on {c}'],
+ exp:['海外专家在说什么','What experts abroad are saying'],all:['看全部','See all'],exP:['上一位','Previous expert'],exN:['下一位','Next expert'],on:['{c}','on {c}'],
  week:['安全动态','Security news'],weekS:['近 7 天 {n} 条','{n} in 7 days'],cal:['合规日历','Law calendar'],calS:['最近一个还有 {n} 天','Next in {n} days'],calNone:['近期没有日期','None upcoming'],lib:['法规与标准库','Laws & standards'],libS:['{n} 部','{n} in total'],mine:['和我有关','Relevant to me'],mineS:['{n} 类工具有高风险','{n} tools with high risk'],inc:['安全大事记','Incident log'],incS:['{y} 年以来 {n} 起','{n} since {y}'],att:['攻击手法地图','Attack map'],attS:['{n} 起事件走过哪几步','{n} incidents by step'],
  due14:['14 天内到期','Due within 14 days'],today:['今天','Today'],hiKey:['近 90 天高风险件数','High-risk items, 90 days'],before:['{y} 及以前','{y} and earlier'],year:['{y} 年 {n}','{y}: {n}'],
  bAll:['四个榜单，前 10 名都没有变化','Four leaderboards, no change in any top 10'],bCh:['四个榜单，{x}名次有变','Four leaderboards, changes in {x}'],safe:['安全类','Safety'],safeS:['名次越靠前，越安全','higher rank means safer'],atk:['攻击类','Offense'],atkS:['名次越靠前，攻击力越强，不代表安全','higher rank means stronger attacks, not safer'],
@@ -59,7 +59,7 @@ function strip(laws,today,lang){const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?
  const XM=I.map((i,j)=>at(390,j)),M=arc(I,XM,{w:390,h:34,top:8,s:13,gap:9,day:14,c:'d'});
  const pan=I.map((i,j)=>`<a class="hm-hp${j?'':' hm-hv'}${i.soon?' hm-hs':''}" href="${href(i)}" title="${esc(full(i))}"><span class="hm-hn">${big(i)}</span><span><span class="hm-hm">${esc(i.name)}</span><span class="hm-hw">${date(i,j)}${i.what?(L?', ':'，')+esc(i.what):''}</span></span></a>`).join('');
  const dots=I.map((i,j)=>`<button type="button" class="hm-hb${i.soon?' hm-hs':''}" aria-pressed="${!j}" data-law="${j}" aria-label="${say(i,j)}" style="--y:${f1(M.Y(XM[j]))}px"><i class="hm-ho"></i><span class="hm-hn">${big(i)}</span><span class="hm-hd2">${esc(i.where)||date(i,j)}</span></button>`).join('');
- return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-hx" style="--n:${n}">${A.svg}${head(`<span class="hm-hq">${T.tick[L]}</span>${key}`)}${now}<div class="hm-hl">${desk}</div></div><div class="hm-hy" style="--n:${n}">${head(key)}<div class="hm-hps" aria-live="polite">${pan}</div>${n>1?`<div class="hm-hz1">${M.svg}<div class="hm-hl" role="group" aria-label="${T.pick[L]}">${dots}</div></div>`:''}</div></nav>`}
+ return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-hx" style="--n:${n}" title="${T.tick[L]}">${A.svg}${head(key)}${now}<div class="hm-hl">${desk}</div></div><div class="hm-hy" style="--n:${n}">${head(key)}<div class="hm-hps" aria-live="polite">${pan}</div>${n>1?`<div class="hm-hz1">${M.svg}<div class="hm-hl" role="group" aria-label="${T.pick[L]}">${dots}</div></div>`:''}</div></nav>`}
 return{strip}})();
 function render(d,lang,open){
  const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?'/laws?lang=en':'/calendar',t=(k,o)=>T[k][L].replace(/\{(\w+)\}/g,(m,x)=>o&&o[x]!=null?o[x]:''),rg=r=>RG[r][L],sep=L?', ':'、';
@@ -73,12 +73,14 @@ function render(d,lang,open){
   return`<div class="hm-mt"><span style="color:${C.catN[h.cat]}">${CATS[h.cat][L?2:0]}</span><span class="hm-sr" title="${esc(sr.join(sep)+(h.n>sr.length&&sr.length?t('etc'):''))}">${sr.length?`<span class="hm-ci" aria-hidden="true">${sr.slice(0,4).map(s=>`<i>${esc([...s][0].toUpperCase())}</i>`).join('')}</span>`:''}${t('outlets',{n:h.n})}</span>${ex.length?`<a class="hm-xk" href="/experts/u/${encodeURIComponent(ex[0].w)}${Q}" title="${esc(t('exT',{x:who}))}">${ex.filter(e=>e.a).slice(0,2).map(e=>`<img src="${esc(e.a)}" alt="" width="20" height="20">`).join('')}${t('exk')}</a>`:''}</div>`};
  const news=d.hot.map((h,i)=>{const sr=(L?h.srEn:h.sr)||[];const p=L?h.pEn:h.p||h.s,ti=L?h.tEn||h.t:h.t;
   return`<li class="hm-it${i?'':' hm-on'}"><button type="button" class="hm-tt" aria-expanded="${!i}" data-news="${i}" title="${esc(ti)}"><svg viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="13" r="${Math.min(8.5,2+Math.sqrt(h.n)*2).toFixed(1)}" fill="${C.catN[h.cat]}"/></svg><span>${esc(ti).replace(/[A-Za-z]+-\d[\w.]*/g,'<u class="hm-nb">$&</u>')}</span></button>${meta(h)}<div class="hm-bd">${p?`<p>${esc(p)}</p>`:''}<div class="hm-fig">${h.img?`<figure><img src="${esc(h.img.src)}" alt="" width="160" height="91"></figure>`:''}<div>${sr.length?esc(sr.slice(0,3).join(sep))+(h.n>3?t('etc'):'')+'<br>':''}${h.img?`<small>${t('by')}${esc(h.img.by)}</small><br>`:''}<a href="${esc(h.u)}${L&&h.u[0]==='/'?'&amp;lang=en':''}"${h.u[0]==='/'?'':' '+N}>${t('detail')}</a></div></div></div></li>`}).join('');
- const hero=`<section class="hm-hero"><div class="hm-news"><h1 class="h1x hm-h1" data-h1="home"><b>${t('brand')}</b> ${t('h1',{n:d.hours||48})}</h1><ol>${news}</ol></div>
+ const hero=`<section class="hm-hero"><div class="hm-news"><h1 class="h1x hm-h1" data-h1="home"><b>${t('brand')}</b> ${t('h1',{n:d.hours||48})}</h1><ol>${news}</ol><a class="hm-more" href="/safety${Q}">${t('more5')}</a></div>
 <div class="hm-map"><div class="hm-bar"><span class="hm-hint" role="status">${t('hint')}</span><button type="button" class="hm-btn hm-all" data-all hidden>${t('toAll')}</button><button type="button" class="hm-btn" data-open>${t('openMap')}</button></div><div class="hm-pane"><picture><source media="(max-width:820px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="${d.poster[0]}" alt="${t('mapAlt')}" width="950" height="760"></picture><div class="hm-live"></div></div></div>
 ${LS.strip(d.laws,d.today,lang)}</section>`;
  /* 海外专家：英文页只列有英文原文的 */
- const ex=d.experts.filter(e=>!L||e.lineEn).slice(0,4).map(e=>`<a class="hm-ex" href="/experts${e.who?'/u/'+encodeURIComponent(e.who):''}${Q}"><img src="${esc(e.avatar)}" alt="" width="96" height="96" loading="lazy"><span><b>${esc(L?e.lineEn:e.line)}</b><span class="hm-mut">${L?esc(e.nameEn)+', '+t('on',{c:e.ch==='博客'?'blog':esc(e.ch)}):esc(e.name)+'，'+esc(e.role)}</span></span></a>`).join('');
- const experts=`<section class="hm-sec hm-exs"><div class="hm-hd"><h2>${t('exp')}</h2><a href="/experts${Q}">${t('all')}</a></div><div class="hm-faces">${ex}</div></section>`;
+ const md=x=>L?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+x.slice(5,7)-1]+' '+ +x.slice(8):+x.slice(5,7)+' 月 '+ +x.slice(8)+' 日';
+ const xs=d.experts.filter(e=>!L||e.lineEn).slice(0,12),ex=xs.map(e=>`<a class="hm-ex" href="/experts${e.who?'/u/'+encodeURIComponent(e.who):''}${Q}"><img src="${esc(e.avatar)}" alt="" width="96" height="96" loading="lazy"><span><b>${esc(L?e.lineEn:e.line)}</b><span class="hm-mut">${L?esc(e.nameEn)+', '+t('on',{c:e.ch==='博客'?'blog':esc(e.ch)}):esc(e.name)+(e.role?'，'+esc(e.role):'')}</span>${e.d?`<time class="hm-xd" datetime="${e.d}">${e.d===d.today?t('today'):md(e.d)}</time>`:''}</span></a>`).join('');
+ const arw=(k,p)=>`<button type="button" class="hm-xa" data-ex="${k}" aria-label="${t(k<0?'exP':'exN')}" title="${t(k<0?'exP':'exN')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg></button>`;
+ const experts=!ex?'':`<section class="hm-sec hm-exs"><div class="hm-hd"><h2>${t('exp')}</h2><span class="hm-xr">${arw(-1,'M15 5l-7 7 7 7')}${arw(1,'M9 5l7 7-7 7')}<a href="/experts${Q}">${t('all')}</a></span></div><div class="hm-faces" style="--n:${Math.min(4,xs.length)}">${ex}</div></section>`;
  return`${hero}${experts}<section class="hm-sec hm-tiles">${tiles(d,laws,t,L,CAL,Q)}</section>${boards(d,t,L,open,Q)}`}
 /* 六个入口小图，宽 320 画，跟着格子放大 */
 function tiles(d,laws,t,L,CAL,Q){const W=320,X=d.tiles,tx=(x,y,s,c,a,w)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${c||C.mut}" text-anchor="${a||'middle'}"${w?` font-weight="${w}"`:''}>${s}</text>`,ci=(x,y,r,f,s,w)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${f}"${s?` stroke="${s}" stroke-width="${w}"`:''}/>`;
@@ -108,7 +110,7 @@ function boards(d,t,L,open,Q){
  const nm=b=>L?b.nameEn:b.name,ch=d.boards.filter(b=>b.changes.length).sort((p,q)=>big(q)-big(p)||q.changes.length-p.changes.length),op=open||(ch[0]?[ch[0].key]:[]);
  const tag=x=>x.kind==='new'?t('isNew'):x.kind==='up'?'↑'+mag(x):x.kind==='down'?'↓'+mag(x):'';
  const row=b=>{const cnt=k=>b.changes.filter(x=>x.kind===k).length,has=b.changes.length>0,o=has&&op.includes(b.key);
-  const three=b.top3.map(r=>{const m=r.name.match(/^(.*?)（(.*)）$/),c=b.changes.find(x=>x.name===r.name&&x.rank);return`<span class="hm-bi${r.rank===1?' hm-r1':''}" title="${esc(r.name)}"><b>${r.rank}</b><span class="hm-nm">${esc(m?m[1]:r.name)}</span><span class="hm-by">${esc(r.vendor||(m?m[2]:''))}${c?` <b class="hm-${c.kind}">${tag(c)}</b>`:''}</span></span>`}).join('');
+  const three=b.top3.map(r=>{const m=r.name.match(/^(.*?)（(.*)）$/),c=b.changes.find(x=>x.name===r.name&&x.rank);return`<span class="hm-bi${r.rank===1?' hm-r1':''}" title="${esc(r.name)}"><b>${r.rank}</b>${r.m?r.m.u?`<i class="hm-vl${r.m.k?' hm-vk':''}"><img src="${esc(r.m.u)}" alt="" width="18" height="18" loading="lazy" decoding="async"></i>`:`<i class="hm-vl" style="background:${esc(r.m.c)}">${esc(r.m.t)}</i>`:''}<span class="hm-nm">${esc(m?m[1]:r.name)}</span><span class="hm-by">${esc(r.vendor||(m?m[2]:''))}${c?` <b class="hm-${c.kind}">${tag(c)}</b>`:''}</span></span>`}).join('');
   return`<div class="hm-br"><a class="hm-bm" href="/${b.tab}${Q}"><span class="hm-bn"><b>${nm(b)} ›</b><span class="hm-gl">${t(b.kind==='attack'?'g_atk':'g_'+b.tab)}</span></span><span class="hm-b3">${three}</span></a><div class="hm-bs${has?'':' hm-eq'}">${has?`<span class="hm-sts">${['up','down','new'].filter(cnt).map(k=>`<b class="hm-${k}">${t(k+'N',{n:cnt(k)})}</b>`).join('')}</span><button type="button" aria-expanded="${o}" aria-controls="hm-c-${b.key}" data-board="${b.key}" data-show="${t('show')}" data-hide="${t('hide')}">${t(o?'hide':'show')}</button>`:t('same')}</div>${has?`<div class="hm-bg" id="hm-c-${b.key}"${o?'':' hidden'}>${bump(b)}</div>`:''}</div>`};
  const bump=b=>{const hot=new Set(mv(b).slice(0,3).map(x=>x.name)),cur=new Set(b.changes.map(x=>x.name)),rows=b.top3.filter(r=>!cur.has(r.name)).map(r=>({name:r.name,rank:r.rank,prev:r.rank,kind:'same'})).concat(b.changes),n=Math.max(3,...rows.map(x=>Math.max(x.rank||0,x.prev||0))),out=rows.filter(x=>x.kind==='out'),H=n*30+(out.length?26:0),y=r=>(r-.5)*30;
   const ln=rows.slice().sort((p,q)=>hot.has(p.name)-hot.has(q.name)).map(x=>{const c=hot.has(x.name)||x.kind==='new'?'hm-l-'+x.kind:'hm-l-same';return x.kind==='new'?`<path class="${c}" d="M84 ${y(x.rank)}H100"/>`:x.kind==='out'?`<path class="hm-l-out" d="M0 ${y(x.prev)}C42 ${y(x.prev)} 42 ${H-12} 84 ${H-12}"/>`:`<path class="${c}" d="M0 ${y(x.prev)}C50 ${y(x.prev)} 50 ${y(x.rank)} 100 ${y(x.rank)}"/>`}).join('');
@@ -130,6 +132,23 @@ const obs=[];
  /* 图没取到（被屏蔽、已换掉）：新闻图整块不放，头像位置留空，不出破图标记 */
  const noImg=i=>{const f=i.closest('figure');if(f){const c=f.parentElement.querySelector('small');if(c){c.nextElementSibling.remove();c.remove()}f.remove()}else if(i.closest('.hm-xk'))i.remove();else if(i.closest('.hm-ex'))i.style.visibility='hidden'};
  el.querySelectorAll('.hm-fig img,.hm-ex img,.hm-xk img').forEach(i=>{if(i.complete&&i.src&&!i.naturalWidth&&i.loading!=='lazy')noImg(i)});el.addEventListener('error',e=>{if(e.target.tagName==='IMG')noImg(e.target)},{capture:true,signal:ac.signal});
+ /* 海外专家一排：电脑每 5 秒左移一位、循环；鼠标停在上面、键盘焦点在里面、刚手动翻过、切到别的标签、这一排不在屏幕里时不动；
+    系统设了减少动画时不自己动，箭头照用。手机只能左右滑（浏览器自带的横向滚动）。到头时把第一张挪到最后再走，所以没有「倒带」 */
+ let exBusy=0,exHold=0;
+ const exTrack=()=>el.querySelector('.hm-faces');
+ const exStep=tr=>tr.children.length>1?tr.children[1].getBoundingClientRect().left-tr.children[0].getBoundingClientRect().left:0;
+ const exFit=()=>{const tr=exTrack();if(tr){const on=!small.matches&&tr.scrollWidth>tr.clientWidth+4;el.querySelectorAll('[data-ex]').forEach(b=>{b.hidden=!on})}};
+ const exGo=k=>{const tr=exTrack();if(!tr||exBusy)return;const w=exStep(tr),max=tr.scrollWidth-tr.clientWidth;if(!w||max<4)return;
+  tr.style.scrollSnapType='none';
+  if(k>0&&tr.scrollLeft+w>max+2){const x=tr.scrollLeft;tr.append(tr.firstElementChild);tr.scrollLeft=x-w}
+  else if(k<0&&tr.scrollLeft<w-2){const x=tr.scrollLeft;tr.prepend(tr.lastElementChild);tr.scrollLeft=x+w}
+  const a=tr.scrollLeft,b=Math.round((a+k*w)/w)*w,T0=performance.now(),D=calm.matches?1:700,id=exBusy=Math.random();
+  const f=n=>{if(dead||exBusy!==id)return;const p=Math.min(1,(n-T0)/D);tr.scrollLeft=a+(b-a)*(1-Math.pow(1-p,3));if(p<1)requestAnimationFrame(f);else{exBusy=0;tr.style.scrollSnapType=''}};requestAnimationFrame(f)};
+ /* 用户自己滚：停下动画，10 秒内不自己动 */
+ const exMine=e=>{const tr=exTrack();if(!tr||!tr.contains(e.target))return;exHold=Date.now()+1e4;if(exBusy){exBusy=0;tr.style.scrollSnapType=''}};
+ ['wheel','touchstart','pointerdown'].forEach(n=>el.addEventListener(n,exMine,{passive:true,signal:ac.signal}));
+ addEventListener('resize',exFit,sg);
+ const exT=setInterval(()=>{const s=el.querySelector('.hm-exs');if(!s||document.hidden||small.matches||calm.matches||Date.now()<exHold||s.matches(':hover')||s.querySelector(':focus-visible')||!vis())return;const r=s.getBoundingClientRect();if(r.bottom>80&&r.top<innerHeight-80)exGo(1)},5000);
  /* 没有 WebGL：留着静态星空图，不换成模块自带的示意图，也不给「打开全图」 */
  const no3d=(()=>{try{const c=document.createElement('canvas');return!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return true}})();
  const hint=k=>{const h=el.querySelector('.hm-hint');if(h)h.textContent=k?T[k][L]:''};
@@ -148,7 +167,8 @@ const obs=[];
  const goHash=()=>setTimeout(()=>{const m=/^#graph(?:=([^&]+))?$/.exec(location.hash);if(!m||dead||!vis())return;let id='';try{id=decodeURIComponent(m[1]||'')}catch(e){}full().then(g=>{if(g&&id&&(!g.nodeById||g.nodeById(id)))g.select(id)})},0);
  addEventListener('hashchange',goHash,sg);
  const key=data.v+lang;if(el.dataset.v!==key){el.innerHTML=render(data,lang);el.dataset.v=key}
- el.addEventListener('click',e=>{const lw=e.target.closest('[data-law]');if(lw){const nv=lw.closest('.hm-hz'),k=+lw.dataset.law;nv.querySelectorAll('[data-law]').forEach((x,j)=>x.setAttribute('aria-pressed',j===k));nv.querySelectorAll('.hm-hp').forEach((x,j)=>x.classList.toggle('hm-hv',j===k));return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
+ exFit();
+ el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const lw=e.target.closest('[data-law]');if(lw){const nv=lw.closest('.hm-hz'),k=+lw.dataset.law;nv.querySelectorAll('[data-law]').forEach((x,j)=>x.setAttribute('aria-pressed',j===k));nv.querySelectorAll('.hm-hp').forEach((x,j)=>x.classList.toggle('hm-hv',j===k));return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
   if(n){const i=+n.dataset.news;el.querySelectorAll('.hm-it').forEach((li,j)=>{li.classList.toggle('hm-on',i===j);li.firstElementChild.setAttribute('aria-expanded',i===j)});const id=data.hot[i].g;if(small.matches)return;if(want&&(want===id||!id))home();else if(id){want=id;loadMap().then(g=>{if(g&&want===id&&(!g.nodeById||g.nodeById(id)))g.select(id);else if(want===id)aim('')})}}
   else if(e.target.closest('[data-all]')||(want&&e.target.closest('.hm-news')&&!e.target.closest('a,button')&&!String(getSelection())))home();
   else if(b){const c=document.getElementById(b.getAttribute('aria-controls')),op=c.hidden;c.hidden=!op;b.setAttribute('aria-expanded',op);b.textContent=op?b.dataset.hide:b.dataset.show}
@@ -158,8 +178,8 @@ const obs=[];
  document.readyState==='complete'?auto():addEventListener('load',auto,sg);goHash();if(no3d){hint('hintNo');el.querySelectorAll('.hm-btn').forEach(b=>{b.hidden=true})}
  return el._pg={auto,loadMap,full,get g(){return G},
   /* 换新数据：图谱不动，其余几块换掉 */
-  refresh(d){if(d.v===data.v)return;data=d;const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});el.dataset.v=d.v+lang},
-  off(){dead=true;ac.abort();obs.forEach(m=>m.disconnect());if(G&&G.destroy)try{G.destroy()}catch(e){}document.body.classList.remove('hm-full');el._pg=null}}}
+  refresh(d){if(d.v===data.v)return;data=d;const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});exBusy=0;exFit();el.dataset.v=d.v+lang},
+  off(){dead=true;clearInterval(exT);ac.abort();obs.forEach(m=>m.disconnect());if(G&&G.destroy)try{G.destroy()}catch(e){}document.body.classList.remove('hm-full');el._pg=null}}}
 const api={render,mount,T};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.AISS_PG=Object.assign(window.AISS_PG||{},{home:api});
 })();

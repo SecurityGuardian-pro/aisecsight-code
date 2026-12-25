@@ -249,10 +249,10 @@ function validate(obj, reports) {
   const errors = [], byId = new Map(reports.map(r => [r.id, r])), allText = reports.map(r => r.text).join('\n');
   if (typeof obj.skip === 'string' && !obj.points) { const why = llm.clean(obj.skip, 200) || '信息不足'; return { errors: [], data: { skip: why, notSame: /不是同一/.test(why) } }; }
   const title = llm.clean(obj.title), titleEn = llm.clean(obj.titleEn);
-  errors.push(...llm.textErrors('title', title, 'zh', 28, 8), ...llm.textErrors('titleEn', titleEn, 'en', 140, 15));
+  errors.push(...llm.textErrors('title', title, 'zh', 0, 8), ...(llm.titleLen(title) > 28 ? ['title 超长（' + llm.titleLen(title) + ' > 28）'] : []), ...llm.textErrors('titleEn', titleEn, 'en', 140, 15));
   for (const r of reports) for (const t of [r.title, r.titleZh, r.titleEn]) {
     if (!t) continue;
-    const s = Math.max(llm.similar(title, t), llm.similar(titleEn, t));
+    const s = Math.max(llm.titleSim(title, t), llm.titleSim(titleEn, t));
     if (s >= 0.85) { errors.push('标题几乎照抄了 ' + r.id + ' 的原标题（相似度 ' + s.toFixed(2) + '）'); break; }
   }
   const tb = llm.badNumbers(title + ' ' + titleEn, allText); if (tb.length) errors.push('标题里的数字 ' + tb.join('、') + ' 在报道里没有');
@@ -361,11 +361,12 @@ function aigc(url, at) {
 }
 
 /* 重试时的说明（2026-12-24 TX1224）：到 12-24 本月 206 次调用 112 次不合格，重试里最多的是「不是中文」，原来的提示没说怎么改 */
-const RETRY_HINT = '只改上面点名的地方，其余照抄上一版。说「不是中文」的，把整句翻译成中文，只有公司、产品、人名保留英文；说「超长」的，删掉次要内容；说「照抄」的，换主语或词序重写标题；说「写成了说话人」的，去掉「某某称」这几个字，直接写事实。重新输出完整的 JSON。';
+const RETRY_HINT = '只改上面点名的地方，其余照抄上一版。说「不是中文」的，把整句翻译成中文，只有公司、产品、人名保留英文；说「超长」的，删掉次要内容；说「照抄」的，换主语或词序重写标题；说「写成了说话人」的，去掉「某某称」这几个字，直接写事实；说「引号里的话找不到」的，去掉引号，用中文转述意思，不要换成英文原文。重新输出完整的 JSON。';
+/* 2026-12-25 BR1225：提示词没动。试过在第 5 条写「一个英文名称最多算 6 个字」、第 9 条写「译文不加引号」，服务器只读对照 13 个事件，一次合格 12 → 7（标题写长到 29–33 字、句数写成 6 句），撤回；字数和相似度只在校验里放宽 */
 /** ctl（可选）：{ deadline, minLeftMs, chat }，原样交给 llm.run（aigen 的一轮时限，12-09）。
  *  prev：同一组报道上一版没通过的校验原因，写在报道数据后面，提示这次避免（输入变了，temperature 0 也不会原样再错一次） */
 async function generate(L, reports, ctl, prev) {
-  const user = userMsg(reports) + (prev ? '\n\n上一版没通过：' + llm.clean(prev, 400) + '。请避免这些问题，按原来的规则重新写。' : '');
+  const user = userMsg(reports) + (prev ? '\n\n上一版没通过：' + llm.clean(prev, 400) + '。请避免这些问题，按原来的规则重新写；引号里的话对不上的，去掉引号用中文转述，不要换成英文原文。' : '');
   const r = await llm.run(L, 'brief', Object.assign({ system: SYSTEM, user, maxTokens: 2500, expectOut: 900, validate: o => validate(o, reports), failRules: FAIL_RULES, retryHint: RETRY_HINT }, ctl || {}));
   return r;
 }

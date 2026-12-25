@@ -395,6 +395,7 @@ const EX_FILE = path.join(store.DATA_DIR, 'experts-data.json');
 const EX_STATE = path.join(store.STATE_DIR, 'daily-expert.json');
 const EX_HOURS = 24;
 const EX_MORE = 7;   // 首页：第一条之外最多再放几条（共 8 条；电脑上按右栏剩余高度放得下几条放几条，平板手机轮播）
+const EX_FILL_HOURS = 72, EX_TOTAL = 12, EX_CYBER_MIN = 3;   // 首页横向移动的一排（2026-12-25）：近 24 小时的不够 EX_TOTAL 位时，用近 72 小时的补（每人一条、要有头像），补的人里至少 EX_CYBER_MIN 位网络安全专家（按分数他们不加分，容易全排在后面），页面标日期
 const EN_MAX = 160;  // 英文版观点一句的最长字数（超出按词截断加省略号）
 const EX_ORGS = new Set(['aisi', 'ncsc', 'cisagov']);
 const EX_GROUP = { ai: 200, industry: 150, cyber: 0 };
@@ -423,7 +424,16 @@ function expertPick(now, ex, hot, st) {
     const t = new Date(i.date).getTime();
     return i && i.who && i.url && t <= now + 5 * 60e3 && now - t <= EX_HOURS * 3600e3 && exLine(i, ppl[i.who]);
   });
-  if (!items.length) { st.who = ''; st.url = ''; return { pick: null, st }; }
+  /* 首页那一排不够 EX_TOTAL 位时的补位：近 EX_FILL_HOURS 小时、不在 used 里的人，按同样的分数排 */
+  const fill = used => {
+    const seen = new Set(used), all = [], left = Math.max(0, EX_TOTAL - used.length), cy = i => (i.group || (ppl[i.who] || {}).group) === 'cyber';
+    const pool = ((ex && ex.items) || []).filter(i => { const t = new Date(i && i.date).getTime(); return i && i.who && i.url && t <= now + 5 * 60e3 && now - t <= EX_FILL_HOURS * 3600e3 && exLine(i, ppl[i.who]) && (ppl[i.who] || {}).avatar; });
+    for (const i of pool.sort((a, b) => score(b) - score(a) || String(b.date).localeCompare(String(a.date)))) { if (seen.has(i.who)) continue; seen.add(i.who); all.push(i); }
+    const keep = new Set(all.filter(cy).slice(0, Math.min(EX_CYBER_MIN, left)));   // 先给网络安全留位，其余按分数填满
+    for (const i of all) { if (keep.size >= left) break; keep.add(i); }
+    return all.filter(i => keep.has(i)).map(card);
+  };
+  if (!items.length) { st.who = ''; st.url = ''; }
   /* 评论的是哪条热点：热点条目上挂的海外观点（publish 时 experts.attach 挂的），或观点自己写的相关动态网址对得上 */
   const hotIdx = i => (hot || []).findIndex(h => (h.experts || []).some(e => e && e.url === i.url) ||
     (i.about && i.about.url && [h.url, h.link && h.link.url].concat((h.others || []).map(o => Array.isArray(o) ? o[1] : o && o.url)).includes(i.about.url)));
@@ -436,7 +446,7 @@ function expertPick(now, ex, hot, st) {
   };
   const ranked = items.slice().sort((a, b) => score(b) - score(a) || String(b.date).localeCompare(String(a.date)));
   const best = ranked.find(i => !st.prev || i.who !== st.prev) || ranked[0];
-  st.who = best.who; st.url = best.url;
+  if (best) { st.who = best.who; st.url = best.url; }
   /* 一条观点的显示字段；lineEn：英文版首页用的一句——博客等用英文原题，X / LinkedIn / Bluesky 帖子用「姓名: 原帖第一行」（title 是中文概括）；
      都没有英文时不写，英文版就不放这条 */
   const cutEn = s => s.length > EN_MAX ? s.slice(0, EN_MAX - 1).replace(/\s+\S*$/, '') + '…' : s;
@@ -452,12 +462,13 @@ function expertPick(now, ex, hot, st) {
     if (hi >= 0) o.hot = hi;
     return o;
   };
+  if (!best) return { pick: null, st, recent: fill([]) };
   const pick = Object.assign(card(best), { n: items.length, people: new Set(items.map(i => i.who)).size });
   /* 首页再放 EX_MORE 条（2026-11-29 今日看点改版）：按同样的排序往下取，每人一条，不与第一条同一人 */
   const more = [], seen = new Set([best.who]);
   for (const i of ranked) { if (more.length >= EX_MORE) break; if (seen.has(i.who)) continue; seen.add(i.who); more.push(card(i)); }
   if (more.length) pick.more = more;
-  return { pick, st };
+  return { pick, st, recent: fill([best.who].concat(more.map(m => m.who))) };
 }
 /** 热点条目上的海外观点补头像（页面在热点那行标头像用） */
 function exAvatars(hot, ex) {
@@ -541,6 +552,7 @@ function run(now) {
       exAvatars(out.hot, ex);
       const r = expertPick(now, ex, out.hot, store.readJSON(EX_STATE, null));
       if (r.pick) out.expert = r.pick;
+      if (r.recent.length) out.expertRecent = r.recent;   // 首页那一排的补位（2026-12-25）
       store.writeJSON(EX_STATE, r.st, false);
     }
   } catch (e) { /* 海外观点出错不影响今日看点 */ }
