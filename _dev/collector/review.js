@@ -80,7 +80,7 @@ const RULES = [
   ['usgreat', /Great American AI Act|伟大美国(AI|人工智能)法|\b(CREATE|LIFT) AI (Act\b|法)|H\.?R\.? ?(2385|5584)\b/i],   // 2026-12-20 CC1220：CREATE AI 法（H.R. 2385）、LIFT AI 法（H.R. 5584）是 usgreat 已记的 10 项法案之二，进展归到 usgreat，不再落进「可能尚未收录」
   ['usco', /Colorado AI Act|Colorado.{0,20}(\bAI\b|artificial intelligence).{0,15}(law|act|bill|regulat|rule)|科罗拉多.{0,12}(AI|人工智能).{0,8}(法|规则|监管)|SB ?24-?205|SB ?26-?189/i],
   ['usca_tfaia', /\bSB ?53\b|\bTFAIA\b|Transparency in Frontier (AI|Artificial)|前沿(AI|人工智能)透明|California'?’?s? (frontier )?AI safety (law|bill)|(加州|加利福尼亚州?).{0,12}(AI|人工智能)安全法|(California|加州|加利福尼亚|Bauer-Kahan|鲍尔-卡汉)[^。]{0,60}(\bAB ?1\b(?![\d.])|\bASSURE\b)|(\bAB ?1\b(?![\d.])|\bASSURE Act\b)[^。]{0,60}(California|加州|加利福尼亚|Bauer-Kahan|鲍尔-卡汉)|(\bAI\b|frontier|人工智能|前沿)[^。]{0,40}\bASSURE Act\b|\bASSURE Act\b[^。]{0,40}(\bAI\b|frontier|人工智能|前沿)|AI Safety Standards, Uniform Review/i],   // 2026-12-13：AB 1《AI 安全标准、统一审查与执行法》（ASSURE，12-07 提出，拟扩大 SB 53 覆盖范围）。AB 1 要有加州上下文，不认 AB 1018、AB 1405 等；11-03：「OpenAI 希望加利福尼亚州加强其新通过的 AI 安全法」（Mashable）说的就是 SB 53，原规则没认出、误报为「可能尚未收录」
-  ['usca_ab2013', /\bAB ?2013\b|Training Data Transparency/i],
+  ['usca_ab2013', /\bAB ?2013\b|Training Data Transparency/i, /New York|Hochul|纽约|霍楚尔|霍赫尔|\bA ?6578/i],   // 2026-12-25：纽约的同名法是 usny_a6578
   ['usca_sb942', /\bSB ?942\b|California AI Transparency Act|加州.{0,8}(AI|人工智能)透明度法/i],
   ['usca_sb243', /\bSB ?243\b|Companion Chatbot|伴侣(聊天)?机器人.{0,8}法/i],
   ['usca_ab1609', /\bAB ?1609\b|Right to Human Customer Service|人工客服权利法|(human customer service|customer[- ]service chatbots?|客服聊天机器人|人工客服).{0,40}(\blaw\b|\bact\b|\bbill\b|法案|法律|立法|新法)/i],   // 2026-12-11 收录（州长 2026-09-28 签署，2027-01-01 生效）
@@ -91,7 +91,9 @@ const RULES = [
   ['usca_cppa', /\bCPPA\b|California Privacy Protection Agency|CalPrivacy|加州隐私保护局|\bADMT\b.{0,20}(rule|regulation)/i],
   ['usca_audit', /\bSB ?813\b|\bAB ?1405\b|N-9-26|independent verification organi[sz]ation|AI auditor registry|California.{0,40}kill switch|kill switch.{0,40}California|加州.{0,12}(关停开关|紧急关闭|独立审计)/i],
   /* 「纽约新 AI 法禁止机器人对未成年人…」这类标题讲的是 S9051-B（AI 陪伴），不算 RAISE（2026-11-07 误报） */
-  ['usny', /RAISE Act|\bS ?8828\b|\bS ?6953|New York.{0,30}(frontier|AI safety|AI law|AI Act)|纽约.{0,12}(RAISE|前沿|人工智能(安全)?法)|纽约.{0,6}(AI|人工智能)\s*(监管|安全)\s*新规/i, /minors?\b|children|\bkids?\b|teens?\b|chatbots?|\bbots?\b|companion|未成年|儿童|青少年|聊天机器人|陪伴/i],
+  ['usny', /RAISE Act|\bS ?8828\b|\bS ?6953|New York.{0,30}(frontier|AI safety|AI law|AI Act)|纽约.{0,12}(RAISE|前沿|人工智能(安全)?法)|纽约.{0,6}(AI|人工智能)\s*(监管|安全)\s*新规/i, /minors?\b|children|\bkids?\b|teens?\b|chatbots?|\bbots?\b|companion|deepfakes?|provenance|training data|未成年|儿童|青少年|聊天机器人|陪伴|深度伪造|内容来源|训练数据/i],   // 2026-12-25：标注深度伪造、公开训练数据的是另外两部（usny_s6954、usny_a6578）
+  ['usny_s6954', /\bS ?6954|\bA ?6540|Stop Deepfakes Act|Digital Content Provenance Act|(New York|Hochul).{0,60}(deepfakes?|provenance)|(纽约|霍楚尔|霍赫尔).{0,30}(深度伪造|内容来源|来源标记)|阻止深度伪造法|数字内容来源法/i, /election|political ad|sexual|intimate|nudif|选举|竞选|色情|私密/i],
+  ['usny_a6578', /\bA ?6578|\bS ?6955|(New York|Hochul).{0,60}training data|(纽约|霍楚尔|霍赫尔).{0,30}训练数据/i],
   ['usct', /\bCART Act\b|Connecticut.{0,30}(\bAI\b|artificial intelligence|online safety).{0,20}(law|act|bill)|康涅狄格.{0,12}(AI|人工智能|在线安全)/i],
   ['ushi', /Hawaii.{0,30}(\bAI\b|artificial intelligence|chatbot)|夏威夷.{0,12}(AI|人工智能)/i],
   ['usny_art47', /(一般商业法|General Business Law|\bGBL\b|\bGBS\b).{0,8}(第\s*47\s*条|Art(icle|\.)?\s*47\b)|AI Companion Models? (law|safeguards?)|AI ?陪伴模型/i],   // 2026-12-09 收录（纽约 2025 年第 58 章第 U 部分）
@@ -145,6 +147,8 @@ const LAWWORD = /(法案|法律|立法|条例|监管|规则|规定|法(?![院官
 /* 法域名与法规词在 40 字以内（前后都算）：「政府对制定新的人工智能法律持开放态度？……向 NDTV 透露印度的人工智能治理路线图」 */
 const near = (place, extra) => { const w = '(' + LAWWORD + (extra ? '|' + extra : '') + ')'; return new RegExp('(' + place + ')[^。]{0,40}' + w + '|' + w + '[^。]{0,40}(' + place + ')', 'i'); };
 const LAW_NAME_NEED = {
+  usny_s6954: [/S ?6954|A ?6540|Digital Content Provenance Act|数字内容来源法/i, near('纽约|New York|Hochul|霍楚尔|霍赫尔')],
+  usny_a6578: [near('纽约|New York|Hochul|霍楚尔|霍赫尔')],
   br: [/PL ?2338/i, near('巴西|Brazil')],
   au: [/National AI Plan|国家\s*(AI|人工智能)\s*计划/i, near('澳大利亚|Australia', 'guardrail|护栏')],
   uk: [/white paper|白皮书/i, near('英国|\bUK\b|U\.K\.|Britain|British')],
@@ -184,6 +188,9 @@ function excludedSite(it) {
 const UNLISTED_RE = /(\bsign|\bpass|enact|enforc|in effect|takes? effect|vetoe[sd]|通过|签署|施行|生效).{0,60}(\bAI\b|artificial intelligence|chatbots?|人工智能|super ?intelligence|超级智能).{0,25}(\blaws?\b|\bbills?\b|\bacts?\b|\bmeasures?\b|法案|法律|条例|(?<![方办做说算想手语文看用写司执守违合非宪民刑])法(?![规院官学律典理务]))|(\bsign|\bpass|enact|vetoe[sd]).{0,30}(\blaws?\b|\bbills?\b|\bmeasures?\b).{0,25}(\bAI\b|artificial intelligence|chatbots?|super ?intelligence)|(\bAI\b|artificial intelligence|chatbots?|人工智能|super ?intelligence|超级智能).{0,40}(\blaws?\b|\bbills?\b|\bacts?\b|法案|法律|条例|(?<![方办做说算想手语文看用写司执守违合非宪民刑])法(?![规院官学律典理务])).{0,40}(\bsign|\bpass|enact|enforc|in effect|takes? effect|veto|通过|签署|施行|生效)/i;
 const UNLISTED = '_unlisted';
 const UNLISTED_MAX = 12;
+/* 同一件事标题写法差得远、相似度认不出来的，按对象归成一条（2026-12-25：AI 芯片出口管制法案 S. 6088 一件事占了 9 条）。S. 6088 签署后收录，收录后从这里删掉 */
+const UNLISTED_SAME = [/(?=.*(芯片|晶片|\bchips?\b|\bNvidia\b|英伟达))(?=.*(出口|\bexports?\b|\bAI bill\b|AI 法案))|\bS\. ?6088\b|Export Controls Modernization/i];
+const unlistedSame = (a, b) => { const T = e => (e.titleZh || '') + ' ' + (e.title || ''); return UNLISTED_SAME.some(re => re.test(T(a)) && re.test(T(b))); };
 /* 「可能尚未收录」专用的排除：读者来信 / 观点汇总栏目，以及不具法律约束力的自愿协议（不是法规）。
    只用于未收录判断，不影响已收录法规的动态匹配（如「AI law enforcement」= 某部 AI 法的执行，仍算线索） */
 /* 2026-11-20：「通过评估 / pass evaluations」里的「通过」不是法案通过；「概述 / outlines」的是还没提交的提案大纲（SAFE AI Act 只发了两页大纲，被误列） */
@@ -284,7 +291,7 @@ function buildReview(items, now, trCache) {
       if (titleZh) e.titleZh = titleZh;
       if (low) e.lowSite = true;
       RANK.set(e, low ? 0.5 : tierRank(it, e));   // 低质量站点排在所有正常来源之后：同一件事有正常来源报道时由正常来源代表
-      if (id !== UNLISTED && mergeInto(arr, e)) continue;   // 同一件事只列一条（2026-11-13 A2）；「可能尚未收录」各条是不同法规，不合并
+      if (mergeInto(arr, e, id === UNLISTED ? unlistedSame : null)) continue;   // 同一件事只列一条（2026-11-13 A2；2026-12-25 起「可能尚未收录」也合并）
       if (arr.length >= (id === UNLISTED ? UNLISTED_MAX : PER_LAW)) continue;
       arr.push(e);
     }
@@ -313,8 +320,8 @@ const tierRank = (it, e) => (e.official ? 3 : TIER_N[require('./publish')._tier.
 const rankOf = e => RANK.get(e) || (e.official ? 3 : 1);
 const ALSO_MAX = 30;
 /** arr 里已有同一件事时把 e 并进去，返回 true；否则返回 false（调用方再决定要不要加进 arr） */
-function mergeInto(arr, e) {
-  const dup = arr.find(x => events.sameEvent(x, e));
+function mergeInto(arr, e, same) {   // same：额外的「同一件事」判断
+  const dup = arr.find(x => events.sameEvent(x, e) || (same && same(x, e)));
   if (!dup) return false;
   const urls = new Set([dup.url].concat((dup.also || []).map(a => a.url)));
   const add = [{ source: e.source, url: e.url }].concat(e.also || []);
@@ -370,4 +377,21 @@ function buildLawNews(items, now, trCache) {
   return { laws, candidates };
 }
 
-module.exports = { buildReview, buildLawNews, mergeInto, matchLaws, lawTitleMatch, isUnlistedLaw, excludedSite, vendorCert, LAW_NAME_NEED, STRONG_SIGNAL_RE, REVIEW_EXCL_RE, SIGNAL_RE, RULES, WINDOW_DAYS, NEWS_WINDOW_DAYS, NEWS_PER_LAW, UNLISTED };
+/* 重复报道：标题说的那类变化（公布、签署、生效、撤诉……）这部法规前后 30 天的关键日期里都已记过，标 repeat，
+   公开页面不算新进展。标题里只要有一类没记过的变化（比如新出现「推迟」「征求意见」）就仍算。条目照留，周日内容检查照旧逐条核。
+   detail = api.loadLaws().detail */
+const KINDS = [/发布|公布|印发|\bpublish|\breleas|\bissue[sd]?\b/i, /通过|\bpass(es|ed)?\b|\benact/i, /签署|\bsign(s|ed)?\b/i, /生效|施行|实施|takes? effect|in effect|in force|effective/i, /草案|审议|\bdraft/i, /征求意见|\bconsult|\bcomments?\b/i,
+  /撤诉|撤回|撤销|\bdrop(s|ped)?\b|\bdismiss|\bwithdr/i, /修订|修正|修改|\bamend|\brevis/i, /推迟|延期|延后|暂缓|\bdelay|\bpostpone|\bpaus/i, /判决|裁定|裁决|禁令|\binjunction|\bruling|\bruled\b|struck down|\bblock(s|ed)?\b/i, /废止|废除|\brepeal|\brescind/i, /否决|\bveto/i];
+const kindsOf = t => KINDS.map((re, i) => (re.test(t) ? i : -1)).filter(i => i >= 0);
+function isRepeat(e, dates) {
+  const ks = kindsOf((e.titleZh || '') + ' ' + (e.title || '')), t = new Date(e.date).getTime();
+  if (!ks.length) return false;
+  const had = new Set(kindsOf((dates || []).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d) && Math.abs(new Date(x.d + 'T12:00:00+08:00').getTime() - t) <= 30 * 864e5).map(x => x.e).join(' ')));
+  return ks.every(k => had.has(k));
+}
+function markRepeats(laws, detail) {
+  for (const id of Object.keys(laws)) if (id !== UNLISTED) for (const e of laws[id]) { if (isRepeat(e, ((detail || {})[id] || {}).dates)) e.repeat = true; else delete e.repeat; }
+  return laws;
+}
+
+module.exports = { markRepeats, isRepeat, unlistedSame, buildReview, buildLawNews, mergeInto, matchLaws, lawTitleMatch, isUnlistedLaw, excludedSite, vendorCert, LAW_NAME_NEED, STRONG_SIGNAL_RE, REVIEW_EXCL_RE, SIGNAL_RE, RULES, WINDOW_DAYS, NEWS_WINDOW_DAYS, NEWS_PER_LAW, UNLISTED };

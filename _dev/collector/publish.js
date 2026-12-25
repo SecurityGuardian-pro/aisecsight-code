@@ -2072,6 +2072,7 @@ function publish(items, state, opts) {
   store.writeJSON(FILES.health, health);
   /* 法规复核提醒：近期命中「法规关键词 + 状态变化信号词」的动态（页面按各法规的复核日期过滤） */
   const lr = review.buildReview(items, now, TR_CACHE);
+  try { review.markRepeats(lr.laws, require('./api').loadLaws(path.join(store.ROOT, 'ai-law-explorer.html')).detail); } catch (e) { result.reviewRepeatErr = String(e && e.message || e).slice(0, 120); }   // 已记过的变化再被报道：标 repeat（2026-12-25）
   store.writeJSON(FILES.review, { updated: new Date(now).toISOString(), windowDays: review.WINDOW_DAYS, laws: lr.laws });
   result.review = Object.keys(lr.laws).length;
   /* 法规相关动态时间线：与上一版合并（条目库会定期清理，时间线保留窗口内的历史），按日期新→旧、每部法规限额 */

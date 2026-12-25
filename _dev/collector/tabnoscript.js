@@ -110,11 +110,15 @@ function homeTab(D) {
   return h3('栏目') + list(HOME_LINKS.map(([u, t]) => li(link(u, t)))) + (t10.length ? h3('十大法规与标准') + list(t10, true) : '') + safetyTab(D, false);
 }
 
+/* 英文首页（2026-12-25）：各栏目入口 + 十大法规 + 最近的安全动态 */
+const HOME_LINKS_EN = [['/laws', 'AI Security Laws & Standards'], ['/safety', 'AI Security News'], ['/incidents', 'AI Security Incidents'], ['/attacks', 'AI Attack Technique Map'], ['/weekly', 'Weekly Brief']];
+function homeTabEn(D) { return h3('Sections') + list(HOME_LINKS_EN.map(([u, t]) => li(link(u + '?lang=en', t)))) + h3('Top 10 laws and standards') + top10Tab(D, true) + safetyTab(D, true); }
+
 /* 页签 → 生成函数；null 表示只写说明。英文版只出 EN 里列的（有英文数据的） */
 const ZH = { home: homeTab, list: lawsTab, top10: top10Tab, timeline: timelineTab, calendar: calendarTab, analysis: relationsTab, graph: relationsTab, penalty: penaltyTab,
   safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab, wp: wpTab,
   board: null, capboard: null, offboard: null, agentboard: null, health: null, connect: null, wish: null, about: null };
-const EN = { list: lawsTab, top10: top10Tab, safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab,
+const EN = { home: homeTabEn, list: lawsTab, top10: top10Tab, safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab,
   board: null, capboard: null, offboard: null, agentboard: null, connect: null, wish: null, about: null };
 
 /**

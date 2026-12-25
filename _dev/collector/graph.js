@@ -28,7 +28,7 @@ const crypto = require('crypto');
 const store = require('./store');
 const api = require('./api');
 
-const VERSION = 1;          // 规则改了就加 1（会重新生成 graph.json；布局沿用已有坐标）
+const VERSION = 2;          // 规则改了就加 1（会重新生成 graph.json；布局沿用已有坐标）
 const LAYOUT_V = 2;         // 布局算法改了就加 1（会整张重排）。2：2026-12-13 用户验收「星云中间大一些、四周离中心近一些」，各层收紧（最外半径约 386 → 260 以内）、法规间距加大
 const DAY = 864e5;
 const WINDOW_DAYS = 30;
@@ -72,7 +72,7 @@ function paths(o) {
     sig: o.sigFile || (o.outFile ? String(o.outFile).replace(/\.json$/, '') + '.sig.json' : path.join(store.STATE_DIR, 'graph-sig.json')),
   };
 }
-const INPUTS = ['qa-data.json', 'white-paper-data.json', 'experts-data.json', 'ai-news-data.json', 'ai-news-archive.json', 'model-safety-data.json', 'model-safety-archive.json', 'law-news.json', 'penalties.json', 'law-tags.json', 'daily.json'];
+const INPUTS = ['qa-data.json', 'white-paper-data.json', 'experts-data.json', 'ai-news-data.json', 'ai-news-archive.json', 'model-safety-data.json', 'model-safety-archive.json', 'law-news.json', 'penalties.json', 'law-tags.json', 'incidents-en.json', 'laws-en.json', 'daily.json'];
 
 /* 输入签名（都没变就不用重算）：其余输入文件的修改时间 + 页面 + 北京日期 + 规则版本；
    近日看点（daily.json 前 5 条）和最新一期每周要点（lead）只看 hotNode 用到的字段，配图 img、选中的链接 link、updated 不算 */
@@ -113,6 +113,9 @@ function build(o) {
   const gov = J('ai-news-data.json', { items: [] }), govA = J('ai-news-archive.json', { items: [] }), saf = J('model-safety-data.json', { items: [] }), safA = J('model-safety-archive.json', { items: [] });
   const lawNews = J('law-news.json', { laws: {} }), pen = J('penalties.json', { laws: [] }), tags = J('law-tags.json', { enum: { topics: {} }, items: {} });
   const daily = J('daily.json', { hot: [] });
+  /* 英文首页的图谱（2026-12-25）：en 是英文名，没有就不给，英文图谱里不放这个点；法规另给英文状态 */
+  const lawEn = J('laws-en.json', { items: {} }).items || {}, incEn = J('incidents-en.json', { items: {} }).items || {};
+  const enOf = (...it) => { for (const x of it) { const t = x && (x.titleEn || (x.title && !zh(x.title) ? x.title : '')); if (t) return String(t).slice(0, 160); } return undefined; };
   let week = null, dg = null;
   try {
     const idx = JSON.parse(fs.readFileSync(path.join(P.digestDir, 'index.json'), 'utf8'));
@@ -137,7 +140,7 @@ function build(o) {
   const penIds = new Set((pen.laws || []).map(x => x.id));
   const shortName = qa.short || {};
   LAWS.forEach(l => {
-    node({ id: 'law:' + l.id, type: 'law', label: shortName[l.id] || l.name, full: l.name, en: l.en, region: REGION[l.group] ? l.group : 'other',
+    node({ id: 'law:' + l.id, type: 'law', label: shortName[l.id] || l.name, full: l.name, en: l.en, statusEn: (lawEn[l.id] || {}).status || undefined, region: REGION[l.group] ? l.group : 'other',
       kind: l.kind, level: l.lv != null ? l.lv : CX_KIND_LV[l.kind], year: lawYear(l), date: lawPubDate(l), status: l.status,
       lapsed: gone(l), top10: TOP10_RANK[l.id] || null, penalty: penIds.has(l.id), url: '/law/' + l.id });
   });
@@ -155,14 +158,14 @@ function build(o) {
   const seenD = {};
   INCIDENTS.forEach(x => {
     const n = seenD[x.d] = (seenD[x.d] || 0) + 1, id = x.d + (n > 1 ? String.fromCharCode(96 + n) : '');
-    node({ id: 'inc:' + id, type: 'incident', label: x.t, date: x.d, year: +String(x.d).slice(0, 4), region: x.reg, cat: x.cat, url: '/incidents/' + id, _b: x.s });
+    node({ id: 'inc:' + id, type: 'incident', label: x.t, en: (incEn[id] || {}).t || undefined, date: x.d, year: +String(x.d).slice(0, 4), region: x.reg, cat: x.cat, url: '/incidents/' + id, _b: x.s });
     (x.rel || []).forEach(r => edge('inc:' + id, 'law:' + r, 'about'));
   });
 
   /* 白皮书 */
   (wp.items || []).forEach(w => {
     const id = 'wp:' + w.url;
-    node({ id, type: 'wp', label: w.titleZh || w.title, org: w.orgShort || w.org || w.source, date: ymd(w.date), year: +String(w.date).slice(0, 4), pick: w.pick || null,
+    node({ id, type: 'wp', label: w.titleZh || w.title, en: enOf(w), org: w.orgShort || w.org || w.source, date: ymd(w.date), year: +String(w.date).slice(0, 4), pick: w.pick || null,
       url: '/wp?item=' + encodeURIComponent(w.url), _b: w.summaryZh || (zh(w.summary) ? w.summary : '') });
     (w.related || []).forEach(r => edge(id, 'law:' + r, 'ref'));
   });
@@ -179,7 +182,7 @@ function build(o) {
     const key = urlKey(it.url); if (!key || newsByUrl.has(key)) return;
     const id = 'news:' + key, g = groupOf(kind, it);
     if (byId.has(id)) return;
-    node({ id, type: 'news', label: it.titleZh || it.title, source: it.source, date: ymd(it.date), year: +String(it.date).slice(0, 4),
+    node({ id, type: 'news', label: it.titleZh || it.title, en: enOf(it), source: it.source, date: ymd(it.date), year: +String(it.date).slice(0, 4),
       age: ageOf(t), group: g, archived: !!archived, reports: 1 + ((it.also || []).length),
       url: (kind === 'gov' && typeof it.inSafety === 'string') ? '/safety?item=' + encodeURIComponent(it.inSafety) : '/safety?item=' + encodeURIComponent(it.url),
       _b: it.summaryZh || (zh(it.summary) ? it.summary : '') });
@@ -201,7 +204,7 @@ function build(o) {
     const t = Date.parse(it.date); if (!(t >= now - WINDOW_DAYS * DAY)) return;
     const id = 'news:' + urlKey(it.url);
     if (!byId.has(id)) {
-      node({ id, type: 'news', label: it.titleZh || it.title, source: it.source, date: ymd(it.date), year: +String(it.date).slice(0, 4),
+      node({ id, type: 'news', label: it.titleZh || it.title, en: enOf(it), source: it.source, date: ymd(it.date), year: +String(it.date).slice(0, 4),
         age: ageOf(t), group: 'gov', lawNews: true, reports: 1, url: '/law/' + lid });
       edge(id, 'newsgroup:gov', 'belong');
     }
@@ -212,7 +215,7 @@ function build(o) {
   (ex.items || []).forEach(p => {
     const t = Date.parse(p.date); if (!(t >= now - WINDOW_DAYS * DAY) || !(ex.people || {})[p.who]) return;
     const id = 'post:' + (p.id || p.url);
-    node({ id, type: 'post', label: p.titleZh || p.title || String(p.summaryZh || p.summary || '').slice(0, 60), who: p.who, channel: p.channel, date: ymd(p.date), year: +String(p.date).slice(0, 4),
+    node({ id, type: 'post', label: p.titleZh || p.title || String(p.summaryZh || p.summary || '').slice(0, 60), en: enOf(p), who: p.who, channel: p.channel, date: ymd(p.date), year: +String(p.date).slice(0, 4),
       age: ageOf(t), url: '/experts/u/' + encodeURIComponent(p.who) });
     (p.laws || []).forEach(r => edge(id, 'law:' + ((r && r.id) || r), 'say'));
     if (p.incident && p.incident.id) edge(id, 'inc:' + p.incident.id, 'say');
@@ -232,7 +235,7 @@ function build(o) {
     if (hit) { setGlow(hit, kind, note); return; }
     const id = 'news:' + k, src = newsIdx.get(k) || newsIdx.get(k2) || {};
     const date = ymd(it.date || src.date), t = Date.parse(date);
-    const n = { id, type: 'news', label: it.titleZh || src.titleZh || it.title || src.title, source: it.source || src.source, date, year: +date.slice(0, 4) || null,
+    const n = { id, type: 'news', label: it.titleZh || src.titleZh || it.title || src.title, en: enOf(it, src), source: it.source || src.source, date, year: +date.slice(0, 4) || null,
       age: Number.isFinite(t) ? ageOf(t) : 0, group: groupOfAny(it.type ? it : src), archived: false, reports: it.n || 1,
       url: '/safety?item=' + encodeURIComponent(it.card || it.url), _b: it.summaryZh || src.summaryZh || '' };
     node(n); extra.push(n); newsByUrl.set(k, id);

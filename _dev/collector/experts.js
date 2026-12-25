@@ -381,7 +381,8 @@ function postKey(o) {
    ARTEX 近 30 天 17 篇报道就不算少见了；挂观点不怕这个——评论的就是这件事，挂到哪篇报道下都对。
    机构、系统这类名字（FBI、Linux）一个名字底下事情太多，不算（试跑：「FBI 被黑两次」挂到 ARTEX 预警、Linux 运行时挂到 GPT-6 Cyber 提权漏洞） */
 const TOPIC_EXTRA = ['fbi', 'nsa', 'cisa', 'ncsc', 'enisa', 'nato', 'nist', 'linux', 'windows', 'android', 'apple', 'amazon', 'meta', 'aws', 'azure',
-  'europeancommission', 'california', 'attorneygeneral', 'pentagon', 'congress', 'senate', 'xai', 'grok', 'llama', 'mistral'];
+  'europeancommission', 'california', 'doj', 'ftc', 'sec', 'dhs', 'justicedepartment', 'departmentofjustice', 'europol', 'interpol', 'whitehouse',   /* 2026-12-25 HC1225：Krebs 写 ShinyHunters 起诉书，只因都提到 DOJ 就挂到「司法部撤销对科罗拉多 AI 法的挑战」 */
+   'attorneygeneral', 'pentagon', 'congress', 'senate', 'xai', 'grok', 'llama', 'mistral'];
 let TOPIC_GENERIC = null;   // 用到时才建（IC_GENERIC 在文件后面定义）
 const TOPIC_CAP = 0.03;     // 近 30 天超过 3% 的条目都提到的名字不算具体
 const titleNames = it => {
@@ -400,7 +401,10 @@ function sameName(o, ev, df) {
   return A.some(x => B.has(x) && (!pool || (pool.get(x) || 0) <= cap));
 }
 const evKey = ev => ({ url: ev.url, date: ev.date, title: ev.title, titleZh: ev.titleZh, summary: ev.summary || ev.sum, summaryZh: ev.summaryZh });
-const sameObj = (o, ev, df) => { const e = evKey(ev); return events.sameEventObj(postKey(o), e, EV_WINDOW, df) || sameName(o, e, df); };
+/* 共有的只是政府机构（「DOJ」和「Justice」还会被算成两个对象）时不算同一件事（2026-12-25 HC1225） */
+const AGENCY = new Set(['fbi', 'nsa', 'cisa', 'ncsc', 'enisa', 'nato', 'nist', 'doj', 'justice', 'ftc', 'sec', 'dhs', 'justicedepartment', 'departmentofjustice', 'europol', 'interpol', 'whitehouse', 'pentagon', 'congress', 'senate', 'europeancommission']);
+const sameThing = (a, b, df) => { if (events.notSame(a, b)) return false; const r = events.sameObject(a, b, df, true); return !!(r && r.ok && r.shared.some(k => !AGENCY.has(k))); };
+const sameObj = (o, ev, df) => { const e = evKey(ev), p = postKey(o); return events.sameEvent(p, e, EV_WINDOW) || sameThing(p, e, df) || sameName(o, e, df); };
 
 /**
  * 今日看点的热点行补海外观点（2026-11-27）：栏目外进热点的条目（hot pool）不经过 attach，原来永远不带观点。

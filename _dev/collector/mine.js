@@ -1,6 +1,6 @@
 /**
  * 「和我有关」（/mine，2026-12-24 MN1224）：读者勾选在用的 AI 工具和关心的地区，看到相关的漏洞与事件、大事记、法规日期。
- * 服务器只给一份人人相同的 /mine.json（每条已标好对应哪些工具、哪个地区），筛选在读者的浏览器里做（mobile/plus.js）；
+ * 服务器只给一份人人相同的 /mine.json（每条已标好对应哪些工具、哪个地区），筛选在读者的浏览器里做（mobile/pg-mine.js）；
  * 选了什么只存在浏览器本地，不发回服务器，访问统计也不记。
  */
 'use strict';
@@ -24,7 +24,7 @@ const TOOLS = [
   ['mcp', 'MCP 服务器', 'MCP servers', 'code', /\bMCP\b|Model Context Protocol/i],
   ['pkg', 'npm / PyPI 软件包', 'npm / PyPI packages', 'code', /\bnpm\b|\bPyPI\b/i],
   ['hf', 'Hugging Face', 'Hugging Face', 'infra', /Hugging ?Face/i],
-  ['serve', 'Ollama / vLLM 等推理服务', 'Ollama, vLLM and other serving', 'infra', /\bOllama\b|\bvLLM\b|llama\.cpp|\bSGLang\b|\bLMDeploy\b|\bLiteLLM\b/i],
+  ['serve', 'Ollama / vLLM 等推理服务', 'Ollama, vLLM and others', 'infra', /\bOllama\b|\bvLLM\b|llama\.cpp|\bSGLang\b|\bLMDeploy\b|\bLiteLLM\b/i],
   ['flow', 'LangChain / Dify / n8n', 'LangChain / Dify / n8n', 'infra', /LangChain|LangGraph|Langflow|LlamaIndex|\bDify\b|\bn8n\b|Flowise/i],
   ['train', 'PyTorch / Ray / NVIDIA', 'PyTorch / Ray / NVIDIA', 'infra', /PyTorch|TensorFlow|\bRay\b|NVIDIA|英伟达/i],
   ['cloud', 'Azure / AWS / Google Cloud', 'Azure / AWS / Google Cloud', 'infra', /\bAzure\b|\bAWS\b|Amazon (?:Q|Bedrock)|\bBedrock\b|Google Cloud|Vertex AI/i],
@@ -73,14 +73,4 @@ function feed(o) {
     .map(e => ({ id: e.id, d: e.d, n: e.days, r: e.group === 'other' ? 'intl' : e.group, t: e.brief || e.title, k: e.items.length, laws: e.items.slice(0, 3).map(x => ({ id: x.id, t: x.name, e: (o.lawEn || {})[x.id] || undefined, c: x.cat })) }));
   return { v: 1, days: DAYS, calDays: CAL_DAYS, news: out, inc, cal };
 }
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/** 页面骨架：选项 + 结果的位置；结果由 plus.js 填 */
-function html(lang) {
-  const E = lang === 'en', L = (z, e) => E ? e : z, chip = (k, v, n) => '<button type="button" class="pl-c" data-k="' + k + '" data-v="' + v + '" aria-pressed="false">' + esc(n) + '</button>';
-  return '<div class="pl-mine" id="plMine" data-lang="' + (E ? 'en' : 'zh') + '"><div class="pl-pick"><div class="pl-ph"><h3>' + L('你在用哪些？', 'What do you use?') + '</h3><span>' + L('只存在你的浏览器里，不上传', 'Kept in your browser, never uploaded') + '</span></div>' +
-    GROUPS.map(g => '<div class="pl-pr"><label>' + g[E ? 2 : 1] + '</label><div>' + TOOLS.filter(t => t[3] === g[0]).map(t => chip('t', t[0], t[E ? 2 : 1])).join('') + '</div></div>').join('') +
-    '<div class="pl-pr"><label>' + L('关心的地区', 'Regions') + '</label><div>' + REGIONS.map(r => chip('r', r[0], r[E ? 2 : 1])).join('') + '</div></div>' +
-    '<div class="pl-pf"><button type="button" id="plClear" hidden>' + L('全部清除', 'Clear all') + '</button></div></div>' +
-    '<div class="pl-out" id="plOut" aria-live="polite"><p class="pl-wait">' + L('点上面的名字，马上看到和你有关的漏洞、事件和法规日期。', 'Pick from the names above to see the vulnerabilities, incidents and law dates that concern you.') + '</p></div></div>';
-}
-module.exports = { TOOLS, GROUPS, REGIONS, DAYS, CAL_DAYS, tagsOf, slim, feed, html };
+module.exports = { TOOLS, GROUPS, REGIONS, DAYS, CAL_DAYS, tagsOf, slim, feed };

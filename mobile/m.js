@@ -149,7 +149,8 @@ const MO = (() => {
       const h = a.getAttribute('href') || ''; return /^https?:\/\//.test(h) ? evFnv(h) : '';
     } catch (e) { return ''; }
   }
-  document.addEventListener('click', e => { const a = e.target.closest('a[data-osrc]'); if (a) { const k = a.dataset.ok || 'hl'; ev('out', k, a.dataset.osrc, evItem(a, k)); } }, true);
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-osrc]'); if (a) { const k = a.dataset.ok || 'hl'; ev('out', k, a.dataset.osrc, evItem(a, k)); return; }
+    const x = PAGE === 'today' && e.target.closest('#pg a[href^="http"]'); if (x && x.host !== location.host) ev('out', 'hl', x.hostname.replace(/^www\./, ''), evItem(x, 'hl')); }, true);
   /* 站内打开条目（2026-12-08，同电脑版 scxEvOpen）：安全动态里读者点开一张卡片（含点今日头条、在列表里展开那一条）记 t=item：治理条目（data-g="gov"）记 news，其余 safety；
      编号取卡片「看原文」链接上写的原文网址的 lawFnv。同一页同一条只记一次（ev 去重，收起再展开不重复）；从 /safety?item= 直接打开的那条已算页面打开，不再记 */
   const EV_LAND = (() => { try { return new URLSearchParams(location.search).get('item') || ''; } catch (e) { return ''; } })();
@@ -312,16 +313,15 @@ const MO = (() => {
     } catch (e) { /* 老浏览器 */ }
   }
 
-  /* ---------- 今日看点：页面留在后台超过 30 分钟，回来时重取一次（/m/today.json），用与服务器同一份生成函数重画 ---------- */
-  if (PAGE === 'today') {
-    let at = Date.now(), busy = false;
-    const loadR = () => window.MR ? Promise.resolve() : new Promise((ok, fail) => { const s = document.createElement('script'); s.src = B.dataset.render; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || busy || Date.now() - at < 30 * 60e3) return;
-      busy = true;
-      Promise.all([fetch('/m/today.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)), loadR()])
-        .then(([M]) => { const box = $('#today'); if (box) box.innerHTML = window.MR.today(M); at = Date.now(); })
-        .catch(() => {}).then(() => { busy = false; });
+  /* ---------- 首页、和我有关、攻击手法地图（2026-12-25 P31225）：服务器已直出内容，这里取数据接管交互（mobile/pg-*.js，和电脑版同一份）；
+     首页留在后台超过 30 分钟，回来时重取一次 ---------- */
+  if (B.dataset.pg) {
+    const tab = B.dataset.pg, box = $('#pg'), get = () => fetch('/pg/' + tab + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+    let at = Date.now(), H = null;
+    get().then(d => { H = window.AISS_PG[tab].mount(box, d.data, { lang: 'zh', graph: d.graph }); }).catch(() => {});
+    if (tab === 'home') document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !H || Date.now() - at < 30 * 60e3) return;
+      at = Date.now(); get().then(d => H.refresh(d.data)).catch(() => {});
     });
   }
 

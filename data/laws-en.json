@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-25",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -1790,17 +1790,17 @@
    }
   },
   "ailaw": {
-   "h1": "cb7c8240",
-   "h2": "e2d6dcc2",
-   "type": "Legislative plan item",
-   "status": "In the 2026 legislative plans",
+   "h1": "03d4b822",
+   "h2": "68eaf36c",
+   "type": "Draft law",
+   "status": "Draft submitted for review (NPC Standing Committee session 2026-12-28 to 31)",
    "authority": "State Council / NPC Standing Committee",
    "risk": "—",
-   "desc": "The State Council’s 2026 legislative work plan calls for “accelerating comprehensive legislation on the healthy development of artificial intelligence”, and the NPC Standing Committee’s 2026 legislative work plan lists it as a preparatory review item. There is no public draft yet and no official name for the law; the existing dedicated rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
+   "desc": "On 2026-12-21 the Council of Chairpersons proposed that the 26th session of the 14th NPC Standing Committee (Beijing, December 28 to 31) review the State Council’s bill on the draft Artificial Intelligence Law. As of 12-25 this site had not found an officially published full text of the draft; the officially published text prevails. The 2026 legislative work plans of the State Council and the NPC Standing Committee had both called for comprehensive legislation on the healthy development of AI. Until the law passes, the existing dedicated rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
    "points": [
-    "Comprehensive legislation on the healthy development of AI",
+    "Draft goes to the Standing Committee session of December 28 to 31",
     "Included in both the State Council’s and the NPC’s 2026 plans",
-    "No public draft yet",
+    "Full text of the draft not yet published (as of 12-25)",
     "Existing dedicated rules remain the main basis"
    ],
    "ms": [
@@ -1814,13 +1814,16 @@
      "Council of Chairpersons approves in principle the NPC Standing Committee’s 2026 legislative work plan",
      "Council of Chairpersons revises the plan",
      "General Office of the State Council issues the State Council’s 2026 legislative work plan",
-     "Both plans published"
+     "Both plans published",
+     "Council of Chairpersons proposes that the 26th Standing Committee session review the State Council’s bill on the draft Artificial Intelligence Law",
+     "NPC Standing Committee reviews the draft (26th session of the 14th NPC Standing Committee, to December 31)"
     ],
     "scope": "",
     "duties": []
    },
    "src": {
     "links": [
+     "Xinhua: 77th Council of Chairpersons meeting proposes reviewing the draft Artificial Intelligence Law (2026-12-21)",
      "State Council annual legislative work plan (official release page)",
      "NPC legislative plans and drafts open for comment",
      "Reference: Model AI Law 2.0 (expert draft)",
@@ -1829,11 +1832,11 @@
     "quotes": [
      {
       "art": "⚠️ Note on legislative status",
-      "txt": "The Artificial Intelligence Law of the People’s Republic of China is at the draft/legislative plan stage. It is listed in the State Council’s annual legislative work plan as an item “to be submitted to the NPC Standing Committee for review”, and no official full text has been published.",
+      "txt": "The State Council has submitted the draft Artificial Intelligence Law to the NPC Standing Committee, and it is on the proposed agenda of the 26th session (2026-12-28 to 31); as of 2026-12-25 no official full text has been published.",
       "zh": "The only texts that can be cited publicly are academic proposals (such as the Chinese Academy of Social Sciences’ Model AI Law 2.0 and the multi-university Artificial Intelligence Law (scholars’ draft)); they <b>have no legal effect</b> and serve only as a reference for judging the direction of legislation. Day-to-day compliance should still be based on the existing Interim Measures for Generative AI Services, Provisions on Algorithm Recommendation, Provisions on Deep Synthesis, Measures for Labeling AI-Generated Synthetic Content and similar rules."
      }
     ],
-    "note": "How to put it: when asked “does China have an AI law?”, the correct answer is that there is no comprehensive AI law yet; China governs AI through a combination of “dedicated rules + standards + higher-level laws (the Cybersecurity Law, Data Security Law and Personal Information Protection Law)”, and comprehensive legislation is at the preparatory review stage."
+    "note": "How to put it: when asked “does China have an AI law?”, the correct answer is that there is no comprehensive AI law yet; China governs AI through a combination of “dedicated rules + standards + higher-level laws (the Cybersecurity Law, Data Security Law and Personal Information Protection Law)”, and the draft Artificial Intelligence Law is before the NPC Standing Committee for review and has not passed."
    }
   },
   "eo13859": {
@@ -2295,13 +2298,13 @@
    }
   },
   "usco": {
-   "h1": "d7661e28",
-   "h2": "cf3801bc",
+   "h1": "b8dc95f9",
+   "h2": "780e1ba3",
    "type": "State law",
    "status": "Signed (2026-05-14) · effective 2027-01-01",
    "authority": "Colorado Attorney General",
    "risk": "Consequential decisions / ADMT",
-   "desc": "SB24-205, the first comprehensive state AI law in the US (high-risk AI + algorithmic discrimination, postponed to 2026-06-30 by SB25B-004), was repealed in its entirety and re-enacted by SB26-189, narrowing it to rules on automated decision-making technology (ADMT): developers give deployers documentation on uses, categories of training data, known limitations and instructions for human review; deployers must clearly and conspicuously notify consumers before using a covered ADMT to materially influence a consequential decision (a notice may be posted publicly at the point of interaction), and explain the role the technology played within 30 days after an adverse decision; consumers may access and correct their personal data and request meaningful human review and reconsideration. The main obligations take effect on 2027-01-01, with exclusive enforcement by the Attorney General (under consumer protection law), a 60-day cure period for curable violations until 2030 (except knowing or repeated violations), and no private right of action. Accompanied by the Chatbot Safety Act (HB26-1263); the Attorney General’s rules were adopted on 2026-11-19 after a hearing on 2026-10-26; on 2026-12-09 the Attorney General issued a rule opinion and the final rules were filed with the Secretary of State, taking effect 20 days after publication. In xAI’s suit against Colorado (X.AI v. Weiser, in which the US Justice Department moved to intervene), under a three-party stipulation (ECF 22, approved on 2026-04-27 by order ECF 24): for alleged violations of SB24-205 or replacement legislation from this session (including SB26-189) occurring up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement (including investigations); the stipulation is not limited to xAI, and xAI must file the motion within 28 days after the rules are finally adopted; xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31). This is an agreement between the parties, not a ruling on the law itself.",
+   "desc": "SB24-205, the first comprehensive state AI law in the US (high-risk AI + algorithmic discrimination, postponed to 2026-06-30 by SB25B-004), was repealed in its entirety and re-enacted by SB26-189, narrowing it to rules on automated decision-making technology (ADMT): developers give deployers documentation on uses, categories of training data, known limitations and instructions for human review; deployers must clearly and conspicuously notify consumers before using a covered ADMT to materially influence a consequential decision (a notice may be posted publicly at the point of interaction), and explain the role the technology played within 30 days after an adverse decision; consumers may access and correct their personal data and request meaningful human review and reconsideration. The main obligations take effect on 2027-01-01, with exclusive enforcement by the Attorney General (under consumer protection law), a 60-day cure period for curable violations until 2030 (except knowing or repeated violations), and no private right of action. Accompanied by the Chatbot Safety Act (HB26-1263); the Attorney General’s rules were adopted on 2026-11-19 after a hearing on 2026-10-26; on 2026-12-09 the Attorney General issued a rule opinion and the final rules were filed with the Secretary of State, taking effect 20 days after publication. In xAI’s suit against Colorado (X.AI v. Weiser, in which the US Justice Department moved to intervene), under a three-party stipulation (ECF 22, approved on 2026-04-27 by order ECF 24): for alleged violations of SB24-205 or replacement legislation from this session (including SB26-189) occurring up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement (including investigations); the stipulation is not limited to xAI, and xAI must file the motion within 28 days after the rules are finally adopted; xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31), and on 2026-12-23 the US Justice Department announced it had dismissed its complaint in intervention because SB24-205 had been repealed. This is an agreement between the parties, not a ruling on the law itself.",
    "points": [
     "SB24-205 replaced in its entirety",
     "ADMT: notice + explanation + human review + data correction",
@@ -2330,6 +2333,7 @@
      "Department of Law adopts the rules",
      "Attorney General issues a rule opinion; final rules filed with the Secretary of State (effective 20 days after publication)",
      "xAI files a notice of dismissal without prejudice (ECF 31)",
+     "US Justice Department announces it has dismissed its complaint in intervention because SB24-205 has been repealed",
      "Main provisions of SB26-189 take effect, applying to consequential decisions made thereafter"
     ],
     "scope": "Those doing business in Colorado who develop or deploy covered ADMT used to materially influence consequential decisions on employment, housing, finance, insurance, health care and more (C.R.S. 6-1-1701)",
@@ -2348,6 +2352,7 @@
      "Postponement bill SB25B-004 (effective date moved to 2026-06-30)",
      "Replacement bill SB26-189 Automated Decision-Making Technology (signed 2026-05-14, effective 2027-01-01)",
      "Attorney General’s AI rulemaking page (ADMT and chatbot safety rules, adopted 2026-11-19, filed with the Secretary of State 12-09)",
+     "US Justice Department: complaint against Colorado’s old AI law dismissed (2026-12-23)",
      "X.AI LLC v. Weiser (D. Colo. 1:26-cv-01515) docket (xAI dismissed the suit on 2026-12-18, ECF 31)",
      "X.AI v. Weiser amended joint motion and stipulation not to enforce (ECF 22, filed 2026-04-24, approved 04-27 by order ECF 24)"
     ],
@@ -2968,6 +2973,96 @@
      "New York Senate bill page (budget bill S3008C, Ch. 58 of 2025, Part U)",
      "Governor’s letter to AI companion companies: safeguard requirements in effect (2025-11-10)",
      "New York Attorney General press release (2026-11-17: ASSET Unit created; the laws it lists for enforcement include Article 47)"
+    ]
+   }
+  },
+  "usny_s6954": {
+   "h1": "0dbdfc40",
+   "h2": "96fa316b",
+   "type": "State law",
+   "status": "Signed (2026-12-19) · effective 2027-06-17",
+   "authority": "New York Attorney General",
+   "risk": "AI-generated content",
+   "desc": "Signed on 2026-12-19 (Ch. 573 of 2026), adding Article 45-C (§§1550–1554) to the General Business Law. The Governor’s announcement calls it the Digital Content Provenance Act. It takes effect on the 180th day after becoming law, 2027-06-17 counting from the signing date. Providers of generative AI tools must apply provenance data (C2PA content credentials or a comparable standard) to images, video and audio their systems generate or materially modify, stating that the content was created or edited with AI, the provider’s name and the time; standard editing assistance that does not substantially alter the content is excluded. Large online platforms (social media, file sharing, mass messaging and stand-alone search engines) may not delete provenance data and must show it to users. Hosting platforms may not offer tools they know do not apply provenance data. It applies only to systems created or modified after the effective date. The Attorney General may seek an injunction, and courts may impose civil penalties of up to $25,000 per violation.",
+   "points": [
+    "AI-generated images, video and audio must carry provenance data",
+    "Large platforms may not delete provenance data and must show it to users",
+    "Applies only to systems created or modified after 2027-06-17",
+    "Attorney General enforcement, up to $25,000 per violation"
+   ],
+   "detail": {
+    "dates": [
+     "Passed by the Senate",
+     "Passed by the Assembly",
+     "Signed by the Governor (Ch. 573 of 2026)",
+     "Takes effect (180th day after becoming law, counted from the signing date); applies only to systems created or modified afterwards"
+    ],
+    "scope": "Providers and hosting platforms of AI image, video and audio generation tools available to New York residents; large online platforms that distribute content to users (social media, file sharing, mass messaging to more than 100 users at once, stand-alone search engines); state agencies (GBL §1550, §1553)",
+    "duties": [
+     "Providers must apply provenance data to generated or modified content: that AI was used, the provider’s name, the time, the tool used and, where technically feasible, the AI-generated portions (§1551(1)(2))",
+     "Hosting platforms may not offer tools they know do not apply provenance data, nor deliberately prevent providers from applying it (§1551(3))",
+     "Large online platforms may not delete, disassociate or degrade provenance data (§1552(1))",
+     "Large online platforms must show provenance information to users in a way that is clear, conspicuous and extraordinarily difficult to remove (§1552(2))",
+     "State agencies must, to the extent practicable, ensure the audio, images and video they publish carry provenance data (§1553)"
+    ]
+   },
+   "src": {
+    "links": [
+     "Governor’s signing announcement (2026-12-20)",
+     "Full bill text, PDF (S6954-B, New York legislative search)",
+     "New York State Assembly bill page (actions: signed 2026-12-19, Ch. 573)"
+    ],
+    "quotes": [
+     {
+      "art": "GBL §1551(1) Provenance data",
+      "zh": "Providers must <b>apply provenance data</b> to the content their systems generate or modify, themselves or with third-party technology."
+     },
+     {
+      "art": "GBL §1552(1) Platforms may not delete it",
+      "zh": "Large online platforms <b>may not delete, separate or weaken</b> the provenance data attached to uploaded content."
+     }
+    ]
+   }
+  },
+  "usny_a6578": {
+   "h1": "96bf726f",
+   "h2": "648b99bc",
+   "type": "State law",
+   "status": "In force (2026-12-19) · first disclosures due 2027-01-01",
+   "authority": "New York State (the bill names no enforcement agency)",
+   "risk": "Training data",
+   "desc": "Signed on 2026-12-19 and effective immediately (Ch. 507 of 2026), adding Article 44-C (§§1430–1432) to the General Business Law. Developers offering generative AI models or services to New Yorkers must post documentation about their training data on their own websites on or before 2027-01-01, and again before each new release or substantial modification; it covers anything released on or after 2022-01-01, whether or not it is free. The documentation must include a high-level summary of the datasets and 12 items, such as the sources or owners, whether the data includes copyrighted material, whether it was purchased or licensed, whether it includes personal information, when it was collected and whether synthetic data was used. Models used solely to operate aircraft, and models for national security, military or defense purposes available only to a federal entity, are exempt. The bill text sets no penalty and names no enforcement agency.",
+   "points": [
+    "First training-data documentation due on or before 2027-01-01",
+    "Covers generative AI released since 2022",
+    "12 items, including copyright, licensing and personal information",
+    "No penalty or enforcement agency in the bill"
+   ],
+   "detail": {
+    "dates": [
+     "Passed by the Assembly",
+     "Passed by the Senate",
+     "Signed by the Governor (Ch. 507 of 2026), effective immediately",
+     "Deadline for first posting training-data documentation online (§1432(1))"
+    ],
+    "scope": "People, companies and government agencies that design, code, produce or substantially modify generative AI models or services for public use and offer them to New Yorkers; covers releases on or after 2022-01-01, whether or not paid (GBL §1431, §1432)",
+    "duties": [
+     "Post training-data documentation on the developer’s website on or before 2027-01-01 (§1432(1))",
+     "Update it before each new release or substantial modification (§1432(1))",
+     "Include a high-level summary of the datasets and 12 items, among them sources or owners, number and types of data points, copyright status, whether purchased or licensed, whether personal information is included, collection period and use of synthetic data (§1432(1)(a)–(l))"
+    ]
+   },
+   "src": {
+    "links": [
+     "Governor’s signing announcement (2026-12-20)",
+     "Full bill text, PDF (A6578-B, New York legislative search)",
+     "New York State Assembly bill page (actions: signed 2026-12-19, Ch. 507)"
+    ],
+    "quotes": [
+     {
+      "art": "GBL §1432(1) Publish training-data documentation",
+      "zh": "Developers must publish documentation of the training data on their own websites, including a <b>high-level summary of the datasets</b>."
+     }
     ]
    }
   },

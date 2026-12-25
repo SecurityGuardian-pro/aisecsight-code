@@ -52,7 +52,10 @@ function cookieHeader(sp, secure, mode) {
 
 /* ---------- 文件：样式写进页面；程序代码带内容版本号，版本对上长期缓存 ---------- */
 const FILES = { 'm.css': 'text/css; charset=utf-8', 'm.js': 'text/javascript; charset=utf-8', 'render.js': 'text/javascript; charset=utf-8', 'glance.js': 'text/javascript; charset=utf-8',
-  'plus.js': 'text/javascript; charset=utf-8', 'plus.css': 'text/css; charset=utf-8' };   // plus：攻击手法地图、和我有关，电脑版也引用（2026-12-24）   // glance.js：法规详情「一图看懂」的交互（只在法规详情页引用）
+};
+for (const t of ['home', 'mine', 'attacks']) { FILES['pg-' + t + '.js'] = FILES['m.js']; FILES['pg-' + t + '.css'] = FILES['m.css']; }
+FILES['mine-logos.svg'] = 'image/svg+xml; charset=utf-8';   // 和我有关：工具 logo（2026-12-25）
+FILES['pg-graph-en.js'] = FILES['m.js'];   // 首页、和我有关、攻击手法地图：电脑版也引用（2026-12-25 P31225）   // glance.js：法规详情「一图看懂」的交互（只在法规详情页引用）
 const FC = {};
 function file(name) {
   if (!FILES[name]) return null;
@@ -61,8 +64,10 @@ function file(name) {
   const buf = fs.readFileSync(f);
   return (FC[name] = { at: st.mtimeMs, size: st.size, buf, type: FILES[name], ver: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) });
 }
+const pg = t => { const f = path.join(MDIR, 'pg-' + t + '.js'), v = file('pg-' + t + '.js').ver; if (PGM[t] !== v) { delete require.cache[require.resolve(f)]; PGM[t] = v; } return require(f); }, PGM = {};   // 三页的 render()；文件换了就重新读
 const fileUrl = name => '/m/' + name + '?v=' + file(name).ver;
 /* 样式按页取：m.css 里 /*@页 页*\/ 标记之前是各页共用的，标记之后那一段只写进列出的那几页（问答、日历等各页专用的样式不进其他页） */
+const PG_KIND = { today: 'home', mine: 'mine', attacks: 'attacks' };
 const CSSK = { ver: '', base: '', parts: [], by: {} };
 function cssFor(kind) {
   const f = file('m.css');
@@ -71,7 +76,7 @@ function cssFor(kind) {
     for (let i = 1; i < seg.length; i += 2) parts.push({ keys: seg[i].trim().split(/\s+/), css: seg[i + 1] });
     Object.assign(CSSK, { ver: f.ver, base: seg[0], parts, by: {} });
   }
-  if (kind === 'attacks' || kind === 'mine') return CSSK.base + file('plus.css').buf.toString('utf8') + '.pl-h1{margin:14px 16px 0;font-size:21px;font-weight:800;line-height:1.35}.pl-wrap{margin:10px 12px 12px;padding:16px 14px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}';
+  if (PG_KIND[kind]) return CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join('') + file('pg-' + PG_KIND[kind] + '.css').buf.toString('utf8');
   return CSSK.by[kind] || (CSSK.by[kind] = CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join(''));
 }
 
@@ -208,44 +213,10 @@ function safetyMoreModel(c, before, n) {
   return { items: page, more: all.length > n, oldest: page.length ? page[page.length - 1].date : '' };
 }
 
-/**
- * 今日（首页）。c：{ L, I, daily, cal, week, lawsN, hideTabs }
- *   热点的链接、报道家数、看点与页面 loadHighlights 同一规则：有对应的安全动态卡片（daily.json 的 card，hlCards 算好）链到卡片，否则链官方原文或报道原文
- */
-function todayModel(c) {
-  const dy = c.daily || {}, byId = new Map((c.L.laws || []).map(l => [l.id, l])), hide = c.hideTabs || [];
-  const hot = (dy.hot || []).map(x => {
-    const names = [x.src].concat(x.also || []).filter(Boolean), card = dy.hlMap ? x.card : '';
-    const lk = x.link && /^https?:\/\//.test(x.link.url || '') ? x.link.url : x.url;
-    const point = x.point || (x.laws || []).filter(id => byId.has(id)).map(id => '涉及 ' + byId.get(id).name).join('、');
-    return { t: x.titleZh || x.title, n: Math.max(x.n || 1, names.length), trend: x.trend || '', src: x.src || x.source || '', point: strip(point),
-      href: card && !hide.includes('safety') ? '/safety?item=' + encodeURIComponent(card) : lk, ext: !(card && !hide.includes('safety')), osrc: x.src || '' };
-  });
-  const boards = (dy.boards || []).filter(b => !hide.includes(b.tab));
-  /* 榜单变化（2026-12-02 逐页对照补，同电脑版今日看点的榜单块）：每个榜最显著的变化（新进、上升、跌出在前；只因别人插队后移一位的不单列），
-     最多列 3 条，其余写「还有 N 条变动」；四个榜各列前三名 */
-  const KO = { new: 0, up: 1, out: 2, down: 3 }, nmB = n => String(n || '').replace(/（[^（）]*）$/, '');
-  const mainOf = cs => { const s = cs.slice().sort((a, b) => KO[a.kind] - KO[b.kind] || (a.rank || a.prev) - (b.rank || b.prev)); const big = s.filter(x => x.kind !== 'down' || x.rank - x.prev > 1); return big.length ? big : s.slice(0, 1); };
-  const say = x => x.kind === 'new' ? nmB(x.name) + ' 新进前 10（第 ' + x.rank + '）' : x.kind === 'up' ? nmB(x.name) + ' 升至第 ' + x.rank + '（原第 ' + x.prev + '）' : x.kind === 'down' ? nmB(x.name) + ' 降至第 ' + x.rank + '（原第 ' + x.prev + '）' : nmB(x.name) + ' 跌出前 10';
-  const bdg = x => x.kind === 'new' ? ['nw', '新'] : x.kind === 'up' ? ['up', '↑' + (x.prev - x.rank)] : x.kind === 'down' ? ['dn', '↓' + (x.rank - x.prev)] : ['dn', '出'];
-  const lines = []; boards.filter(b => (b.changes || []).length).forEach(b => mainOf(b.changes).forEach(x => lines.push({ tab: b.tab, b: b.name, s: say(x), g: bdg(x), k: KO[x.kind] })));
-  lines.sort((a, b) => a.k - b.k);
-  /* 海外观点（同电脑版：服务器每天挑的第一条 + more 最多 7 条，链到作者主页） */
-  const ex0 = dy.expert && dy.expert.who && dy.expert.line && !hide.includes('experts') ? [dy.expert].concat(dy.expert.more || []).filter(o => o && o.who && o.line) : [];
-  const ex = ex0.length ? { n: dy.expert.n || ex0.length, people: dy.expert.people || 0,
-    list: ex0.slice(0, 8).map(o => ({ who: o.who, name: o.zh || o.name, en: o.name, channel: o.channel || '', date: o.date || '', line: String(o.line || '').replace(/^[^：:]{1,14}[：:]\s*/, ''),
-      av: /^\/data\/avatars\/[a-z0-9]+\.(jpg|png|webp|gif)(\?v=[a-f0-9]+)?$/.test(o.avatar || '') ? o.avatar : '' })) } : null;
-  const cal = c.cal && !hide.includes('timeline') ? (c.cal.events || []).filter(e => !e.past).slice(0, 6).map(e => ({ d: e.d, days: e.days, region: e.region, name: strip((e.items[0] || {}).name), e: strip((e.items[0] || {}).e), more: e.items.length - 1 })) : [];
-  const w = c.week && !hide.includes('weekly') ? { no: c.week.no, from: c.week.from, to: c.week.to, five: (c.week.d.lead || []).slice(0, 5).map(x => ({ label: wkLabel(x), t: x.titleZh || x.title })) } : null;
-  return {
-    updated: dy.updated || null, hours: dy.hours || 24, hot, aihot: !!dy.aihotUsed,   // 报道数含 AIHOT 统计（同电脑版 tdy-note）
-    boards: boards.length ? { n: boards.length, changed: boards.reduce((a, b) => a + (b.changes || []).length, 0), since: dy.since || null,
-      nChg: boards.filter(b => (b.changes || []).length).length, lines: lines.slice(0, 3), more: Math.max(0, lines.length - 3),
-      list: boards.map(b => ({ tab: b.tab, name: b.name, g: (b.changes || []).length ? bdg(mainOf(b.changes)[0]) : null, top3: (b.top3 || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3).slice(0, 3).map(e => ({ r: e.rank, n: nmB(e.name) })) })) } : null,
-    expert: ex, cal, weekly: w,
-    top10: (c.L.top10 || []).filter(t => byId.has(t.id)).map(t => ({ id: t.id, name: byId.get(t.id).name, whyH: whyHead(t.why) })),
-    lawsN: c.lawsN, qaN: hide.includes('qa') ? 0 : c.I.qa.size,
-  };
+/** 近 7 天的安全动态卡片（当前列表 + 已移到往期的，去重）：首页「近 7 天安全动态」按天按类数条数用（2026-12-25），口径同安全动态页 */
+function weekCards(c) {
+  const cut = Date.now() - 7 * 864e5, seen = new Set();
+  return safetyModel(c).items.concat(safetyMoreModel(c, new Date(Date.now() + 864e5).toISOString(), 400).items).filter(x => new Date(x.date).getTime() >= cut && !seen.has(x.url) && seen.add(x.url));
 }
 
 /** 法规库：不含已失效、搁置的（同页面默认）；t10 只列十大（按十大的名次） */
@@ -1206,11 +1177,11 @@ function page(kind, head, inner, extra) {
   const title = { today: 'AISecSight', laws: '法规', more: '更多', safety: '动态', incidents: '动态', wp: '动态', board: '榜单', qa: '合规问答', calendar: '合规日历', weekly: '每周要点', experts: '海外观点', about: '关于本站', wish: '许愿池', connect: 'Agent 接入', guide: '法规向导', attacks: '攻击手法地图', mine: '和我有关', analysis: '法规关系' }[kind] || '';
   /* 法规向导的「‹ 法规」直接打开 /laws */
   const back = { attacks: ['/incidents', '大事记', 1], mine: ['/safety', '动态', 1], guide: ['/laws', '法规', 1], law: ['/laws', '法规'], incident: ['/incidents', '大事记'], qaa: ['/qa', '问答'], xp: ['/experts', '观点'] }[kind] || null;
-  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#fbfcfa">\n' +
+  return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="' + (kind === 'today' ? '#050920' : '#fbfcfa') + '">\n' +
     head + '\n<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n' +
     RSS_LINKS + '\n<style>' + cssFor(kind) + '</style>\n</head>\n' +
-    '<body data-page="' + kind + '"' + (extra.id ? ' data-id="' + R.esc(extra.id) + '"' : '') + (extra.t10 ? ' data-t10="1"' : '') + (extra.tag ? ' data-tag="' + R.esc(extra.tag) + '"' : '') + (kind === 'today' ? ' data-render="' + fileUrl('render.js') + '"' : '') + '>\n' +
-    topBar(title, back, !/<h1[\s>]/.test(inner)) + '\n<main id="main">' + inner + FOOT + '</main>\n' + nav(sec) + '\n' + (kind === 'law' ? '<script src="' + fileUrl('glance.js') + '" defer></script>' : kind === 'attacks' || kind === 'mine' ? '<script src="' + fileUrl('plus.js') + '" defer></script>' : '') + '<script src="' + fileUrl('m.js') + '" defer></script>\n</body></html>\n';
+    '<body data-page="' + kind + '"' + (extra.id ? ' data-id="' + R.esc(extra.id) + '"' : '') + (extra.t10 ? ' data-t10="1"' : '') + (extra.tag ? ' data-tag="' + R.esc(extra.tag) + '"' : '') + (PG_KIND[kind] ? ' data-pg="' + PG_KIND[kind] + '"' : '') + '>\n' +
+    topBar(title, back, !/<h1[\s>]/.test(inner)) + '\n<main id="main">' + inner + FOOT + '</main>\n' + nav(sec) + '\n' + (kind === 'law' ? '<script src="' + fileUrl('glance.js') + '" defer></script>' : PG_KIND[kind] ? '<script src="' + fileUrl('pg-' + PG_KIND[kind] + '.js') + '" defer></script>' : '') + '<script src="' + fileUrl('m.js') + '" defer></script>\n</body></html>\n';
 }
 
 /**
@@ -1218,8 +1189,7 @@ function page(kind, head, inner, extra) {
  */
 function render(kind, c, seo, law) {
   if (kind === 'today') {
-    const M = todayModel(c);
-    return page('today', seo.headTags('home', c.base, c.cnt || c.lawsN, 'zh'), '<div id="today">' + R.today(M) + '</div><script>window.AISS_HL_T=performance.now()</script>');
+    return page('today', seo.headTags('home', c.base, c.cnt || c.lawsN, 'zh'), '<div class="hm" id="pg" data-v="' + R.esc(c.pgv) + 'zh">' + c.pg + '</div><script>window.AISS_HL_T=performance.now()</script>');
   }
   if (kind === 'laws') {   // law 参数为 'top10' 时是 /top10（与 /laws?t=top10 同一页）
     const t10 = law === 'top10' || c.sp.get('t') === 'top10', M = lawsModel(c, t10, c.sp.get('q'));
@@ -1262,7 +1232,7 @@ function render(kind, c, seo, law) {
   }
   if (kind === 'calendar') return page('calendar', seo.headTags('calendar', c.base, c.cnt || c.lawsN, 'zh'), calendarHtml(c));
   if (kind === 'analysis') return page('analysis', seo.headTags('analysis', c.base, c.cnt || c.lawsN, 'zh'), analysisHtml(c));   // 2026-12-24
-  if (kind === 'attacks' || kind === 'mine') return page(kind, seo.headTags(kind, c.base, c.cnt || c.lawsN, 'zh'), '<h1 class="pl-h1">' + (kind === 'attacks' ? 'AI 攻击手法地图' : '和我有关') + '</h1><div class="pl-wrap">' + c.plus + '</div>');   // 2026-12-24
+  if (kind === 'attacks' || kind === 'mine') return page(kind, seo.headTags(kind, c.base, c.cnt || c.lawsN, 'zh'), '<div class="' + (kind === 'mine' ? 'mn' : 'at') + '" id="pg">' + c.pg + '</div>');   // 2026-12-25
   if (kind === 'guide') return page('guide', seo.headTags('guide', c.base, c.cnt || c.lawsN, 'zh'), guideHtml(c));   // 法规向导（2026-12-09）：head 同电脑版，canonical 一律 /guide
   if (kind === 'weekly') {   // law 参数 = { d, no, one }：one = 往期的独立网址 /weekly/<编号>
     const W = law, head = W.one ? seo.weeklyHead(W.d, c.base, W.no, id => (c.I.law.get(id) || {}).name).head : seo.headTags('weekly', c.base, c.cnt || c.lawsN, 'zh');
@@ -1276,5 +1246,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, todayModel, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
+module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

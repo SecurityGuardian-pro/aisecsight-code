@@ -2678,6 +2678,44 @@
    "notes": "签署日来源：州长办公室新闻稿（governor.hawaii.gov）及媒体报道。HRS 第480章其他救济（如禁令）亦可能适用，未逐条核实。"
   },
   {
+   "id": "usny_s6954",
+   "status_check": "consistent（纽约州众议院法案页：S6954B 2026-12-19 签署为 2026 年第573章；第3条：成为法律后第 180 天生效，按签署日推算为 2027-06-17；GBL §1554 总检察长执法）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "纽约州总检察长（GBL §1554）",
+   "tiers": [
+    {
+     "violation": "不给 AI 生成内容加来源数据，或平台删除、不显示来源数据",
+     "article": "GBL §1551, §1552, §1554（S6954B，2026 年第573章）",
+     "penalty_types": [
+      "民事罚款",
+      "禁令"
+     ],
+     "fine": {
+      "text": "每项违规最高 25,000 美元，另可判禁令",
+      "max_amount": 25000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "每次违规"
+     },
+     "individual": null,
+     "applies_from": "2027-06-17",
+     "quote": "the court may impose a civil penalty of not more than twenty-five thousand dollars for each violation.",
+     "quote_zh": "法院可对每项违规处以不超过 2.5 万美元的民事罚款。",
+     "source_url": "https://legislation.nysenate.gov/pdf/bills/2025/S6954B",
+     "verified": true,
+     "note": "罚款数额和禁令出自 GBL §1554；法案没有写私人诉权。"
+    }
+   ],
+   "max_summary": {
+    "text": "每项违规最高 2.5 万美元；由总检察长执法",
+    "max_amount": 25000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "只适用于生效后新建或修改的系统（GBL §1551(4)）。"
+  },
+  {
    "id": "usny_s9051",
    "status_check": "consistent（纽约州参议院法案页：S9051B 2026-10-28 签署为 2026 年第368章；第3条：2027-01-01 生效；GBL §1802 总检察长执法，最终文本删去私人诉权）",
    "binding": true,
@@ -3284,5 +3322,5 @@
    "notes": "标准的强制性与实施日期见国家标准全文公开系统 https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F32EA2A561F1886CD8D606513512D547 （国家市场监督管理总局、国家标准化管理委员会发布，TC260归口）。"
   }
  ],
- "noPenaltyNote": "法规库中其余 72 部未单列：多为软法、技术标准、行政令或政策文件（如 OECD 原则、NIST 框架、TC260 标准、美国联邦行政令与行动计划），本身没有罚则；强制性国家标准的违反后果由相应法规处罚。"
+ "noPenaltyNote": "法规库中其余 73 部未单列：多为软法、技术标准、行政令或政策文件（如 OECD 原则、NIST 框架、TC260 标准、美国联邦行政令与行动计划），本身没有罚则；强制性国家标准的违反后果由相应法规处罚。"
 }

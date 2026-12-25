@@ -1,6 +1,6 @@
 /**
  * AI 攻击手法地图（/attacks，2026-12-24 AT1224）：把安全大事记里的事件归到 MITRE ATLAS 2026.12 的手法上，按攻击步骤排成六列。
- * 电脑版取 /attacks.json 里的 html，手机版服务器直出，同一个 html()；样式 mobile/plus.css，交互 mobile/plus.js。
+ * 数据见 data()，页面由 mobile/pg-attacks.js 画（电脑版、手机版同一份，2026-12-25 P31225）。
  *
  * 归类规则：
  *   - ATLAS 自己收过的案例（CASE）照官方案例的手法归，只取本图列出的那些（CS0035 的 T0012 是研究者自己注册的普通账号，和本图「盗用真实账号」不是一回事，不列）；个别官方没标、但案例名或正文写明的，第 4 个元素不写 1，算本站归的。
@@ -91,9 +91,6 @@ const MAP = {
 const NONE = { '2023-03-20': 'bug', '2023-05-02': 'bug', '2023-09-18': 'bug', '2025-01-29': 'bug', '2026-10-18': 'bug', '2025-07-18': 'self', '2026-02-23': 'self', '2026-12-02': 'find' };
 const NONE_NAME = { bug: ['程序缺陷、配置失误或误用', 'Bugs, misconfiguration or misuse'], self: ['智能体自己闯祸', 'Agents causing damage on their own'], find: ['研究发现', 'Research findings'], todo: ['还没归类', 'Not mapped yet'] };
 const AUTO = ['T0116', 'T0117'];   // 「AI 自己动手」：自主侦察、自主改路线
-const ATLAS_URL = 'https://atlas.mitre.org/';
-
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** incidents：[{ _id 或 id, d, t }]；en：incidents-en.json 的 items（英文标题） */
 function model(incidents, lang, en) {
@@ -102,7 +99,7 @@ function model(incidents, lang, en) {
   let mapped = 0; const auto = [];
   Object.keys(TECH).forEach(k => { by[k] = []; });
   for (const v of list) {
-    const m = MAP[v._id], x = { id: v._id, d: v.d, y: +String(v.d).slice(0, 4), t: T(v), cs: CASE[v._id] || '' };
+    const m = MAP[v._id], x = { id: v._id, d: v.d, y: +String(v.d).slice(0, 4), t: T(v), cat: v.cat, cs: CASE[v._id] || '' };
     if (!m) { const k = NONE[v._id] || 'todo'; (none[k] = none[k] || []).push(x); continue; }
     mapped++;
     if (m.some(r => AUTO.includes(r[0]))) auto.push(x);
@@ -112,41 +109,15 @@ function model(incidents, lang, en) {
   return { lang: E ? 'en' : 'zh', by, none, mapped, total: list.length, auto, autoFrom: auto.length ? auto[auto.length - 1].d.slice(0, 7) : '', top,
     cases: list.filter(v => CASE[v._id] && MAP[v._id]).length };
 }
-const YC = y => y >= 2026 ? 'y3' : y === 2025 ? 'y2' : 'y1';
-/** 整块页面（不含标题栏）。最多的那个入口手法默认打开；没有脚本时各手法的内容仍在页面里 */
-function html(M) {
-  const E = M.lang === 'en', L = (z, e) => E ? e : z, q = E ? '?lang=en' : '', max = Math.max(1, ...Object.values(M.by).map(a => a.length));
-  const N = k => TECH[k][E ? 2 : 1], ym = s => E ? s : s.slice(0, 4) + ' 年 ' + +s.slice(5, 7) + ' 月';
-  const inc = (x, why) => '<li><a href="/incidents/' + esc(x.id) + q + '" data-inc="' + esc(x.id) + '"><time>' + esc(x.d) + '</time><b>' + esc(x.t) + '</b>' + (why ? '<span>' + esc(x.why) + (x.off ? '<i title="' + L('ATLAS 官方案例 ', 'ATLAS case study ') + esc(x.cs) + '">ATLAS</i>' : '') + '</span>' : '') + '</a></li>';
-  let h = '<div class="pl-at"><div class="pl-kpi">' +
-    '<div><b>' + M.mapped + '</b><span>' + L('起事件有明确的攻击手法', 'incidents with a known technique') + '</span></div>' +
-    '<div><b>' + M.by[M.top].length + '</b><span>' + L('起从「' + esc(N(M.top)) + '」进来，最常见', 'began with “' + esc(N(M.top)) + '”, the most common way in') + '</span></div>' +
-    '<div><b>' + M.auto.length + '</b><span>' + (M.auto.length ? L('起由 AI 自己侦察或改路线，最早在 ' + ym(M.autoFrom), 'had AI scouting or rerouting on its own, first in ' + ym(M.autoFrom)) : '') + '</span></div></div>' +
-    '<div class="pl-lg"><span>' + L('一个点 = 一起事件，点手法看是哪些', 'One dot = one incident. Pick a technique to see them') + '</span><span class="pl-yr"><i class="y1"></i>' + L('2024 年及以前', '2024 or earlier') + '<i class="y2"></i>2025<i class="y3"></i>2026' + L('', ' on') + '</span></div>' +
-    '<div class="pl-map" role="group" aria-label="' + L('攻击手法，按攻击步骤', 'Techniques by attack step') + '">';
-  STAGES.forEach((s, i) => {
-    h += '<section class="pl-col"><h3><em>' + (i + 1) + '</em>' + s[E ? 2 : 1] + '</h3><div class="pl-ts">';
-    Object.keys(TECH).filter(k => TECH[k][0] === s[0] && M.by[k].length).sort((a, b) => M.by[b].length - M.by[a].length).forEach(k => {
-      const n = M.by[k].length;
-      h += '<button type="button" class="pl-t" data-t="' + k + '" aria-pressed="' + (k === M.top) + '" style="--h:' + Math.round(4 + n / max * 20) + '%"><b>' + esc(N(k)) + '</b><span class="pl-n">' + n + '</span><span class="pl-dots" aria-hidden="true">' + [...M.by[k]].reverse().map(x => '<i class="' + YC(x.y) + '"></i>').join('') + '</span></button>';
-    });
-    h += '</div></section>';
-  });
-  h += '</div><div class="pl-ds" aria-live="polite">';
-  Object.keys(TECH).filter(k => M.by[k].length).forEach(k => {
-    const t = TECH[k], a = M.by[k];
-    h += '<section class="pl-d" id="' + k + '"' + (k === M.top ? '' : ' hidden') + '><div class="pl-dh"><h3>' + esc(N(k)) + '</h3><p>' + esc(t[E ? 4 : 3]) + '</p><div class="pl-tip"><b>' + L('怎么防', 'What to do') + '</b><span>' + esc(t[E ? 6 : 5]) + '</span></div>' +
-      '<a class="pl-src" href="' + ATLAS_URL + 'techniques/AML.' + k + '" target="_blank" rel="noopener">MITRE ATLAS ' + k + (E ? '' : ' · ' + esc(t[2])) + ' ↗</a></div>' +
-      '<div class="pl-dl"><div class="pl-dn">' + L(a.length + ' 起事件', a.length + (a.length > 1 ? ' incidents' : ' incident')) + '</div><ul>' + a.slice(0, 5).map(x => inc(x, 1)).join('') + '</ul>' +
-      (a.length > 5 ? '<details><summary>' + L('再看 ' + (a.length - 5) + ' 起', (a.length - 5) + ' more') + '</summary><ul>' + a.slice(5).map(x => inc(x, 1)).join('') + '</ul></details>' : '') + '</div></section>';
-  });
-  h += '</div>';
-  const nk = ['bug', 'self', 'find', 'todo'].filter(k => M.none[k]), nn = nk.reduce((s, k) => s + M.none[k].length, 0);
-  if (nn) h += '<details class="pl-none"><summary>' + L('另外 ' + nn + ' 起没有归入手法', nn + ' more incidents have no technique') + '<span>' + nk.map(k => NONE_NAME[k][E ? 1 : 0] + ' ' + M.none[k].length).join(' · ') + '</span></summary>' +
-    nk.map(k => '<h4>' + NONE_NAME[k][E ? 1 : 0] + '</h4><ul>' + M.none[k].map(x => inc(x)).join('') + '</ul>').join('') + '</details>';
-  return h + '<p class="pl-foot">' + L('手法名称与定义出自 <a href="' + ATLAS_URL + '" target="_blank" rel="noopener">MITRE ATLAS ' + VER + '</a>，中文为本站翻译。' + M.cases + ' 起是 ATLAS 收录的案例，标「ATLAS」的照官方归类；其余由本站按大事记正文归类。一起事件可能用到多种手法。防护建议参考 ATLAS 缓解措施，本站改写并补充。',
-    'Technique names and definitions come from <a href="' + ATLAS_URL + '" target="_blank" rel="noopener">MITRE ATLAS ' + VER + '</a>. ' + M.cases + ' incidents are ATLAS case studies; items marked “ATLAS” follow the official mapping, and the rest were mapped by this site from our incident write-ups. One incident can involve several techniques. Defensive advice is based on ATLAS mitigations, adapted and extended by this site.') + '</p></div>';
+/** 页面要的数据（2026-12-25 P31225，画法在 mobile/pg-attacks.js）：手法中英文一次给全，换语言不用再取。incidents、en 同 model() */
+function data(incidents, en) {
+  const z = model(incidents, 'zh'), e = model(incidents, 'en', en), none = {};
+  Object.keys(z.none).forEach(k => { none[k] = z.none[k].map((x, i) => ({ id: x.id, d: x.d, y: x.y, t: x.t, titleEn: e.none[k][i].t })); });
+  return { source: 'MITRE ATLAS ' + VER, stages: STAGES.map(s => ({ id: s[0], zh: s[1], en: s[2] })),
+    techniques: Object.keys(TECH).map(id => { const t = TECH[id]; return { id, stage: t[0], zh: t[1], en: t[2], what: t[3], whatEn: t[4], defend: t[5], defendEn: t[6],
+      incidents: z.by[id].map((x, i) => ({ id: x.id, date: x.d, cat: x.cat, title: x.t, titleEn: e.by[id][i].t, why: x.why, whyEn: e.by[id][i].why, officialAtlasCase: x.off })) }; }),
+    notMapped: none, totals: { incidents: z.total, mapped: z.mapped, aiActedOnItsOwn: z.auto.length, since: z.autoFrom } };
 }
 /** 没有归类的事件编号（周日内容检查用） */
 const unmapped = incidents => incidents.map(v => v._id).filter(id => !MAP[id] && !NONE[id]);
-module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, html, unmapped };
+module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, data, unmapped };

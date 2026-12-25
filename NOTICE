@@ -10,6 +10,7 @@ Third-party components:
 - D3 7.9.0 (globe/d3.min.js) and topojson-client 3.1.0 (globe/topojson-client.min.js) - ISC, Copyright Mike Bostock
 - d3-force-3d and dependencies (_dev/collector/vendor) - see the LICENSE files in that folder
 - world-atlas, us-atlas (globe/*.json) - ISC, see globe/LICENSE-*.txt; map data from Natural Earth (public domain)
+- Product logos (mobile/mine-logos.svg and the leaderboard icons) - LobeHub Icons (MIT, Copyright LobeHub) and Simple Icons (CC0); the logos are trademarks of their owners and only identify the products
 - globe/earth.jpg is drawn from the Natural Earth data above
 - MITRE ATLAS technique IDs, names and case study references (_dev/collector/atlas.js) - Copyright The MITRE Corporation, Apache-2.0, https://atlas.mitre.org
 Company logos shown on the leaderboards are trademarks of their owners and are used only to identify them.
