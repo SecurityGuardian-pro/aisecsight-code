@@ -729,14 +729,19 @@ function serveCalendar(req, res, urlPath) {
 }
 /* 单条内容不存在：返回 404 与一个小页面（不收录），链到所在页签与首页 */
 const ITEM_KIND_NAME = { law: '法规', qa: '合规问答', incidents: 'AI 安全大事记', weekly: '期每周要点' };
+/* 英文地址（?lang=en）给英文提示页（2026-12-26 EN1226c）；问答没有英文页，只留回首页的按钮 */
+const ITEM_KIND_EN = { law: ['This law', 'All laws'], qa: ['This page', ''], incidents: ['This incident', 'All AI security incidents'], weekly: ['This weekly brief', 'Latest weekly brief'] };
 function sendItemMissing(req, res, kind, tab) {
-  const href = seo.tabPath(tab), name = ITEM_KIND_NAME[kind];
-  const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="noindex"><title>没有找到这一条 · AISecSight</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="shortcut icon" href="/favicon.ico">' +
+  const en = new URL(req.url || '/', 'http://x').searchParams.get('lang') === 'en', E = ITEM_KIND_EN[kind], home = en ? '/?lang=en' : '/';
+  const href = seo.tabPath(tab) + (en ? '?lang=en' : ''), name = ITEM_KIND_NAME[kind], T = en ? 'Page not found' : '没有找到这一条';
+  const btns = en ? (E[1] ? '<a href="' + href + '">' + E[1] + '</a><a class="s" href="' + home + '">Home</a>' : '<a href="' + home + '">Home</a>')
+    : '<a href="' + href + '">查看全部' + name + '</a>' + (href === '/' ? '' : '<a class="s" href="/">回到首页</a>');
+  const html = '<!doctype html><html lang="' + (en ? 'en' : 'zh-CN') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>' + T + ' · AISecSight</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="shortcut icon" href="/favicon.ico">' +
     '<style>body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","HarmonyOS Sans SC",sans-serif;background:#f3f7f4;color:#14201a;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}' +
     'main{background:#fff;border:1px solid #dcebe1;border-radius:14px;padding:28px 24px;max-width:420px;width:100%;text-align:center}h1{font-size:20px;margin:0 0 8px}p{color:#56655d;font-size:14px;line-height:1.7;margin:0 0 18px}' +
     'a{display:inline-block;margin:4px;padding:8px 16px;border-radius:999px;background:#1f8a4c;color:#fff;text-decoration:none;font-weight:600;font-size:14px}a.s{background:#e9f5ed;color:#1f8a4c}</style></head>' +
-    '<body><main><h1>没有找到这一条' + name + '</h1><p>它可能已删除、改了编号，或链接打错了。</p><a href="' + href + '">查看全部' + name + '</a>' + (href === '/' ? '' : '<a class="s" href="/">回到首页</a>') + '</main></body></html>';
+    '<body><main><h1>' + (en ? T : T + name) + '</h1><p>' + (en ? E[0] + ' may have been removed or renumbered, or the link may be wrong.' : '它可能已删除、改了编号，或链接打错了。') + '</p>' + btns + '</main></body></html>';
   res.writeHead(404, Object.assign({ 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' }, SEC_HEADERS));
   res.end(req.method === 'HEAD' ? undefined : html);
 }

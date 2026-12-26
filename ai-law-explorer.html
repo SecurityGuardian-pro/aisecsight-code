@@ -13340,8 +13340,9 @@ function scxLeadThumbs(){
 function scxLeadVis(it){
   const img = SCX.lth instanceof Map && dynUrlsOf(it).map(u => SCX.lth.get(dynUrlKey(u))).find(Boolean);
   if(!img) return '';
-  return '<figure class="scx-lv"><a href="'+escH(img.page || it.url || '#')+'" target="_blank" rel="noopener" data-osrc="'+escH(img.by||it.source||'')+'" title="'+escH(uiEn() ? 'Image: '+(img.by||'')+(img.page ? ' (opens that report)' : '') : '图：'+(img.by||'')+(img.page ? '（点开这篇报道）' : ''))+'">'+
-    '<img src="'+escH(img.src)+'" width="240" height="136" decoding="async" alt="'+escH(uiEn() ? (it.titleEn || it.title || '') : (it.titleZh || it.title || ''))+'"></a><figcaption>'+L('图：','Image: ')+escH(img.by||'')+'</figcaption></figure>';
+  const by = lawSrcUi({source:img.by||'', url:img.page||it.url});   // 英文模式写英文来源名，没有就写网站域名（2026-12-26 EN1226c）
+  return '<figure class="scx-lv"><a href="'+escH(img.page || it.url || '#')+'" target="_blank" rel="noopener" data-osrc="'+escH(img.by||it.source||'')+'" title="'+escH(uiEn() ? 'Image: '+by+(img.page ? ' (opens that report)' : '') : '图：'+by+(img.page ? '（点开这篇报道）' : ''))+'">'+
+    '<img src="'+escH(img.src)+'" width="240" height="136" decoding="async" alt="'+escH(uiEn() ? (it.titleEn || it.title || '') : (it.titleZh || it.title || ''))+'"></a><figcaption>'+L('图：','Image: ')+escH(by)+'</figcaption></figure>';
 }
 /* 配图数据取回后（或图加载失败时 bad=true）就地改头条：加图淡入、换图、或去掉图 */
 function scxLeadPaint(bad){

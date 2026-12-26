@@ -61,6 +61,8 @@ function srcNames(x) {
   const pick = f => [...new Set(all.map(f).filter(ok))].slice(0, 6);
   return { sr: pick(cleanSrc), srEn: pick(s => { const e = cleanSrc(aigen.srcEn(s) || s); return hasZh(e) ? '' : e; }) };
 }
+/** 图片来源的英文名：来源表 → 本来就是英文的照用 → 网站域名（同 mobile.js srcT、电脑版 lawSrcUi） */
+const imgByEn = (by, u) => { const n = aigen.srcEn(by) || by; if (!hasZh(n)) return n; try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 /** o：{ daily, cards（安全动态页当前列表 [{ g 分组, date }]）, items（原始条目的几个数组，找热点的综述用）, cal, laws, feed（mine.feed 的结果）, incidents, hide, poster, now } */
 function home(o) {
   const now = o.now || Date.now(), today = bjDay(now), hide = o.hide || [], dy = o.daily || {}, find = cardIndex(o.items || []);
@@ -70,7 +72,7 @@ function home(o) {
     const say = lang => { const p = b && b.points && b.points[0]; if (!p) return ''; const r = AIB.line(b, p, lang, r => aigen.srcEn(r.source)); return strip(r.cite + r.text); };
     const lk = x.link && /^https?:\/\//.test(x.link.url || '') ? x.link.url : x.url;
     const tEn = (b && b.titleEn) || x.titleEn || (!hasZh(x.title) ? x.title : '');
-    const im = x.img && /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/.test(x.img.src || '') ? { src: x.img.src, by: x.img.by || '' } : null;
+    const im = x.img && /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/.test(x.img.src || '') ? { src: x.img.src, by: x.img.by || '', byEn: imgByEn(x.img.by || '', x.img.page || x.url) } : null;
     const inc = Array.isArray(x.hb) && x.hb[3] > 0 && !x.type;
     const xs = hide.includes('experts') ? [] : (x.experts || []).filter(e => e && e.who && e.name).slice(0, 3).map(e => ({ w: e.who, z: e.zh || e.name, e: String(e.name).replace(/（.*$/, '').trim(), a: AV_RE.test(e.avatar || '') ? e.avatar : '' }));
     return { t: (b && b.title) || x.titleZh || x.title, tEn, p: say('zh') || strip(x.point || ''), pEn: b ? say('en') : '', s: strip(x.sum || ''), n: Math.max(x.n || 1, 1 + (x.also || []).length), cat: inc ? 0 : catOf(x.type),
