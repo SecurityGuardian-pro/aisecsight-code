@@ -43,6 +43,7 @@ const wishes = require('./_dev/collector/wishes');
 const evParse = require('./_dev/collector/ev').parse;   // 站内浏览统计 /api/ev
 const calendar = require('./_dev/collector/calendar');   // 合规日历 /calendar.json、/calendar.ics
 const pages = require('./_dev/collector/pages'), mine = require('./_dev/collector/mine');   // 首页、和我有关 /mine、攻击手法地图 /attacks（2026-12-25）
+const slim = require('./_dev/collector/slim');
 const guide = require('./_dev/collector/guide');   // 法规向导 /guide、/guide.json（2026-12-09）
 
 const ROOT = __dirname;
@@ -408,6 +409,7 @@ function sendGenerated(req, res, body, type, tag, opts) {
 /* 页面：在第一个 <script> 前注入站点配置（隐藏的页签、公网模式；routes = 支持页签路径，页面据此用 /tab 而不是 #tab；titles = 各页签标题），
    并把 <title> 换成该页签（或单条内容）自己的标题、摘要与分享卡片（_dev/collector/seo.js）。
    页面按 <title> 与 <body> 切成三段缓存，每次请求只拼接，不按页签各存一份整页 */
+const minify = require('./_dev/collector/minify');   // 程序与样式的压缩版（2026-12-26 PF1226）
 let PAGE_CACHE = { at: 0, n: 0, head: '', mid: '', tail: '' };
 let PAGE_GLOBE = false;   // 页面电脑版用 3D 地球（pageCache 时从页面读 M_GLOBE），这时首页不预加载平面地图数据
 const TITLE_TAG = '<title>AISecSight · AI安全洞察</title>';
@@ -444,7 +446,9 @@ function servePageImg(req, res, name) {
 const HOME_PRE = ['data/daily.json', 'data/law-review.json', '/calendar.json'];
 /* 首页（home，2026-12-25 P31225）内容由服务器直出，只预取接管交互要的 /pg/home.json；法规与标准库（/laws）照旧 */
 const PRE_DATA = { board: ['data/model-board.json'], capboard: ['data/capability-board.json'], offboard: ['data/capability-board.json'], agentboard: ['data/agent-board.json'],
-  home: ['/pg/home.json'], list: HOME_PRE, top10: HOME_PRE };
+  home: ['/pg/home.json'], list: HOME_PRE, top10: HOME_PRE,
+  /* 安全动态、白皮书、海外观点（2026-12-26 PF1226）：列表数据与程序同时下载，不等程序跑起来才请求 */
+  safety: ['data/model-safety-data.json', 'data/ai-news-data.json', 'data/daily.json', 'data/arch-week.json'], wp: ['data/white-paper-data.json'], experts: ['data/experts-data.json'] };
 const preData = tab => {
   const fs_ = PRE_DATA[tab || 'home'];
   return fs_ ? '<script>window.AISS_PRE={' + fs_.map(f => JSON.stringify(f) + ':fetch(' + JSON.stringify(f.startsWith('/') ? f : '/' + f) + ',{cache:"no-cache"})').join(',') + '};</script>\n' : '';
@@ -474,10 +478,10 @@ function pageCache(st) {
     PAGE_DATA = { ver, body: Buffer.from(head + sp.bundle, 'utf8'), parts };
   } else PAGE_DATA = { ver: '', body: null, parts: {} };
   const ap = SPLIT_APP ? splitPageApp(html, log) : null;
-  PAGE_APP = ap ? { ver, body: Buffer.from('/* AISecSight 页面程序 ' + ver + '（由 server.js 从页面拆出） */\n' + ap.code, 'utf8') } : { ver: '', body: null };
+  PAGE_APP = ap ? { ver, body: Buffer.from('/* AISecSight 页面程序 ' + ver + '（由 server.js 从页面拆出） */\n' + minify.of(ap.code), 'utf8') } : { ver: '', body: null };
   const cfg = '<script>window.AISS_CFG=' + JSON.stringify(Object.assign({ public: PUBLIC_MODE, hideTabs: HIDE_TABS, routes: true, titles: seo.titles(n, HIDE_TABS), lawTitle: seo.LAW_TITLE, ver, lazyData: !!sp, github: GITHUB_URL || undefined },
     sp ? { pdParts: Object.keys(PD_PARTS), pdTab: PD_TAB, pdItem: PD_ITEM, qaN: sp.qaN || undefined } : {})) + ';</script>\n';
-  if (ap) html = ap.before + cfg + '<script src="/page-app.js?v=' + encodeURIComponent(ver) + '"></script>' + ap.after;   // 位置与原来的内嵌脚本相同，执行顺序不变
+  if (ap) html = minify.ofHtml(ap.before) + cfg + '<script src="/page-app.js?v=' + encodeURIComponent(ver) + '"></script>' + ap.after;   // 位置与原来的内嵌脚本相同，执行顺序不变
   else { const i = html.indexOf('<script>'); if (i >= 0) html = html.slice(0, i) + cfg + html.slice(i); }
   const pim = splitPageImgs(html);
   html = pim.html; PAGE_IMGS = pim.imgs;
@@ -641,7 +645,7 @@ const pgHidden = tab => tab !== 'home' && (HIDE_TABS.includes(tab) || HIDE_TABS.
 const statMs = f => { try { return fs.statSync(path.join(ROOT, f)).mtimeMs; } catch (e) { return 0; } };
 const GRAPH_C = { key: '', v: null };
 function graphFiles() {   // 图谱模块与静态图的网址（带内容版本号，长期缓存）
-  const fl = ['graph/aisec-graph.min.js', 'graph/aisec-graph.css', 'graph/poster.webp', 'graph/poster-m.webp'], key = fl.concat('mobile/pg-graph-en.js').map(statMs).join('|');
+  const fl = ['graph/aisec-graph.min.js', 'graph/aisec-graph.css', 'graph/poster.webp', 'graph/poster-m.webp', 'graph/poster-s.webp'], key = fl.concat('mobile/pg-graph-en.js').map(statMs).join('|');
   if (GRAPH_C.key !== key) {
     const h = l => require('crypto').createHash('sha1').update(Buffer.concat(l.map(f => fs.readFileSync(path.join(ROOT, f))))).digest('hex').slice(0, 10), v = h(fl.slice(0, 2)), pv = h(fl.slice(2));
     Object.assign(GRAPH_C, { key, v: { js: '/' + fl[0] + '?v=' + v, css: '/' + fl[1] + '?v=' + v, data: '/data/graph.json', layout: '/data/graph-layout.json', en: mobile.fileUrl('pg-graph-en.js'), poster: fl.slice(2).map(f => '/' + f + '?v=' + pv) } });
@@ -694,6 +698,19 @@ function servePgJson(req, res, tab) {
   let body; try { body = JSON.stringify(Object.assign(pgPack(tab), { data: pgData(tab) })); }
   catch (e) { log('/pg/' + tab + '.json 生成失败：' + e.message); return send(res, 503, '暂时取不到', null, { 'Cache-Control': 'no-store' }); }
   sendGenerated(req, res, body, MIME['.json'], 'pg-' + tab, { br: 'item' });
+}
+/* 安全动态页近 7 天统计、海外专家评论人数用的小数据（2026-12-26 PF1226，_dev/collector/slim.js）：源文件变了或过了 10 分钟才重算 */
+const SLIM_C = {};
+function serveSlim(req, res, name) {
+  const week = name === 'arch-week', fl = week ? ['data/model-safety-archive.json', 'data/ai-news-archive.json'] : ['data/experts-data.json'];
+  if (HIDE_TABS.includes(week ? 'safety' : 'experts')) return send(res, 404, 'Not Found');
+  const key = fl.map(statMs).join('|') + '|' + Math.floor(Date.now() / 6e5);
+  if (!SLIM_C[name] || SLIM_C[name].key !== key) {
+    const js = fl.map(f => store.readJSON(path.join(ROOT, f), null));
+    if (!js[0]) return send(res, 404, 'Not Found');
+    SLIM_C[name] = { key, body: JSON.stringify(week ? slim.archWeek(js[0], js[1]) : slim.expertsRef(js[0])) };
+  }
+  sendGenerated(req, res, SLIM_C[name].body, MIME['.json'], 'slim-' + name, { br: 'item' });
 }
 function serveGuideJson(req, res, sp) {
   if (HIDE_TABS.includes('guide')) return send(res, 404, 'Not Found');
@@ -976,6 +993,7 @@ const server = http.createServer((req, res) => {
   { const pm = urlPath.match(/^\/page-data-([a-z]+)\.js$/); if (pm && PD_PARTS[pm[1]]) return servePageData(req, res, pm[1]); }   // 分份的页面数据（见 PD_PARTS）
   if (urlPath === '/calendar.json' || urlPath === '/calendar.ics') return serveCalendar(req, res, urlPath);   // 从页面拆出的大数据（见 splitPageData）
   { const pj = urlPath.match(/^\/pg\/(home|mine|attacks)\.json$/); if (pj) return servePgJson(req, res, pj[1]); }   // 首页、和我有关、攻击手法地图（2026-12-25）
+  { const sl = urlPath.match(/^\/data\/(arch-week|experts-ref)\.json$/); if (sl) return serveSlim(req, res, sl[1]); }   // 页面打开时用的小数据（2026-12-26）
   if (urlPath === '/guide.json') return serveGuideJson(req, res, qsp);   // 法规向导的结果（2026-12-09）
   if (INDEXNOW_KEY && urlPath === '/' + INDEXNOW_KEY + '.txt') return send(res, 200, req.method === 'HEAD' ? '' : INDEXNOW_KEY, null, { 'Cache-Control': 'no-cache' });
   /* 根路径与页签路径都给页面；/news/ 这类带斜杠的跳到 /news，/list 跳到首页 */

@@ -134,12 +134,19 @@ function dailyThumb() {
     th.runSafety(ITEMS).then(r => log('安全动态头条配图：' + r.img + '/' + r.cands + ' 个候选有图，本次取了 ' + r.tried + ' 个网址'))
       .catch(e => log('安全动态头条配图失败：' + (e && e.message || e))).finally(() => { SAFE_THUMB = false; });
   }
+  /* 以前存的小配图换成大尺寸（2026-12-26 PF1226）：每轮重取 12 张，换完为止 */
+  if (!UP_THUMB && th.upgradePending()) {
+    UP_THUMB = true;
+    th.upgrade().then(r => log('配图换大图：试了 ' + r.tried + ' 张，成功 ' + r.ok + ' 张，还剩 ' + r.left + ' 张'))
+      .catch(e => log('配图换大图失败：' + (e && e.message || e))).finally(() => { UP_THUMB = false; });
+  }
   if (DAILY_THUMB || !th.dailyPending()) return;
   DAILY_THUMB = true;
   th.runDaily(ITEMS).then(r => { if (r) log('今日看点配图：' + (r.index >= 0 ? '第 ' + (r.index + 1) + ' 条有图（图：' + r.by + '）' : '5 条都没有可用的图，不放') + '，本次取了 ' + r.tried + ' 条'); })
     .catch(e => log('今日看点配图失败：' + (e && e.message || e))).finally(() => { DAILY_THUMB = false; });
 }
 
+let UP_THUMB = false;
 /* 链接检查（2026-11-17，见 linkcheck.js）：今日看点 5 条在后台查，有新结果就重算今日看点；每周要点只在新一期生成后查一次 */
 /* 海外观点的头像（avatars.js）：没下载过或满 7 天的在后台取，下一次发布时写进 experts-data.json */
 function expertAvatars() {

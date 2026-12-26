@@ -51,6 +51,7 @@ function cookieHeader(sp, secure, mode) {
 }
 
 /* ---------- 文件：样式写进页面；程序代码带内容版本号，版本对上长期缓存 ---------- */
+const minify = require('./minify');
 const FILES = { 'm.css': 'text/css; charset=utf-8', 'm.js': 'text/javascript; charset=utf-8', 'render.js': 'text/javascript; charset=utf-8', 'glance.js': 'text/javascript; charset=utf-8',
 };
 for (const t of ['home', 'mine', 'attacks']) { FILES['pg-' + t + '.js'] = FILES['m.js']; FILES['pg-' + t + '.css'] = FILES['m.css']; }
@@ -59,22 +60,24 @@ FILES['pg-graph-en.js'] = FILES['m.js'];   // 首页、和我有关、攻击手�
 const FC = {};
 function file(name) {
   if (!FILES[name]) return null;
-  const f = path.join(MDIR, name), st = fs.statSync(f), c = FC[name];
-  if (c && c.at === st.mtimeMs && c.size === st.size) return c;
-  const buf = fs.readFileSync(f);
-  return (FC[name] = { at: st.mtimeMs, size: st.size, buf, type: FILES[name], ver: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) });
+  const f = path.join(MDIR, name), st = fs.statSync(f), c = FC[name], ms = minify.stamp();
+  if (c && c.at === st.mtimeMs && c.size === st.size && c.ms === ms) return c;
+  const raw = fs.readFileSync(f), buf = /\.(js|css)$/.test(name) ? Buffer.from(minify.of(raw.toString('utf8')), 'utf8') : raw;   // 有压缩版就发压缩版（2026-12-26 PF1226，_dev/min-build.js），raw 是原文
+  return (FC[name] = { at: st.mtimeMs, size: st.size, ms, raw, buf, type: FILES[name], ver: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) });
 }
 const pg = t => { const f = path.join(MDIR, 'pg-' + t + '.js'), v = file('pg-' + t + '.js').ver; if (PGM[t] !== v) { delete require.cache[require.resolve(f)]; PGM[t] = v; } return require(f); }, PGM = {};   // 三页的 render()；文件换了就重新读
 const fileUrl = name => '/m/' + name + '?v=' + file(name).ver;
 /* 样式按页取：m.css 里 /*@页 页*\/ 标记之前是各页共用的，标记之后那一段只写进列出的那几页（问答、日历等各页专用的样式不进其他页） */
 const PG_KIND = { today: 'home', mine: 'mine', attacks: 'attacks' };
+const CSS_SEG = /^\/\*@([a-z ]+)\*\/$/m;
+const cssSegs = name => name === 'm.css' ? file(name).raw.toString('utf8').split(CSS_SEG).filter((x, i) => i % 2 === 0) : [file(name).raw.toString('utf8')];   // 压缩时按同样的切法，一段一段压
 const CSSK = { ver: '', base: '', parts: [], by: {} };
 function cssFor(kind) {
-  const f = file('m.css');
-  if (CSSK.ver !== f.ver) {
-    const seg = f.buf.toString('utf8').split(/^\/\*@([a-z ]+)\*\/$/m), parts = [];
+  const f = file('m.css'), ck = f.at + '|' + f.size + '|' + f.ms;
+  if (CSSK.ver !== ck) {
+    const seg = f.raw.toString('utf8').split(CSS_SEG).map((x, i) => i % 2 ? x : minify.of(x)), parts = [];
     for (let i = 1; i < seg.length; i += 2) parts.push({ keys: seg[i].trim().split(/\s+/), css: seg[i + 1] });
-    Object.assign(CSSK, { ver: f.ver, base: seg[0], parts, by: {} });
+    Object.assign(CSSK, { ver: ck, base: seg[0], parts, by: {} });
   }
   if (PG_KIND[kind]) return CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join('') + file('pg-' + PG_KIND[kind] + '.css').buf.toString('utf8');
   return CSSK.by[kind] || (CSSK.by[kind] = CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join(''));
@@ -1252,5 +1255,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
+module.exports = { _weeklyHtml: weeklyHtml, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, FILES, cssSegs, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page, render, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

@@ -108,40 +108,48 @@
     /* ---------- Earth texture, sampled per pixel by inverse orthographic projection ---------- */
     var TEX = null, TW = 0, TH = 0, texKey = '';
     var buf = document.createElement('canvas'), bctx = buf.getContext('2d');
-    var bImg = null, bN = 0, bMask, bX, bY, bZ, bLight, bHaze;
+    /* AISecSight 改（2026-12-26 PF1226）：原来按 1 倍像素画地球再放大，高清屏上发糊；现在按屏幕像素画（最高 2 倍），贴图取相邻 4 点平均。
+       地轴倾角不变，转动只改经度，所以每个像素对应的贴图行、经度差、明暗、雾色都先算好，每帧只查表。连续几帧画得慢（> 13ms）就降低倍数 */
+    var bImg = null, bN = 0, bCnt = 0, bK, bRow, bFy, bU, bM, bHz, bTilt = null, bQ = 2, bSlow = 0;
     function prepBuffer() {
-      bN = Math.max(2, Math.round(2 * R));
-      buf.width = buf.height = bN; bImg = bctx.createImageData(bN, bN);
-      var n = bN * bN; bMask = new Uint8Array(n); bX = new Float32Array(n); bY = new Float32Array(n); bZ = new Float32Array(n);
-      bLight = new Float32Array(n); bHaze = new Float32Array(n);
+      bN = Math.max(2, Math.round(2 * R * Math.min(dpr, bQ)));
+      buf.width = buf.height = bN; bImg = bctx.createImageData(bN, bN); bTilt = null; texKey = '';
+    }
+    function prepTable() {
+      bTilt = rot[1];
+      var n = bN * bN, phi0 = -rot[1] * Math.PI / 180, sp = Math.sin(phi0), cp = Math.cos(phi0), hz = hexRGB(C.atmosphere), d = bImg.data;
+      bK = new Uint32Array(n); bRow = new Uint32Array(n); bFy = new Float32Array(n); bU = new Float32Array(n); bM = new Float32Array(n); bHz = new Float32Array(n * 3); bCnt = 0;
       var L = [-0.42, 0.48, 0.77], ll = Math.hypot(L[0], L[1], L[2]); L = L.map(function (v) { return v / ll; });
       for (var j = 0; j < bN; j++) for (var i = 0; i < bN; i++) {
-        var k = j * bN + i, x = (i + .5) / bN * 2 - 1, y = 1 - (j + .5) / bN * 2, rr = x * x + y * y;
+        var x = (i + .5) / bN * 2 - 1, y = 1 - (j + .5) / bN * 2, rr = x * x + y * y;
         if (rr > 1) continue;
-        var z = Math.sqrt(1 - rr);
-        bMask[k] = 1; bX[k] = x; bY[k] = y; bZ[k] = z;
-        bLight[k] = 0.42 + 0.78 * Math.max(0, x * L[0] + y * L[1] + z * L[2]);
-        bHaze[k] = Math.pow(1 - z, 2.2) * 0.55;
+        var z = Math.sqrt(1 - rr), h = Math.pow(1 - z, 2.2) * 0.55, c = bCnt++, o = (j * bN + i) * 4;
+        var v = Math.max(0, Math.min(TH - 1.001, (0.5 - Math.asin(Math.max(-1, Math.min(1, z * sp + y * cp))) / Math.PI) * TH - .5)), r0 = v | 0;
+        bK[c] = o; bRow[c] = r0 * TW; bFy[c] = v - r0;
+        bU[c] = Math.atan2(x, z * cp - y * sp) / (2 * Math.PI);
+        bM[c] = (0.42 + 0.78 * Math.max(0, x * L[0] + y * L[1] + z * L[2])) * (1 - h);
+        bHz[c * 3] = hz[0] * h; bHz[c * 3 + 1] = hz[1] * h; bHz[c * 3 + 2] = hz[2] * h;
+        d[o + 3] = 255;
       }
-      texKey = '';
     }
     function renderTexture() {
       var key = rot[0].toFixed(2) + ',' + rot[1].toFixed(2) + ',' + bN;
-      if (key === texKey) return; texKey = key;
-      var lam0 = -rot[0] * Math.PI / 180, phi0 = -rot[1] * Math.PI / 180, sp = Math.sin(phi0), cp = Math.cos(phi0);
-      var d = bImg.data, n = bN * bN, hz = hexRGB(C.atmosphere);
-      for (var k = 0; k < n; k++) {
-        var o = k * 4;
-        if (!bMask[k]) { d[o + 3] = 0; continue; }
-        var x = bX[k], y = bY[k], z = bZ[k];
-        var phi = Math.asin(z * sp + y * cp), lam = lam0 + Math.atan2(x, z * cp - y * sp);
-        var u = lam / (2 * Math.PI) + 0.5; u -= Math.floor(u);
-        var v = 0.5 - phi / Math.PI;
-        var ti = ((Math.min(TH - 1, (v * TH) | 0) * TW) + Math.min(TW - 1, (u * TW) | 0)) * 4;
-        var h = bHaze[k], m = bLight[k] * (1 - h);
-        d[o] = TEX[ti] * m + hz[0] * h; d[o + 1] = TEX[ti + 1] * m + hz[1] * h; d[o + 2] = TEX[ti + 2] * m + hz[2] * h; d[o + 3] = 255;
+      if (key === texKey) return;
+      if (bTilt !== rot[1] || texKey === '') prepTable();
+      texKey = key;
+      var t0 = performance.now(), d = bImg.data, T = TEX, w = TW, u0 = -rot[0] / 360 + .5; u0 = u0 - Math.floor(u0) + 1;
+      for (var c = 0; c < bCnt; c++) {
+        var u = bU[c] + u0, fx = (u - (u | 0)) * w - .5; if (fx < 0) fx += w;
+        var x0 = fx | 0, x1 = x0 + 1 === w ? 0 : x0 + 1, ax = fx - x0, ay = bFy[c], r0 = bRow[c], r1 = r0 + w;
+        var a = (r0 + x0) * 4, b = (r0 + x1) * 4, e = (r1 + x0) * 4, f = (r1 + x1) * 4, m = bM[c];
+        var wd = ax * ay * m, wc = ay * m - wd, wb = ax * m - wd, wa = m - wb - wc - wd, o = bK[c], q = c * 3;
+        d[o] = T[a] * wa + T[b] * wb + T[e] * wc + T[f] * wd + bHz[q];
+        d[o + 1] = T[a + 1] * wa + T[b + 1] * wb + T[e + 1] * wc + T[f + 1] * wd + bHz[q + 1];
+        d[o + 2] = T[a + 2] * wa + T[b + 2] * wb + T[e + 2] * wc + T[f + 2] * wd + bHz[q + 2];
       }
       bctx.putImageData(bImg, 0, 0);
+      bSlow = performance.now() - t0 > 13 ? bSlow + 1 : Math.max(0, bSlow - 1);
+      if (bSlow > 12 && bQ > 1) { bQ = Math.max(1, bQ - .5); bSlow = 0; prepBuffer(); prepTable(); renderTexture(); }
     }
 
     function layout() {

@@ -6,7 +6,8 @@
  *   1. 图片地址：条目上 enrich.js 顺带记下的 ogImage（og:image，没有时 twitter:image）；没有就按需请求一次原文页面来取（结果缓存）。
  *   2. 下载原图：只收 image/jpeg|png|webp|gif，原图 ≤ 5MB，超时 10 秒；401 / 403 / 451 直接放弃，不伪造 Referer 绕过防盗链。
  *      不访问内网与本机地址（og:image 由第三方页面提供，逐跳检查跳转）。
- *   3. 缩成 240×136（页面显示 120×68，手机 96×54），JPEG 约 ≤ 20KB，存 data/thumbs/<地址哈希>.jpg。
+ *   3. 缩成 384×218（页面显示 120×68，手机 96×54–128×72；高清屏要 2–3 倍像素，2026-12-26 前是 240×136），JPEG ≤ 32KB，存 data/thumbs/<地址哈希>.jpg。
+ *      以前存的小图由 upgrade() 每轮重取几张换成大图，取不到的保留原来那张。
  *      服务器上生成，不进部署包；缩图用服务器上现成的工具（Python Pillow → ImageMagick → ffmpeg，按顺序找），都没有就不出图。
  *   4. 过滤，命中任一条就不用图、页面显示类别卡片：图片地址里有图库字样（getty / shutterstock / istock / alamy 等）、
  *      原文页的图片署名里写着图库或通讯社（AGENCY_RE：Getty、Reuters、AP、AFP、视觉中国等，2026-11-05 起）、
@@ -32,7 +33,7 @@ const { request } = require('./http');
 const DIR = path.join(store.DATA_DIR, 'thumbs');
 const META = path.join(store.STATE_DIR, 'thumbs.json');
 const BLOCK = path.join(store.STATE_DIR, 'thumbs-block.json');
-const W = 240, H = 136, MAX_BYTES = 20 * 1024;
+const W = 384, H = 218, MAX_BYTES = 32 * 1024;
 const SRC_MAX = 5 * 1024 * 1024, TIMEOUT_MS = 10000, MIN_W = 300;
 const KEEP_MS = 30 * 86400e3;
 const RETRY_MS = 24 * 3600e3, MAX_TRIES = 3;   // 网络错误 / 5xx：隔天再试，最多 3 次
@@ -341,7 +342,7 @@ const PY = [
   'hist = im.convert("L").histogram(); tot = float(sum(hist)) or 1.0',
   'white = sum(hist[235:]) / tot; mid = sum(hist[111:235]) / tot',
   'im = ImageOps.pad(im, (W, H), Image.LANCZOS, color=(255, 255, 255)) if pad else ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, 0.4))',
-  'for q in (80, 70, 60, 50, 42, 35):',
+  'for q in (76, 70, 62, 54, 46, 38):',
   '    b = io.BytesIO(); im.save(b, "JPEG", quality=q, optimize=True, progressive=True)',
   '    if b.tell() <= maxb: break',
   'open(dst, "wb").write(b.getvalue())',
@@ -351,6 +352,7 @@ const PY = [
    柱状图同样（缩成 240×136 也看不清）；在用的 14 张新闻照片 / 插图白都 < 10%。图解（pad，openai.com 正文图解）不受此限 */
 const TONE_V = 1;
 const textLike = t => !!t && t.white >= 0.6 && t.mid <= 0.2;
+const DIM = [W, H, MAX_BYTES];
 let TOOL;   // undefined 未检测；null 没有；{ kind, cmd }
 async function detectTool() {
   if (TOOL !== undefined) return TOOL;
@@ -369,8 +371,9 @@ async function detectTool() {
   if (!f.err && /ffmpeg version/i.test(f.out)) TOOL = { kind: 'ffmpeg', cmd: 'ffmpeg' };
   return TOOL;
 }
-/** 原图文件 → 240×136 JPEG，返回 { bytes } 或抛错。照片居中偏上裁切；pad（图解）整张缩进去、四周补白，不裁掉字 */
-async function resize(src, dst, pad) {
+/** 原图文件 → W×H 的 JPEG，返回 { bytes } 或抛错。照片居中偏上裁切；pad（图解）整张缩进去、四周补白，不裁掉字。dim：[宽, 高, 上限字节]，不给 = 新闻配图的尺寸（头像用 200×200） */
+async function resize(src, dst, pad, dim) {
+  const [W, H, MAX_BYTES] = dim || DIM;
   const t = await detectTool();
   if (!t) throw new Error('服务器上没有缩图工具');
   if (t.kind === 'pillow') {
@@ -393,6 +396,36 @@ async function resize(src, dst, pad) {
   }
   return { bytes: fs.statSync(dst).size };
 }
+
+/* ---------- 以前存的小图换成大图（2026-12-26 PF1226）---------- */
+const UP_PER_ROUND = 12;
+const upTodo = meta => Object.entries(meta.imgs).filter(([, r]) => r && r.file && r.px !== W);
+/** 有没有要换的（同步，采集进程每轮问一次） */
+function upgradePending() { const m = store.readJSON(META, null); return !!(m && m.imgs && upTodo(m).length); }
+/** 每轮重取几张：文件名、选哪张图、屏蔽规则都不变，只把文件换成大尺寸；失败的保留原图，不再重试（以后随正常流程更新） */
+async function upgrade0() {
+  const tool = await detectTool(), meta = loadMeta(), todo = upTodo(meta), res = { left: Math.max(0, todo.length - UP_PER_ROUND), tried: 0, ok: 0 };
+  if (!tool) return res;
+  const get = async ([img, rec]) => {
+    const fm = meta.files[rec.file], out = path.join(DIR, rec.file); let tmp = '';
+    rec.px = W; res.tried++;
+    if (!fm || !fs.existsSync(out) || isBlocked(img, fm.page)) return;
+    try {
+      const r = await safeGet(img, { maxBytes: SRC_MAX, headers: { Accept: 'image/webp,image/png,image/jpeg,image/gif;q=0.9' } });
+      if (r.status !== 200 || !sizeOf(r.body)) throw new Error('HTTP ' + r.status);
+      tmp = path.join(os.tmpdir(), 'aisecsight-thumb-' + process.pid + '-' + crypto.randomBytes(4).toString('hex'));
+      fs.writeFileSync(tmp, r.body);
+      const z = await resize(tmp, out + '.part', hostIn(hostOf(fm.page), CARD_HOSTS));
+      fs.renameSync(out + '.part', out); rec.bytes = z.bytes; res.ok++;
+    } catch (e) { rec.pxErr = String(e && e.message || e).slice(0, 80); }
+    finally { if (tmp) try { fs.unlinkSync(tmp); } catch (e) { /* 已删 */ } }
+  };
+  const q = todo.slice(0, UP_PER_ROUND);
+  await Promise.all([0, 1, 2].map(async () => { while (q.length) await get(q.shift()); }));
+  store.writeJSON(META, meta);
+  return res;
+}
+const upgrade = () => serial(upgrade0);
 
 /* ---------- 取图 ---------- */
 const loadMeta = () => { const m = store.readJSON(META, null) || {}; ['pages', 'bodies', 'imgs', 'files', 'seen', 'urls'].forEach(k => { if (!m[k] || typeof m[k] !== 'object') m[k] = {}; }); return m; };
@@ -445,7 +478,7 @@ async function fetchImage(img, pageUrl, meta, pad) {
   /* 已下载的图在加色调判断（TONE_V）之前缓存的，要重下一次量色调，不然已经在用的文字截图会一直沿用（只有 Pillow 量得了） */
   const tool = await detectTool();
   if (rec && (rec.file ? rec.toneV === TONE_V || !tool || tool.kind !== 'pillow' : !retryable(rec))) return rec;
-  const o = { at: new Date().toISOString(), tries: ((rec && rec.tries) || 0) + 1, toneV: TONE_V };
+  const o = { at: new Date().toISOString(), tries: ((rec && rec.tries) || 0) + 1, toneV: TONE_V, px: W };
   let tmp = '';
   try {
     const r = await safeGet(img, { maxBytes: SRC_MAX, headers: { Accept: 'image/webp,image/png,image/jpeg,image/gif;q=0.9' } });
@@ -805,4 +838,4 @@ function cleanup(meta) {
 }
 
 const recentIssues = n => issueIds().slice(0, n);
-module.exports = { safeGet, runWeekly, runDaily, runIncidents, runSafety, safetyPending, safetyPick, safetyCands, incidentsStale, weeklyStale, dailyPending, dailyChoice, dailyPick, cachedThumb, recentIssues, thumbFor, pageMeta, bodyImage, mainRegion, textLike, agencyCredit, AGENCY_RE, RULES, CARD_HOSTS, siteName, sizeOf, isPrivateIp, loadBlock, isBlocked, fileAllowed, detectTool, cleanup, DIR, META, BLOCK, WIRE_HOSTS, STOCK_RE };
+module.exports = { upgrade, upgradePending, resize, safeGet, runWeekly, runDaily, runIncidents, runSafety, safetyPending, safetyPick, safetyCands, incidentsStale, weeklyStale, dailyPending, dailyChoice, dailyPick, cachedThumb, recentIssues, thumbFor, pageMeta, bodyImage, mainRegion, textLike, agencyCredit, AGENCY_RE, RULES, CARD_HOSTS, siteName, sizeOf, isPrivateIp, loadBlock, isBlocked, fileAllowed, detectTool, cleanup, DIR, META, BLOCK, WIRE_HOSTS, STOCK_RE };
