@@ -406,12 +406,23 @@ const BY_CRED_TOK = "(?:[A-Z][\\w&.'’-]*|of|for|and|the|at|in|on|de|du|la|von|
 const BY_STARTER = '(?:The|This|That|These|Those|A|An|In|On|At|As|For|From|With|When|While|After|Before|During|Since|Over|Under|It|Its|Their|Our|We|They|He|She|Last|Earlier|Recently|Today|Yesterday|Following|Amid|Despite|Although|If|How|What|Why|Nearly|Almost|Some|Many|Several)';
 const BY_PAREN_ROLE = '(?:[Rr]esearchers?|[Pp]rofessors?|[Ff]ellows?|[Dd]irectors?|[Ee]ditors?|[Rr]eporters?|[Aa]nalysts?|[Ss]cholars?|[Ll]ecturers?|[Ss]tudents?|[Cc]andidates?|[Ss]cientists?|[Ee]ngineers?|[Dd]eans?)';
 const BY_TITLE_ZH = '(?:教授|研究员|研究人员|分析师|教务长|记者|编辑|主任|院长|所长|博士|学者|撰稿人|专栏作家|主编|总监|创始人|顾问|讲师)';
+/* 2026-12-26 HC1226（12-26 技术巡检第 3 项）：光明网文章正文开头的网页分享提示「点击浏览器下方“ ”分享微信好友Safari浏览器请点击“ ”按钮央视网消息：……」，
+   英文译文「Click " " below the browser to share with WeChat friends. In Safari browser, please click the " " button. CCTV.com News: …」。只认开头、只去提示本身；引号里原是图标，读成文字后是空的 */
+const SHARE_TIP_RE = [
+  /^\s*点击浏览器(?:下方|底部|右上角)[^\u4e00-\u9fff]{0,8}(?:按钮)?分享(?:给|到|至)?微信(?:好友|朋友圈)[，。,.\s]*(?:Safari\s*浏览器请点击[^\u4e00-\u9fff]{0,8}按钮[，。,.\s]*)?/i,
+  /^\s*Click\b[^A-Za-z]{0,10}(?:button\s+)?(?:below|at the bottom of) (?:the|your) browser to share (?:it )?with (?:your )?WeChat friends[.,;]?\s*(?:(?:(?:In|For|On)\s+)?(?:the\s+)?Safari(?: browser)?(?: users)?,?\s*(?:please\s+)?(?:click|tap)(?: on)?(?: the)?[^A-Za-z]{0,10}button[.,;]?\s*)?/i,
+];
+const stripShareTip = s => SHARE_TIP_RE.reduce((t, re) => t.replace(re, ''), String(s || ''));
 const BYLINE_STUB_RE = /^\s*[^。！？.!?]{0,40}(?:…|\.{3})\s*$/;
 const BYLINE_MORE = [
   new RegExp(`^\\s*${BY_NAMES_EN},\\s*(?:[A-Z][\\w&.'’-]*\\s+){0,4}${BY_ROLE_EN}(?:\\s*\\|\\s*${BY_DATE_EN}\\s*|\\s+(?=[A-Z][a-z]))`),
   new RegExp(`^\\s*[^|。！？\\n]{0,24}?${BY_ROLE_ZH}\\s*${BY_NAMES_ZH}\\s*\\|\\s*(?:${BY_DATE_ZH}|${BY_DATE_EN})\\s*`),
   new RegExp(`^\\s*◎\\s*(?:本报|特约)?(?:记者|通讯员|实习生)\\s*${BY_CNS}(?:\\s*(?:通讯员|实习生)\\s*${BY_CNS})*(?:[\\s。.；;]+|$)`),
   new RegExp(`^\\s*◎\\s*(?:Staff\\s+)?(?:Reporters?|Correspondents?|Interns?)\\s+${BY_NMS}(?:\\s*[,;]?\\s*(?:Correspondents?|Interns?)\\s+${BY_NMS})*\\s*(?:[.;]\\s*|$)`),
+  /* 2026-12-26 HC1226：「By 机构 Newsdesk · 日期」（12-26 巡检：今日看点「司法部放弃对科罗拉多州 AI 招聘与决策法的挑战」，「By Employment Law Update Newsdesk · Dec. 24, 2026 The federal …」，
+     译文「就业法更新新闻台 · 2026年12月24日 联邦政府……」）。中英文都要有间隔号 / 竖线 + 日期才算 */
+  new RegExp(`^\\s*By\\s+(?:[A-Z][\\w&.'’-]*\\s+){0,6}(?:News\\s?[Dd]esk|News\\s?[Rr]oom|Editorial\\s+(?:Team|Staff|Board|Desk)|(?:News\\s+)?Staff)\\s*[·•|]\\s*${BY_DATE_EN}\\s*[·•|:]?\\s*`),
+  new RegExp(`^\\s*[^，。！？：:·•|\\n]{0,20}(?:新闻台|新闻编辑室|新闻编辑部|新闻部|编辑部|编辑团队)\\s*[·•|]\\s*(?:${BY_DATE_ZH}|${BY_DATE_EN})\\s*[·•|：:]?\\s*`),
   /* 以下 BY1222b */
   new RegExp(`^\\s*By\\s*[|｜]\\s*(?=[^:：|｜]{0,80}\\b(?:Editors?|Reporters?|Writers?|Correspondents?|Staff|Authors?|Contributors?)\\b)[^:：|｜]{1,80}[:：]\\s*`),   // By | Editor, 机构:
   new RegExp(`^\\s*Authors?\\s*:\\s*${BY_PNAMES}\\s+Original\\s+(?:link|URL|address|article)\\s*:\\s*https?:\\/\\/\\S+\\s*(?:Abstract\\s*:\\s*)?`),   // Authors: 人名 Original link: 网址 Abstract:
@@ -435,6 +446,7 @@ function stripByline(text) {
 function stripDisclaimer(text, titles) {
   let s = String(text || '');
   if (!s) return s;
+  { const g = stripShareTip(s); if (g !== s) { s = g; text = s; } }   // 开头的网页分享提示（2026-12-26 HC1226，见 SHARE_TIP_RE）
   { const h = stripHead(s, titles); if (h !== s) { s = h; text = s; } }   // 开头的网站页头（2026-12-19 HC1219，见 stripHead）
   { const b = stripByline(s); if (b !== s) { s = b; text = s; } }   // 开头的署名行（2026-12-06；2026-12-22 BY1222 加作者 + 职务 + 日期、◎记者，见 BYLINE_MORE）
   /* 「如您有疑问……可以联系我们 某某@某某.com」后面没有句号、直接接正文：先把这一段连邮箱整段去掉 */
@@ -717,4 +729,4 @@ async function runEnrich(items, shown, ctx, opts) {
   return res;
 }
 
-module.exports = { withPub, takePub, stripDisclaimer, stripByline, BYLINE_MORE, stripPromo, stripHead, headWhy, HEAD, ledeText, PROMO_SENT_RE, cutLede, fetchLede, needsLede, ledeOk, keyTokens, stripLead, enrichLede, ledeLen, isCjkText, LEDE, fullTitle, applyTitle, maybeTruncated, needsTitle, enDangling, runEnrich, enrichOne, needsEnrich, enrichPending, decodeGoogleNews, fetchSummary, firstParagraph, usable, isGoogleNews, isShortSummary, summaryWeight, RUN_GAP_MS, GOV_HOSTS };
+module.exports = { withPub, takePub, stripDisclaimer, stripShareTip, stripByline, BYLINE_MORE, stripPromo, stripHead, headWhy, HEAD, ledeText, PROMO_SENT_RE, cutLede, fetchLede, needsLede, ledeOk, keyTokens, stripLead, enrichLede, ledeLen, isCjkText, LEDE, fullTitle, applyTitle, maybeTruncated, needsTitle, enDangling, runEnrich, enrichOne, needsEnrich, enrichPending, decodeGoogleNews, fetchSummary, firstParagraph, usable, isGoogleNews, isShortSummary, summaryWeight, RUN_GAP_MS, GOV_HOSTS };

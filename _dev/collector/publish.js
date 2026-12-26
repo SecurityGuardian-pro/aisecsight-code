@@ -369,7 +369,8 @@ const TIER_RANK = { gov: 2, org: 1, media: 0 };
 const GOV_HOST_RE = /(^|\.)(gov|mil|gov\.[a-z]{2}|go\.[a-z]{2}|gob\.[a-z]{2}|gouv\.fr|gc\.ca|canada\.ca|europa\.eu|admin\.ch|bund\.de|govt\.nz|un\.org|oecd\.org|coe\.int|iso\.org|iec\.ch|itu\.int|tc260\.org\.cn|caict\.ac\.cn|cesi\.cn|npc\.gov\.cn)$/i;
 /* arena.ai：Arena 自家博客与榜单页按机构算；它的 X 账号 @arena 不进 ORG_X，帖子仍按个人社媒计 */
 /* together.ai：Together AI 自家的研究与产品博客按机构算（原来按媒体），同 openai.com、anthropic.com */
-const ORG_HOST_RE = /(^|\.)(openai\.com|anthropic\.com|deepmind\.google|deepmind\.com|blog\.google|research\.google|googleblog\.com|microsoft\.com|meta\.com|huggingface\.co|nvidia\.com|apple\.com|amazon\.science|ibm\.com|mistral\.ai|x\.ai|cohere\.com|metr\.org|arxiv\.org|openreview\.net|aclanthology\.org|cybergym\.io|owasp\.org|cloudsecurityalliance\.org|incidentdatabase\.ai|safe\.ai|epoch\.ai|arena\.ai|together\.ai|apolloresearch\.ai|far\.ai|redwoodresearch\.org|alignment\.org|paloaltonetworks\.com|crowdstrike\.com|promptarmor\.com|aliyun\.com|alibabacloud\.com|tencent\.com|zhipuai\.cn|bigmodel\.cn|deepseek\.com|moonshot\.cn|360\.cn|qianxin\.com)$/i;
+const ORG_HOST_RE = /(^|\.)(openai\.com|anthropic\.com|deepmind\.google|deepmind\.com|blog\.google|research\.google|googleblog\.com|microsoft\.com|meta\.com|huggingface\.co|nvidia\.com|apple\.com|amazon\.science|ibm\.com|mistral\.ai|x\.ai|cohere\.com|metr\.org|arxiv\.org|openreview\.net|aclanthology\.org|cybergym\.io|owasp\.org|cloudsecurityalliance\.org|incidentdatabase\.ai|safe\.ai|epoch\.ai|arena\.ai|together\.ai|milvus\.io|apolloresearch\.ai|far\.ai|redwoodresearch\.org|alignment\.org|paloaltonetworks\.com|crowdstrike\.com|promptarmor\.com|aliyun\.com|alibabacloud\.com|tencent\.com|zhipuai\.cn|bigmodel\.cn|deepseek\.com|moonshot\.cn|360\.cn|qianxin\.com)$/i;
+/* milvus.io（2026-12-26 RD1226）：Milvus 项目自己的安全公告与博客按机构算 */
 /* 聚合跳转链接：看不出原文域名，退回按信源判断 */
 const AGG_HOST_RE = /(^|\.)(news\.google\.com|bing\.com)$/i;
 /* X 上的官方账号（AIHOT 的「认证官方号」），其余 X 账号按个人计 */
@@ -584,7 +585,8 @@ const SEV_HIGH_MIN = 68, SEV_MID_SCORE = 80;
 /* 综合周报（2026-12-06 健康检查第 9 项，已知事项定的办法「再出现一次就把综合周报的等级上限定为 m」）：The Hacker News「ThreatsDay: AI Attacks Hit 100+ Firms, GPU Root Exploit… + 17 More Stories」
    一条讲 20 件事，标题里的具体事件词把它评成 h。当前列表（decorate）与往期卡片（mergeArchive）都最多到 m */
 /* 2026-12-20 CC1220 第 8 项：SecurityWeek 的综合周报「In Other News: Deloitte Breach Affects 390k, Google’s Gemini Titanium, Record Crypto Theft」评了 h、进了今日看点第 5 条，补「In Other News」（译名「其他新闻：」） */
-const SEV_ROUNDUP_RE = /\bThreatsDay\b|\bweekly recap\b|\bIn Other News\b|(?:^|\s)其他新闻\s*[:：]|\+\s*\d+\s*more\s+(stories|items)\b|另(有|外)\s*\d+\s*(则|条)/i;
+/* 2026-12-26 RD1226：The Hacker News 周一的汇总标题改成了「⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing…」，补开头的「Recap:」（译名「⚡ 回顾：」） */
+const SEV_ROUNDUP_RE = /^[^A-Za-z\u4e00-\u9fff]*(?:Recap|(?:一周|本周|每周)?回顾)\s*[:：]|\bThreatsDay\b|\bweekly recap\b|\bIn Other News\b|(?:^|\s)其他新闻\s*[:：]|\+\s*\d+\s*more\s+(stories|items)\b|另(有|外)\s*\d+\s*(则|条)/i;
 const sevCap = (sev, title, zh) => (sev === 'h' && SEV_ROUNDUP_RE.test(String(title || '') + ' ' + String(zh || '')) ? 'm' : sev);
 function safetySev(title, score) {
   const t = String(title || '');
@@ -849,6 +851,8 @@ function dedupSimilar(arr, threshold, windowMs, groups) {
  * lead（2026-11-30）：网址命中的条目排在信源分级之前做主条目——机构来源只是评论、主流媒体报道更适合当标题时用；prefer 只在同级里起作用。
  */
 const STORY_MERGE = [
+  /* 2026-12-26 RD1226：PyMilvus 投毒，主条目用人工补录的 Milvus 官方公告（manual-items.js），采集到的各家报道并进来 */
+  { id: '2026-12 PyMilvus 投毒', from: '2026-12-22', to: '2026-12-31', re: /pymilvus/i, urlRe: /pymilvus/i, lead: /milvus\.io\/blog\/pymilvus-3-0-6/i },
   { id: '2026-09 白宫「超级智能」AI 安全协议', from: '2026-09-28', to: '2026-10-10',
     re: /(特朗普|Trump|白宫|White House)[\s\S]{0,40}(协议|协定|承诺|pact|accord|agreement|pledge|commitment)|超级智能[\s\S]{0,6}(协议|协定)/i },  /* 9-26 停训（模型绕过沙箱联网）与 9-29 搁置 GPT-6.1 Astra 发布属同一系列事件，合并为一条 */
   /* 模型安全里英文报道与中文标题相似度算不出来、自动合并失效的三起事件（2026-10-09） */
@@ -1464,10 +1468,25 @@ function makeQuota(byId, view) {
     take(it) { bySrc[it.source] = (bySrc[it.source] || 0) + 1; byFeed[it._feed] = (byFeed[it._feed] || 0) + 1; },
   };
 }
+/* 同一来源里综合汇总排在单件事的新闻后面：安全动态每家只有 3 个名额，The Hacker News 的「⚡ Recap: …」「ThreatsDay: … + 17 More Stories」
+   占掉两个，PyMilvus 投毒这种单件事的稿子上不了页。只在同一来源、同一时间档（7 天内 / 更早）占的位置里对调，别家的先后不变；没有别的稿子时汇总照常上 */
+const isRoundup = it => SEV_ROUNDUP_RE.test(fullTitle(it)) || SEV_ROUNDUP_RE.test(zhOf(it) || '');
+function roundupsLast(list, isRecent) {
+  const slots = new Map();
+  list.forEach((it, i) => { const k = it.source + (isRecent(it) ? '|1' : '|0'); if (!slots.has(k)) slots.set(k, []); slots.get(k).push(i); });
+  const out = list.slice();
+  for (const idx of slots.values()) {
+    const g = idx.map(i => list[i]), r = g.filter(isRoundup);
+    if (r.length && r.length < g.length) g.filter(it => !r.includes(it)).concat(r).forEach((it, j) => { out[idx[j]] = it; });
+  }
+  return out;
+}
 /** 必保源先各占 perMust 个名额，其余按原排序 + 配额补齐 */
 /** pre：必保来源之后、按评分补齐之前先占名额的条目（安全动态的研究机构保底，2026-11-27） */
-function selectWithMust(sorted, total, must, perMust, byId, view, pre) {
+/** keep：最先占名额、不受单一来源上限的条目（正在今日看点上的，2026-12-26 HC1226）；总数照旧不超过 total */
+function selectWithMust(sorted, total, must, perMust, byId, view, pre, keep) {
   const picked = [], used = new Set(), q = makeQuota(byId, view);
+  (keep || []).forEach(it => { if (picked.length < total && !used.has(it.id)) { picked.push(it); used.add(it.id); q.take(it); } });
   must.forEach(m => {
     sorted.filter(it => it.feeds.includes(m)).slice(0, perMust).forEach(it => {
       if (picked.length < total && !used.has(it.id)) { it._feed = m; picked.push(it); used.add(it.id); q.take(it); }
@@ -1553,7 +1572,23 @@ function stripSite(t, it) {
   }
   return s.trim();
 }
+/* 正在今日看点上的条目留在当期列表（2026-12-26 HC1226）：热点看 48 小时内的报道热度，两栏各只有 40 个名额、按新旧或评分排，
+   12-26 巡检时 5 条热点有 3 条已被挤进往期（两条才 2 天），直接打开 /safety 往下翻找不到。按上一轮的 data/daily.json 认（每轮发布后都重算，晚一轮生效），
+   超过 HOT_KEEP_AGE 没更新的不认；卡片主条目、人工合并表里的主条目或另有报道的网址对得上都算 */
+const HOT_KEEP_AGE = 24 * 3600e3;
+function hotKeepUrls(daily, now) {
+  if (!daily || !Array.isArray(daily.hot) || !(now - Date.parse(daily.updated) <= HOT_KEEP_AGE)) return new Set();
+  return new Set(daily.hot.map(h => h && h.url).filter(Boolean).map(urlKey));
+}
+function hotKept(list, groups, urls) {
+  if (!urls.size) return [];
+  const main = list.filter(it => { const st = storyEntry(it), m = st && st.main; return [it.url, it.origUrl, displayUrl(it.origUrl || it.url), m && m.url].some(u => u && urls.has(urlKey(u))); });
+  const hit = new Set(main.flatMap(it => [it.url, it.origUrl, ((storyEntry(it) || {}).main || {}).url]).filter(Boolean).map(urlKey));
+  const rest = [...urls].filter(u => !hit.has(u));   // 主条目换了人的：看另有报道
+  return main.concat(rest.length ? list.filter(it => !main.includes(it) && alsoOf(groups, it).some(x => rest.includes(urlKey(x.url)))) : []);
+}
 function buildViews(items, now) {
+  const hotUrls = hotKeepUrls(store.readJSON(path.join(store.DATA_DIR, 'daily.json'), null), now);
   TR_CACHE = translate.load();
   EN_CACHE = translate.loadEn();
   ARCH_EN = loadArchEn();
@@ -1615,7 +1650,7 @@ function buildViews(items, now) {
   events.setObjectPool(all.filter(it => age(it) <= 30 * 86400e3).map(evKey));
   const newsDedup = dedupSimilar(newsPool.slice().sort((a, b) => (TIER_RANK[tierOf(b)] - TIER_RANK[tierOf(a)]) || (b.date || '').localeCompare(a.date || '')), 0.3, 3 * 86400e3, newsGroups);
   const newsMerged = foldPersonalSocial(mergeStories(newsDedup, byId, it => it.score, newsGroups), all, newsGroups, now);
-  const newsPicked = selectWithMust(newsMerged, NEWS_MAX, NEWS_MUST, 2, byId, 'news');
+  const newsPicked = selectWithMust(newsMerged, NEWS_MAX, NEWS_MUST, 2, byId, 'news', null, hotKept(newsMerged, newsGroups, hotUrls));
   /* 今日看点的候选不受栏目名额限制（2026-11-16）：同一采集源最多 6 条、全栏 40 条只管列表本身。原来热点只从选中的条目里挑，
      同一采集源进来一条更新的，就把「崔天凯谈 AI 治理与中美关系」挤出列表，首页热点也跟着少一条；没选进栏目、近 HOT_EXTRA_MS 内的条目另存给 daily.js */
   const hotNewsRaw = newsMerged.filter(it => !newsPicked.includes(it) && age(it) <= HOT_EXTRA_MS);
@@ -1672,7 +1707,7 @@ function buildViews(items, now) {
     if (!rid || (resBy[rid] || 0) >= RESEARCH_PER_SRC) continue;
     resBy[rid] = (resBy[rid] || 0) + 1; resPre.push(it);
   }
-  const safePicked = selectWithMust(merged, SAFE_MAX, SAFETY_MUST, 3, byId, 'safety', resPre);
+  const safePicked = selectWithMust(roundupsLast(merged, isRecent), SAFE_MAX, SAFETY_MUST, 3, byId, 'safety', resPre, hotKept(merged, safeGroups, hotUrls));
   const hotSafetyRaw = merged.filter(it => !safePicked.includes(it) && it._feed !== 'cybergym' && age(it) <= HOT_EXTRA_MS);
   const hotSafety = hotSafetyRaw
     .map(it => { const also = alsoOf(safeGroups, it); return storyMain(also.length ? Object.assign({}, it._d, { also }) : Object.assign({}, it._d)); });
@@ -2134,4 +2169,4 @@ function seedFromDataFiles(items) {
   return n;
 }
 
-module.exports = { networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
+module.exports = { _roundup: { isRoundup, roundupsLast }, _hotKeep: { hotKeepUrls, hotKept, selectWithMust, HOT_KEEP_AGE }, networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
