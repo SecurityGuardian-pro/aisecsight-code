@@ -17,7 +17,7 @@ const store = require('./store');
 const DIR = path.join(store.DATA_DIR, 'avatars');
 const STATE = path.join(store.STATE_DIR, 'avatars.json');
 const OK_TTL = 7 * 86400e3, FAIL_TTL = 86400e3, MAX_BYTES = 400 * 1024;
-const HD_V = 2;   // 大头像的版本：改了就全部重取一次。原来记 px，2026-12-26 首次上线时误判没有缩图工具，取了 128 的小图也记成换过（PF1226b）
+const HD_V = 3, HD_RETRY = 6 * 3600e3;   // 大头像的版本：改了就全部重取一次。只有真取到大图才记；没有缩图工具时取 128 的小图，6 小时后再试（2026-12-26 PF1226c；之前两次上线误判没有工具，小图也记成换过）
 const PX = 200, PX_BYTES = 16 * 1024;   // 头像最大显示 96×96，高清屏要 2 倍（2026-12-26 PF1226；此前 Bluesky 头像只有 128）
 const isBsky = a => /^bsky:/.test(a || '');
 const EXT = { jpeg: 'jpg', png: 'png', webp: 'webp', gif: 'gif' };
@@ -39,7 +39,7 @@ function pending(now) {
   const st = load();
   now = now || Date.now();
   return require('./sources').EXPERTS.filter(e => e.avatar && (!st[e.id] || st[e.id].src !== e.avatar || (!st[e.id].file && bundleOf(e)) ||
-    (isBsky(e.avatar) && st[e.id].hdv !== HD_V) || now - new Date(st[e.id].at).getTime() > (st[e.id].file ? OK_TTL : FAIL_TTL)));
+    (isBsky(e.avatar) && st[e.id].hdv !== HD_V && !(st[e.id].hdNo && now - new Date(st[e.id].at).getTime() < HD_RETRY)) || now - new Date(st[e.id].at).getTime() > (st[e.id].file ? OK_TTL : FAIL_TTL)));
 }
 /* Wikimedia Commons 的照片：作者与授权（页面悬停注明，CC 授权要求署名） */
 async function commonsCredit(file) {
@@ -93,7 +93,7 @@ async function run() {
       }
       try {
         const hd = isBsky(e.avatar) && !!(await th.detectTool());
-        if (isBsky(e.avatar)) rec.hdv = HD_V;
+        if (isBsky(e.avatar)) { if (hd) rec.hdv = HD_V; else rec.hdNo = 1; }
         const r = await th.safeGet(await urlOf(e.avatar, hd), { maxBytes: hd ? 4 * 1024 * 1024 : MAX_BYTES, timeoutMs: 20000 });
         if (r.status !== 200) throw new Error('HTTP ' + r.status);
         if (hd) r.body = await shrink(th, r.body);

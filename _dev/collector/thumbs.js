@@ -327,7 +327,14 @@ function sizeOf(b) {
 /* 子进程在一个空的临时目录里运行：python -c 会把当前目录加进模块搜索路径，不能是项目或下载目录 */
 let RUN_DIR = '';
 const runDir = () => { if (!RUN_DIR || !fs.existsSync(RUN_DIR)) RUN_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'aisecsight-thumbs-')); return RUN_DIR; };
-const run = (cmd, args, ms) => new Promise(resolve => execFile(cmd, args, { cwd: runDir(), timeout: ms || 20000, windowsHide: true, maxBuffer: 1 << 20 }, (err, stdout, stderr) => resolve({ err, out: String(stdout || ''), errOut: String(stderr || '') })));
+/* 时限自己计（2026-12-26 PF1226c）：采集进程发布时会连续计算十几秒以上，execFile 自带的 timeout 一恢复就先触发，把早已答完的子进程当成超时，
+   启动时误判「没有缩图工具」。这里到点后先等 GRACE_MS，让已经到了的结果先处理，还没答完才终止 */
+const GRACE_MS = 1500;
+const run = (cmd, args, ms) => new Promise(resolve => {
+  let t = null;
+  const child = execFile(cmd, args, { cwd: runDir(), windowsHide: true, maxBuffer: 1 << 20 }, (err, stdout, stderr) => { clearTimeout(t); resolve({ err, out: String(stdout || ''), errOut: String(stderr || '') }); });
+  t = setTimeout(() => { t = setTimeout(() => child.kill(), GRACE_MS); }, ms || 20000);
+});
 const PY = [
   'import sys, io',
   'from PIL import Image, ImageOps',
@@ -355,7 +362,13 @@ const textLike = t => !!t && t.white >= 0.6 && t.mid <= 0.2;
 const DIM = [W, H, MAX_BYTES];
 let TOOL;   // 检测结果的 Promise：没有工具 → null；有 → { kind, cmd }
 /* 存 Promise，不存半成品（2026-12-26 PF1226b）：原来先记「没有」再检测，重启时头像与配图升级同时来问，后问的读到「没有」，配图升级白跑一轮 */
-const detectTool = () => TOOL || (TOOL = detectTool0());
+const TOOL_RETRY_MS = 5 * 60e3;   // 没检测到也不一直记着：过 5 分钟再有人问就重新检测
+let TOOL_AT = 0;
+const detectTool = () => {
+  if (TOOL && !(TOOL_AT && Date.now() - TOOL_AT >= TOOL_RETRY_MS)) return TOOL;
+  TOOL_AT = 0;
+  return TOOL = detectTool0().then(t => { if (!t) TOOL_AT = Date.now(); return t; });
+};
 async function detectTool0() {
   let TOOL = null;
   if (process.env.THUMBS_TOOL === 'off') return TOOL;
@@ -839,4 +852,4 @@ function cleanup(meta) {
 }
 
 const recentIssues = n => issueIds().slice(0, n);
-module.exports = { upgrade, upgradePending, resize, safeGet, runWeekly, runDaily, runIncidents, runSafety, safetyPending, safetyPick, safetyCands, incidentsStale, weeklyStale, dailyPending, dailyChoice, dailyPick, cachedThumb, recentIssues, thumbFor, pageMeta, bodyImage, mainRegion, textLike, agencyCredit, AGENCY_RE, RULES, CARD_HOSTS, siteName, sizeOf, isPrivateIp, loadBlock, isBlocked, fileAllowed, detectTool, cleanup, DIR, META, BLOCK, WIRE_HOSTS, STOCK_RE };
+module.exports = { run, upgrade, upgradePending, resize, safeGet, runWeekly, runDaily, runIncidents, runSafety, safetyPending, safetyPick, safetyCands, incidentsStale, weeklyStale, dailyPending, dailyChoice, dailyPick, cachedThumb, recentIssues, thumbFor, pageMeta, bodyImage, mainRegion, textLike, agencyCredit, AGENCY_RE, RULES, CARD_HOSTS, siteName, sizeOf, isPrivateIp, loadBlock, isBlocked, fileAllowed, detectTool, cleanup, DIR, META, BLOCK, WIRE_HOSTS, STOCK_RE };
