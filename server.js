@@ -823,9 +823,13 @@ function latestWeek() {   // 最新一期每周要点（期号同页面）
   return d ? { no: w.no, from: d.from || w.from, to: d.to || w.to, d } : null;
 }
 function mobileCtx(req, kind) {
-  const c = { L: api.loadLaws(PAGE_FILE), I: items(), base: siteBase(req), lawsN: lawCount(), cnt: siteCounts(), hideTabs: HIDE_TABS, github: GITHUB_URL, sp: new URL(req.url || '/', 'http://x').searchParams };   // cnt：页签描述里的数字（同电脑版）
+  const c = { L: api.loadLaws(PAGE_FILE), I: items(), base: siteBase(req), lawsN: lawCount(), cnt: siteCounts(), hideTabs: HIDE_TABS, github: GITHUB_URL, sp: new URL(req.url || '/', 'http://x').searchParams, path: String(req.url || '/').split(/[?#]/)[0] };   // cnt：页签描述里的数字（同电脑版）
+  if (c.sp.get('lang') === 'en' && mobile.EN_KINDS.includes(kind)) {   // 英文手机版（2026-12-26 EN1226b）
+    c.en = true; const rd = f => mobile.jsonCached(path.join(ROOT, 'data', f));
+    c.lawsEn = rd('laws-en.json'); c.incEn = rd('incidents-en.json');
+  }
   if (kind === 'more') c.week = latestWeek();
-  if (kind === 'today' || kind === 'mine' || kind === 'attacks') { const t = kind === 'today' ? 'home' : kind; c.pg = pgHtml(t); c.pgv = pgData(t).v; }   // 2026-12-25 P31225
+  if (kind === 'today' || kind === 'mine' || kind === 'attacks') { const t = kind === 'today' ? 'home' : kind; c.pg = pgHtml(t, c.en); c.pgv = pgData(t).v; }   // 2026-12-25 P31225
   if (kind === 'law') c.pen = penalties();
   if (kind === 'incident') c.ict = mobile.jsonCached(path.join(ROOT, 'data', 'incident-thumbs.json'));   // 大事记详情的新闻小图（同电脑版 icThumb）
   /* 法规详情补的几块（2026-12-02 逐页对照）：下一个关键日期（合规日历）、近期重要进展（law-review.json）、相关动态（law-news.json）；
@@ -884,7 +888,10 @@ function serveMobile(req, res, kind, it) {
 /* 手机打开的是电脑版页面时右下角的「回到手机版」（2026-12-01，见 mobile.deskBack）：写在电脑版页面末尾，不改页面文件 */
 function deskPill(req, body) {
   if (!mobile) return body;
-  let o = null; try { o = mobile.deskBack(req, new URL(req.url || '/', 'http://x').searchParams); } catch (e) { o = null; }
+  const sp = new URL(req.url || '/', 'http://x').searchParams;
+  /* 英文手机版（EN1226b）：手机上的英文电脑版页面（白皮书、榜单、每周要点等）知道哪些页有手机版，点过去时整页打开；读过「Desktop site」的不算 */
+  if (sp.get('lang') === 'en') { const s2 = new URLSearchParams(sp); s2.delete('lang'); if (!mobile.isCrawler(req.headers['user-agent']) && mobile.want(req, s2)) { const k = body.lastIndexOf('</body>'); if (k >= 0) return body.slice(0, k) + mobile.MEN_JS + body.slice(k); } }
+  let o = null; try { o = mobile.deskBack(req, sp); } catch (e) { o = null; }
   const i = o ? body.lastIndexOf('</body>') : -1;
   if (i < 0) return body;
   const a = '<a id="aissToM" href="' + o.href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" style="position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:6px;padding:10px 15px;border-radius:99px;background:#166534;color:#fff;font:650 13.5px/1.2 -apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)">' +
@@ -896,7 +903,7 @@ function serveMobileFile(req, res, urlPath) {
   if (urlPath === '/m/safety-more.json') {   // 安全动态「看更早的」：往期里比 before 早的 30 条，服务器用同一份生成函数写好 HTML
     if (HIDE_TABS.includes('safety')) return send(res, 404, 'Not Found');
     const sp = new URL(req.url || '/', 'http://x').searchParams, rd = f => store.readJSON(path.join(ROOT, 'data', f), null);
-    let body; try { body = JSON.stringify(mobile.safetyMore({ I: items(), daily: rd('daily.json'), sarch: rd('model-safety-archive.json'), narch: rd('ai-news-archive.json') }, sp.get('before'), sp.get('last'))); }
+    let body; try { body = JSON.stringify(mobile.safetyMore({ en: sp.get('lang') === 'en', L: api.loadLaws(PAGE_FILE), I: items(), daily: rd('daily.json'), sarch: rd('model-safety-archive.json'), narch: rd('ai-news-archive.json') }, sp.get('before'), sp.get('last'))); }
     catch (e) { log('安全动态往期（手机版）生成失败：' + e.message); return send(res, 503, '暂时取不到', null, { 'Cache-Control': 'no-store' }); }
     return sendGenerated(req, res, body, MIME['.json'], 'm-smore');
   }

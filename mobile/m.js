@@ -161,6 +161,9 @@ const MO = (() => {
     ev('item', card.dataset.g === 'gov' ? 'news' : 'safety', null, evFnv(u));
   }
 
+  /* 英文手机版（2026-12-26 EN1226b）：文字写成 LL('中文', 'English')；/m/ 接口带 lang=en。只有英文手机版会走到的几处换了，其余页手机上只有中文 */
+  const EN = document.documentElement.lang === 'en', LL = (z, e) => EN ? e : z;
+
   /* ---------- 返回：从站内来的退回上一页，直接打开的回到上一级 ---------- */
   $$('[data-back]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); if (sameSite(document.referrer) && history.length > 1) history.back(); else location.href = b.getAttribute('href') || '/'; }));
 
@@ -168,15 +171,15 @@ const MO = (() => {
   /* msg：复制成功的提示（默认「链接已复制」）；el：页面上显示着这段文字的元素（Agent 接入的提示词、地址）——自动复制不成功时把它选中，提示长按拷贝，
      不再把长文字塞进会消失的提示条（2026-12-04） */
   function copy(text, msg, el) {
-    const done = () => toast(msg || '链接已复制'), fallback = () => {
+    const done = () => toast(msg || LL('链接已复制', 'Link copied')), fallback = () => {
       const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; B.appendChild(ta); ta.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 不支持 */ } ta.remove();
-      if (ok) done(); else if (el) { const s = getSelection(), r = document.createRange(); s.removeAllRanges(); r.selectNodeContents(el); s.addRange(r); toast('没能自动复制：已选中文字，长按选「拷贝」'); } else toast('请长按复制：' + text);
+      if (ok) done(); else if (el) { const s = getSelection(), r = document.createRange(); s.removeAllRanges(); r.selectNodeContents(el); s.addRange(r); toast(LL('没能自动复制：已选中文字，长按选「拷贝」', 'Text selected: press and hold, then Copy')); } else toast(LL('请长按复制：', 'Press and hold to copy: ') + text);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   }
   /* data-copy 有值的复制那个站内地址（安全动态的单条），没有值的复制这一页（canonical）；用事件委托，「看更早的」接上来的也能用 */
-  document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const v = b.getAttribute('data-copy'), c = $('link[rel="canonical"]'); if (PAGE === 'guide') ev('guide', 'share'); copy(v ? location.origin + v : PAGE === 'guide' ? location.href.split('#')[0] : (c ? c.href : location.href.split('?')[0])); });   // 法规向导（2026-12-09）：顶栏的复制也带上选项（canonical 只是 /guide），记一次 share
+  document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const v = b.getAttribute('data-copy'), c = $('link[rel="canonical"]'); if (PAGE === 'guide') ev('guide', 'share'); copy(v ? location.origin + v : PAGE === 'guide' ? location.href.split('#')[0] : EN ? location.origin + location.pathname + '?lang=en' : (c ? c.href : location.href.split('?')[0])); });   // 法规向导（2026-12-09）：顶栏的复制也带上选项（canonical 只是 /guide），记一次 share
   /* 法规向导的选项（2026-12-09）：选中一项（不含取消）时记一次 t=guide&k=r|g|s|t&s=<代码>；链接照常跳到新网址 */
   if (PAGE === 'guide') document.addEventListener('click', e => { const a = e.target.closest('a[data-gk]'); if (a && !a.classList.contains('on')) ev('guide', a.dataset.gk, a.dataset.gv); }, true);
   /* 换选项不新增浏览记录：同电脑版 replaceState，这里用 location.replace。
@@ -217,15 +220,15 @@ const MO = (() => {
     let o = $('#pstOv');
     if (!o) {
       o = document.createElement('div'); o.id = 'pstOv'; o.className = 'pst';
-      o.innerHTML = '<div class="pst-box" role="dialog" aria-modal="true" aria-label="分享图"><div class="pst-hd"><b>分享图</b><button type="button" class="pst-x" aria-label="关闭">✕</button></div><div class="pst-img"><span class="pst-st"></span><img alt="分享图"></div><p class="pst-tip"></p><a class="mini pri pst-dl" href="#">下载图片</a></div>';
+      o.innerHTML = '<div class="pst-box" role="dialog" aria-modal="true" aria-label="' + LL('分享图', 'Share image') + '"><div class="pst-hd"><b>' + LL('分享图', 'Share image (Chinese)') + '</b><button type="button" class="pst-x" aria-label="' + LL('关闭', 'Close') + '">✕</button></div><div class="pst-img"><span class="pst-st"></span><img alt="' + LL('分享图', 'Share image') + '"></div><p class="pst-tip"></p><a class="mini pri pst-dl" href="#">' + LL('下载图片', 'Download') + '</a></div>';
       B.appendChild(o);
     }
     const src = '/poster' + p + '.png', img = $('img', o), st = $('.pst-st', o), dl = $('.pst-dl', o), touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-    st.textContent = '正在生成分享图…'; st.hidden = false; img.style.visibility = 'hidden';
+    st.textContent = LL('正在生成分享图…', 'Creating the image…'); st.hidden = false; img.style.visibility = 'hidden';
     img.onload = () => { st.hidden = true; img.style.visibility = ''; };
-    img.onerror = () => { st.textContent = '分享图暂时生成不了，请稍后再试'; };
+    img.onerror = () => { st.textContent = LL('分享图暂时生成不了，请稍后再试', 'The image is not available right now. Try again later.'); };
     img.src = src; dl.href = src; dl.setAttribute('download', 'aisecsight' + p.replace(/\//g, '-') + '.png'); dl.hidden = touch;
-    $('.pst-tip', o).textContent = touch ? '长按图片，可以保存到手机或直接发给朋友' : '在图片上右键「另存为」，或点下面的按钮下载';
+    $('.pst-tip', o).textContent = touch ? LL('长按图片，可以保存到手机或直接发给朋友', 'Press and hold the image to save or share it') : LL('在图片上右键「另存为」，或点下面的按钮下载', 'Right-click to save, or use the button below');
     if (!o.classList.contains('on')) { pstRet = document.activeElement; void o.offsetWidth; }   // 第一次打开时这个框刚建出来，先让浏览器算一次样式，否则没有滑入过渡
     o.classList.add('on'); document.documentElement.classList.add('pst-lock');
     try { $('.pst-x', o).focus({ preventScroll: true }); } catch (e) {}
@@ -273,7 +276,7 @@ const MO = (() => {
     let LH = null, asked = false, NR = /\s+/g, SYN = [];
     const norm = s => String(s || '').toLowerCase().replace(NR, '');
     const loadH = () => { if (asked) return; asked = true;
-      fetch('/m/laws-hay.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      fetch('/m/laws-hay.json' + LL('', '?lang=en'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(j => { try { NR = new RegExp(j['@nr'], 'g'); } catch (e) { /* 老浏览器 */ } SYN = j['@syn'] || []; LH = j; apply(); })
         .catch(() => { asked = false; }); };
     const alts = w => { const x = norm(w); if (!x) return []; const s = x.length > 4 && x.endsWith('s') ? x.slice(0, -1) : ''; return [...new Set([x].concat(...SYN.filter(g => g.includes(x) || (s && g.includes(s)))))]; };
@@ -288,11 +291,11 @@ const MO = (() => {
         if (base && !aiOk && inR) hid.push(r);
         const ok = base && aiOk && inR; r.hidden = !ok; if (ok) n++; });
       chips.forEach(c => { const em = c.querySelector('em'); if (em) em.textContent = c.dataset.r ? (rc[c.dataset.r] || 0) : Object.values(rc).reduce((a, b) => a + b, 0); });
-      $('#lawN').textContent = (k.length || region || fk || fs ? '找到 ' : '共 ') + n + ' 部'; $('#lawNone').hidden = n > 0;
-      const nt = $('#lawNote'); if (nt) nt.textContent = (onlyAi ? '只看 AI 专门，' : '') + (showLp || fs === '@lapsed' ? '含已失效、搁置的' : onlyAi ? '不含已失效' : '已失效、搁置的默认不列');
+      $('#lawN').textContent = EN ? n + (n === 1 ? ' law' : ' laws') + (k.length || region || fk || fs ? ' found' : '') : (k.length || region || fk || fs ? '找到 ' : '共 ') + n + ' 部'; $('#lawNone').hidden = n > 0;
+      const nt = $('#lawNote'); if (nt) nt.textContent = EN ? [onlyAi ? 'AI-specific' : '', showLp || fs === '@lapsed' ? 'lapsed and shelved included' : 'lapsed not shown'].filter(Boolean).join(', ') : (onlyAi ? '只看 AI 专门，' : '') + (showLp || fs === '@lapsed' ? '含已失效、搁置的' : onlyAi ? '不含已失效' : '已失效、搁置的默认不列');
       if (ah) { const show = hid.length > 0; ah.hidden = !show; hid.sort((x, y) => x.dataset.i - y.dataset.i);   // 名字按法规库原顺序（同电脑版）
-        if (show) { ah.textContent = '另有 ' + hid.length + ' 部相关基础法（' + hid.slice(0, 3).map(r => r.querySelector('.nm').textContent).join('、') + (hid.length > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。';
-          const b = document.createElement('button'); b.type = 'button'; b.textContent = '一起显示'; ah.appendChild(b); } }
+        if (show) { const nm = hid.slice(0, 3).map(r => r.querySelector('.nm').textContent), s1 = hid.length === 1; ah.textContent = EN ? hid.length + ' more related foundational law' + (s1 ? '' : 's') + ' (' + nm.join(', ') + (hid.length > 3 ? ', etc.' : '') + ') match' + (s1 ? 'es' : '') + ' but ' + (s1 ? 'is' : 'are') + ' hidden by “AI-specific only”. ' : '另有 ' + hid.length + ' 部相关基础法（' + nm.join('、') + (hid.length > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。';
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = LL('一起显示', 'Show them too'); ah.appendChild(b); } }
     };
     /* 排序：默认按法域（同法域内保持法规库顺序）；「最新发布在前」：已发布的按时间倒序，尚未生效的排在后面、按生效时间先后（同电脑版） */
     const sortRows = () => { const now = Date.now(), nw = so.value === 'new';
@@ -318,7 +321,7 @@ const MO = (() => {
   if (B.dataset.pg) {
     const tab = B.dataset.pg, box = $('#pg'), get = () => fetch('/pg/' + tab + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
     let at = Date.now(), H = null;
-    get().then(d => { H = window.AISS_PG[tab].mount(box, d.data, { lang: 'zh', graph: d.graph }); }).catch(() => {});
+    get().then(d => { H = window.AISS_PG[tab].mount(box, d.data, { lang: LL('zh', 'en'), graph: d.graph }); }).catch(() => {});
     if (tab === 'home') document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || !H || Date.now() - at < 30 * 60e3) return;
       at = Date.now(); get().then(d => H.refresh(d.data)).catch(() => {});
@@ -377,7 +380,7 @@ const MO = (() => {
     flush(null);
   };
   const dsr = $('#dynSort'), dsc = $('#dynSrc'), dsh = $('#dynSortH');
-  if (dsr) dsr.addEventListener('change', () => { DS.o = dsr.value; dynSort(); if (dsh) { dsh.hidden = DS.o === 'time'; dsh.textContent = '仍按天分组，同一天之内按' + (DS.o === 'heat' ? '热度（多家报道）' : '推荐度') + '排'; } });
+  if (dsr) dsr.addEventListener('change', () => { DS.o = dsr.value; dynSort(); if (dsh) { dsh.hidden = DS.o === 'time'; dsh.textContent = EN ? 'Still grouped by day; within a day, ' + (DS.o === 'heat' ? 'most covered' : 'highest score') + ' first' : '仍按天分组，同一天之内按' + (DS.o === 'heat' ? '热度（多家报道）' : '推荐度') + '排'; } });
   /* 「来源」下拉兼管来源级别（2026-12-03）：选「只看官方 / 机构 / 媒体」（option 带 data-tier）按级别筛，选某个来源按来源筛，二者只生效一个 */
   if (dsc) dsc.addEventListener('change', () => { const o = dsc.options[dsc.selectedIndex], lv = !!(o && o.dataset.tier); DS.t = lv ? dsc.value : ''; DS.s = lv ? '' : dsc.value; dyn.apply(); });
   $$('#dynF .chip').forEach(c => c.addEventListener('click', () => {
@@ -389,11 +392,11 @@ const MO = (() => {
   if (dyn && DS.g) dyn.apply();
   const more = $('#dynMore'), dynList = $('#dynList');
   if (more && dynList) more.addEventListener('click', () => {
-    if (more.disabled) return; more.disabled = true; more.textContent = '正在取…';
-    fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || ''), { cache: 'no-cache' })
+    if (more.disabled) return; more.disabled = true; more.textContent = LL('正在取…', 'Loading…');
+    fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || '') + LL('', '&lang=en'), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); dynSort(); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = '看更早的'; } else MO.gone(more, '已显示全部'); MO.fresh([...dynList.children].slice(n0)); })
-      .catch(() => { more.disabled = false; more.textContent = '没取到，再试一次'; });
+      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); dynSort(); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = LL('看更早的', 'Show earlier'); } else MO.gone(more, LL('已显示全部', 'All shown')); MO.fresh([...dynList.children].slice(n0)); })
+      .catch(() => { more.disabled = false; more.textContent = LL('没取到，再试一次', 'Could not load. Try again'); });
   });
   /* 大事记：类别写进网址 ?cat= */
   chipFilter({ list: '#icList', chips: '#icF', item: '.inc', attr: 'data-c', key: 'c', none: '#icNone', param: 'cat', init: B.dataset.tag });
@@ -498,12 +501,12 @@ const MO = (() => {
   /* ---------- 海外观点：先列 30 条，其余点「显示更多」时每次取 30 条（服务器用同一份生成函数写好；2026-12-02 起分批，见 mobile.js expertsMore） ---------- */
   const xm = $('#xpMore');
   if (xm) xm.addEventListener('click', () => {
-    if (xm.disabled) return; xm.disabled = true; const txt = xm.textContent; xm.textContent = '正在取…';
-    fetch('/m/experts-more.json?tab=' + encodeURIComponent(xm.dataset.tab || '') + '&skip=' + encodeURIComponent(xm.dataset.skip || '0'), { cache: 'no-cache' })
+    if (xm.disabled) return; xm.disabled = true; const txt = xm.textContent; xm.textContent = LL('正在取…', 'Loading…');
+    fetch('/m/experts-more.json?tab=' + encodeURIComponent(xm.dataset.tab || '') + '&skip=' + encodeURIComponent(xm.dataset.skip || '0') + LL('', '&lang=en'), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(j => { const n0 = $('#xpList').children.length; $('#xpList').insertAdjacentHTML('beforeend', j.html || ''); MO.fresh([...$('#xpList').children].slice(n0));
-        if (j.left > 0) { xm.dataset.skip = String(j.next); xm.textContent = '显示更多（还有 ' + j.left + ' 条）'; xm.disabled = false; } else MO.gone(xm, '已显示全部'); })
-      .catch(() => { xm.disabled = false; xm.textContent = txt; toast('没取到，再点一次试试'); });
+        if (j.left > 0) { xm.dataset.skip = String(j.next); xm.textContent = LL('显示更多（还有 ' + j.left + ' 条）', 'Show more (' + j.left + ' left)'); xm.disabled = false; } else MO.gone(xm, LL('已显示全部', 'All shown')); })
+      .catch(() => { xm.disabled = false; xm.textContent = txt; toast(LL('没取到，再点一次试试', 'Could not load. Tap again.')); });
   });
 
   /* ---------- 许愿池：提交、+1、列表切换（最新 / 最多人想要 / 已完成 / 只看我的）；本机记录与电脑版共用 localStorage 的 aiss.wish.* ---------- */

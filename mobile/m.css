@@ -28,6 +28,13 @@ svg{display:block}
 .lang{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:2px;font-size:12px;font-weight:650;background:#fff}
 .lang b{background:var(--ink);color:#fff;border-radius:99px;padding:4px 9px;line-height:1}
 .lang span{padding:4px 8px;color:var(--mute);line-height:1}
+/* 英文手机版（EN1226b）：西文字体排在中文字体前面（否则 Windows、部分安卓上 ’ “ ” 用中文字体画，后面多出一块空）；子页签收紧一点，四个放得下 */
+html[lang="en"]{--font:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+html[lang="en"] .subnav{gap:0;padding-left:6px;padding-right:6px}
+html[lang="en"] .subnav a{padding:0 9px;font-size:14.5px;letter-spacing:-.01em}
+html[lang="en"] .subnav a[aria-current="page"]::after{left:9px;right:9px}
+/* 英文手机版（EN1226b）：「Machine-translated from Chinese」是一行小字，不是一个方块里的字 */
+.trm.en{display:block;width:auto;height:auto;margin:3px 0 0;padding:0;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:500;line-height:1.4}
 .back{display:flex;align-items:center;gap:2px;height:40px;padding:0 10px 0 2px;border-radius:12px;font-size:15px;color:var(--g);font-weight:650}
 .back .ico{width:24px;height:24px;stroke-width:2.2}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line)}
