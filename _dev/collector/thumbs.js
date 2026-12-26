@@ -353,10 +353,11 @@ const PY = [
 const TONE_V = 1;
 const textLike = t => !!t && t.white >= 0.6 && t.mid <= 0.2;
 const DIM = [W, H, MAX_BYTES];
-let TOOL;   // undefined 未检测；null 没有；{ kind, cmd }
-async function detectTool() {
-  if (TOOL !== undefined) return TOOL;
-  TOOL = null;
+let TOOL;   // 检测结果的 Promise：没有工具 → null；有 → { kind, cmd }
+/* 存 Promise，不存半成品（2026-12-26 PF1226b）：原来先记「没有」再检测，重启时头像与配图升级同时来问，后问的读到「没有」，配图升级白跑一轮 */
+const detectTool = () => TOOL || (TOOL = detectTool0());
+async function detectTool0() {
+  let TOOL = null;
   if (process.env.THUMBS_TOOL === 'off') return TOOL;
   for (const cmd of ['python3', 'python']) {
     const r = await run(cmd, ['-E', '-c', 'import PIL; print(PIL.__version__)'], 10000);
@@ -399,7 +400,7 @@ async function resize(src, dst, pad, dim) {
 
 /* ---------- 以前存的小图换成大图（2026-12-26 PF1226）---------- */
 const UP_PER_ROUND = 12;
-const upTodo = meta => Object.entries(meta.imgs).filter(([, r]) => r && r.file && r.px !== W);
+const upTodo = meta => Object.entries(meta.imgs).filter(([, r]) => r && r.file && r.px !== W).sort((a, b) => String(b[1].at || '').localeCompare(String(a[1].at || '')));   // 新取的图先换：页面上正在用的多是这些
 /** 有没有要换的（同步，采集进程每轮问一次） */
 function upgradePending() { const m = store.readJSON(META, null); return !!(m && m.imgs && upTodo(m).length); }
 /** 每轮重取几张：文件名、选哪张图、屏蔽规则都不变，只把文件换成大尺寸；失败的保留原图，不再重试（以后随正常流程更新） */
