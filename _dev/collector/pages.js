@@ -4,13 +4,14 @@
  *   home()    首页：近日热点（daily.json 的 hot）、法规日期（合规日历）、海外观点、六张小图、四个榜单的前三名与名次变化
  *   mine()    /mine.json 的内容 + 选项（工具、分组、地区）与今天的日期
  *   attacks() atlas.js data() + 今天的日期
+ *   oversea() 出海合规 oversea.js data()，罚款按 penalties.json 的汇率折算 + 今天的日期（2026-12-26 OC1226）
  * 人人一样，不含读者的任何选择。数字都从数据里数，没有写死的。
  */
 'use strict';
 const crypto = require('crypto');
 const AIB = require('./ai-brief'), aigen = require('./aigen');
 const { hlUrlKey } = require('./daily');
-const atlas = require('./atlas'), mine = require('./mine');
+const atlas = require('./atlas'), mine = require('./mine'), oversea = require('./oversea');
 
 const bjDay = t => new Date((t == null ? Date.now() : new Date(t).getTime()) + 8 * 36e5).toISOString().slice(0, 10);
 const strip = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '');
@@ -106,4 +107,6 @@ function home(o) {
 const minePage = (feed, now) => withV(Object.assign({ today: bjDay(now), tools: mine.TOOLS.map(t => ({ id: t[0], zh: t[1], en: t[2], group: t[3] })), groups: mine.GROUPS, regions: mine.REGIONS }, feed));
 const attacksPage = (incidents, en, now) => withV(Object.assign({ today: bjDay(now) }, atlas.data(incidents, en)));
 
-module.exports = { home, mine: minePage, attacks: attacksPage, catOf, regionOf, BOARD_EN };
+const overseaPage = (fx, now) => withV(Object.assign({ today: bjDay(now) }, oversea.data(fx)));
+
+module.exports = { home, mine: minePage, attacks: attacksPage, oversea: overseaPage, catOf, regionOf, BOARD_EN };

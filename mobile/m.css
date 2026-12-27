@@ -77,6 +77,7 @@ html[lang="en"] .subnav a[aria-current="page"]::after{left:9px;right:9px}
 .subnav a{flex:none;height:40px;display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:600;color:var(--mute);position:relative}
 .subnav a[aria-current="page"]{color:var(--ink)}
 .subnav a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--g)}
+@media(max-width:374px){.subnav{padding:6px 6px 0;gap:0}.subnav a{padding:0 8px}.subnav a[aria-current="page"]::after{left:8px;right:8px}}   /* 2026-12-26 OC1226：法规组六项在 320 宽也放得下 */
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:14px 12px 0;border-radius:14px;background:var(--ink);color:#fff;font-weight:650;font-size:15px}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑满一行 */
@@ -989,7 +990,7 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .gd-fold>ol{padding:0 11px 4px;background:var(--card);border-radius:0 0 10px 10px}
 .gd-foot{margin:12px 0 4px;font-size:12px;line-height:1.7;color:var(--faint)}
 .gd-foot b{color:var(--mute)}
-/*@laws*/
+/*@laws guide*/
 /* 法规向导入口（2026-12-09）：法规库第一屏一行 */
 .gd-entry{display:flex;align-items:center;gap:8px;margin:10px 12px 2px;padding:11px 14px;border-radius:14px;background:var(--gl);border:1px solid #cfe5d6;color:var(--g);text-decoration:none}
 .gd-entry b{font-size:14.5px;font-weight:750}

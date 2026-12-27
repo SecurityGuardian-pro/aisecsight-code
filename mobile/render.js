@@ -34,7 +34,7 @@
   const extA = (href, osrc, ok) => ' href="' + esc(href) + '" target="_blank" rel="noopener"' + (osrc != null ? ' data-osrc="' + esc(osrc) + '" data-ok="' + esc(ok || 'hl') + '"' : '');
 
   /* ---------- 法规库（十大 /top10 = /laws?t=top10、日历、问答是它的子页） ---------- */
-  const lawSub = cur => '<nav class="subnav" aria-label="' + LL('法规', 'Laws') + '">' + (EN ? [['laws', '/laws', 'Laws'], ['top10', '/top10', 'Top 10']] : [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['analysis', '/analysis', '关系'], ['qa', '/qa', '问答']]).map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
+  const lawSub = cur => '<nav class="subnav" aria-label="' + LL('法规', 'Laws') + '">' + (EN ? [['laws', '/laws', 'Laws'], ['top10', '/top10', 'Top 10']] : [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['analysis', '/analysis', '关系'], ['qa', '/qa', '问答'], ['oversea', '/oversea', '出海']]).map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /* 「另有 N 部相关基础法（A、B、C 等）符合条件，已按「只看 AI 专门」隐藏。一起显示」：措辞同 m.js 与电脑版；没有藏的就留空位（hidden），筛选变了 m.js 写 */
   function aiHid(h) {
     const t = !h || !h.n ? '' : EN ? h.n + ' more related foundational law' + (h.n === 1 ? '' : 's') + ' (' + h.names.map(esc).join(', ') + (h.n > 3 ? ', etc.' : '') + ') match' + (h.n === 1 ? 'es' : '') + ' but ' + (h.n === 1 ? 'is' : 'are') + ' hidden by “AI-specific only”. <button type="button">Show them too</button>' : '另有 ' + h.n + ' 部相关基础法（' + h.names.map(esc).join('、') + (h.n > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。<button type="button">一起显示</button>';

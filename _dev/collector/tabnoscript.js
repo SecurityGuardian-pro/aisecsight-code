@@ -103,7 +103,7 @@ function wpTab(D) {
 }
 
 /* 首页「全球安全洞察」（2026-12-12 首页拆分）：各栏目入口 + 最近的安全动态（图谱是 3D 画面，不跑脚本看不到） */
-const HOME_LINKS = [['/laws', 'AI 安全法规与标准库'], ['/safety', 'AI 安全动态'], ['/incidents', 'AI 安全大事记'], ['/qa', 'AI 安全合规问答'], ['/analysis', 'AI 安全法规关系'], ['/wp', 'AI 安全白皮书'], ['/weekly', 'AI 安全每周要点']];
+const HOME_LINKS = [['/laws', 'AI 安全法规与标准库'], ['/safety', 'AI 安全动态'], ['/incidents', 'AI 安全大事记'], ['/qa', 'AI 安全合规问答'], ['/oversea', '出海合规'], ['/analysis', 'AI 安全法规关系'], ['/wp', 'AI 安全白皮书'], ['/weekly', 'AI 安全每周要点']];
 function homeTab(D) {
   const by = new Map(D.laws.map(l => [l.id, l]));
   const t10 = (D.top10 || []).map(t => by.get(t.id)).filter(Boolean).map(l => lawLi(l, false, '')).filter(Boolean);   // 十大法规：首页原来是法规库，搜索引擎从这里找到法规单条页

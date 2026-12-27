@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -3419,7 +3419,7 @@
   },
   "vn_ai": {
    "h1": "e9450654",
-   "h2": "96334415",
+   "h2": "3952dc1c",
    "type": "Comprehensive legislation",
    "status": "In force (2026-03-01)",
    "authority": "Vietnam Ministry of Science and Technology (unified state management by the Government)",
@@ -3452,6 +3452,7 @@
      "Providers classify systems themselves before use; medium- and high-risk systems have a classification file and are notified to the Ministry of Science and Technology through the one-stop AI electronic portal (Art. 10)",
      "High-risk systems undergo conformity assessment before use or after major changes, with listed systems requiring certification (Art. 13)",
      "Providers of high-risk systems set up risk management, data governance, technical documentation and operating logs, and human oversight and intervention (Art. 14)",
+     "Foreign providers of high-risk systems offered in Vietnam must have a lawful contact point in Vietnam; where conformity certification is mandatory, they must also have a commercial presence or an authorised representative there (Art. 14(6))",
      "Systems interacting directly with people must let users know they are interacting with AI; AI-generated audio and video are marked in a machine-readable format; content imitating real people’s appearance or voices or recreating real events must carry easily recognisable labels (Art. 11)",
      "Serious incidents must be handled promptly, with suspension or recall, and reported through the portal (Art. 12)",
      "Do not use AI to deceive or manipulate, exploit vulnerable groups or create fake content endangering national security, and do not obstruct human oversight or remove or alter mandatory labels (Art. 7)"
