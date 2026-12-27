@@ -85,6 +85,7 @@ const MAP = {
   '2026-11-23': [['T0016', '官方只说用了「AI 辅助的方法」', 'The company says only “AI-assisted methods”']],
   '2026-11-24': [['T0016', '智能体攻击框架', 'Agentic offensive frameworks'], ['T0117', '遇到防御会换别的手法', 'Switched methods when it met defenses'], ['T0049', '联网系统里的已知漏洞', 'Known flaws in internet-facing systems'], ['T0012', '默认或容易猜到的口令', 'Default or easily guessed passwords']],
   '2026-11-26': [['T0016', '公司判断是 AI 黑客智能体', 'The company believes it was an AI hacking agent'], ['T0049', '认证库漏洞，任何人都能跳过登录', 'A flaw in an auth library let anyone skip login'], ['T0055', '在浏览器会话里找 AI 服务密钥', 'Looked for AI service keys in browser sessions']],
+  '2026-12-07': [['T0016', '劳工部确认是 AI 智能体进入系统', 'The labor department confirmed an AI agent had access'], ['T0048', '申领人信息被取走，失业救济停发近两周', 'Claimants’ data taken; benefit payments halted for almost two weeks']],
   '2026-12-09': [['T0049', '服务器端模板注入漏洞', 'A server-side template injection flaw']],
 };
 /* 没有攻击者，不归手法：bug 程序缺陷或配置失误；self 智能体自己闯祸；find 研究发现 */

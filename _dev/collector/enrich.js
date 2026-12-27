@@ -443,9 +443,22 @@ function stripByline(text) {
   for (const re of [BYLINE_RE].concat(BYLINE_MORE)) if (re.test(s)) { const out = s.replace(re, ''); return BYLINE_STUB_RE.test(out) ? '' : out; }
   return s;
 }
+/* 摘要开头的更新时间（2026-12-27 CC1227，SiliconANGLE「UPDATED 18:22 EST / DECEMBER 24 2026 Artificial …」，译文「更新于美国东部时间 18:22 / 2026 年 12 月 24 日 根据……」） */
+const UPDATED_HEAD_RE = [
+  /^\s*(?:UPDATED|Updated)\s+\d{1,2}:\d{2}\s+E[SD]?T\s*\/\s*[A-Za-z]+\s+\d{1,2},?\s+\d{4}\s+(?=\S)/,
+  /^\s*(?:更新于|更新时间[：:]?)\s*美国东部时间\s*\d{1,2}[:：]\d{2}\s*[\/／]\s*\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日\s*(?=\S)/,
+];
+/* 同一句紧接着又出现一遍的只留一遍（2026-12-27 CC1227，The Verge 订阅的摘要把副题写了两遍） */
+function dropRepeat(s) {
+  const parts = s.split(/(?<=[。！？])|(?<=[.!?])\s+(?=[A-Z“"\u4e00-\u9fff])/), out = [];
+  for (const p of parts) if (!(out.length && p.trim().length >= 20 && p.trim() === out[out.length - 1].trim())) out.push(p);
+  return out.length === parts.length ? s : out.map(x => x.trim()).join(/[\u4e00-\u9fff]/.test(s) ? '' : ' ');
+}
 function stripDisclaimer(text, titles) {
   let s = String(text || '');
   if (!s) return s;
+  for (const re of UPDATED_HEAD_RE) if (re.test(s)) { s = s.replace(re, ''); text = s; }
+  { const d = dropRepeat(s); if (d !== s) { s = d; text = s; } }
   { const g = stripShareTip(s); if (g !== s) { s = g; text = s; } }   // 开头的网页分享提示（2026-12-26 HC1226，见 SHARE_TIP_RE）
   { const h = stripHead(s, titles); if (h !== s) { s = h; text = s; } }   // 开头的网站页头（2026-12-19 HC1219，见 stripHead）
   { const b = stripByline(s); if (b !== s) { s = b; text = s; } }   // 开头的署名行（2026-12-06；2026-12-22 BY1222 加作者 + 职务 + 日期、◎记者，见 BYLINE_MORE）

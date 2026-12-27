@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-27",
  "note": "AI 安全大事记的人工英译（2026-11-28）。h 是中文原文（标题、摘要、来源名、详情、注记）的 FNV-1a 指纹，与页面 icZhSig 一致；中文改动后需同步更新译文与 h，否则页面这一条显示中文。",
  "items": {
   "2023-03-20": {
@@ -1017,6 +1017,31 @@
      "Plan the migration to NIST’s post-quantum standards, starting with data that must stay confidential for a long time and with critical systems; do not wait for details of the weaknesses to be published.",
      "Improve crypto-agility: make algorithms configurable and replaceable rather than hard-coded, so you can switch quickly if more weaknesses appear.",
      "Follow updates to official guidance from NSA, CISA and others, and write vendor support for post-quantum algorithms into procurement requirements."
+    ]
+   }
+  },
+  "2026-12-07": {
+   "h": "a8dfb37c",
+   "t": "Kansas unemployment system breached by an AI agent; payments resumed almost two weeks later",
+   "s": "On 7 December the Kansas Department of Labor found suspicious activity in its unemployment system, which is maintained by an outside vendor, and closed public access the next day. KWCH reports that the department’s investigation confirmed an AI agent had access and obtained some personal information, possibly affecting people who filed claims between 1 July 2018 and 9 December 2026. On 21 December the governor declared a state of disaster emergency and signed an executive order, saying Kansas was one of more than thirty states hit by AI-powered attacks. Payments resumed that day; the website was still closed on 22 December.",
+   "note": "The number of people affected has not been published; officials have not said who the attacker was or how they got in",
+   "src": [
+    "Kansas Governor’s Executive Order 26-08 (PDF)",
+    "KWCH report (21 December)",
+    "WIBW report (22 December)"
+   ],
+   "x": {
+    "how": [
+     "KWCH reports that cybersecurity staff at the Kansas Department of Labor (KDOL) found suspicious activity on 7 December in a system maintained by an outside vendor, and disabled public access on 8 December as a precaution. The governor’s executive order says that since 7 December Kansas, along with other state governments and many public and private networks around the world, has faced a series of cyberattacks powered by AI and aimed at critical infrastructure, public-benefits systems and financial services.",
+     "Evidence that AI was involved: KWCH reports that KDOL’s investigation confirmed an AI agent had access and obtained “some degree of personal information”; the governor’s office calls it an “AI-driven attack”. Officials have not published the basis for that finding or which model was used, nor said who the attacker was or how they got in."
+    ],
+    "hit": "KDOL believes the AI agent may have accessed information about people who filed unemployment claims in the state between 1 July 2018 and 9 December 2026, possibly including name, date of birth, contact details, Social Security number or banking information. The number of people has not been published. While the system was down, claimants could not file online as usual and some missed their filing dates. The executive order says more than thirty states were affected.",
+    "resp": "On 19 December KDOL opened an alternative way to file missed weekly certifications. On 21 December the governor declared a state of disaster emergency and signed Executive Order 26-08, waiving several rules including backdating limits, so that people who missed deadlines can still file. Payments resumed the same day: WIBW reports a first batch of about $2.58 million to 2,930 claimants. As of 22 December the website remained closed to the public with no restoration date. KDOL will send letters to those affected and offer free credit and identity monitoring.",
+    "tips": [
+     "Include core systems maintained by outside vendors in your own monitoring and incident drills; set out in the contract how quickly the vendor must report anomalies and who may take the system offline.",
+     "Prepare offline alternatives for public-facing services in advance (phone, paper, bulk late filing), so that an outage does not stop the whole service.",
+     "Delete old records on schedule or move them to isolated storage: the claims data involved here spans more than eight years.",
+     "Anyone who has claimed unemployment benefits in Kansas should check bank accounts and credit reports, consider a free credit freeze, and be wary of calls, texts and emails asking for personal information."
     ]
    }
   },

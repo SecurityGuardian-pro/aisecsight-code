@@ -122,7 +122,14 @@ const HIDDEN_URLS = new Set([
   'https://www.troyhunt.com/weekly-update-534/',   // Troy Hunt Weekly Update 534 维也纳直播（12-15，上周已下架的那场直播本身，直播宣传）
   'https://bsky.app/profile/malwarejake.bsky.social/post/3n4uiwikeb22c',   // Jake Williams Oracle 整数下溢、@ 节目嘉宾（12-17，节目宣传，与 AI 无关）
   'https://bsky.app/profile/hacks4pancakes.com/post/3n4jati4nps27',   // Lesley Carhart「Hopital 之于 Police」梗图（12-13，生活吐槽）
+  // 12-27 周日内容检查第 11 项
+  'https://bsky.app/profile/mattblaze.org/post/3n5bmwaxug22s',   // Matt Blaze 谈电影《圣诞故事》里的密码（12-22，与 AI、当前安全无关）
+  'https://x.com/dawnsongtweets/status/2135042614973878302',   // Dawn Song「补丁发布如今已近乎等同于漏洞利用发布」（12-21，与 12-22「补丁日已成利用日」讲同一项研究，留 12-22 那条）
 ].map(u => normalizeUrl(u) || u));
+/* 摘要里混进的配图路径和站内目录（2026-12-27 CC1227，Daniel Miessler「/images/predictions-2027.webp?v=db141174」「happen/predictions/ in 2027」）；译文把 images 也译成了「图像」。只改显示 */
+const IMG_PATH_RE = /(?:\/(?:images?|img|图像|图片))?\/[\w-]+\.(?:webp|png|jpe?g|gif|svg)(?:\?v=\w+)?/gi;
+const dropPaths = s => { const t = String(s || ''); if (!IMG_PATH_RE.test(t)) { IMG_PATH_RE.lastIndex = 0; return t; } IMG_PATH_RE.lastIndex = 0;
+  return t.replace(IMG_PATH_RE, '\u0001').replace(/\u0001[\u0001\s]*/g, /[\u4e00-\u9fff]/.test(t) ? '。' : '. ').replace(/([A-Za-z\u4e00-\u9fff])\/[a-z-]+\/(?=[\s，。,.]|$)/g, '$1').replace(/。{2,}/g, '。').trim(); };
 const isHidden = u => HIDDEN_URLS.has(normalizeUrl(u) || String(u || ''));
 const NONCYBER_SEC_RE = /\b(armed|unarmed) security\b|\bsecurity (guards?|deposits?)\b|\bphysical security\b|\bsocial security(?! numbers?\b)\b|\b(job|food) security\b/gi;
 
@@ -333,6 +340,8 @@ function build(all, now, tr) {
       if (mz) o.titleZh = mz.zh;
       if (zh && zh.summary) o.summaryZh = P.dropReadMore(P.decodeText(tidyEnd(T.fixTerms(T.fixTitleMarks(zh.summary), sum))), rmTail);
       else if (mz && mz.sum && o.summary) o.summaryZh = mz.sum;   // 人工中文摘要（2026-12-06）
+      if (o.summary) o.summary = dropPaths(o.summary);
+      if (o.summaryZh) o.summaryZh = dropPaths(o.summaryZh);
       shown.push(req);
     }
     items.push(o);
@@ -453,7 +462,8 @@ function attach(items, evs, viewOf) {
       others.find(x => sameObj(o, x.ev));
     if (!hit) { delete o.about; continue; }
     const ev = hit.ev;
-    o.about = Object.assign({ title: ev.titleZh || ev.title, url: ev.url, view: (viewOf && viewOf(ev)) || '' }, ev.titleZh && ev.title && !isZhText(ev.title) ? { titleEn: ev.title } : {});   // titleEn：英文模式显示事件的英文原题（2026-11-26）
+    o.about = Object.assign({ title: ev.titleZh || ev.title, url: ev.url, view: (viewOf && viewOf(ev)) || '' }, ev.titleZh && ev.title && !isZhText(ev.title) ? { titleEn: ev.title } : ev.titleEn && !isZhText(ev.titleEn) ? { titleEn: ev.titleEn } : {});   // AIHOT 收录的条目原题就是中文，英文题在 titleEn（2026-12-27 CC1227，Latent Space「OpenAI 暂停 EIM-1……」）
+      // titleEn：英文模式显示事件的英文原题（2026-11-26）
     ev.experts = ev.experts || [];
     if (!ev.experts.some(x => x.who === o.who) && ev.experts.length < 5) ev.experts.push(Object.assign({ who: o.who, name: o.name, url: o.url }, o.zh ? { zh: o.zh } : {}));
     n++;
@@ -529,4 +539,4 @@ function linkRefs(items, laws, incidents, incIds) {
   return n;
 }
 
-module.exports = { repostWords, sameRepost, isZhText, hasRealEn, missingEn, build, attach, attachHot, postKey, linkRefs, foldSame, validHints, incidentCodes, tidyEnd, expertOf, relevant, excluded, isHidden, HIDDEN_URLS, NONCYBER_SEC_RE, SEC_RE, AISAFE_RE, POL_RE, PROMO_RE, SELF_RE, WINDOW_DAYS, PER_DAY, MAX, statusId, enOf, urlsOf, completeEn, ORIG_FILE };
+module.exports = { dropPaths, repostWords, sameRepost, isZhText, hasRealEn, missingEn, build, attach, attachHot, postKey, linkRefs, foldSame, validHints, incidentCodes, tidyEnd, expertOf, relevant, excluded, isHidden, HIDDEN_URLS, NONCYBER_SEC_RE, SEC_RE, AISAFE_RE, POL_RE, PROMO_RE, SELF_RE, WINDOW_DAYS, PER_DAY, MAX, statusId, enOf, urlsOf, completeEn, ORIG_FILE };

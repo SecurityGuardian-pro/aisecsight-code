@@ -46,7 +46,10 @@ const short = l => l.name;
 /* 首页提示条用的短名：法规名去掉括注与书名号（「加州 AI 独立审计框架(SB813 / AB1405) 与行政令 N-9-26」→「加州 AI 独立审计框架」）；
    不以地区开头的补上地区（「《数字综合简化法案》(AI 部分)」→「欧盟数字综合简化法案」） */
 const REGION_HEAD = /^(欧盟|美国|中国|英国|日本|韩国|新加坡|意大利|越南|澳大利亚|加拿大|国际|加州|纽约|科罗拉多|伊利诺伊|德克萨斯|得克萨斯|康涅狄格|夏威夷|犹他|明尼苏达|弗吉尼亚|华盛顿|田纳西|马里兰|俄勒冈|新泽西|佛罗里达|佐治亚|蒙大拿|深圳|上海|广州|北京|浙江|ISO|NIST|OECD|联合国)/;
+/* 名字太长、截断后看不懂的，人工给短名（2026-12-27 CC1227：首页弧线上出现「中国GB 45438-2025…」「实践指南人工智能应用安全指…」） */
+const SHORT_FIX = { gb45438: 'AI 生成内容标识国标', tc260_apppg_sector: 'AI 应用安全行业指引' };
 function shortName(l) {
+  if (SHORT_FIX[l.id]) return SHORT_FIX[l.id];
   let n = unparen(String(l.name).replace(/[(（]/g, ' $&')).replace(/\s+与行政令.*$/, '').replace(/[《》]/g, '').replace(/^(欧盟)新/, '$1').replace(/\s+/g, ' ').trim();
   if (!REGION_HEAD.test(n) && GROUP_NAME[l.group] && l.group !== 'other') n = GROUP_NAME[l.group] + n;
   n = n.split('：')[0];   // 「…目录修订：拟增列人工智能等技术」只取冒号前

@@ -119,6 +119,7 @@ const RULES = [
   ['iso22989', /(ISO|IEC)[\/\s]*(IEC\s*)?22989/i],
   ['tc260_ethics', /TC260-005|人工智能应用伦理安全指引/i],
   ['tc260_agentpg', /智能体部署使用安全指引|TC260-PG-20266A/i],
+  ['tc260_apppg_sector', /人工智能应用安全.{0,6}(教育|卫生健康|广播电视)|TC260-PG-2026(9|10|11)A/i],   // 2026-12-27：教育技术文件 12-25 征求意见
   ['tc260_apppg', /人工智能应用安全指引|TC260-PG-20268A/i],
   ['tc260_irpg', /生成式人工智能服务安全应急响应|TC260-PG-202515A/i],
   ['owasp_checklist', /(Cybersecurity|Security) (and|&) Governance Checklist|OWASP.{0,30}治理清单/i],

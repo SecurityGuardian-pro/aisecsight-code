@@ -103,7 +103,7 @@ const DEFAULTS = {
   aboutUrl: '/about',         // 点北极星打开（关于页）
   types: null,               // 默认打开的类型；不给则按数据里的 defaultOn 推断
   newsDays: null,             // 动态时间范围；不给则按 defaultOn 推断（7 或 30）
-  intro: true,                // 进入视野时舒展
+  intro: false,               // 第一次进入视野时放「穿越星门」；
   autoRotate: true,
   onStats: null,
   onSelect: null,
@@ -2901,7 +2901,7 @@ export function mount(host, data, options = {}) {
       evalWindow(t);
       if (opt.onStats) opt.onStats(stats());
     }
-    // 开场：穿越星门（2026-12-20 GR1220，交付包 §15；≤ 1.15 秒，只在第一次进入视野时放；系统开了「减少动态」不放，直接显示最终画面）
+    // 开场：穿越星门（2026-12-27 起默认不放，见 opt.intro；2026-12-20 GR1220，交付包 §15；≤ 1.15 秒，只在第一次进入视野时放；系统开了「减少动态」不放，直接显示最终画面）
     let introS = 1, introK = 1;
     const G = { on: false, fade: 1, warp: 0, morph: 1, land: 1 };
     if (introT0 >= 0 || (!started && opt.intro && !still())) {

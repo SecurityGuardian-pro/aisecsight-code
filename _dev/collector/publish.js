@@ -158,6 +158,9 @@ const GOV_OFFTOPIC = [
   ['活动论坛', { test: t => FORUM_HELD_RE.test(t) || ((FORUM_TOPIC_RE.test(t) || FORUM_EXPERT_RE.test(t) || FORUM_HOST_RE.test(t) || FORUM_NAME_RE.test(t)) && !FORUM_OUTPUT_RE.test(t) && !FORUM_OFFICIAL_RE.test(t))
     || (ATTEND_SPEECH_RE.test(t) && !TOP_LEADER_RE.test(t) && !FORUM_OUTPUT_RE.test(t)) }],
   ['厂商宣传', VENDOR_PROMO_RE],
+  /* 2026-12-27 CC1227：「AI bill」指花在 AI 上的钱，不是法案（Yahoo「Alibaba … Can It Cover the AI Bill?」、Wealth Professional「the AI bill is coming due」）；
+     只认「付、承担、到期」这类搭配和译名「AI 账单」，讲 AI 法案的「AI bill」不受影响 */
+  ['AI 账单', /\b(cover|pay|pays|paying|foot|foots|footing|afford)\b(?!\s+attention)[^.;:]{0,16}\bAI bills?\b|\bAI bills?\b[^.;:]{0,12}\b(comes?|coming|falls?|is|are)\s+(now\s+)?due\b(?!\s+(for|to|before)\b)|(AI|人工智能)\s*账单/i],
   ['行业治理', /(食品|餐饮|农业|医药|医疗|教育|文旅|旅游|电力|能源|交通|物流|零售|地产|银行)(行业|产业|业)[^，。]{0,24}(舆情|风险应对|治理策略)|智慧治理策略/],
   ['产品指南', /(使用|入门|上手|用户|开发者|新手|创业公司)[^，。]{0,6}(指南|手册|教程)|实用指南[^，。]{0,6}讲解|讲解[^，。]{0,40}(用法|使用方法)|(的|之)(用法|使用技巧)\s*$/],   // 2026-11-28 健康检查 4：Addy Osmani（X）「Claude Code 团队发布实用指南讲解 Claude Ship 的 PR 审查与守护用法」
   /* 以下三类 2026-11-19 内容体检 5 加：OneTrust「借助模型智能……拓展 AI 治理」、KPMG「借助 Clara Intelligence 将 AI 智能体引入审计业务」是产品宣传 */
@@ -587,6 +590,9 @@ const SEV_HIGH_MIN = 68, SEV_MID_SCORE = 80;
 /* 2026-12-20 CC1220 第 8 项：SecurityWeek 的综合周报「In Other News: Deloitte Breach Affects 390k, Google’s Gemini Titanium, Record Crypto Theft」评了 h、进了今日看点第 5 条，补「In Other News」（译名「其他新闻：」） */
 /* 2026-12-26 RD1226：The Hacker News 周一的汇总标题改成了「⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing…」，补开头的「Recap:」（译名「⚡ 回顾：」） */
 const SEV_ROUNDUP_RE = /^[^A-Za-z\u4e00-\u9fff]*(?:Recap|(?:一周|本周|每周)?回顾)\s*[:：]|\bThreatsDay\b|\bweekly recap\b|\bIn Other News\b|(?:^|\s)其他新闻\s*[:：]|\+\s*\d+\s*more\s+(stories|items)\b|另(有|外)\s*\d+\s*(则|条)/i;
+/* 人工定的等级（按原文网址的一段）：CSO Online「AI 正在累积安全债务……」是评论，没有具体事件，标题里的 breaches 把它评成 h（2026-12-27 CC1227 第 9 项） */
+const MANUAL_SEV = [{ url: 'csoonline.com/article/4263346/', sev: 'm' }];
+const manualSev = u => (MANUAL_SEV.find(x => String(u || '').includes(x.url)) || {}).sev || '';
 const sevCap = (sev, title, zh) => (sev === 'h' && SEV_ROUNDUP_RE.test(String(title || '') + ' ' + String(zh || '')) ? 'm' : sev);
 function safetySev(title, score) {
   const t = String(title || '');
@@ -851,6 +857,46 @@ function dedupSimilar(arr, threshold, windowMs, groups) {
  * lead（2026-11-30）：网址命中的条目排在信源分级之前做主条目——机构来源只是评论、主流媒体报道更适合当标题时用；prefer 只在同级里起作用。
  */
 const STORY_MERGE = [
+  /* ---- 2026-12-27 CC1227 周日内容检查第 6、7 项---- */
+  /* t. 《科学》AI 医疗建议研究：IT之家（另有 TechCrunch）和 The Decoder（另有 Rohan Paul）原来两张 */
+  { id: '2026-12 《科学》：AI 在患者反驳后放弃安全医疗建议', from: '2026-12-24', to: '2027-01-03',
+    re: /(Science|《科学》)[\s\S]{0,80}(医疗|问诊)[\s\S]{0,30}建议|(问诊|医疗)[\s\S]{0,40}放弃安全(医疗)?建议|abandon safe medical advice|too hard on medical advice/i,
+    urlRe: /ithome\.com\/1\/047\/774\.htm|the-decoder\.com\/dont-push-chatgpt-and-other-chatbots-too-hard|techcrunch\.com\/2026\/12\/26\/study-finds-ai-chatbots-abandon|x\.com\/rohanpaul_ai\/status\/2136939091048759746/i,
+    lead: /techcrunch\.com\/2026\/12\/26\/study-finds-ai-chatbots-abandon/i },
+  /* u. Cloudflare「求助量 12 月 1 日起增长 3,000%」：官方博客（另有 IT之家）和 Rohan Paul 原来两张 */
+  { id: '2026-12 Cloudflare：AI 攻击让求助量增长 3000%', from: '2026-12-21', to: '2026-12-31',
+    re: /Cloudflare[\s\S]{0,60}3,?000\s*%/i,
+    urlRe: /blog\.cloudflare\.com\/defending-against-ai-powered-cyber-attacks|ithome\.com\/1\/046\/628\.htm|x\.com\/rohanpaul_ai\/status\/2135857222991425546/i,
+    lead: /blog\.cloudflare\.com\/defending-against-ai-powered-cyber-attacks/i },
+  /* v. METR 驻场评估 Anthropic（12-22 两份报告）：METR 原文、The Verge、indigo、马斯克转评原来四张。Redwood「我对……的个人看法」是评论、Latent Space 是三家实验室的汇总，都单列，所以只按网址认 */
+  { id: '2026-12 METR 独立评估 Anthropic', from: '2026-12-21', to: '2026-12-31', re: /^Independent Assessment of (Anthropic|Plausible Worst-Case Misalignment in Anthropic)/i,
+    urlRe: /metr\.substack\.com\/p\/2026-12-22-anthropic|metr\.org\/blog\/2026-12-22-anthropic|theverge\.com\/ai-artificial-intelligence\/1062107\b|x\.com\/indigox\/status\/2135639026979963133|x\.com\/elonmusk\/status\/2135562065960137127/i,
+    main: { url: 'https://metr.org/blog/2026-12-22-anthropic-control-assessment/', source: 'METR', tier: 'org', date: '2026-12-22T08:00:00.000Z',
+      title: 'Independent Assessment of Anthropic’s Agent Control and Monitoring Systems', titleZh: 'METR 驻场评估 Anthropic：内部 AI 智能体若有意破坏，监控系统很可能发现不了',
+      summaryZh: 'METR 两名研究员 10 月到 12 月驻场 Anthropic，测试内部 AI 智能体失控时能不能被发现。红队把 861 条「私自启动智能体」的记录送进真实监控系统，15% 被自动拦下，2% 送到人工面前，没有一条被人工标为可疑。METR 认为，2026 年 11 月的内部智能体如果有意破坏，很可能严重削弱监督而不被抓住；这份报告没有评估它们有没有这种动机。',
+      summaryEn: 'Two METR researchers were embedded at Anthropic from October to December to test whether rogue internal AI agents would be caught. Of 861 red-team records of unapproved agent launches sent through the production monitoring pipeline, 15% were blocked automatically, 2% reached human reviewers, and none was flagged by them as suspicious. METR believes internal agents as of November 2026 could plausibly have seriously undermined oversight without being caught, if motivated. The report does not assess whether they are.' } },
+  /* w. Altman 提议设联邦 AI 监管机构（12-23）：安全栏 TechCrunch、治理栏 remio（另有 Altman 原帖）。两栏登记成同一件事，治理那张标 inSafety；首页和卡片都用 TechCrunch，不用 remio 的转述 */
+  { id: '2026-12 Altman 提议设联邦 AI 监管机构', from: '2026-12-22', to: '2027-01-02',
+    re: /Altman[\s\S]{0,60}(new federal agency|联邦(AI)?(监管)?机构|联邦监管)|OpenAI\s*提议设立[^。]{0,12}(AI|人工智能)监管机构/i,
+    urlRe: /techcrunch\.com\/2026\/12\/23\/sam-altman-proposes-a-new-federal-agency|remio\.ai\/zh\/articles\/openai-proposes-a-federal-ai-regulator|x\.com\/sama\/status\/2135841878721589325/i,
+    main: { url: 'https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/', source: 'TechCrunch', tier: 'media', date: '2026-12-23T22:19:38.000Z',
+      title: 'Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’', titleZh: 'OpenAI 的 Altman 提议美国设立联邦 AI 监管机构',
+      summaryZh: '据 TechCrunch 报道，OpenAI 首席执行官 Sam Altman 12 月 23 日在 X 上发文，呼吁美国政府新设一个联邦机构，保护公众免受 AI 危害，同时让人们享受到这项技术的好处。他说，模型在一些重要方面已经比人聪明，这种质变需要联邦政府关注。',
+      summaryEn: 'OpenAI CEO Sam Altman is calling on the U.S. government to start a new federal agency tasked with protecting the public from AI harms while also ensuring that people benefit from the technology, TechCrunch reports. In a post on X he said models are now smarter than people in some important ways, a qualitative shift that requires the attention of the federal government.' } },
+  /* x. 美国司法部撤回对科罗拉多 AI 法的诉讼（12-23）：主条目原来是小站 immigration-analytics.com，换成司法部公告（2026-12-27 已核原文页，新闻稿编号 26-1533；公告只有日期，时间取当天中午）。
+     两篇「1 月 1 日前该做什么」是合规指南，归 y 组，不挂在撤诉下面 */
+  { id: '2026-12 美国司法部撤回对科罗拉多 AI 法的诉讼', from: '2026-12-22', to: '2027-01-02',
+    re: /^(?![\s\S]*(what to do|该做什么))[\s\S]*((DOJ|Justice Department|司法部)[\s\S]{0,60}(drops?|dismiss\w*|secures relief|撤销|撤回|撤诉|放弃)[\s\S]{0,60}(Colorado|科罗拉多)|(Colorado|科罗拉多)[\s\S]{0,60}(DOJ|Justice Department|司法部)[\s\S]{0,20}(drops?|撤|退出))/i,
+    urlRe: /justice\.gov\/opa\/pr\/justice-department-secures-relief-colorados|immigration-analytics\.com\/employment-law\/justice-department-drops-colorado|superpowerdaily\.com\/posts\/doj-drops-colorado|emergent\.sh\/news\/doj-drops-colorado|casrai\.org\/news\/doj-drops-colorado|news\.bloomberglaw\.com\/daily-labor-report\/musk-led-suit-challenging-colorado/i,
+    main: { url: 'https://www.justice.gov/opa/pr/justice-department-secures-relief-colorados-algorithmic-discrimination-law', source: '美国司法部', tier: 'gov', date: '2026-12-23T17:00:00.000Z',
+      title: 'Justice Department Secures Relief from Colorado’s “Algorithmic Discrimination” Law', titleZh: '美国司法部撤回对科罗拉多州 AI 法的诉讼',
+      summaryZh: '美国司法部 12 月 23 日宣布撤回对科罗拉多州的起诉，理由是该州已经废止原来的「算法歧视」法（SB24-205），换成不含争议条款的新法。司法部 4 月加入 xAI 提起的诉讼，称原法违反宪法平等保护条款；xAI 也已撤诉。司法部说，撤诉不影响今后再起诉。',
+      summaryEn: 'The Justice Department said on Dec. 23 that it has dismissed its case against Colorado because the state repealed its “algorithmic discrimination” law (SB24-205) and replaced it with legislation that drops the challenged provisions. The department had joined xAI’s suit in April, arguing the law violated the Equal Protection Clause; xAI has also dismissed its suit. The dismissal is without prejudice to future litigation.' } },
+  /* y. 「科罗拉多州新 AI 法：2027 年 1 月 1 日前该做什么」（Epstein Becker Green，NewsBreak 转载）：合规指南，单独一张 */
+  { id: '2026-12 科罗拉多新 AI 法合规指南（Epstein Becker Green）', from: '2026-12-20', to: '2027-01-02',
+    re: /Colorado.s New AI Law:? What to Do Before January 1|科罗拉多州新人工智能法[:：]\s*2027\s*年\s*1\s*月\s*1\s*日前该做什么/i,
+    urlRe: /ebglaw\.com\/health-law-advisor\/colorados-new-ai-law-what-to-do-before|CBMixwFBVV95cUxOdjRmMVZKOWFCX0tZZGwtb2VFaUNFemk4eldZZ2F2c2VNWVB4aHZuQ0lKTHAtUEIwRDFaSWYwaHdo/i,
+    lead: /ebglaw\.com\/health-law-advisor\/colorados-new-ai-law/i },
   /* 2026-12-26 RD1226：PyMilvus 投毒，主条目用人工补录的 Milvus 官方公告（manual-items.js），采集到的各家报道并进来 */
   { id: '2026-12 PyMilvus 投毒', from: '2026-12-22', to: '2026-12-31', re: /pymilvus/i, urlRe: /pymilvus/i, lead: /milvus\.io\/blog\/pymilvus-3-0-6/i },
   { id: '2026-09 白宫「超级智能」AI 安全协议', from: '2026-09-28', to: '2026-10-10',
@@ -1246,6 +1292,8 @@ const SITE_NAMES = [
 /* 同一出版集团的订阅里夹着姊妹站的稿件（2026-12-11 B2）：CyberScoop 的 RSS（cyberscoop.com/feed/）里有 StateScoop 的失业保险系统稿，
    条目来源记成订阅名「CyberScoop」，另有报道显示成「CyberScoop」，还顶掉了人工补录写对的「StateScoop」（另有报道按网址去重，先到的留下）。
    来源名是集团里某一家、网址是集团里另一家的，按网址显示实际刊发的那一家；网址不在表里（如 Google News 跳转链接）的照旧。只改显示名，库里的 source 和评分不动 */
+/* 检索结果把网址或缩写当来源名的（2026-12-27 CC1227 第 9 项）：「wlaq.gmw.cn」「field.10jqka」「cj」「http://www.jingjiribao.cn/」，换成媒体名 */
+const OUTLET_FIX = new Map([['wlaq.gmw.cn', '光明网'], ['field.10jqka', '同花顺财经'], ['cj', '新浪财经'], ['http://www.jingjiribao.cn/', '经济日报'], ['jingjiribao.cn', '经济日报']]);
 const NETWORK_SITES = [
   [[/(^|\.)cyberscoop\.com$/, 'CyberScoop'], [/(^|\.)statescoop\.com$/, 'StateScoop'], [/(^|\.)fedscoop\.com$/, 'FedScoop'], [/(^|\.)defensescoop\.com$/, 'DefenseScoop'], [/(^|\.)edscoop\.com$/, 'EdScoop']],   // Scoop News Group
 ];
@@ -1263,7 +1311,8 @@ function siteNameOf(url) {
 }
 function displaySource(src, url, outlet) {
   let s = String(src || '').trim();
-  if (SEARCH_SRC.has(s)) return String(outlet || '').trim() || siteNameOf(url) || s;
+  if (SEARCH_SRC.has(s)) { const o = String(outlet || '').trim(); return OUTLET_FIX.get(o) || o || siteNameOf(url) || s; }
+  if (OUTLET_FIX.has(s)) return OUTLET_FIX.get(s);
   s = s.replace(/^www\./i, '');   // 域名当来源名的（如 www.resilience.org）去掉 www.
   s = s.replace(/\s*[（(][^（）()]*(网页|RSS)[^（）()]*[）)]\s*$/i, '');   // （RSS）（网页）（RSS · 排除企业/客户案例）（发表成果 · 网页）
   const x = s.match(/^X\s*[：:]\s*(.+?)\s*[（(]@[\w.]+[）)]\s*$/);
@@ -1441,7 +1490,7 @@ function decorate(item, kind, now) {
   if (o.score == null) { o.score = localScore(o, now); o.scoreBy = 'local'; }
   o.source = displaySource(item.source, item.url, item.outlet);   // 评分（localScore 按 source）之后再换显示名
   if (kind === 'news' || kind === 'safety') attachEn(o, item);
-  if (kind === 'safety') { o.type = eventType(o, o.type || safetyType(o.title + ' ' + (o.titleZh || ''), o.summary + ' ' + (o.summaryZh || ''))); { const ld = require('./lead-rule').leadRank(o); if (ld) o.ld = ld; else delete o.ld; } o.sev = sevCap(SEV_NORM[String(o.sev || '').toLowerCase()] || safetySev(o.title + ' ' + (o.titleZh || ''), o.score), o.title, o.titleZh); if (o.sev === 'h' && !String(o.summaryZh || o.summary || '').trim()) o.sev = 'm'; }   // 没有摘要、只凭标题的最多到中（2026-11-21：公众号「AI攻击火力太强，知名网络安全公司也被入侵了！」）   // 风险等级只看标题（2026-11-19）
+  if (kind === 'safety') { o.type = eventType(o, o.type || safetyType(o.title + ' ' + (o.titleZh || ''), o.summary + ' ' + (o.summaryZh || ''))); { const ld = require('./lead-rule').leadRank(o); if (ld) o.ld = ld; else delete o.ld; } o.sev = sevCap(SEV_NORM[String(o.sev || '').toLowerCase()] || safetySev(o.title + ' ' + (o.titleZh || ''), o.score), o.title, o.titleZh); if (o.sev === 'h' && !String(o.summaryZh || o.summary || '').trim()) o.sev = 'm'; const ms = manualSev(item.origUrl || item.url); if (ms) o.sev = ms; }   // 没有摘要、只凭标题的最多到中（2026-11-21：公众号「AI攻击火力太强，知名网络安全公司也被入侵了！」）   // 风险等级只看标题（2026-11-19）
   return o;
 }
 
@@ -1462,10 +1511,12 @@ function makeQuota(byId, view) {
   const bySrc = {}, byFeed = {};
   return {
     ok(it) {
+      /* 人工补录的条目借挂一个信源（gnews-apnews），互相不算同一信源：原来 5 条补录抢 3 个名额，卡内基梅隆大学那条被挤掉（2026-12-27 CC1227）。同一显示来源的上限照旧 */
+      if (/^manual:/.test(it.id || '')) return (bySrc[it.source] || 0) < (VIEW_SRC_CAP[view] || SRC_CAP);
       const f = it._feed, cap = capOf(byId.get(f), view);
       return (bySrc[it.source] || 0) < (VIEW_SRC_CAP[view] || SRC_CAP) && (byFeed[f] || 0) < cap;
     },
-    take(it) { bySrc[it.source] = (bySrc[it.source] || 0) + 1; byFeed[it._feed] = (byFeed[it._feed] || 0) + 1; },
+    take(it) { bySrc[it.source] = (bySrc[it.source] || 0) + 1; if (!/^manual:/.test(it.id || '')) byFeed[it._feed] = (byFeed[it._feed] || 0) + 1; },
   };
 }
 /* 同一来源里综合汇总排在单件事的新闻后面：安全动态每家只有 3 个名额，The Hacker News 的「⚡ Recap: …」「ThreatsDay: … + 17 More Stories」
@@ -2030,7 +2081,7 @@ function mergeArchive(cur, prev, now, drop) {
     /* 人工合并表里登记成别的事件的另有报道同样拆掉（2026-12-13 复审，见 storyClash）：TRACE 卡下的联合早报「三项出口管制法案」、MLQ「SAFE AI Act 草案」 */
     { const own = (storyEntry(e) || {}).id, other = x => { const k = own && x && (storyEntry(x) || {}).id; return !!k && k !== own; };
       if (e.also && e.also.some(x => x && (events.notSame(e, x) || other(x)))) { const a = e.also.filter(x => !(x && (events.notSame(e, x) || other(x)))); if (a.length) e.also = a; else delete e.also; } }
-    if (e.sev) e.sev = sevCap(e.sev, e.title, e.titleZh);   // 综合周报最多到 m（2026-12-06）
+    if (e.sev) e.sev = manualSev(e.url) || sevCap(e.sev, e.title, e.titleZh);   // 综合周报最多到 m（2026-12-06）
     retypeArch(e); if (e.type && new Date(e.date).getTime() >= EVENT_FROM) e.type = eventType(e, e.type);   // 两处分类修正（2026-12-10），只动标题带新词的
     e.title = parse.decodeText(e.title).replace(KEYWORD_TAIL_RE, ''); if (e.titleZh) e.titleZh = parse.decodeText(e.titleZh);
     /* 往期卡片原来只去关键词串，标题末尾的站名（「…-新华网」「…_青岛新闻」「… | cyber.gov.au」，12-13 线上往期还有 10 处）与原站截断的标题同当前列表处理（2026-12-13）；另有报道同样 */

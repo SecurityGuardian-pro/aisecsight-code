@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -3379,8 +3379,8 @@
    }
   },
   "in": {
-   "h1": "fc28fe72",
-   "h2": "fb98db78",
+   "h1": "68fd0846",
+   "h2": "d782727b",
    "type": "Soft law / sectoral regulation",
    "status": "Published (2025-11-05)",
    "authority": "MeitY",
@@ -3388,7 +3388,7 @@
    "desc": "Built on seven “sutras” (principles), favouring sector-by-sector regulation over a single umbrella AI law, with data underpinned by the DPDP Act (2023). In addition, under the IT Amendment Rules 2026 (in force 2026-02-20), AI-synthesised content must be prominently labelled and carry embedded permanent metadata.",
    "points": [
     "Seven sutras (adapted from RBI FREE-AI) + sectoral regulation",
-    "No single AI law",
+    "No single AI law (consultation on AI regulation since 2026-12)",
     "Data underpinned by the DPDP Act",
     "Mandatory labelling of AI-synthesised content (2026-02)",
     "3-hour takedowns (2026-02)"
@@ -3397,7 +3397,9 @@
     "dates": [
      "MeitY publishes the India AI Governance Guidelines",
      "IT Amendment Rules 2026 notified (G.S.R. 120(E))",
-     "Amendment rules take effect; synthetic content must be labelled"
+     "Amendment rules take effect; synthetic content must be labelled",
+     "MeitY publishes a consultation paper on AI for public comment",
+     "Comment period on the AI consultation paper closes"
     ],
     "scope": "The guidelines are for regulators, industry and developers (Part 4); the amendment rules bind intermediaries able to generate synthetic content and significant social media intermediaries (Rules 3(3), 4(1A))",
     "duties": [
@@ -3413,7 +3415,8 @@
      "PIB press release (MeitY releases the AI Governance Guidelines)",
      "Official India AI Governance Guidelines PDF",
      "MeitY consolidated IT Rules (including the G.S.R. 120(E) amendment)",
-     "Gazette notification of the IT Amendment Rules 2026 (G.S.R. 120(E))"
+     "Gazette notification of the IT Amendment Rules 2026 (G.S.R. 120(E))",
+     "MyGov: comment page for the Consultation Paper on AI (2026-12-24 to 2027-01-31)"
     ]
    }
   },
@@ -3562,18 +3565,18 @@
    }
   },
   "br": {
-   "h1": "e0cc88af",
-   "h2": "597803bd",
+   "h1": "3cff92ee",
+   "h2": "de836513",
    "type": "Legislation (under consideration)",
-   "status": "Passed by the Senate (2024-12-10), under consideration by a special committee of the Chamber of Deputies",
+   "status": "Passed by the Senate (2024-12-10); under urgent consideration by the plenary of the Chamber of Deputies",
    "authority": "National Congress of Brazil",
    "risk": "Risk-based tiers (EU-like)",
-   "desc": "Mirrors the EU’s risk tiers and prohibits “excessive risk” systems (Art. 13); civil liability falls under the Consumer Protection Code and the Civil Code respectively (Arts. 35–36), and where the victim is vulnerable or proof is excessively difficult because of how the system operates, the judge should reverse the burden of proof (Art. 37). Passed by the Senate on 2024-12-10, sent to the Chamber of Deputies on 2025-03-17, where a special committee was set up; as of 2026-11 it is still “awaiting the rapporteur’s opinion” (since 2026-09 the Chamber’s progress page shows only attachments of other bills, the latest on 2026-11-13). The government’s bill PL 6237/2025 (national system for AI development, regulation and governance), introduced on 2025-12-08, was ordered attached on 2026-03-19 and joined to the consideration on 2026-04-06.",
+   "desc": "Mirrors the EU’s risk tiers and prohibits “excessive risk” systems (Art. 13); civil liability falls under the Consumer Protection Code and the Civil Code respectively (Arts. 35–36), and where the victim is vulnerable or proof is excessively difficult because of how the system operates, the judge should reverse the burden of proof (Art. 37). Passed by the Senate on 2024-12-10, sent to the Chamber of Deputies on 2025-03-17, where a special committee was set up. On 2026-12-16 the Chamber approved urgent consideration, so the plenary can vote directly; the bill was not reached on 12-21 and the vote was postponed to February 2027. The provisions below follow the Senate text; the rapporteur’s text in the Chamber may differ. The government’s bill PL 6237/2025 (national system for AI development, regulation and governance), introduced on 2025-12-08, was ordered attached on 2026-03-19 and joined to the consideration on 2026-04-06.",
    "points": [
     "Mirrors the EU’s risk tiers",
     "Bans excessive-risk systems",
     "Judges should reverse the burden of proof (Art. 37)",
-    "Passed by the Senate"
+    "Passed by the Senate; Chamber vote postponed to February 2027"
    ],
    "detail": {
     "dates": [
@@ -3582,7 +3585,9 @@
      "Sent to the Chamber of Deputies for review",
      "Chamber of Deputies sets up a special committee",
      "Special committee appoints rapporteur Aguinaldo Ribeiro",
-     "Government bill PL 6237/2025 joined to the consideration"
+     "Government bill PL 6237/2025 joined to the consideration",
+     "The Chamber of Deputies approves urgent consideration; the rapporteur submits preliminary plenary opinions",
+     "On the plenary agenda but not reached; the vote is postponed to February 2027"
     ],
     "scope": "(Bill) Applies to AI systems in Brazil; personal non-economic use, exclusively defence uses, pre-market R&D and testing, and pure data infrastructure are excluded (Art. 1 §1)",
     "duties": [
@@ -3597,7 +3602,8 @@
     "links": [
      "Brazilian Federal Senate bill page",
      "Brazilian Chamber of Deputies bill progress page",
-     "Text as passed by the Senate, received by the Chamber of Deputies"
+     "Text as passed by the Senate, received by the Chamber of Deputies",
+     "Chamber of Deputies radio: vote postponed to February (2026-12-21)"
     ]
    }
   },
@@ -4294,7 +4300,7 @@
   },
   "tc260_apppg_sector": {
    "h1": "aa9132d9",
-   "h2": "85a136d9",
+   "h2": "55e6be25",
    "type": "Cybersecurity standards practice guide",
    "status": "Published (2026-09)",
    "authority": "SAC/TC260 (the radio, TV and audiovisual guide jointly with the Science and Technology Department of the NRTA)",
@@ -4308,7 +4314,9 @@
    ],
    "detail": {
     "dates": [
-     "Published in the same batch as the General guide (TC260 Secretariat Letter [2026] No. 118, v1.0): Education TC260-PG-20269A, Health TC260-PG-202610A, Radio, Television and Online Audiovisual TC260-PG-202611A"
+     "Published in the same batch as the General guide (TC260 Secretariat Letter [2026] No. 118, v1.0): Education TC260-PG-20269A, Health TC260-PG-202610A, Radio, Television and Online Audiovisual TC260-PG-202611A",
+     "Technical document “Cybersecurity technology — AI application security — Education” released for public comment",
+     "Comment period on the technical document closes"
     ],
     "scope": "Education: AI applications in education institutions at all levels; Health: all kinds of medical and health institutions and technology providers, and a decision-making reference for health authorities; Radio, TV and audiovisual: preventing and managing security risks of AI applications in radio, television and online audiovisual organizations (Chapter 1 of each document)",
     "duties": [
@@ -4325,7 +4333,8 @@
      "TC260 release notice page (with PDFs of the 4 guides)",
      "Original PDF: Education",
      "Original PDF: Health",
-     "Original PDF: Radio, Television and Online Audiovisual"
+     "Original PDF: Radio, Television and Online Audiovisual",
+     "TC260: notice seeking comment on the technical document “AI application security — Education” (2026-12-25)"
     ]
    }
   },
@@ -4516,13 +4525,13 @@
    }
   },
   "gb45438": {
-   "h1": "2e0bcef7",
-   "h2": "6fbc0104",
+   "h1": "8cb6b4a8",
+   "h2": "5f81596f",
    "type": "Mandatory national standard",
    "status": "In force (2025-09-01)",
    "authority": "Cyberspace Administration of China (proposing and responsible body) / SAC",
    "risk": "AIGC labelling",
-   "desc": "A mandatory national standard setting out methods for explicit and implicit labelling of AI-generated synthetic content, accompanying the Measures for Labeling AI-Generated Synthetic Content. On this basis TC260 published 8 companion practice guides (2025-03, 2025-08): coding rules for service providers; implicit metadata labelling for video, text, image and audio files; security protection of metadata labels; and a detection framework for generated synthetic content. An earlier practice guide, Content Labelling Methods for Generative AI Services, was published in 2023-08.",
+   "desc": "A mandatory national standard setting out methods for explicit and implicit labelling of AI-generated synthetic content, accompanying the Measures for Labeling AI-Generated Synthetic Content. On this basis TC260 published 8 companion practice guides (2025-03, 2025-08): coding rules for service providers; implicit metadata labelling for video, text, image and audio files; security protection of metadata labels; and a detection framework for generated synthetic content. Four more have been open for comment since 2026-12-25 (labelling for on-device assistants, chat services and office tools, and evaluation of detection methods). An earlier practice guide, Content Labelling Methods for Generative AI Services, was published in 2023-08.",
    "points": [
     "Mandatory AIGC labelling",
     "Explicit + implicit labels",
@@ -4535,6 +4544,8 @@
      "Published",
      "Full text published by TC260",
      "Implemented",
+     "TC260 seeks comment on 4 labelling guides (on-device assistants, chat services, office tools and evaluation of detection methods; TC260 Secretariat Letter [2026] No. 142)",
+     "Comment period on the 4 guides closes (the notice says 7 January 2026, before its own publication date; read as 2027)",
      "Companion telecom industry standard YD/T 7287-2026 Technical Guide for Labelling AI-Generated Synthetic Audio and Video takes effect (MIIT Announcement No. 29 of 2026, with recommendations on adding explicit and implicit labels)"
     ],
     "scope": "Applies to generation and synthesis service providers and content dissemination service providers carrying out labelling of AI-generated synthetic content (Chapter 1, Scope)",
@@ -4550,7 +4561,8 @@
     "links": [
      "National standards full-text disclosure system",
      "National public service platform for standards information",
-     "TC260 release page (with PDF)"
+     "TC260 release page (with PDF)",
+     "TC260: notice seeking comment on 4 companion practice guides (2026-12-25)"
     ]
    }
   },
