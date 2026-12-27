@@ -3,7 +3,7 @@
 (function(){'use strict';
 const N='target="_blank" rel="noopener"';
 const T={
- brand:['全球 AI 安全洞察','Global AI Security Insight'],h1:['近 {n} 小时最受关注','Most covered in the past {n} hours'],by:['图：','Image: '],outlets:['{n} 家报道','{n} outlets'],detail:['看详情','Details'],more5:['查看全部安全动态 ›','All AI safety news ›'],
+ brand:['全球 AI 安全洞察','Global AI Security Insight'],h1:['近 {n} 小时最受关注','Most covered in the past {n} hours'],by:['图：','Image: '],outlets:['{n} 家报道','{n} outlets'],detail:['看详情','Details'],
  hint:['点一条新闻，图谱飞过去','Pick a story, the map flies to it'],toAll:['回到全景','Whole map'],exk:['海外关注','Expert views'],exT:['{x} 评论了这件事，点开看','{x} commented on this. Open'],etc:[' 等',' and others'],hintLoad:['图谱加载中','Loading the map'],hintFail:['图谱没有加载出来，其他内容不受影响','The map did not load. Everything else still works'],hintNo:['这台设备没有启用 3D，显示静态图','3D is off here, showing a still image'],openMap:['打开全图','Open full map'],mapAlt:['安全洞察图谱：法规、事件和观点之间的关系','Security insight map: how laws, incidents and views connect'],
  days:['天后','days'],lawsMany:['{x}法规到期或生效','{k} laws due or in force: {x}'],lawK:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],
  exp:['海外专家在说什么','What experts abroad are saying'],all:['看全部','See all'],exP:['上一位','Previous expert'],exN:['下一位','Next expert'],on:['{c}','on {c}'],
@@ -18,49 +18,88 @@ const STEP=[['准备','Prepare'],['进入','Get in'],['执行','Execute'],['凭�
 const C={cat:['#b42318','#7c3aed','#1d4ed8','#15803d'],catN:['#ff9a8a','#c3a5ff','#8db9ff','#7fe0a8'],rg:{cn:'#dc2626',us:'#0d9488',eu:'#2563eb',apac:'#16a34a',intl:'#64748b'},yr:['#0e3a24','#2f9e69','#7d978a'],due:'#b45309',high:'#b42318',mut:'#53625a',ink:'#14201a'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=864e5,num=d=>Date.parse(d.slice(0,10));
-/* 法规日期条「地平线」（2026-12-25 HZ1225，Claude Design 定稿）：数字和名字在上，弧线和刻度在下；日期等距排开，中间的刻度说明隔多久。
-   弧是抛物线，SVG 只横向拉伸，所以圆点横向用百分比、纵向用像素，任何宽度都落在弧上，不用量尺寸 */
+/* 法规日期条「日出」（2026-12-27 SR1227，Claude Design 定稿）：从太空看日出，整条弧线发光，下面全黑；弧线上不放任何标记，日期是弧线下沿垂下的刻度。
+   strip 是纯函数，服务器和浏览器共用；mountStrip 只在看不见时停掉动画。不量尺寸：SVG 只横向拉伸，圆点和文字 left 用百分比、top 用像素 */
 const LS=(()=>{
-const T={nav:['接下来的法规日期','Upcoming law dates'],days:['天后','days'],day:['天后','day'],today:['今天','Today'],soon:['14 天以内','Within 14 days'],tick:['短刻度一天，长刻度一周','Short tick: a day. Long tick: a week'],
- many:['{x}法规','{k} laws: {x}'],one:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],mixed:['到期或生效','Due or in force'],pick:['选一个日期','Pick a date']};
-const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']},MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f1=x=>+x.toFixed(1),ms=d=>Date.parse(String(d).slice(0,10)),PAD=.033;
-/* 估算文字宽度（字号的倍数）：只用来决定说明能不能占两行，估大不估小 */
+const T={nav:['接下来的法规日期','Upcoming law dates'],days:['天后','days'],day:['天后','day'],today:['今天','Today'],soon:['14 天以内','Within 14 days'],soonM:['14 天以内','≤14 days'],later:['更晚','Later'],
+ many:['{x}法规','{k} laws: {x}'],one:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],mixed:['到期或生效','Due or in force'],tick:['短刻度一天，长刻度一周，最长的是每月 1 日','Short tick: a day. Long tick: a week. Longest: the 1st of a month']};
+const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']},MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),DAY=864e5;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f1=x=>+x.toFixed(1),f2=x=>+x.toFixed(2),ms=d=>Date.parse(String(d).slice(0,10)),PAD=.033;
+/* 估算文字宽度（字号的倍数），只用来决定说明能不能占两行，估大不估小 */
 const em=s=>[...s].reduce((a,c)=>a+(c>'\u2e80'?1:c===' '?.3:/[A-Zmw@%]/.test(c)?.78:.6),0);
-/* 弧的颜色：14 天内的点都是琥珀，过了最后一个才开始变绿，到下一个点之前变完。中间几个色按 OKLab 算，避免发灰 */
-const MIX={n:['#ffb86b','#e9c579','#cfd188','#acda98','#7fe0a8'],d:['#b45309','#965a18','#745f26','#4c6330','#17663a']};
-/* 同一天的合成一条；最多 5 条 */
+/* 同一天的合成一条；最多 5 条（和原来的规则一样） */
 function group(laws,today,L){const by={},rg=r=>RG[r]?RG[r][L]:'',sep=L?', ':'、',t=(k,o)=>T[k][L].replace(/\{(\w+)\}/g,(m,x)=>o[x]);
- (laws||[]).forEach(l=>{const n=l.d?Math.round((ms(l.d)-ms(today))/864e5):l.n;if(!(n>=0))return;(by[n]=by[n]||[]).push(l)});
+ (laws||[]).forEach(l=>{const n=l.d?Math.round((ms(l.d)-ms(today))/DAY):l.n;if(!(n>=0))return;(by[n]=by[n]||[]).push(l)});
  return Object.keys(by).map(Number).sort((a,b)=>a-b).slice(0,5).map(n=>{const a=by[n].slice().sort((p,q)=>(q.k||1)-(p.k||1)),o=a[0],k=a.reduce((s,l)=>s+(l.k||1),0),c=String(o.t||'').split('：');
-  /* name / what 还没补上时，退回旧字段 t（「名字：做什么」）和 en */
   const what=l=>L?l.whatEn||'':l.what||String(l.t||'').split('：').slice(1).join('：');let name=L?o.nameEn||o.en||o.name||c[0]:o.name||c[0],w=what(o);
   if(a.length>1){const m={};a.forEach(l=>{m[l.r]=(m[l.r]||0)+(l.k||1)});name=t('many',{k,x:Object.keys(m).filter(rg).map(r=>t('one',{r:rg(r),k:m[r]})).join(sep)||(L?k:k+' 部')});w=a.every(l=>what(l)===w)?w:T.mixed[L]}
   else if(k>1&&!(L?/\b(more|laws)\b/i:/\d+ ?部/).test(name))name+=t('more',{k:L?k-1:k});
-  return{n,k,name,what:w,d:o.d||new Date(ms(today)+n*864e5).toISOString().slice(0,10),id:a.length>1?'':o.id,where:[...new Set(a.map(l=>rg(l.r)).filter(Boolean))].join(sep),soon:n<=14}})}
-/* 弧和刻度。w：画布宽，h：高，top：弧顶，s：弧高，day：相隔多少天以内按天画 */
-function arc(I,X,o){const Y=x=>o.top+o.s*(2*x/o.w-1)**2,sl=x=>4*o.s*(2*x/o.w-1)/o.w,last=I.reduce((m,i,j)=>i.soon?j:m,-1),end=I.length-1,p=x=>(x/o.w).toFixed(4);let d='',g='';
- const cell=(a,b,n)=>{for(let j=n<=o.day?1:7;j<n;j+=n<=o.day?1:7){const x=a+(b-a)*j/n,h=j%7?4:o.day>14?7.5:6,q=sl(x);d+=`M${f1(x-q*5)} ${f1(Y(x)+5)}L${f1(x-q*(5+h))} ${f1(Y(x)+5+h)}`}};
- if(o.from!=null&&I[0].n>0)cell(o.from+8,X[0]-o.gap,I[0].n);I.slice(1).forEach((i,j)=>cell(X[j]+o.gap,X[j+1]-o.gap,i.n-I[j].n));
- const C=MIX[o.c],st=(x,c,op)=>`<stop offset="${p(x)}" stop-color="${c}"${op===0?' stop-opacity="0"':''}/>`,a=last<0?C[4]:C[0],z=last===end?C[0]:C[4],f=o.w*(o.from!=null?PAD:.05);
- g=st(0,a,0)+st(f,a);if(last>=0&&last<end){const x0=X[last],l=(X[last+1]-x0);C.forEach((c,j)=>{g+=st(x0+l*(.12+.16*j),c)})}g+=st(o.w-Math.max(f,o.w*.08),z)+st(o.w,z,0);
- return{Y,svg:`<svg class="hm-ha" viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hm-hg-${o.c}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${o.w}" y2="0">${g}</linearGradient></defs><path class="hm-hk" d="${d}"/><path class="hm-hc" stroke="url(#hm-hg-${o.c})" d="M0 ${o.top+o.s}Q${o.w/2} ${o.top-o.s} ${o.w} ${o.top+o.s}"/></svg>`}}
+  return{n,k,name,what:w,d:o.d||new Date(ms(today)+n*DAY).toISOString().slice(0,10),id:a.length>1?'':o.id,soon:n<=14}})}
+
+/* ---- 日出。五层光从里到外叠起来：越靠里越短越白，越靠外越长越橙红；最外一层一直铺到左右边缘。
+   动画就是从里到外依次亮起，不移动任何东西。o：w 画布宽，h 高，up 光晕往上多画多少，top 弧顶，s 弧高，k 光晕高度的倍数，id 渐变编号
+   每层：g 横向多宽（占整条的比例，钟形），f 两端留多少，b 线多粗，c 线色，E 光晕多高，p 光晕 [[不透明度, 衰减距离]…] 相加，q 光晕颜色由近到远 ---- */
+const LIT=[
+ {g:.27,f:.92,b:2.2,c:[255,140,64],E:224,p:[[.4,12],[.52,58]],q:[[255,134,62],[232,86,48],[158,50,62],[72,34,88]]},
+ {g:.23,f:.28,b:2.1,c:[255,176,90],E:224,p:[[.32,12],[.3,56]],q:[[255,172,88],[250,120,60],[190,72,68],[92,46,100]]},
+ {g:.185,f:0,b:2.7,c:[255,216,148],E:220,p:[[.4,11],[.25,50]],q:[[255,212,140],[255,156,80],[222,100,72],[110,60,100]]},
+ {g:.14,f:0,b:3.5,c:[255,240,206],E:200,p:[[.5,10],[.26,44]],q:[[255,234,186],[255,186,108],[240,128,80],[130,70,100]]},
+ {g:.092,f:0,b:4.4,c:[255,253,244],E:160,p:[[.66,9],[.24,36]],q:[[255,251,236],[255,220,160],[255,160,100],[170,90,100]]}];
+/* 弧线正中往夜空里散开的一大片光，横向一直过了左右边缘 */
+const HALO={p:[[.4,.16],[.5,.46]],q:[[255,226,176],[246,140,82],[150,66,92],[56,40,110]]};
+/* 弧线下沿的暖光：16px 内淡到黑 */
+const WARM=[[0,.8],[2,.5],[5,.24],[9,.09],[13,.025],[16,0]];
+/* 平滑的衰减：几条指数曲线相加，到外沿时连同斜率一起归零，所以没有色带和硬边。x 0–1 */
+const fade=(p,x,E)=>p.reduce((a,q)=>a+q[0]*Math.exp(-x*E/q[1]),0)*(1-x*x)**2,mixc=(q,x)=>{const v=Math.sqrt(x)*(q.length-1),i=Math.min(q.length-2,v|0);return q[i].map((c,k)=>Math.round(c+(q[i+1][k]-c)*(v-i))).join()};
+const FALL=[0,.008,.018,.032,.05,.075,.105,.14,.185,.24,.3,.37,.45,.54,.64,.75,.87,1];
+const geo=o=>{const R=(o.w*o.w/4+o.s*o.s)/(2*o.s),cy=o.top+R;return{R,cy,Y:u=>cy-Math.sqrt(R*R-(o.w*(u-.5))**2)}};
+function sun(o){const{R,cy,Y}=geo(o),W=o.w,V=`0 ${-o.up} ${W} ${o.h+o.up}`,y0=f2(Y(0)),edge=`M0 ${y0}A${f2(R)} ${f2(R)} 0 0 1 ${W} ${y0}`,all=`M0 ${-o.up}H${W}V${o.h}H0Z`;
+ const st=(p,c,a)=>`<stop offset="${+p.toFixed(5)}" stop-color="${c}"${a==null?'':` stop-opacity="${+a.toFixed(3)}"`}/>`,svg=(c,d,b)=>`<svg class="${c}" viewBox="${V}" preserveAspectRatio="none" aria-hidden="true">${d?`<defs>${d}</defs>`:''}${b}</svg>`;
+ const layer=(l,k)=>{const id=k+'-'+o.id,E=l.E*o.k,bell=u=>l.f+(1-l.f)*Math.exp(-(((u-.5)/l.g)**2)/2),m=[];for(let i=0;i<=24;i++){const u=i/24;m.push(st(u,'#fff',Math.max(0,bell(u)-(l.f?0:Math.exp(-((.5/l.g)**2)/2)))))}
+  /* 线本身是一弯月牙：上沿就是弧线，下沿正中厚、两边薄 */
+  const pt=[];for(let i=0;i<=40;i++){const u=1-i/40;pt.push(`${f1(W*u)} ${f2(Y(u)+.5+l.b*o.b*(l.f?bell(u):Math.exp(-(((u-.5)/(l.g*1.5))**2)/2)))}`)}
+  const stops=WARM.slice().reverse().map(q=>st((R-q[0])/(R+E),`rgb(${l.q[0]})`,q[1]*fade(l.p,0,1))).concat(FALL.map(x=>st((R+x*E)/(R+E),`rgb(${mixc(l.q,x)})`,fade(l.p,x,l.E)))).join('');
+  return svg('hm-zr hm-zr'+k,`<radialGradient id="hm-zr${id}" gradientUnits="userSpaceOnUse" cx="${W/2}" cy="${f2(cy)}" r="${f2(R+E)}">${stops}</radialGradient><linearGradient id="hm-zx${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0">${m.join('')}</linearGradient><mask id="hm-zk${id}" maskUnits="userSpaceOnUse" x="0" y="${-o.up}" width="${W}" height="${o.h+o.up}"><path d="${all}" fill="url(#hm-zx${id})"/></mask>`,
+   `<g mask="url(#hm-zk${id})"><path d="${all}" fill="url(#hm-zr${id})"/><path d="M0 ${f2(Y(0)-.5)}A${f2(R)} ${f2(R)} 0 0 1 ${W} ${f2(Y(0)-.5)}L${pt.join('L')}Z" fill="rgb(${l.c})"/></g>`)};
+ const ry=o.top+o.up,rx=W*.66,halo=svg('hm-zg',`<radialGradient id="hm-zg-${o.id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${W/2} ${o.top}) scale(${rx} ${ry})">${FALL.map(x=>st(x,`rgb(${mixc(HALO.q,x)})`,fade(HALO.p,x,1))).join('')}</radialGradient>`,`<path d="${all}" fill="url(#hm-zg-${o.id})"/>`);
+ return`<div class="hm-zs" aria-hidden="true"><div class="hm-zb">${halo}</div>${svg('hm-zv','',`<path d="${edge}V${o.h}H0Z"/><path class="hm-ze" d="${edge}"/>`)}${LIT.map((l,i)=>layer(l,5-i)).join('')}</div>`}
+
+/* ---- 刻度（今天到第一个日期之间的单独一组 hm-zka，最窄一档不画，免得碰到大字）：短的一天，中等的是每周一，最长的是每月 1 日。相隔超过 day 天的一段不画一天一格。同时算出月份写在哪 ---- */
+function scale(I,X,x0,today,o,L){const{R,cy}=geo(o),t0=ms(today),W=o.w,a=['','','','','',''],lab=[];
+ const seg=(u,h,d,k)=>{const q=Math.asin(W*(u-.5)/R),p=r=>`${f1(W/2+(R-r)*Math.sin(q))} ${f1(cy-(R-r)*Math.cos(q))}`;a[k]+=`M${p(d)}L${p(d+h)}`};
+ const at=n=>new Date(t0+n*DAY),mon=(u,q,j)=>lab.push({u,j,s:L?MON[q.getUTCMonth()]:q.getUTCMonth()+1+' 月'});
+ I.forEach((i,j)=>{const z=j?0:3,p=j?I[j-1].n:0,m=i.n-p,A=j?X[j-1]+o.gap:x0+.005,B=X[j]-o.gap,wk=(B-A)*o.min*7/m>=3.9;/* 隔得太久时不画每周一，免得挤成一片 */
+  for(let k=1;k<m;k++){const q=at(p+k),u=A+(B-A)*k/m;if(q.getUTCDate()===1){seg(u,o.t[2],o.d,2+z);if(j)mon(u,q,-1)}else if(q.getUTCDay()===1){if(wk)seg(u,o.t[1],o.d,1+z)}else if(m<=o.day)seg(u,o.t[0],o.d,z)}
+  if(j&&o.mon&&at(i.n).getUTCDate()===1)mon(X[j],at(i.n),j)});
+ if(I[0].n)seg(x0,o.t[1],o.d,1);
+ return{svg:`<svg class="hm-zk" viewBox="0 0 ${W} ${o.h}" preserveAspectRatio="none" aria-hidden="true"><g>${[0,1,2].map(k=>`<path d="${a[k]}"/>`).join('')}</g><g class="hm-zka">${[3,4,5].map(k=>`<path d="${a[k]}"/>`).join('')}</g></svg>`,lab}}
+/* 月份挤不下时隔着写：按三档最窄宽度分别挑，挑中的带 hm-za / hm-zm / hm-zc */
+const TIER=[[1130,'a'],[820,'m'],[600,'c']];
+function months(lab,Y){const keep=TIER.map(([w])=>{const on=lab.filter(l=>l.j>=0);lab.forEach(l=>{if(l.j<0&&on.every(k=>Math.abs(k.u-l.u)*w>=(k.j<0?42:66)))on.push(l)});return on});
+ return lab.map(l=>{const c=TIER.filter((t,i)=>keep[i].includes(l)).map(t=>' hm-z'+t[1]).join('');return c?`<span class="hm-zl${c}${l.j<0?'':l.u>.5?' hm-zll':' hm-zlr'}" style="--x:${f2(l.u*100)}%;--y:${f1(Y(l.u))}px">${l.s}</span>`:''}).join('')}
+
 function strip(laws,today,lang){const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?'/laws?lang=en':'/calendar',I=group(laws,today,L),n=I.length;if(!n)return'<nav class="hm-rise hm-hz" hidden></nav>';
  const yr=d=>+d.slice(0,4),date=(i,j)=>{const y=yr(i.d),m=+i.d.slice(5,7),q=+i.d.slice(8,10),ny=y!==(j?yr(I[j-1].d):yr(today));return L?`${MON[m-1]} ${q}${ny?', '+y:''}`:`${ny?y+' 年 ':''}${m} 月 ${q} 日`};
- const big=i=>i.n?`<b>${i.n}</b><small>${T[i.n===1?'day':'days'][L]}</small>`:`<b class="hm-hz0">${T.today[L]}</b>`,href=i=>i.id?'/law/'+encodeURIComponent(i.id)+Q:CAL,full=i=>i.name+(i.what?(L?': ':'：')+i.what:''),say=(i,j)=>esc(`${i.n?i.n+(L?' ':' ')+T[i.n===1?'day':'days'][L]:T.today[L]}${L?', ':'，'}${date(i,j)}${L?'. ':'，'}${full(i)}`);
- const at=(w,j)=>w*(PAD+(1-2*PAD)*(j+.5)/n),soon=I.some(i=>i.soon),key=soon?`<span class="hm-hs"><i></i>${T.soon[L]}</span>`:'',head=k=>`<p class="hm-hh"><a href="${CAL}">${T.nav[L]} ›</a><span>${k}</span></p>`;
- /* 电脑：画布 1200 宽。只有 1 个日期时弧顶低一点，给正中的大字让位 */
- const X=I.map((i,j)=>at(1200,j)),A=arc(I,X,{w:1200,h:200,top:n===1?158:150,s:26,gap:18,from:1200*PAD,day:30,c:'n'});
- /* 三档容器宽度下，名字确定只占一行的，说明可以占两行（hm-a / hm-b / hm-c） */
- const two=(i,j)=>[[1130,18,14],[860,16,14],[600,15,13]].map((q,k)=>em(i.name)*(j?q[2]:q[1])<Math.min(520,q[0]*(1-2*PAD)/n-(j?[44,24,12][k]:0))?' hm-'+'abc'[k]:'').join('');
- const desk=I.map((i,j)=>`<a class="hm-hi${j?'':' hm-h0'}${i.soon?' hm-hs':''}${two(i,j)}" href="${href(i)}" title="${esc(full(i))}" aria-label="${say(i,j)}" style="--y:${f1(A.Y(X[j]))}px"><span class="hm-hn">${big(i)}</span><span class="hm-hm">${esc(i.name)}</span><span class="hm-hw">${esc(i.what)}</span><i class="hm-ho"></i><span class="hm-hd2">${date(i,j)}</span></a>`).join('');
- const now=I[0].n?`<span class="hm-ht" style="--y:${f1(A.Y(1200*PAD))}px">${T.today[L]}</span>`:'';
- /* 手机：画布 390 宽，点弧上的点或下面的天数，上面的大字换成那一个 */
- const XM=I.map((i,j)=>at(390,j)),M=arc(I,XM,{w:390,h:34,top:8,s:13,gap:9,day:14,c:'d'});
- const pan=I.map((i,j)=>`<a class="hm-hp${j?'':' hm-hv'}${i.soon?' hm-hs':''}" href="${href(i)}" title="${esc(full(i))}"><span class="hm-hn">${big(i)}</span><span><span class="hm-hm">${esc(i.name)}</span><span class="hm-hw">${date(i,j)}${i.what?(L?', ':'，')+esc(i.what):''}</span></span></a>`).join('');
- const dots=I.map((i,j)=>`<button type="button" class="hm-hb${i.soon?' hm-hs':''}" aria-pressed="${!j}" data-law="${j}" aria-label="${say(i,j)}" style="--y:${f1(M.Y(XM[j]))}px"><i class="hm-ho"></i><span class="hm-hn">${big(i)}</span><span class="hm-hd2">${esc(i.where)||date(i,j)}</span></button>`).join('');
- return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-hx" style="--n:${n}" title="${T.tick[L]}">${A.svg}${head(key)}${now}<div class="hm-hl">${desk}</div></div><div class="hm-hy" style="--n:${n}">${head(key)}<div class="hm-hps" aria-live="polite">${pan}</div>${n>1?`<div class="hm-hz1">${M.svg}<div class="hm-hl" role="group" aria-label="${T.pick[L]}">${dots}</div></div>`:''}</div></nav>`}
-return{strip}})();
+ const unit=i=>T[i.n===1?'day':'days'][L],big=i=>i.n?`<b${i.n>99?' class="hm-z3"':''}>${i.n}</b><small>${unit(i)}</small>`:`<b class="hm-z0">${T.today[L]}</b>`,href=i=>i.id?'/law/'+encodeURIComponent(i.id)+Q:CAL,full=i=>i.name+(i.what?(L?': ':'：')+i.what:'');
+ const say=(i,j)=>esc(`${i.n?i.n+' '+unit(i):T.today[L]}${L?', ':'，'}${date(i,j)}${L?'. ':'，'}${full(i)}`),X=I.map((i,j)=>PAD+(1-2*PAD)*(j+.5)/n);
+ const both=I.some(i=>i.soon)&&I.some(i=>!i.soon),key=k=>both?`<span class="hm-zq"><i class="hm-zd"></i>${T[k][L]}<i class="hm-zd hm-zo"></i>${T.later[L]}</span>`:'',head=k=>`<p class="hm-zh"><a href="${CAL}">${T.nav[L]} ›</a>${key(k)}</p>`,dot=i=>`<i class="hm-zd${i.soon?'':' hm-zo'}"></i>`;
+ /* 电脑 */
+ const D={min:820,w:1200,h:224,up:224,top:36,s:60,k:1,b:1,id:'d',gap:.0175,day:30,d:6,t:[6,11,15],mon:1},g=geo(D),x0=.021,K=scale(I,X,x0,today,D,L);
+ /* 名字确定只占一行的，说明可以占两行 */
+ const two=(i,j)=>TIER.map(([w,c],k)=>em(i.name)*(j?[15,14,13.5]:[18,16,15])[k]<Math.min(j?360:520,w*(1-2*PAD)/n-(j?22:-4))?' hm-w'+c:'').join('');
+ const desk=I.map((i,j)=>`<a class="hm-zi${j?'':' hm-zf'}${two(i,j)}" href="${href(i)}" title="${esc(full(i))}" aria-label="${say(i,j)}" style="--x:${f2(X[j]*100)}%;--y:${f1(g.Y(X[j]))}px">${dot(i)}<span class="hm-zx"><span class="hm-zn"><span>${big(i)}</span><time>${date(i,j)}</time></span><span class="hm-zm1">${esc(i.name)}</span><span class="hm-zw">${esc(i.what)}</span></span></a>`).join('');
+ const now=I[0].n?`<span class="hm-zl hm-za hm-zm hm-zl0" style="--x:${x0*100}%;--y:${f1(g.Y(x0))}px">${T.today[L]}</span>`:'';
+ /* 手机：弧线下五个点，写出最近的一个，清单列接下来两个，其余点标题进合规日历 */
+ const P={min:320,w:390,h:200,up:80,top:15,s:22,k:.42,b:.8,id:'p',gap:.036,day:14,d:5,t:[5,8,8]},h=geo(P),KP=scale(I,X,.012,today,P,L),i0=I[0];
+ const row=(i,j)=>`<li><a href="${href(i)}" title="${esc(full(i))}">${dot(i)}<span class="hm-zn">${big(i)}</span><span class="hm-zz"><span class="hm-zm1">${esc(i.name)}</span><span class="hm-zw">${date(i,j)}${i.what?(L?', ':'，')+esc(i.what):''}</span></span></a></li>`;
+ return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-zp1" style="--n:${n}" title="${T.tick[L]}">${sun(D)}<div class="hm-zj">${K.svg}${months(K.lab,g.Y)}${now}</div>${head('soon')}${desk}</div><div class="hm-zp2">${head('soonM')}<div class="hm-za1">${sun(P)}<div class="hm-zj" aria-hidden="true">${KP.svg}${I.map((i,j)=>`<span class="hm-zu${j?'':' hm-zf'}" style="--x:${f2(X[j]*100)}%;--y:${f1(h.Y(X[j]))}px">${dot(i)}</span>`).join('')}</div><a class="hm-zy" href="${href(i0)}" title="${esc(full(i0))}"><span class="hm-zn"><span>${big(i0)}</span><time>${date(i0,0)}</time></span><span class="hm-zm1">${esc(i0.name)}</span><span class="hm-zw">${esc(i0.what)}</span></a></div>${n>1?`<ol class="hm-zol">${I.slice(1,3).map((i,j)=>row(i,j+1)).join('')}</ol>`:''}</div></nav>`}
+
+/* el 是 .hm 或包着这一条的任何元素；这一条被换掉之后要先 off() 再调一次 */
+function mountStrip(el){const nav=el&&(el.matches('.hm-hz')?el:el.querySelector('.hm-hz'));if(!nav||nav.hidden)return()=>{};let seen=true;
+ const set=()=>nav.classList.toggle('hm-zstop',!seen||document.hidden),io=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;set()}):null;
+ if(io)io.observe(nav);document.addEventListener('visibilitychange',set);
+ return()=>{if(io)io.disconnect();document.removeEventListener('visibilitychange',set);nav.classList.remove('hm-zstop')}}
+return{strip,mountStrip}})();
 function render(d,lang,open){
  const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?'/laws?lang=en':'/calendar',t=(k,o)=>T[k][L].replace(/\{(\w+)\}/g,(m,x)=>o&&o[x]!=null?o[x]:''),rg=r=>RG[r][L],sep=L?', ':'、';
  const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
@@ -73,7 +112,7 @@ function render(d,lang,open){
   return`<div class="hm-mt"><span style="color:${C.catN[h.cat]}">${CATS[h.cat][L?2:0]}</span><span class="hm-sr" title="${esc(sr.join(sep)+(h.n>sr.length&&sr.length?t('etc'):''))}">${sr.length?`<span class="hm-ci" aria-hidden="true">${sr.slice(0,4).map(s=>`<i>${esc([...s][0].toUpperCase())}</i>`).join('')}</span>`:''}${t('outlets',{n:h.n})}</span>${ex.length?`<a class="hm-xk" href="/experts/u/${encodeURIComponent(ex[0].w)}${Q}" title="${esc(t('exT',{x:who}))}">${ex.filter(e=>e.a).slice(0,2).map(e=>`<img src="${esc(e.a)}" alt="" width="20" height="20">`).join('')}${t('exk')}</a>`:''}</div>`};
  const news=d.hot.map((h,i)=>{const sr=(L?h.srEn:h.sr)||[];const p=L?h.pEn:h.p||h.s,ti=L?h.tEn||h.t:h.t;
   return`<li class="hm-it${i?'':' hm-on'}"><button type="button" class="hm-tt" aria-expanded="${!i}" data-news="${i}" title="${esc(ti)}"><svg viewBox="0 0 18 26" aria-hidden="true"><circle cx="9" cy="13" r="${Math.min(8.5,2+Math.sqrt(h.n)*2).toFixed(1)}" fill="${C.catN[h.cat]}"/></svg><span>${esc(ti).replace(/[A-Za-z]+-\d[\w.]*/g,'<u class="hm-nb">$&</u>')}</span></button>${meta(h)}<div class="hm-bd">${p?`<p>${esc(p)}</p>`:''}<div class="hm-fig">${h.img?`<figure><img src="${esc(h.img.src)}" alt="" width="160" height="91"></figure>`:''}<div>${sr.length?esc(sr.slice(0,3).join(sep))+(h.n>3?t('etc'):'')+'<br>':''}${h.img&&(L?h.img.byEn:h.img.by)?`<small>${t('by')}${esc(L?h.img.byEn:h.img.by)}</small><br>`:''}<a href="${esc(h.u)}${L&&h.u[0]==='/'?'&amp;lang=en':''}"${h.u[0]==='/'?'':' '+N}>${t('detail')}</a></div></div></div></li>`}).join('');
- const hero=`<section class="hm-hero"><div class="hm-news"><h1 class="h1x hm-h1" data-h1="home"><b>${t('brand')}</b> ${t('h1',{n:d.hours||48})}</h1><ol>${news}</ol><a class="hm-more" href="/safety${Q}">${t('more5')}</a></div>
+ const hero=`<section class="hm-hero"><div class="hm-news"><h1 class="h1x hm-h1" data-h1="home"><b>${t('brand')}</b> ${t('h1',{n:d.hours||48})}</h1><ol>${news}</ol></div>
 <div class="hm-map"><div class="hm-bar"><span class="hm-hint" role="status">${t('hint')}</span><button type="button" class="hm-btn hm-all" data-all hidden>${t('toAll')}</button><button type="button" class="hm-btn" data-open>${t('openMap')}</button></div><div class="hm-pane"><picture><source media="(max-width:820px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="${d.poster[0]}"${d.poster[2]?` srcset="${d.poster[2]} 1040w, ${d.poster[0]} 1680w" sizes="56vw"`:""} alt="${t('mapAlt')}" width="950" height="760"></picture><div class="hm-live"></div></div></div>
 ${LS.strip(d.laws,d.today,lang)}</section>`;
  /* 海外专家：英文页只列有英文原文的 */
@@ -167,8 +206,9 @@ const obs=[];
  const goHash=()=>setTimeout(()=>{const m=/^#graph(?:=([^&]+))?$/.exec(location.hash);if(!m||dead||!vis())return;let id='';try{id=decodeURIComponent(m[1]||'')}catch(e){}full().then(g=>{if(g&&id&&(!g.nodeById||g.nodeById(id)))g.select(id)})},0);
  addEventListener('hashchange',goHash,sg);
  const key=data.v+lang;if(el.dataset.v!==key){el.innerHTML=render(data,lang);el.dataset.v=key}
+ let offStrip=LS.mountStrip(el);
  exFit();
- el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const lw=e.target.closest('[data-law]');if(lw){const nv=lw.closest('.hm-hz'),k=+lw.dataset.law;nv.querySelectorAll('[data-law]').forEach((x,j)=>x.setAttribute('aria-pressed',j===k));nv.querySelectorAll('.hm-hp').forEach((x,j)=>x.classList.toggle('hm-hv',j===k));return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
+ el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
   if(n){const i=+n.dataset.news;el.querySelectorAll('.hm-it').forEach((li,j)=>{li.classList.toggle('hm-on',i===j);li.firstElementChild.setAttribute('aria-expanded',i===j)});const id=data.hot[i].g;if(small.matches)return;if(want&&(want===id||!id))home();else if(id){want=id;loadMap().then(g=>{if(g&&want===id&&(!g.nodeById||g.nodeById(id)))g.select(id);else if(want===id)aim('')})}}
   else if(e.target.closest('[data-all]')||(want&&e.target.closest('.hm-news')&&!e.target.closest('a,button')&&!String(getSelection())))home();
   else if(b){const c=document.getElementById(b.getAttribute('aria-controls')),op=c.hidden;c.hidden=!op;b.setAttribute('aria-expanded',op);b.textContent=op?b.dataset.hide:b.dataset.show}
@@ -178,8 +218,8 @@ const obs=[];
  document.readyState==='complete'?auto():addEventListener('load',auto,sg);goHash();if(no3d){hint('hintNo');el.querySelectorAll('.hm-btn').forEach(b=>{b.hidden=true})}
  return el._pg={auto,loadMap,full,get g(){return G},
   /* 换新数据：图谱不动，其余几块换掉 */
-  refresh(d){if(d.v===data.v)return;data=d;const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});exBusy=0;exFit();el.dataset.v=d.v+lang},
-  off(){dead=true;clearInterval(exT);ac.abort();obs.forEach(m=>m.disconnect());if(G&&G.destroy)try{G.destroy()}catch(e){}document.body.classList.remove('hm-full');el._pg=null}}}
+  refresh(d){if(d.v===data.v)return;data=d;const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});offStrip();offStrip=LS.mountStrip(el);exBusy=0;exFit();el.dataset.v=d.v+lang},
+  off(){dead=true;offStrip();clearInterval(exT);ac.abort();obs.forEach(m=>m.disconnect());if(G&&G.destroy)try{G.destroy()}catch(e){}document.body.classList.remove('hm-full');el._pg=null}}}
 const api={render,mount,T};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.AISS_PG=Object.assign(window.AISS_PG||{},{home:api});
 })();
