@@ -122,7 +122,7 @@
   }
 
   /* ---------- 动态 · 安全动态（含并入的治理动态；分组、标题取法同电脑版 scxCardHtml） ---------- */
-  const G_TONE = { '治理与监管': 'a', '智能体安全': 'g', '漏洞与事件': 'r', '模型安全与评估': 'b' };
+  const G_TONE = { '治理与监管': 'k k-gov', '智能体安全': 'k k-agent', '漏洞与事件': 'k k-vuln', '模型安全与评估': 'k k-model' };   // 类别颜色同首页、电脑版（2026-12-27 TC1227；原来治理黄、智能体绿，和首页对不上）
   const TIER = EN ? { gov: 'Official', org: 'Institution', media: 'Media' } : { gov: '官方', org: '机构', media: '媒体' };   // 同电脑版 TIER_TEXT
   const G_KEY = { '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln', '模型安全与评估': 'model' };
   const G_SHORT = EN ? { '治理与监管': 'Governance', '智能体安全': 'Agents', '漏洞与事件': 'Incidents', '模型安全与评估': 'Models' } : { '治理与监管': '治理', '智能体安全': '智能体', '漏洞与事件': '漏洞与事件', '模型安全与评估': '模型安全' }, G_MODEL = G_SHORT['模型安全与评估'];
@@ -164,7 +164,7 @@
   function safetyCard(x, focus) {
     return '<article class="ev' + (focus ? ' is-flash' : '') + '" data-g="' + (G_KEY[x.g] || 'model') + '"' + (x.tier ? ' data-tier="' + x.tier + '"' : '') + (x.en ? ' data-en="' + esc(x.en) + '"' : '') + (x.x ? ' data-x="' + esc(x.x) + '"' : '') + (focus ? ' id="focus"' : '') +
       ' data-src="' + esc(x.src) + '" data-n="' + (x.n || 1) + '"' + (x.sc != null ? ' data-sc="' + esc(x.sc) + '"' : '') + ((x.hd || []).length ? ' data-hd="' + x.hd.join(',') + '"' : '') + '>' +
-      '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (G_TONE[x.g] || 'b') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + (x.pick ? '<span class="tag a">' + LL('精选', 'Featured') + '</span>' : '') +
+      '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (G_TONE[x.g] || 'k k-model') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + (x.pick ? '<span class="tag a">' + LL('精选', 'Featured') + '</span>' : '') +
         /* 来源级别（同电脑版 tierChip：官方 = 政府、监管、立法与标准机构的原文；机构 = 企业与研究机构的自家发布；媒体 = 新闻媒体、个人博客、社交账号与转载） */
         (TIER[x.tier] ? '<span class="tier t-' + x.tier + '">' + TIER[x.tier] + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
         '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + trMark(x)) + '</span></button>' + fxLine(x.fx) +
@@ -187,8 +187,8 @@
   /* 今日头条（安全动态页顶）：有 AI 综述的多一个「AI 生成」标签，右边还有配图时来源名会被挤没，这时标签行折行、来源名放第二行（2026-12-09 复审截图） */
   function headCard(x) {
     if (!x) return '';
-    return '<div class="sx-lead"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '"><span class="sx-tx">' +
-      '<span class="ev-m' + (x.ai ? ' wrap' : '') + '"><span class="tag r">' + esc(x.badge) + '</span><span class="tag ' + (G_TONE[x.g] || 'b') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
+    return '<div class="sx-lead ' + (G_TONE[x.g] || 'k k-model').slice(2) + '"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '"><span class="sx-tx">' +
+      '<span class="ev-m' + (x.ai ? ' wrap' : '') + '"><span class="tag now">' + esc(x.badge) + '</span><span class="tag ' + (G_TONE[x.g] || 'k k-model') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
       '<span class="sx-t">' + esc(x.t) + '</span></span>' + (x.img ? '<span class="sx-pic"><img src="' + esc(x.img.src) + '" width="240" height="136" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>' : '') + '</a>' + (x.img ? '<p class="sx-by">' + LL('图：', 'Image: ') + '<a' + extA(x.img.page, x.img.by, 'safety') + '>' + esc(x.img.byT || x.img.by || LL('原文', 'source')) + '</a></p>' : '') + '</div>';
   }
   /** 「来源」下拉：来源级别不再单独占一排标签，并进这里。
