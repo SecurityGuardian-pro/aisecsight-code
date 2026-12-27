@@ -21,7 +21,7 @@ const day=864e5,num=d=>Date.parse(d.slice(0,10));
 /* 法规日期条「日出」（2026-12-27 SR1227，Claude Design 定稿）：从太空看日出，整条弧线发光，下面全黑；弧线上不放任何标记，日期是弧线下沿垂下的刻度。
    strip 是纯函数，服务器和浏览器共用；mountStrip 只在看不见时停掉动画。不量尺寸：SVG 只横向拉伸，圆点和文字 left 用百分比、top 用像素 */
 const LS=(()=>{
-const T={nav:['接下来的法规日期','Upcoming law dates'],days:['天后','days'],day:['天后','day'],today:['今天','Today'],soon:['14 天以内','Within 14 days'],soonM:['14 天以内','≤14 days'],later:['更晚','Later'],
+const T={nav:['接下来的法规日期','Upcoming law dates'],days:['天后','days'],day:['天后','day'],today:['今天','Today'],soon:['14 天以内','Within 14 days'],later:['更晚','Later'],
  many:['{x}法规','{k} laws: {x}'],one:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],mixed:['到期或生效','Due or in force'],tick:['短刻度一天，长刻度一周，最长的是每月 1 日','Short tick: a day. Long tick: a week. Longest: the 1st of a month']};
 const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']},MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),DAY=864e5;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f1=x=>+x.toFixed(1),f2=x=>+x.toFixed(2),ms=d=>Date.parse(String(d).slice(0,10)),PAD=.033;
@@ -73,6 +73,10 @@ function scale(I,X,x0,today,o,L){const{R,cy}=geo(o),t0=ms(today),W=o.w,a=['','',
   if(j&&o.mon&&at(i.n).getUTCDate()===1)mon(X[j],at(i.n),j)});
  if(I[0].n)seg(x0,o.t[1],o.d,1);
  return{svg:`<svg class="hm-zk" viewBox="0 0 ${W} ${o.h}" preserveAspectRatio="none" aria-hidden="true"><g>${[0,1,2].map(k=>`<path d="${a[k]}"/>`).join('')}</g><g class="hm-zka">${[3,4,5].map(k=>`<path d="${a[k]}"/>`).join('')}</g></svg>`,lab}}
+/* 手机的刻度：正中是最近的那个日期，往两边一格一天，每周一长一些，每月 1 日最亮 */
+function days(d,o){const{R,cy}=geo(o),W=o.w,a=['','',''];
+ for(let k=-10;k<=10;k++){if(!k)continue;const q=new Date(ms(d)+k*DAY),c=q.getUTCDate()===1?2:q.getUTCDay()===1?1:0,w=Math.asin(W*k*.044/R),p=r=>`${f1(W/2+(R-r)*Math.sin(w))} ${f1(cy-(R-r)*Math.cos(w))}`;a[c]+=`M${p(o.d)}L${p(o.d+o.t[c])}`}
+ return`<svg class="hm-zk" viewBox="0 0 ${W} ${o.h}" preserveAspectRatio="none" aria-hidden="true"><g>${a.map(x=>`<path d="${x}"/>`).join('')}</g></svg>`}
 /* 月份挤不下时隔着写：按三档最窄宽度分别挑，挑中的带 hm-za / hm-zm / hm-zc */
 const TIER=[[1130,'a'],[820,'m'],[600,'c']];
 function months(lab,Y){const keep=TIER.map(([w])=>{const on=lab.filter(l=>l.j>=0);lab.forEach(l=>{if(l.j<0&&on.every(k=>Math.abs(k.u-l.u)*w>=(k.j<0?42:66)))on.push(l)});return on});
@@ -82,17 +86,16 @@ function strip(laws,today,lang){const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?
  const yr=d=>+d.slice(0,4),date=(i,j)=>{const y=yr(i.d),m=+i.d.slice(5,7),q=+i.d.slice(8,10),ny=y!==(j?yr(I[j-1].d):yr(today));return L?`${MON[m-1]} ${q}${ny?', '+y:''}`:`${ny?y+' 年 ':''}${m} 月 ${q} 日`};
  const unit=i=>T[i.n===1?'day':'days'][L],big=i=>i.n?`<b${i.n>99?' class="hm-z3"':''}>${i.n}</b><small>${unit(i)}</small>`:`<b class="hm-z0">${T.today[L]}</b>`,href=i=>i.id?'/law/'+encodeURIComponent(i.id)+Q:CAL,full=i=>i.name+(i.what?(L?': ':'：')+i.what:'');
  const say=(i,j)=>esc(`${i.n?i.n+' '+unit(i):T.today[L]}${L?', ':'，'}${date(i,j)}${L?'. ':'，'}${full(i)}`),X=I.map((i,j)=>PAD+(1-2*PAD)*(j+.5)/n);
- const both=I.some(i=>i.soon)&&I.some(i=>!i.soon),key=k=>both?`<span class="hm-zq"><i class="hm-zd"></i>${T[k][L]}<i class="hm-zd hm-zo"></i>${T.later[L]}</span>`:'',head=k=>`<p class="hm-zh"><a href="${CAL}">${T.nav[L]} ›</a>${key(k)}</p>`,dot=i=>`<i class="hm-zd${i.soon?'':' hm-zo'}"></i>`;
+ const both=I.some(i=>i.soon)&&I.some(i=>!i.soon),key=both?`<span class="hm-zq"><i class="hm-zd"></i>${T.soon[L]}<i class="hm-zd hm-zo"></i>${T.later[L]}</span>`:'',head=k=>`<p class="hm-zh"><a href="${CAL}">${T.nav[L]} ›</a>${k}</p>`,dot=i=>`<i class="hm-zd${i.soon?'':' hm-zo'}"></i>`;
  /* 电脑 */
  const D={min:820,w:1200,h:224,up:224,top:36,s:60,k:1,b:1,id:'d',gap:.0175,day:30,d:6,t:[6,11,15],mon:1},g=geo(D),x0=.021,K=scale(I,X,x0,today,D,L);
  /* 名字确定只占一行的，说明可以占两行 */
  const two=(i,j)=>TIER.map(([w,c],k)=>em(i.name)*(j?[15,14,13.5]:[18,16,15])[k]<Math.min(j?360:520,w*(1-2*PAD)/n-(j?22:-4))?' hm-w'+c:'').join('');
  const desk=I.map((i,j)=>`<a class="hm-zi${j?'':' hm-zf'}${two(i,j)}" href="${href(i)}" title="${esc(full(i))}" aria-label="${say(i,j)}" style="--x:${f2(X[j]*100)}%;--y:${f1(g.Y(X[j]))}px">${dot(i)}<span class="hm-zx"><span class="hm-zn"><span>${big(i)}</span><time>${date(i,j)}</time></span><span class="hm-zm1">${esc(i.name)}</span><span class="hm-zw">${esc(i.what)}</span></span></a>`).join('');
  const now=I[0].n?`<span class="hm-zl hm-za hm-zm hm-zl0" style="--x:${x0*100}%;--y:${f1(g.Y(x0))}px">${T.today[L]}</span>`:'';
- /* 手机：弧线下五个点，写出最近的一个，清单列接下来两个，其余点标题进合规日历 */
- const P={min:320,w:390,h:200,up:80,top:15,s:22,k:.42,b:.8,id:'p',gap:.036,day:14,d:5,t:[5,8,8]},h=geo(P),KP=scale(I,X,.012,today,P,L),i0=I[0];
- const row=(i,j)=>`<li><a href="${href(i)}" title="${esc(full(i))}">${dot(i)}<span class="hm-zn">${big(i)}</span><span class="hm-zz"><span class="hm-zm1">${esc(i.name)}</span><span class="hm-zw">${date(i,j)}${i.what?(L?', ':'，')+esc(i.what):''}</span></span></a></li>`;
- return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-zp1" style="--n:${n}" title="${T.tick[L]}">${sun(D)}<div class="hm-zj">${K.svg}${months(K.lab,g.Y)}${now}</div>${head('soon')}${desk}</div><div class="hm-zp2">${head('soonM')}<div class="hm-za1">${sun(P)}<div class="hm-zj" aria-hidden="true">${KP.svg}${I.map((i,j)=>`<span class="hm-zu${j?'':' hm-zf'}" style="--x:${f2(X[j]*100)}%;--y:${f1(h.Y(X[j]))}px">${dot(i)}</span>`).join('')}</div><a class="hm-zy" href="${href(i0)}" title="${esc(full(i0))}"><span class="hm-zn"><span>${big(i0)}</span><time>${date(i0,0)}</time></span><span class="hm-zm1">${esc(i0.name)}</span><span class="hm-zw">${esc(i0.what)}</span></a></div>${n>1?`<ol class="hm-zol">${I.slice(1,3).map((i,j)=>row(i,j+1)).join('')}</ol>`:''}</div></nav>`}
+ /* 手机：只写最近的一条，点在弧线正中；其余日期点标题进合规日历 */
+ const P={min:320,w:390,h:200,up:80,top:15,s:22,k:.42,b:.8,id:'p',d:5,t:[5,8,8]},i0=I[0];
+ return`<nav class="hm-rise hm-hz" aria-label="${T.nav[L]}"><div class="hm-zp1" style="--n:${n}" title="${T.tick[L]}">${sun(D)}<div class="hm-zj">${K.svg}${months(K.lab,g.Y)}${now}</div>${head(key)}${desk}</div><div class="hm-zp2">${head('')}<div class="hm-za1">${sun(P)}<div class="hm-zj" aria-hidden="true">${days(i0.d,P)}<span class="hm-zu" style="--x:50%;--y:${f1(geo(P).Y(.5))}px"><i class="hm-zd"></i></span></div><a class="hm-zy" href="${href(i0)}" title="${esc(full(i0))}"><span class="hm-zn"><span>${big(i0)}</span><time>${date(i0,0)}</time></span><span class="hm-zm1">${esc(i0.name)}</span><span class="hm-zw">${esc(i0.what)}</span></a></div></div></nav>`}
 
 /* el 是 .hm 或包着这一条的任何元素；这一条被换掉之后要先 off() 再调一次 */
 function mountStrip(el){const nav=el&&(el.matches('.hm-hz')?el:el.querySelector('.hm-hz'));if(!nav||nav.hidden)return()=>{};let seen=true;
