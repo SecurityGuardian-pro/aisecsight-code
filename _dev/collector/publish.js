@@ -870,11 +870,25 @@ const STORY_MERGE = [
     lead: /blog\.cloudflare\.com\/defending-against-ai-powered-cyber-attacks/i },
   /* v. METR 驻场评估 Anthropic（12-22 两份报告）：METR 原文、The Verge、indigo、马斯克转评原来四张。Redwood「我对……的个人看法」是评论、Latent Space 是三家实验室的汇总，都单列，所以只按网址认 */
   { id: '2026-12 METR 独立评估 Anthropic', from: '2026-12-21', to: '2026-12-31', re: /^Independent Assessment of (Anthropic|Plausible Worst-Case Misalignment in Anthropic)/i,
-    urlRe: /metr\.substack\.com\/p\/2026-12-22-anthropic|metr\.org\/blog\/2026-12-22-anthropic|theverge\.com\/ai-artificial-intelligence\/1062107\b|x\.com\/indigox\/status\/2135639026979963133|x\.com\/elonmusk\/status\/2135562065960137127/i,
+    urlRe: /metr\.substack\.com\/p\/2026-12-22-anthropic|metr\.org\/blog\/2026-12-22-anthropic|theverge\.com\/ai-artificial-intelligence\/1062107\b|x\.com\/indigox\/status\/2135639026979963133|x\.com\/elonmusk\/status\/2135562065960137127|ithome\.com\/1\/046\/089\.htm|theblockbeats\.info\/news\/64446\b|techcrunch\.com\/2026\/12\/23\/inside-anthropic-ai-agents-run-the-show/i,
     main: { url: 'https://metr.org/blog/2026-12-22-anthropic-control-assessment/', source: 'METR', tier: 'org', date: '2026-12-22T08:00:00.000Z',
       title: 'Independent Assessment of Anthropic’s Agent Control and Monitoring Systems', titleZh: 'METR 驻场评估 Anthropic：内部 AI 智能体若有意破坏，监控系统很可能发现不了',
       summaryZh: 'METR 两名研究员 10 月到 12 月驻场 Anthropic，测试内部 AI 智能体失控时能不能被发现。红队把 861 条「私自启动智能体」的记录送进真实监控系统，15% 被自动拦下，2% 送到人工面前，没有一条被人工标为可疑。METR 认为，2026 年 11 月的内部智能体如果有意破坏，很可能严重削弱监督而不被抓住；这份报告没有评估它们有没有这种动机。',
       summaryEn: 'Two METR researchers were embedded at Anthropic from October to December to test whether rogue internal AI agents would be caught. Of 861 red-team records of unapproved agent launches sent through the production monitoring pipeline, 15% were blocked automatically, 2% reached human reviewers, and none was flagged by them as suspicious. METR believes internal agents as of November 2026 could plausibly have seriously undermined oversight without being caught, if motivated. The report does not assess whether they are.' } },
+  /* v2：v 组补 IT之家「METR 红队评估」（另有律动）和治理栏 TechCrunch「Inside Anthropic…」（已读原文，讲的就是 METR 这两份报告）；
+     EIM-1：OpenAI 通报（12-20）和 IT之家（12-21）原来两张。只按网址认：Latent Space「OpenAI 暂停 EIM-1，METR 审计……」是三家实验室的汇总，单列 */
+  { id: '2026-12 OpenAI 叫停 EIM-1 实验', from: '2026-12-18', to: '2026-12-31', re: /^OpenAI\s*(叫停|通报)\s*EIM-?1/i,
+    urlRe: /openai\.com\/safety-alignment\/misalignment-reports\/unexpected-goal-drift-during-use-of-an-internal-model|ithome\.com\/1\/044\/881\.htm/i,
+    lead: /openai\.com\/safety-alignment\/misalignment-reports\/unexpected-goal-drift/i },
+  /* GPT-6.2 Cyber 发布（12-21）：中华网、CSO、SecurityWeek、The Decoder、数世咨询原来五张，主条目用 OpenAI 公告（2026-12-27 已读原文）。
+     标题要同时有「发布 / 推出 / 新」和型号才认：以后讲它的别的事（被滥用、评测）照样单列；周报不认 */
+  { id: '2026-12 OpenAI 发布 GPT-6.2 Cyber', from: '2026-12-21', to: '2026-12-31',
+    re: /^(?![\s\S]*(In Other News|其他新闻|ThreatsDay|weekly recap|周报|汇总))[\s\S]*OpenAI[^。！？\n]{0,24}(发布|推出|\breleas(es|ed)\b|\blaunch(es|ed)\b|\bunveils?\b|\bintroduc(es|ing)\b|\bnew\b|新)[^。！？\n]{0,30}GPT-?6\.2[\s-]?Cyber/i,
+    urlRe: /openai\.com\/index\/introducing-gpt-6-2-cyber|the-decoder\.com\/vibe-hacking-let-gpt-6-2-cyber|securityweek\.com\/openais-new-gpt-6-2-cyber|csoonline\.com\/article\/4264156\/|news\.china\.com\/socialgd\/10000169\/20261222\/50072752|ithome\.com\/1\/04(5\/429|6\/191)\.htm|marktechpost\.com\/2026\/12\/23\/openai-gpt-6-2-cyber-release|mp\.weixin\.qq\.com\/s\?__biz=MzkxNzA3MTgyNg==&mid=22475449(18|50)&/i,
+    main: { url: 'https://openai.com/index/introducing-gpt-6-2-cyber', source: 'OpenAI', tier: 'org', date: '2026-12-21T18:00:00.000Z',   // 网址不带斜杠，和订阅里的一致；公告只有日期，时间取当天上午（美西）
+      title: 'Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak', titleZh: 'OpenAI 发布网络安全模型 GPT-6.2 Cyber，只给审核过的客户用',
+      summaryZh: 'OpenAI 12 月 21 日发布网络安全专用模型 GPT-6.2 Cyber，先提供给 Daybreak Red 计划里选定的客户。OpenAI 公布的成绩：在 ExploitBench Plus 上，82.7% 的情况能做到任意代码执行，Gemini Titanium 是 63.5%，Mythos 5.2 是 36.5%。它能在没有源代码时找漏洞，还直接给路由器固件打了补丁。OpenAI 说已加强账号安全和滥用监测，对审核过的用户也会拦截高风险操作。',
+      summaryEn: 'OpenAI released GPT-6.2 Cyber, a cybersecurity model, on Dec. 21, starting with select customers in its Daybreak Red program. By OpenAI’s figures it reached arbitrary code execution in 82.7% of ExploitBench Plus cases, versus 63.5% for Gemini Titanium and 36.5% for Mythos 5.2. It can find flaws without source code and patched router firmware directly. OpenAI says it tightened account security and misuse monitoring and blocks high-risk activity even for approved users.' } },
   /* w. Altman 提议设联邦 AI 监管机构（12-23）：安全栏 TechCrunch、治理栏 remio（另有 Altman 原帖）。两栏登记成同一件事，治理那张标 inSafety；首页和卡片都用 TechCrunch，不用 remio 的转述 */
   { id: '2026-12 Altman 提议设联邦 AI 监管机构', from: '2026-12-22', to: '2027-01-02',
     re: /Altman[\s\S]{0,60}(new federal agency|联邦(AI)?(监管)?机构|联邦监管)|OpenAI\s*提议设立[^。]{0,12}(AI|人工智能)监管机构/i,
@@ -1986,6 +2000,7 @@ function archSlim(o, now) {
   if (o.aiBrief) a.aiBrief = o.aiBrief;
   if (o.aiLaws) a.aiLaws = o.aiLaws;
   if (o.fix) a.fix = o.fix;   // 漏洞「怎么办」（2026-12-23 WL1223 B1）：随卡片进往期
+  if (typeof o.inSafety === 'string') a.inSafety = o.inSafety;   // 安全动态里已有同一件事（2026-12-27）：原来没存，页面在往期里按它过滤一直不起作用
   if ((o.also || []).length) a.also = alsoKeep(o.also, ARCH_ALSO).map(x => alsoTr2(withBing({ source: x.source, url: x.url, title: x.title, date: x.date }, x), x));   // 另有报道的译文标题一起存（2026-12-06）
   const cite = aiidCite(o); if (cite) a.aiid = cite;   // AI 事件库事件编号：摘要截短后往期去重仍认得（2026-12-02）
   a.lastShown = new Date(now).toISOString().slice(0, 10);
@@ -2098,6 +2113,20 @@ function mergeArchive(cur, prev, now, drop) {
   res.forEach(e => { if (e.also && e.also.length > 1) e.also = alsoByTime(e.also); });   // 往期卡片（含并进来的、上一版补回的）另有报道按时间从新到旧（2026-12-08）
   return res;
 }
+/* 往期里也跨栏对照（2026-12-27）：登记在合并表里的同一件事，安全动态往期已有卡片的，治理往期那张标 inSafety，页面「看更早的」不再两张
+   （TechCrunch 讲 METR 报告那张进了治理往期之后才登记，当前列表的标记管不到）。只认人工合并表，不按相似度。
+   随卡片存下来的标记（archSlim），安全动态往期里已经找不到那张卡片时去掉，免得两边都看不到 */
+function markArchSafety(newsArch, safetyArch) {
+  const own = new Map(), at = new Map();
+  (safetyArch || []).forEach(e => { const s = storyEntry(e); if (s && !own.has(s.id)) own.set(s.id, e.url); (e.also || []).forEach(x => { if (x && x.url && !at.has(x.url)) at.set(x.url, e.url); }); });
+  (safetyArch || []).forEach(e => at.set(e.url, e.url));
+  (newsArch || []).forEach(e => {
+    const s = !events.ROUNDUP_EV_RE.test((e.title || '') + ' ' + (e.titleZh || '')) && storyEntry(e), to = (s && own.get(s.id))   // 周报、简报讲好几件事，照样单列
+      || (e.inSafety && at.get(e.inSafety));
+    if (to) e.inSafety = to; else delete e.inSafety;
+  });
+  return newsArch;
+}
 /** 归档文件缺失时：按条目库逐日回放（每天北京时间 12 点的视图），补出过去上过视图的条目 */
 function backfillArchive(items, now) {
   const arr = [...items.values()];
@@ -2138,7 +2167,8 @@ function publish(items, state, opts) {
   store.writeJSON(HOT_POOL_FILE, { updated: new Date(now).toISOString(), news: views.hot.news, safety: views.hot.safety }, false);   // 今日看点的栏目外候选
   result.hotPool = views.hot.news.length + views.hot.safety.length;
   /* 往期归档：首次缺失时回放补齐，之后每次发布并入当前视图 */
-  const archKeys = { news: 'newsArchive', safety: 'safetyArchive' };
+  const archKeys = { safety: 'safetyArchive', news: 'newsArchive' };   // 先算安全动态：治理往期要对照它（markArchSafety）
+  let safetyArch = [];
   const prevArch = {}; let filled = null;
   Object.keys(archKeys).forEach(k => { const j = store.readJSON(FILES[archKeys[k]], null); prevArch[k] = j && Array.isArray(j.items) ? j.items : null; });
   if (Object.values(prevArch).some(v => !v)) filled = backfillArchive(items, now);
@@ -2147,6 +2177,7 @@ function publish(items, state, opts) {
   Object.keys(archKeys).forEach(k => {
     const manualArch = k === 'safety' ? require('./manual-items').archCards(now).filter(o => !views.safety.some(v => v.url === o.url)) : [];   // 事情已过 7 天才补录的，直接进往期（2026-12-24 TS1224）
     const arch = mergeArchive(views[k].concat(manualArch).map(o => archSlim(o, now)), prevArch[k] || (filled && filled[k]) || [], now, staleDrop);
+    if (k === 'safety') safetyArch = arch; else markArchSafety(arch, safetyArch);
     arch.forEach(archEn);   // 往期的中文条目补英文（2026-11-28）
     /* 漏洞「怎么办」（2026-12-23 WL1223 B1）：往期里近 30 天、不在当前列表的卡片按缓存补上或更新（当前列表的卡片已在上面挂好，随 archSlim 进来）；更早的不回头改 */
     if (k === 'safety') { try { const VF = require('./vulnfix'), curU = new Set(views.safety.map(o => o.url)); VF.attach(arch.filter(e => !curU.has(e.url)), { since: now - VF.RECENT_DAYS * 86400e3 }); } catch (e) { result.vulnFixError = String(e && e.message || e).slice(0, 120); } }
@@ -2220,4 +2251,4 @@ function seedFromDataFiles(items) {
   return n;
 }
 
-module.exports = { _roundup: { isRoundup, roundupsLast }, _hotKeep: { hotKeepUrls, hotKept, selectWithMust, HOT_KEEP_AGE }, networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
+module.exports = { markArchSafety, _roundup: { isRoundup, roundupsLast }, _hotKeep: { hotKeepUrls, hotKept, selectWithMust, HOT_KEEP_AGE }, networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
