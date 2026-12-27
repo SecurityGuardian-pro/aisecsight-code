@@ -7675,7 +7675,7 @@ function openModal(id){
   const en = uiEn();   // 英文版（2026-11-28）：法规与标准库等英文页签上打开时
   $('#mTitle').textContent=lawTitleUi(l);
   $('#mEn').textContent=lawSubUi(l); if(en) $('#mEn').setAttribute('lang', 'zh-CN'); else $('#mEn').removeAttribute('lang');
-  $('#mPoster').textContent = LL('🖼 分享图', '🖼 Share image (Chinese)'); $('#mCopy').textContent = LL('🔗 复制链接', '🔗 Copy link'); delete $('#mCopy').dataset.label;
+  $('#mPoster').textContent = LL('🖼 分享图', '🖼 Share image'); $('#mCopy').textContent = LL('🔗 复制链接', '🔗 Copy link'); delete $('#mCopy').dataset.label;
   const relHtml=(l.rel||[]).filter(t=>byId[t]).map(t=>`<a class="relchip" href="/law/${t}" data-id="${t}">${escH(lawTitleUi(byId[t]))}</a>`).join("")||"<span style='color:#9ca3af'>"+LL('无', 'None')+"</span>";
   const pts = lawF(l, 'points') || [], ptLi = p=>`<li>${p}</li>`;
   /* 一图看懂（2026-12-03，与手机版同一份 GL）：十大理由下面放关键日期时间线 + 管谁 / 现在 / 最高罚；原来的「关键日期」「适用对象」两节、
@@ -7793,10 +7793,12 @@ $('#mCopy').onclick=()=>{ if(MODAL_ID) cnCopy($('#mCopy'), location.origin+'/law
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-copy-path]'); if(b) cnCopy(b, location.origin+b.dataset.copyPath); });
 /*
    浮层里放图：手机长按保存或发给朋友，电脑右键另存或点「下载图片」 */
+let PST_T = 0;
 function posterOpen(p){
   if(!/^\/(law|qa|incidents)\/[A-Za-z0-9_.-]+$/.test(p||'') && !/^\/board\/(board|capboard|offboard|agentboard)$/.test(p||'') && !/^\/analysis\/(intl|cn|us|eu)$/.test(p||'')) return;   // 单条内容，或模型排行榜（前 10 名）
   const boardEn = /^\/board\//.test(p||'') && typeof boardLang!=='undefined' && boardLang==='en';
-  const L = k => boardEn ? t(k) : BOARD_I18N.zh[k];
+  const en = boardEn || (/^\/(law|incidents)\//.test(p||'') && uiEn());   // 法规、大事记也有英文图（2026-12-27）；问答、法规关系只有中文
+  const L = k => BOARD_I18N[en ? 'en' : 'zh'][k];
   let ov = $('#pstOv');
   if(!ov){
     ov = document.createElement('div'); ov.id = 'pstOv'; ov.className = 'pst-ov';
@@ -7810,13 +7812,16 @@ function posterOpen(p){
   ov.querySelector('.pst-x').setAttribute('aria-label', L('btn.close'));
   ov.querySelector('img').setAttribute('alt', L('poster.alt'));
   ov.querySelector('.pst-dl').textContent = L('btn.download');
-  const src = '/poster'+p+'.png'+(boardEn ? '?lang=en' : ''), img = ov.querySelector('img'), st = ov.querySelector('.pst-st'), dl = ov.querySelector('.pst-dl');
+  const src = '/poster'+p+'.png'+(en ? '?lang=en' : ''), img = ov.querySelector('img'), st = ov.querySelector('.pst-st'), dl = ov.querySelector('.pst-dl');
   const box = img.parentNode; box.classList.remove('tall'); box.scrollTop = 0;
-  st.textContent = L('poster.gen'); st.style.display = ''; img.style.visibility = 'hidden';
-  img.onload = ()=>{ st.style.display = 'none'; img.style.visibility = ''; box.classList.toggle('tall', img.naturalHeight > img.naturalWidth * 1.4); };
-  img.onerror = ()=>{ st.textContent = L('poster.fail'); };
-  img.src = src;
-  dl.href = src; dl.setAttribute('download', 'aisecsight'+p.replace(/\//g, '-')+(boardEn?'-en':'')+'.png');
+  /* 网络慢时说明在等、给「重试」（2026-12-27，同手机版） */
+  const retry = ()=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-link'; b.textContent = L('poster.retry'); b.onclick = ()=>load('r='+Date.now().toString(36)); st.append(document.createElement('br'), b); };
+  const load = q=>{ clearTimeout(PST_T); st.textContent = L('poster.gen'); st.style.display = ''; img.style.visibility = 'hidden';
+    PST_T = setTimeout(()=>{ st.textContent = L('poster.slow'); retry(); }, 6000); img.src = src+(q ? (src.includes('?') ? '&' : '?')+q : ''); };
+  img.onload = ()=>{ clearTimeout(PST_T); st.style.display = 'none'; img.style.visibility = ''; box.classList.toggle('tall', img.naturalHeight > img.naturalWidth * 1.4); };
+  img.onerror = ()=>{ clearTimeout(PST_T); st.textContent = L('poster.fail'); retry(); };
+  load('');
+  dl.href = src; dl.setAttribute('download', 'aisecsight'+p.replace(/\//g, '-')+(en?'-en':'')+'.png');
   const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   ov.querySelector('.pst-tip').textContent = touch ? L('poster.tip.touch') : L('poster.tip.desk');
   dl.style.display = touch ? 'none' : '';
@@ -7824,7 +7829,7 @@ function posterOpen(p){
   ov.classList.add('show'); document.documentElement.classList.add('pst-lock'); scrollLock('pst', true);
   ov.querySelector('.pst-x').focus({preventScroll:true});
 }
-function posterClose(){ const ov = $('#pstOv'); if(!ov || !ov.classList.contains('show')) return; ov.classList.remove('show'); document.documentElement.classList.remove('pst-lock'); scrollLock('pst', false); const r = PST_RET; PST_RET = null; focusBack(r); }
+function posterClose(){ const ov = $('#pstOv'); if(!ov || !ov.classList.contains('show')) return; clearTimeout(PST_T); ov.classList.remove('show'); document.documentElement.classList.remove('pst-lock'); scrollLock('pst', false); const r = PST_RET; PST_RET = null; focusBack(r); }
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-poster-path]'); if(b){ e.preventDefault(); posterOpen(b.dataset.posterPath); } });
 /* 模型排行榜的「分享图」：按当前页签出图（防御 / 攻击能力榜共用一个面板，看的是哪个就出哪个） */
 document.addEventListener('click', e=>{
@@ -9940,7 +9945,7 @@ const BOARD_I18N = {
 zh: {
 'btn.share':'🖼 分享图','btn.sources':'评测来源 ↗','btn.method':'排名怎么算 ↗','btn.cyber':'CyberGym 明细 ↗',
 'btn.download':'下载图片','btn.close':'关闭','poster.title':'分享图','poster.alt':'分享图',
-'poster.gen':'正在生成分享图…','poster.fail':'分享图暂时生成不了，请稍后再试',
+'poster.gen':'正在生成分享图…','poster.slow':'网络有点慢，图片还在传，请稍等','poster.retry':'重试','poster.fail':'图片没有传过来，请检查网络后重试',
 'poster.tip.touch':'长按图片，可以保存到手机或直接发给朋友','poster.tip.desk':'在图片上右键「另存为」，或点下面的按钮下载',
 'lang.aria':'榜单语言',
 'page.board':'模型安全榜','page.capboard':'模型防御能力榜','page.offboard':'模型攻击能力榜','page.agentboard':'智能体攻击能力榜',
@@ -10202,7 +10207,7 @@ zh: {
 en: {
 'btn.share':'🖼 Share image','btn.sources':'Sources ↗','btn.method':'How ranking works ↗','btn.cyber':'CyberGym details ↗',
 'btn.download':'Download image','btn.close':'Close','poster.title':'Share image','poster.alt':'Share image',
-'poster.gen':'Generating share image…','poster.fail':'The share image could not be generated. Please try again later.',
+'poster.gen':'Creating the image…','poster.slow':'Slow connection. The image is still loading.','poster.retry':'Try again','poster.fail':'The image did not load. Check your connection and try again.',
 'poster.tip.touch':'Press and hold the image to save it or send it to a friend.','poster.tip.desk':'Right-click the image and choose Save As, or use the download button below.',
 'lang.aria':'Leaderboard language',
 'page.board':'Model Safety Leaderboard','page.capboard':'Model Defense Leaderboard','page.offboard':'Model Offense Leaderboard','page.agentboard':'Agent Offense Leaderboard',
@@ -12617,7 +12622,7 @@ function wpxOrg0(it){
   return { name, short:name, en: WPX_ORG_EN[name] || (/^[\x20-\x7e]+$/.test(name) ? name.split(/\s+/)[0].toUpperCase().slice(0, 8) : '') };
 }
 function wpxKind(it){
-  if(it.kind){ const k = WPX_KIND.find(x=>x[1]===it.kind); return uiEn() ? (k ? k[2] : it.kind) : it.kind; }
+  if(it.kind){ const k = WPX_KIND.find(x=>x[1]===it.kind); return uiEn() ? (k ? k[2] : it.kind==='准则' ? 'Code of practice' : it.kind) : it.kind; }
   const t = (it.titleZh||'')+' '+it.title, k = WPX_KIND.find(x=>x[0].test(t)); return k ? L(k[1], k[2]) : L('研究报告', 'Report');
 }
 const wpxTitle = it => uiEn() ? (it.titleEn || (isZhS(it.title) ? (it.titleZh || it.title) : it.title)) : (it.titleZh || it.title);
@@ -15592,7 +15597,7 @@ function icCardInner(m){
       '<div class="ic-src"><span>'+escH(icRegName(m.reg))+'</span>'+m.src.map((x, i)=>'<a href="'+escH(x.u)+'" target="_blank" rel="noopener" data-osrc="'+escH(x.t)+'">'+escH(icSrcT(m, i))+' ↗</a>').join('')+'</div>'+
       (rel.length ? '<div class="ts-l">'+rel.map(id=>{ const k = qaCountOf(id); return '<a href="/law/'+id+'" data-id="'+id+'">'+L('相关：', 'Related: ')+escH(lawNameUi(id))+' ›</a>'+(k ? '<a href="/qa" data-qalaw="'+id+'">　↳ '+L('相关合规问答 '+k+' 道', 'Compliance Q&A in Chinese ('+k+')')+' ›</a>' : ''); }).join('')+'</div>' : '')+
       '<div class="ex-on" data-exref="inc:'+IC_ID.get(m)+'"></div>'+   // 评论过这起事件的海外专家（2026-11-19）
-      (ROUTES ? '<div class="cp-row"><a class="ic-more" href="/incidents/'+IC_ID.get(m)+icLangQ()+'" data-ivd="'+IC_ID.get(m)+'">'+L('详情', 'Details')+' ›</a><button type="button" class="cp-link" data-poster-path="/incidents/'+IC_ID.get(m)+'">'+L('🖼 分享图', '🖼 Share image (Chinese)')+'</button><button type="button" class="cp-link" data-copy-path="/incidents/'+IC_ID.get(m)+icLangQ()+'">'+L('🔗 复制链接', '🔗 Copy link')+'</button></div>' : '');
+      (ROUTES ? '<div class="cp-row"><a class="ic-more" href="/incidents/'+IC_ID.get(m)+icLangQ()+'" data-ivd="'+IC_ID.get(m)+'">'+L('详情', 'Details')+' ›</a><button type="button" class="cp-link" data-poster-path="/incidents/'+IC_ID.get(m)+'">'+L('🖼 分享图', '🖼 Share image')+'</button><button type="button" class="cp-link" data-copy-path="/incidents/'+IC_ID.get(m)+icLangQ()+'">'+L('🔗 复制链接', '🔗 Copy link')+'</button></div>' : '');
 }
 /* ---------- 法规向导（2026-12-09，/guide）：3 个问题 → 结果。数据 /guide.json（服务器 _dev/collector/guide.js 算，手机版同一份 compute）。
    选项在 GD.q，网址 /guide?r=&g=&s=&t=（分享链接，同事打开看到同一份清单）；换选项用 replaceState 改网址，不加历史记录。
@@ -16158,7 +16163,7 @@ function ivEnter(kind, id, more, keep){
   const b = IV_BACK[kind];
   const icEn = (kind==='incidents' || kind==='law') && uiEn();   // 大事记、法规单条页的英文版（2026-11-28）
   $('#ivBack').textContent = '← '+(icEn ? t(kind==='law' ? 'page.list' : 'page.incidents') : b[1]);
-  $('#ivPoster').textContent = icEn ? '🖼 Share image (Chinese)' : '🖼 分享图'; $('#ivCopy').textContent = icEn ? '🔗 Copy link' : '🔗 复制链接'; delete $('#ivCopy').dataset.label; $('#ivBack').dataset.tab = b[0]; $('#ivBack').setAttribute('href', b[0]==='list' ? (icEn ? '/?lang=en' : homeTab()==='list' ? '/' : '/laws') : '/'+b[0]);
+  $('#ivPoster').textContent = icEn ? '🖼 Share image' : '🖼 分享图'; $('#ivCopy').textContent = icEn ? '🔗 Copy link' : '🔗 复制链接'; delete $('#ivCopy').dataset.label; $('#ivBack').dataset.tab = b[0]; $('#ivBack').setAttribute('href', b[0]==='list' ? (icEn ? '/?lang=en' : homeTab()==='list' ? '/' : '/laws') : '/'+b[0]);
   const href = a=>{ const t = /data-tab="([a-z0-9]+)"/.exec(a); return t ? (t[1]==='list' ? (homeTab()==='list' ? '/' : '/laws')+(icEn ? '?lang=en' : '') : '/'+t[1]) : '/qa'; };
   $('#ivMore').innerHTML = more.length ? (icEn ? 'More: ' : '继续看：')+more.map(x=>'<a href="'+href(x[0])+'" '+x[0]+'>'+x[1]+' ›</a>').join('') : '';
   $('#ivWish').innerHTML = kind==='law' ? '' : wishLine(kind==='qa' ? '/qa/'+qaSlug(id) : '/'+kind+'/'+id, '');   // 法规的入口在详情内容底部（与站内弹窗共用）

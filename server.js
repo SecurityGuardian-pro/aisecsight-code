@@ -861,8 +861,8 @@ function mobileCtx(req, kind) {
   if (kind === 'qa' || kind === 'qaa') c.qaShort = (mobile.jsonCached(path.join(ROOT, 'data', 'qa-data.json')) || {}).short || {};   // 法规简称（同电脑版 qaShort）
   if (kind === 'calendar') c.cal = calData();
   if (kind === 'analysis') c.an = ogcard.analysisCards(PAGE_FILE);   // 法规关系四大板块（页面里的 clusters，2026-12-24）
-  if (kind === 'guide') c.guide = guideModel(c.sp, 'zh');   // 法规向导（2026-12-09）：手机版只有中文（?lang=en 给电脑版）
-  if (kind === 'weekly') c.issues = weeklyIssues();
+  if (kind === 'guide') c.guide = guideModel(c.sp, c.en ? 'en' : 'zh');   // 法规向导（2026-12-09）；英文 2026-12-27 EN1227
+  if (kind === 'weekly') { c.issues = weeklyIssues(); if (c.en) c.bt = mobile.boardText(PAGE_FILE); }   // 英文的榜单名取词典
   if (kind === 'experts' || kind === 'xp') c.ex = mobile.jsonCached(path.join(ROOT, 'data', 'experts-data.json'));
   if (kind === 'about') { c.pageFile = PAGE_FILE; c.pen = penalties(); }
   if (kind === 'connect') { c.pageFile = PAGE_FILE; c.apiVer = api.VERSION; }   // Agent 接入：文字与列表取页面里的（mobile.connectBits），版本号同 /api/v1
@@ -937,7 +937,7 @@ function serveMobileFile(req, res, urlPath) {
   /* 搜索用的其余文字（法规的简介与要点、问答的结论与要点）：第一次点搜索框时取，首次打开页面不下载；观点列表「显示更多」 */
   const MJ = { '/m/laws-hay.json': [null, c => mobile.lawsHay(c)], '/m/qa-hay.json': ['qa', c => mobile.qaHay(c)], '/m/wp-hay.json': ['wp', c => mobile.wpHay(c)],
     '/m/experts-more.json': ['experts', c => mobile.expertsMore(c, mobile.xpTab(c.sp), +c.sp.get('skip') || 0)],
-    '/m/wish-log.json': ['wish', () => mobile.wishLogMore(PAGE_FILE)] }[urlPath];   // 许愿池页底「看全部更新记录」
+    '/m/wish-log.json': ['wish', c => mobile.wishLogMore(PAGE_FILE, c.en, c.wishTr)] }[urlPath];   // 许愿池页底「看全部更新记录」
   if (MJ) {
     if (MJ[0] && HIDE_TABS.includes(MJ[0])) return send(res, 404, 'Not Found');
     let body; try { body = JSON.stringify(MJ[1](mobileCtx(req, MJ[0] === 'experts' ? 'experts' : MJ[0] || 'laws'))); }
@@ -1076,12 +1076,15 @@ const server = http.createServer((req, res) => {
     const it = items()[posterM[1]].get(posterM[2]);
     if (!it) return send(res, 404, 'Not Found');
     const reviewedAt = posterM[1] === 'law' ? api.loadLaws(PAGE_FILE).reviewedAt : null;   // 法规长图写「核对日期」（同详情页）
-    return ogcard.renderPoster(posterM[1], it, siteBase(req), reviewedAt).then(file => {
+    /* ?lang=en：法规、大事记画英文版（2026-12-27）；没有对得上的英译、或是问答，仍给中文版 */
+    let E = null;
+    try { if (posterM[1] !== 'qa' && new URL(req.url, 'http://127.0.0.1').searchParams.get('lang') === 'en') E = mobile.posterEn(posterM[1], it, { en: true, L: api.loadLaws(PAGE_FILE), lawsEn: mobile.jsonCached(path.join(ROOT, 'data', 'laws-en.json')), incEn: mobile.jsonCached(path.join(ROOT, 'data', 'incidents-en.json')) }); } catch (e) { E = null; }
+    return ogcard.renderPoster(posterM[1], it, siteBase(req), reviewedAt, E).then(file => {
       if (!file) return send(res, 503, '分享图暂时生成不了', null, { 'Cache-Control': 'no-store', 'Retry-After': '600' });
       fs.readFile(file, (err, buf) => {
         if (err) return send(res, 404, 'Not Found');
         res.writeHead(200, Object.assign({ 'Content-Type': 'image/png', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600',
-          'Content-Disposition': 'inline; filename="aisecsight-' + posterM[1] + '-' + posterM[2] + '.png"' }, SEC_HEADERS));
+          'Content-Disposition': 'inline; filename="aisecsight-' + posterM[1] + '-' + posterM[2] + (E ? '-en' : '') + '.png"' }, SEC_HEADERS));
         res.end(req.method === 'HEAD' ? undefined : buf);
       });
     });

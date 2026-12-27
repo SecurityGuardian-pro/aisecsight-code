@@ -191,7 +191,7 @@ const MO = (() => {
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-cp],[data-cp-from]'); if (!b) return;
       const box = b.closest('.cn-nv') || b.closest('.cn-row'), el = b.dataset.cpFrom ? $(b.dataset.cpFrom) : box && $('code', box);
-      copy(b.dataset.cpFrom ? el.textContent : b.dataset.cp, '已复制', el);
+      copy(b.dataset.cpFrom ? el.textContent : b.dataset.cp, LL('已复制', 'Copied'), el);
     });
     const pre = $('#cnPrompt');
     if (pre) $$('#cnQs .chip').forEach(c => c.addEventListener('click', () => { pre.textContent = pre.dataset.tpl.replace('{q}', () => c.dataset.q); $$('#cnQs .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); }));
@@ -211,8 +211,8 @@ const MO = (() => {
   /* ---------- 分享图：服务器现画的长图（带二维码，/poster/<类别>/<编号>.png，同电脑版 posterOpen），浮层里显示，长按保存或发给朋友；
      文案同电脑版 BOARD_I18N 的 poster.* ---------- */
   /* 开合过渡在 m.css（2026-12-23 MO1223 第 5 条）；这里管焦点：打开放到关闭按钮，关掉回到打开它的那个按钮，Tab 不跑到背后 */
-  let pstRet = null;
-  function posterClose() { const o = $('#pstOv'); if (!o || !o.classList.contains('on')) return; o.classList.remove('on'); document.documentElement.classList.remove('pst-lock'); const r = pstRet; pstRet = null; if (r && r.isConnected && r.offsetParent !== null) try { r.focus({ preventScroll: true }); } catch (e) {} }
+  let pstRet = null, pstT = 0;
+  function posterClose() { const o = $('#pstOv'); if (!o || !o.classList.contains('on')) return; clearTimeout(pstT); o.classList.remove('on'); document.documentElement.classList.remove('pst-lock'); const r = pstRet; pstRet = null; if (r && r.isConnected && r.offsetParent !== null) try { r.focus({ preventScroll: true }); } catch (e) {} }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-poster]'); if (!b) { if (e.target.id === 'pstOv' || e.target.closest('.pst-x')) posterClose(); return; }
     const p = b.getAttribute('data-poster');
@@ -220,14 +220,20 @@ const MO = (() => {
     let o = $('#pstOv');
     if (!o) {
       o = document.createElement('div'); o.id = 'pstOv'; o.className = 'pst';
-      o.innerHTML = '<div class="pst-box" role="dialog" aria-modal="true" aria-label="' + LL('分享图', 'Share image') + '"><div class="pst-hd"><b>' + LL('分享图', 'Share image (Chinese)') + '</b><button type="button" class="pst-x" aria-label="' + LL('关闭', 'Close') + '">✕</button></div><div class="pst-img"><span class="pst-st"></span><img alt="' + LL('分享图', 'Share image') + '"></div><p class="pst-tip"></p><a class="mini pri pst-dl" href="#">' + LL('下载图片', 'Download') + '</a></div>';
+      o.innerHTML = '<div class="pst-box" role="dialog" aria-modal="true" aria-label="' + LL('分享图', 'Share image') + '"><div class="pst-hd"><b>' + LL('分享图', 'Share image') + '</b><button type="button" class="pst-x" aria-label="' + LL('关闭', 'Close') + '">✕</button></div><div class="pst-img"><span class="pst-st"></span><img alt="' + LL('分享图', 'Share image') + '"></div><p class="pst-tip"></p><a class="mini pri pst-dl" href="#">' + LL('下载图片', 'Download') + '</a></div>';
       B.appendChild(o);
     }
-    const src = '/poster' + p + '.png', img = $('img', o), st = $('.pst-st', o), dl = $('.pst-dl', o), touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-    st.textContent = LL('正在生成分享图…', 'Creating the image…'); st.hidden = false; img.style.visibility = 'hidden';
-    img.onload = () => { st.hidden = true; img.style.visibility = ''; };
-    img.onerror = () => { st.textContent = LL('分享图暂时生成不了，请稍后再试', 'The image is not available right now. Try again later.'); };
-    img.src = src; dl.href = src; dl.setAttribute('download', 'aisecsight' + p.replace(/\//g, '-') + '.png'); dl.hidden = touch;
+    const src = '/poster' + p + '.png' + (EN && !/^\/qa\//.test(p) ? '?lang=en' : ''), img = $('img', o), st = $('.pst-st', o), dl = $('.pst-dl', o), touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    /* 信号差时图要传很久：6 秒没好就说明在等网络，并给「重试」；不自动重来，免得丢掉已经收到的部分 */
+    const retry = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mini pst-re'; b.textContent = LL('重试', 'Try again'); b.onclick = () => load('r=' + Date.now().toString(36)); st.appendChild(b); };
+    const load = q => {
+      clearTimeout(pstT); st.textContent = LL('正在生成分享图…', 'Creating the image…'); st.hidden = false; img.style.visibility = 'hidden';
+      pstT = setTimeout(() => { st.textContent = LL('网络有点慢，图片还在传，请稍等', 'Slow connection. The image is still loading.'); retry(); }, 6000);
+      img.onload = () => { clearTimeout(pstT); st.hidden = true; img.style.visibility = ''; };
+      img.onerror = () => { clearTimeout(pstT); st.textContent = LL('图片没有传过来，请检查网络后重试', 'The image did not load. Check your connection and try again.'); retry(); };
+      img.src = src + (q ? (src.includes('?') ? '&' : '?') + q : '');
+    };
+    load(''); dl.href = src; dl.setAttribute('download', 'aisecsight' + p.replace(/\//g, '-') + (/lang=en/.test(src) ? '-en' : '') + '.png'); dl.hidden = touch;
     $('.pst-tip', o).textContent = touch ? LL('长按图片，可以保存到手机或直接发给朋友', 'Press and hold the image to save or share it') : LL('在图片上右键「另存为」，或点下面的按钮下载', 'Right-click to save, or use the button below');
     if (!o.classList.contains('on')) { pstRet = document.activeElement; void o.offsetWidth; }   // 第一次打开时这个框刚建出来，先让浏览器算一次样式，否则没有滑入过渡
     o.classList.add('on'); document.documentElement.classList.add('pst-lock');
@@ -417,7 +423,7 @@ const MO = (() => {
       if (clr) clr.hidden = !Object.values(WS.f).some(s => s.size);
     };
     const wp = multiFilter({ list: '#wpList', item: '.ev', none: '#wpNone', test: () => a => base(a) && pass(a),
-      after: n => { const on = WS.w || WS.q.trim() || Object.values(WS.f).some(s => s.size); $('#wpN').textContent = (on ? '找到 ' : '共 ') + n + ' 份'; counts(); } });
+      after: n => { const on = WS.w || WS.q.trim() || Object.values(WS.f).some(s => s.size); $('#wpN').textContent = LL((on ? '找到 ' : '共 ') + n + ' 份', n + (n === 1 ? ' report' : ' reports') + (on ? ' found' : '')); counts(); } });
     $$('#wpF .chip').forEach(c => c.addEventListener('click', () => { WS.w = c.dataset.w || ''; $$('#wpF .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); wp.apply(); }));
     $$('.wpf-g .chip').forEach(b => b.addEventListener('click', () => { const s = WS.f[b.closest('.wpf-g').dataset.f], v = b.dataset.v; if (s.has(v)) s.delete(v); else s.add(v); b.setAttribute('aria-pressed', String(s.has(v))); wp.apply(); }));
     if (clr) clr.addEventListener('click', () => { Object.values(WS.f).forEach(s => s.clear()); $$('.wpf-g .chip').forEach(b => b.setAttribute('aria-pressed', 'false')); wp.apply(); });
@@ -433,13 +439,13 @@ const MO = (() => {
       const open = h.getAttribute('aria-expanded') !== 'true', body = h.nextElementSibling;
       h.setAttribute('aria-expanded', String(open)); body.hidden = !open;
       if (!open || body.innerHTML.trim() || !h.dataset.k || !bList.dataset.tab) return;
-      body.innerHTML = '<p class="empty" style="padding:14px">正在取…</p>';
-      fetch('/m/board-detail.json?tab=' + encodeURIComponent(bList.dataset.tab) + '&dim=' + encodeURIComponent(bList.dataset.dim || '') + '&k=' + encodeURIComponent(h.dataset.k), { cache: 'no-cache' })
+      body.innerHTML = '<p class="empty" style="padding:14px">' + LL('正在取…', 'Loading…') + '</p>';
+      fetch('/m/board-detail.json?tab=' + encodeURIComponent(bList.dataset.tab) + '&dim=' + encodeURIComponent(bList.dataset.dim || '') + '&k=' + encodeURIComponent(h.dataset.k) + LL('', '&lang=en'), { cache: 'no-cache' })
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
-        .then(j => { const h0 = MO.hOf(body); body.innerHTML = j.html || '<p class="empty" style="padding:14px">没有这一项的成绩</p>'; MO.slide(body, h0, MO.hOf(body)); MO.fade(body, 220); })
-        .catch(() => { body.innerHTML = ''; body.hidden = true; h.setAttribute('aria-expanded', 'false'); toast('没取到，再点一次试试'); });
+        .then(j => { const h0 = MO.hOf(body); body.innerHTML = j.html || '<p class="empty" style="padding:14px">' + LL('没有这一项的成绩', 'No scores for this one') + '</p>'; MO.slide(body, h0, MO.hOf(body)); MO.fade(body, 220); })
+        .catch(() => { body.innerHTML = ''; body.hidden = true; h.setAttribute('aria-expanded', 'false'); toast(LL('没取到，再点一次试试', 'Could not load. Tap again')); });
     });
-    const bm = $('#bMore'); if (bm) bm.addEventListener('click', () => { const add = $$('#bList [data-more]').filter(x => x.hidden); add.forEach(x => { x.hidden = false; }); MO.fresh(add); MO.gone(bm, '已显示全部'); });
+    const bm = $('#bMore'); if (bm) bm.addEventListener('click', () => { const add = $$('#bList [data-more]').filter(x => x.hidden); add.forEach(x => { x.hidden = false; }); MO.fresh(add); MO.gone(bm, LL('已显示全部', 'All shown')); });
   }
 
   /* ---------- 合规问答：搜索 + 地区 / 主题 / 难度 + 法规（从法规详情点「全部相关问答」进来），条件写进网址（参数同电脑版 qaQuery） ---------- */
@@ -518,7 +524,12 @@ const MO = (() => {
       set(k, v) { try { localStorage.setItem('aiss.wish.' + k, JSON.stringify(v)); } catch (e) { /* 隐私模式：不记 */ } } };
     const cards = $$('#wishList .wcard'), byId = new Map(cards.map(x => [+x.dataset.id, x]));
     let filter = 'new';
-    const voted = () => { const v = ls.get('voted', []); $$('.wvote').forEach(b => { if (v.includes(+b.dataset.vote)) { b.disabled = true; b.classList.add('on'); b.textContent = t('voted') + '（' + b.dataset.n + '）'; } }); };
+    /* 服务器返回的错误是中文：英文页对照成英文（同电脑版 wishErr） */
+    const wErr = m => { if (!EN || !/[\u4e00-\u9fff]/.test(m)) return m; let x;
+      if ((x = /^内容最多 (\d+) 字/.exec(m))) return 'Up to ' + x[1] + ' characters.';
+      if ((x = /^提交太频繁：每小时最多 (\d+) 条/.exec(m))) return 'Too many submissions: up to ' + x[1] + ' per hour. Please try again later.';
+      return /^请写下你的愿望/.test(m) ? t('short') : /^操作太频繁/.test(m) ? 'Too many actions. Please try again later.' : /^没有这条愿望/.test(m) ? 'Wish not found.' : t('fail'); };
+    const voted = () => { const v = ls.get('voted', []); $$('.wvote').forEach(b => { if (v.includes(+b.dataset.vote)) { b.disabled = true; b.classList.add('on'); b.textContent = t('voted') + LL('（' + b.dataset.n + '）', ' (' + b.dataset.n + ')'); } }); };
     /* 我提交的、还不在公开列表里的（待公开）：用本机记下的内容显示 */
     const mineCard = m => { const d = document.createElement('div'); d.className = 'wcard';
       d.innerHTML = '<div class="wm"><span class="wid">#' + esc(m.id) + '</span><span>' + esc(!m.nick || m.nick === '匿名用户' ? t('anon') : m.nick) + '</span><span>' + esc(m.date || '') + '</span>' + (m.held ? '<span class="wheld" title="' + esc(t('heldTip')) + '">' + esc(t('held')) + '</span>' : '') + '</div><div class="wtext">' + esc(m.text) + '</div>'; return d; };
@@ -543,7 +554,7 @@ const MO = (() => {
           const c = byId.get(id); if (c) { c.dataset.v = j.votes; if (c.dataset.s !== 'new') { let vs = c.querySelector('.wvotes'); if (!vs) { const a = document.createElement('div'); a.className = 'wact'; vs = document.createElement('span'); vs.className = 'wvotes'; a.appendChild(vs); c.appendChild(a); } vs.textContent = t('votes', { n: j.votes }); } }
           voted();
           if (sim && !sim.hidden) similar(); }))
-        .catch(err => { b.disabled = false; toast(err.message || t('opFail')); });
+        .catch(err => { b.disabled = false; toast(wErr(err.message) || t('opFail')); });
     });
     const ta = $('#wishText'), nick = $('#wishNick'), msg = $('#wishMsg'), cnt = $('#wishCnt'), sub = $('#wishSubmit');
     /* 从法规、大事记页点「去许愿」进来：带上来源页（同电脑版 WISH.ctx），可点「不带上」 */
@@ -552,8 +563,8 @@ const MO = (() => {
     /* 页底「看全部更新记录」：其余的更新记录点了再取 */
     /* 更新记录一次多看 20 条（MO1224 第 8 条）：原来点一下全部 200 多条冒出来，页面长了几十屏 */
     let wlogQ = null;
-    const wlogNext = b => { const add = wlogQ.splice(0, 20); $('#wlog').append(...add); MO.fresh(add); if (wlogQ.length) b.textContent = '再看 20 条（还有 ' + wlogQ.length + ' 条）'; else MO.gone(b, '已显示全部'); };
-    const wm = $('#wlogMore'); if (wm) wm.addEventListener('click', () => { if (wlogQ) { wlogNext(wm); return; } wm.disabled = true; fetch('/m/wish-log.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const tp = document.createElement('template'); tp.innerHTML = j.html || ''; wlogQ = [...tp.content.children]; wm.disabled = false; wlogNext(wm); }).catch(() => { wm.disabled = false; toast('没取到，再点一次试试'); }); });
+    const wlogNext = b => { const add = wlogQ.splice(0, 20); $('#wlog').append(...add); MO.fresh(add); if (wlogQ.length) b.textContent = LL('再看 20 条（还有 ' + wlogQ.length + ' 条）', 'Show 20 more (' + wlogQ.length + ' left)'); else MO.gone(b, LL('已显示全部', 'All shown')); };
+    const wm = $('#wlogMore'); if (wm) wm.addEventListener('click', () => { if (wlogQ) { wlogNext(wm); return; } wm.disabled = true; fetch('/m/wish-log.json' + LL('', '?lang=en'), { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const tp = document.createElement('template'); tp.innerHTML = j.html || ''; wlogQ = [...tp.content.children]; wm.disabled = false; wlogNext(wm); }).catch(() => { wm.disabled = false; toast(LL('没取到，再点一次试试', 'Could not load. Tap again')); }); });
     const PRE = /^(希望收录|这里有错|推荐信源|希望增加|Please add|Error here|Suggested source|Feature request)\s*[：:]\s*/i;   // 同电脑版 WISH_PRE_RE
     let cat = 'other', busy = false;
     nick.value = ls.get('nick', '') || '';
@@ -576,7 +587,7 @@ const MO = (() => {
       sim.hidden = !hits.length; if (!hits.length) return;
       const v = ls.get('voted', []);
       sim.innerHTML = esc(t('sim')) + '<ul>' + hits.map(([c]) => { const id = +c.dataset.id, on = v.includes(id), n = c.dataset.v || 0;
-        return '<li><span>#' + id + ' ' + esc(shownOf(c)) + '</span><button type="button" class="wvote' + (on ? ' on' : '') + '" data-vote="' + id + '" data-n="' + esc(n) + '"' + (on ? ' disabled' : '') + '>' + (on ? esc(t('voted')) : '+1') + '（' + esc(n) + '）</button></li>'; }).join('') + '</ul>';
+        return '<li><span>#' + id + ' ' + esc(shownOf(c)) + '</span><button type="button" class="wvote' + (on ? ' on' : '') + '" data-vote="' + id + '" data-n="' + esc(n) + '"' + (on ? ' disabled' : '') + '>' + (on ? esc(t('voted')) : '+1') + LL('（' + esc(n) + '）', ' (' + esc(n) + ')') + '</button></li>'; }).join('') + '</ul>';
     }, 250); };
     $('#wishStarts').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return;
       const body = ta.value.replace(PRE, ''), off = b.dataset.cat === cat; ta.value = off ? body : b.dataset.pre + body; setCat(off ? 'other' : b.dataset.cat); count(); similar(); ta.focus(); });
@@ -597,7 +608,7 @@ const MO = (() => {
           msg.className = 'wmsg ok'; msg.textContent = t(j.held ? 'okHeld' : 'ok');
           filter = 'mine'; $$('#wishTabs .chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === 'mine'))); render();
         }))
-        .catch(err => { msg.className = 'wmsg err'; msg.textContent = err.message || t('fail'); })
+        .catch(err => { msg.className = 'wmsg err'; msg.textContent = wErr(err.message) || t('fail'); })
         .then(() => { busy = false; sub.disabled = false; });
     });
   }

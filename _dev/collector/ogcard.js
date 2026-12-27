@@ -74,7 +74,7 @@ if not pair:
     print('nofont'); sys.exit(3)
 B = lambda s: face(pair[0], s); R = lambda s: face(pair[1], s)
 def wrap(text, font, width, maxlines):
-    toks = re.findall(r'[A-Za-z0-9][A-Za-z0-9.,:;!?%&+\-_/()\'’]*|\s+|.', text)
+    toks = re.findall(r'[("]*[A-Za-z0-9][A-Za-z0-9.,:;!?%&+\-_/()"\'’]*|\s+|.', text)
     lines, cur = [], ''
     for t in toks:
         if d.textlength(cur + t, font=font) <= width or (t in '）)」》，。、；：！？' and cur.strip()):   # 收尾标点不放到行首（宁可超出半个字）
@@ -89,6 +89,7 @@ def wrap(text, font, width, maxlines):
     if len(lines) > maxlines:
         last = lines[maxlines - 1]
         while last and d.textlength(last + '…', font=font) > width: last = last[:-1]
+        if spec.get('en') and len(last) < len(lines[maxlines - 1]) and ' ' in last: last = last[:last.rindex(' ')]   # 英文不从词中间断
         lines = lines[:maxlines - 1] + [last.rstrip() + '…']
     return lines
 `;
@@ -216,7 +217,30 @@ function lawPoster(c, it, reviewedAt, base) {
   return { kicker: c.kicker, title: c.title, info, infoList: true, sub: '', outline, grow: true, rows: null, body: [], facts: [],
     url: base + c.path, host: base.replace(/^https?:\/\//, '') + c.path };
 }
-function posterData(kind, it, base, reviewedAt) {
+/* 法规、大事记的英文长图：E 由 server.js 给，是人工英译（data/laws-en.json、incidents-en.json）里指纹对得上的那一条；没有就仍画中文版。问答只有中文 */
+const cutW = (s, n) => { if (s.length <= n) return s; const a = s.slice(0, n - 1), k = a.lastIndexOf(' '); return a.slice(0, k > n * 0.6 ? k : n - 1).replace(/[\s,;:.–—-]+$/, '') + '…'; };
+const POSTER_EN = { en: true, brand: 'AI security insight · Global AI safety law and risk', qrHint: 'Scan the QR code', more: '… Scan the code for the full text', footer: 'AISecSight · AI Security Insight · Free · No sign-up' };
+const IC_CAT_EN = { attack: 'AI used in attacks', vuln: 'Model & app vulnerabilities', leak: 'Data leaks', fake: 'Deepfakes & fraud', agent: 'Agents out of control', supply: 'Supply chain & infrastructure' };   // 同页面 IC_CAT_EN（测试核对）
+/* 中文字体里弯引号占一个字宽，英文图换成直引号 */
+const plainQ = o => JSON.parse(JSON.stringify(o).replace(/[‘’]/g, "'").replace(/[“”]/g, '\\"'));
+const posterDataEn = (...a) => plainQ(posterEn0(...a));
+function posterEn0(kind, it, base, reviewedAt, E) {
+  const p = cardData(kind, it).path + '?lang=en', v = x => strip(x) || '—', e = E.e, at = { url: base + p, host: base.replace(/^https?:\/\//, '') + p };
+  if (kind === 'law') {
+    const rv = it.reviewed && (!reviewedAt || it.reviewed > reviewedAt) ? it.reviewed : reviewedAt, pts = (e.points || []).map(strip).filter(Boolean), desc = strip(e.desc), outline = [];
+    if (pts.length) outline.push({ h: 'Key points' }, ...pts.map(li => ({ li })));
+    if (desc) outline.push({ h: 'Summary' }, { p: desc });
+    return Object.assign({ kicker: ['AI security law', E.region, E.kind].filter(Boolean).join(' · '), title: strip(E.name), infoList: true, sub: '', outline, grow: true, rows: null, body: [], facts: [],
+      info: [['Region', v(E.region)], ['Type', v(e.type || E.kind)], ['Status', v(e.status)], ['In force / published', v(it.eff)], ['Authority', v(e.authority)]].concat(rv ? [['Last checked', rv + ' (against the official text)']] : []),
+      cta: 'Full text, key dates and official source' }, at, POSTER_EN);
+  }
+  const how = e.x && [].concat(e.x.how || [])[0], s0 = (e.src || [])[0];
+  return Object.assign({ kicker: ['AI security incident', it.d, IC_CAT_EN[it.cat]].filter(Boolean).join(' · '), title: strip(e.t), bullets: false,
+    body: [cutW(strip(e.s), 420)].concat(how ? [cutW(strip(how), 260)] : []), facts: [E.region ? 'Region: ' + E.region : '', s0 ? 'Source: ' + cutW(strip(s0), 60) : ''].filter(Boolean),
+    cta: 'Full story and sources' }, at, POSTER_EN);
+}
+function posterData(kind, it, base, reviewedAt, E) {
+  if (E && kind !== 'qa') return posterDataEn(kind, it, base, reviewedAt, E);
   const c = cardData(kind, it);
   let body, facts;
   if (kind === 'law') return lawPoster(c, it, reviewedAt, base);
@@ -231,7 +255,7 @@ function posterData(kind, it, base, reviewedAt) {
   }
   return { kicker: c.kicker, title: c.title, body, bullets: false, facts, url: base + c.path, host: base.replace(/^https?:\/\//, '') + c.path };
 }
-const posterHash = (kind, it, base, reviewedAt) => crypto.createHash('sha1').update(JSON.stringify([POSTER_V, scriptV(PY_POSTER), kind, posterData(kind, it, base, reviewedAt)])).digest('hex').slice(0, 10);
+const posterHash = (kind, it, base, reviewedAt, E) => crypto.createHash('sha1').update(JSON.stringify([POSTER_V, scriptV(PY_POSTER), kind, posterData(kind, it, base, reviewedAt, E)])).digest('hex').slice(0, 10);
 const PY_POSTER = PY_COMMON + String.raw`
 # grow（法规）：内容多就往下加长，最长 2400；先画在最长的画布上，最后按二维码卡片的位置裁掉多余的；其余长图固定 1080×1440
 GROW = bool(spec.get('grow'))
@@ -263,7 +287,9 @@ d.rounded_rectangle((X, 306, X + kw + 36, 352), 23, fill=(31, 138, 76, 26)); d.t
 # 标题：64 号最多 3 行，放不下改 54 号最多 4 行
 tf = B(64); tl = wrap(spec['title'], tf, TW, 9)
 if len(tl) > 3:
-    tf = B(54); tl = wrap(spec['title'], tf, TW, 4)
+    tf = B(54); tl = wrap(spec['title'], tf, TW, 9)
+    if len(tl) > 4 and spec.get('en'): tf = B(46); tl = wrap(spec['title'], tf, TW, 5)   # 英文标题长：再小一号，最多 5 行
+    elif len(tl) > 4: tl = wrap(spec['title'], tf, TW, 4)
 y = 388; lh = int(tf.size * 1.3)
 for ln in tl:
     d.text((X, y), ln, font=tf, fill=INK); y += lh
@@ -349,11 +375,11 @@ elif spec.get('outline'):
             if cut_: break
             y += 6
     if cut_:
-        d.text((X, (y if GROW else LIMIT) + 4), '…… 完整内容扫码查看', font=R(24), fill=GREY)
+        d.text((X, (y if GROW else LIMIT) + 4), spec.get('more') or '…… 完整内容扫码查看', font=R(24), fill=GREY)
         if GROW: y += 40
 else:
     # 正文：法规是要点（每条最多 2 行），问答、大事记是一段摘要；写到 1000 为止
-    bf = R(34); blh = 56; LIMIT = 1000
+    bf, blh = (R(30), 48) if spec.get('en') else (R(34), 56); LIMIT = 1000
     for p in spec['body']:
         if y + blh > LIMIT: break
         if spec.get('bullets'):
@@ -365,7 +391,7 @@ else:
             if y + blh > LIMIT: break
             d.text((xx, y), ln, font=bf, fill=(58, 72, 76)); y += blh
         y += 14 if spec.get('bullets') else 22
-    ff = R(28); fy = max(y + 10, 1010)
+    ff = R(28); fy = 1010   # 正文最多写到 1000
     for t in spec.get('facts', [])[:2]:
         for ln in wrap(t, ff, TW, 1):
             d.text((X, fy), ln, font=ff, fill=GREY); fy += 44
@@ -395,11 +421,13 @@ for ln in wrap(spec['host'], R(26), W - X - 28 - tx, 2):
 foot = spec.get('footer') or 'AISecSight · AI 安全洞察 · 免费 · 不用注册'
 d.text((W // 2 - d.textlength(foot, font=R(24)) // 2, cy + 278), foot, font=R(24), fill=(152, 164, 167))
 if GROW: img = img.crop((0, 0, W, cy + 330))
+# 存成 128 色（2026-12-27）：大小约为原来的三分之一，手机信号差时也能传完；字和二维码不变
+img = img.quantize(colors=128, method=Image.MEDIANCUT, dither=Image.Dither.NONE if hasattr(Image, 'Dither') else 0)
 img.save(out, 'PNG', optimize=True)
 print('ok noqr' if noqr else 'ok')
 `;
 /** 这一条的转发长图文件路径；画不出返回 null。base = 站点根地址（二维码与网址用） */
-const renderPoster = (kind, it, base, reviewedAt) => draw('poster-' + kind, idOf(kind, it), posterHash(kind, it, base, reviewedAt), PY_POSTER, posterData(kind, it, base, reviewedAt), '转发长图');
+const renderPoster = (kind, it, base, reviewedAt, E) => draw('poster-' + kind, idOf(kind, it) + (E && kind !== 'qa' ? '-en' : ''), posterHash(kind, it, base, reviewedAt, E), PY_POSTER, posterData(kind, it, base, reviewedAt, E), '转发长图');
 
 /* ---------- 模型排行榜的长图：/poster/board/<页签>.png（前 10 名，二维码打开该榜单页） ----------
    数据就是页面读的 data/model-board.json、capability-board.json、agent-board.json；榜单重算后内容哈希变、自动重画 */

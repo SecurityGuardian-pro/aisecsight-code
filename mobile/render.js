@@ -182,7 +182,7 @@
     return h;
   }
   /* 页尾两个按钮：复制这一页的链接、分享图（服务器 /poster/<类别>/<编号>.png 现画带二维码的长图，同电脑版 posterOpen；点了才生成） */
-  const shareRow = p => '<div class="btn2"><button class="btn ghost" type="button" data-copy>' + LL('复制链接', 'Copy link') + '</button><button class="btn ghost" type="button" data-poster="' + esc(p) + '">' + LL('分享图', 'Share image (Chinese)') + '</button></div>';
+  const shareRow = p => '<div class="btn2"><button class="btn ghost" type="button" data-copy>' + LL('复制链接', 'Copy link') + '</button><button class="btn ghost" type="button" data-poster="' + esc(p) + '">' + LL('分享图', /^\/qa\//.test(p) ? 'Share image (Chinese)' : 'Share image') + '</button></div>';
   /* 安全动态的今日头条：点卡片在下面的列表里展开这一条（没有程序时打开 ?item= 定位）；有原图时放图，图下写「图：出处」，点出处打开那篇报道 */
   /* 今日头条（安全动态页顶）：有 AI 综述的多一个「AI 生成」标签，右边还有配图时来源名会被挤没，这时标签行折行、来源名放第二行（2026-12-09 复审截图） */
   function headCard(x) {
@@ -267,28 +267,28 @@
   /** 一份：x = { k, book, org, day, kind, reg, sum, pick, href, hrefLabel, mirror, mirrorNote, page, extra:[{u,n}], noPdf, linkNote, laws:[{id,name}] } */
   function wpCard(x, focus) {
     return '<article class="ev' + (focus ? ' is-flash' : '') + '" data-w="' + (x.reg === '国内' ? 'cn' : 'intl') + (x.pick ? ' pick' : '') + '"' + ' data-ty="' + esc(x.ty || '') + '" data-ot="' + esc(x.ot || '') + '" data-cy="' + esc(x.cy || '') + '" data-yr="' + esc(x.yr || '') + '" data-k="' + esc(x.hay || '') + '"' + (focus ? ' id="focus"' : '') + '>' +
-      '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (x.reg === '国内' ? 'r' : 'b') + '">' + esc(x.kind) + '</span>' + (x.pick ? '<span class="tag a">精选</span>' : '') + '<span class="ev-s">' + esc(x.org) + ' · ' + esc(x.day) + '</span></span>' +
+      '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (x.reg === '国内' ? 'r' : 'b') + '">' + esc(x.kind) + '</span>' + (x.pick ? '<span class="tag a">' + LL('精选', 'Pick') + '</span>' : '') + '<span class="ev-s">' + esc(x.org) + ' · ' + esc(x.day) + '</span></span>' +
         '<span class="ev-t">' + esc(x.book) + '</span></button>' +
       '<div class="ev-b"' + (focus ? '' : ' hidden') + '>' + (x.sum ? '<p>' + esc(x.sum) + '</p>' : '') +
-        '<div class="ev-x" style="flex-wrap:wrap">' + (x.href ? '<a class="mini pri"' + extA(x.href, x.org, 'wp') + '>' + esc(x.hrefLabel) + '</a>' : '') + (x.mirror ? '<a class="mini" href="' + esc(x.mirror) + '" target="_blank" rel="noopener">本站备份 PDF ↗</a>' : '') +
-          (x.page ? '<a class="mini"' + extA(x.page, x.org, 'wp') + '>报告页面 ↗</a>' : '') + '<button class="mini" type="button" data-copy="/wp?item=' + esc(encodeURIComponent(x.k)) + '">复制链接</button></div>' +
-        ((x.extra || []).length ? '<p class="ev-a">同一系列的其他文件：' + x.extra.map(e => '<a' + extA(e.u, x.org, 'wp') + '>' + esc(e.n) + ' ↗</a>').join('、') + '</p>' : '') +
-        (x.mirrorNote ? '<p class="dim" style="font-size:12.5px">' + esc(x.mirrorNote) + '</p>' : '') + (x.noPdf ? '<p class="dim" style="font-size:12.5px">没有公开的 PDF：' + esc(x.noPdf) + '。</p>' : x.linkNote ? '<p class="dim" style="font-size:12.5px">' + esc(x.linkNote) + '</p>' : '') +
-        ((x.laws || []).length ? '<p class="ev-l">关联法规：' + x.laws.map(l => '<a href="/law/' + esc(l.id) + '">' + esc(l.name) + '</a>').join('、') + '</p>' : '') +
+        '<div class="ev-x" style="flex-wrap:wrap">' + (x.href ? '<a class="mini pri"' + extA(x.href, x.org, 'wp') + '>' + esc(x.hrefLabel) + '</a>' : '') + (x.mirror ? '<a class="mini" href="' + esc(x.mirror) + '" target="_blank" rel="noopener">' + LL('本站备份 PDF', 'Backup copy (PDF)') + ' ↗</a>' : '') +
+          (x.page ? '<a class="mini"' + extA(x.page, x.org, 'wp') + '>' + LL('报告页面', 'Report page') + ' ↗</a>' : '') + '<button class="mini" type="button" data-copy="/wp?item=' + esc(encodeURIComponent(x.k)) + '">' + LL('复制链接', 'Copy link') + '</button></div>' +
+        ((x.extra || []).length ? '<p class="ev-a">' + LL('同一系列的其他文件：', 'Other files in this set: ') + x.extra.map(e => '<a' + extA(e.u, x.org, 'wp') + '>' + esc(e.n) + ' ↗</a>').join(J) + '</p>' : '') +
+        (x.mirrorNote ? '<p class="dim" style="font-size:12.5px">' + esc(x.mirrorNote) + '</p>' : '') + (x.noPdf ? '<p class="dim" style="font-size:12.5px">' + LL('没有公开的 PDF：', 'No public PDF: ') + esc(x.noPdf) + LL('。', '.') + '</p>' : x.linkNote ? '<p class="dim" style="font-size:12.5px">' + esc(x.linkNote) + '</p>' : '') +
+        ((x.laws || []).length ? '<p class="ev-l">' + LL('关联法规：', 'Related laws: ') + x.laws.map(l => '<a href="/law/' + esc(l.id) + '">' + esc(l.name) + '</a>').join(J) + '</p>' : '') +
       '</div></article>';
   }
   /** 整页：M = { n, counts:{pick,intl,cn}, items, focusKey } */
   function wpPage(M) {
-    const C = M.counts || {}, chips = [['', '全部', M.n], ['pick', '精选', C.pick], ['intl', '国际', C.intl], ['cn', '国内', C.cn]].filter(c => c[2]);
-    return dynSub('wp') + '<p class="intro">共 ' + M.n + ' 份 AI 安全白皮书、指南、框架与研究报告，最新的在前；点开看摘要、原文与本站备份。</p>' +
+    const C = M.counts || {}, lb = v => (M.lb && M.lb[v]) || v, chips = [['', LL('全部', 'All'), M.n], ['pick', LL('精选', 'Picks'), C.pick], ['intl', LL('国际', 'International'), C.intl], ['cn', LL('国内', 'China'), C.cn]].filter(c => c[2]);
+    return dynSub('wp') + '<p class="intro">' + LL('共 ' + M.n + ' 份 AI 安全白皮书、指南、框架与研究报告，最新的在前；点开看摘要、原文与本站备份。', M.n + ' AI security white papers, guides, frameworks and reports, newest first. Tap one for the summary and the original.') + '</p>' +
       /* 搜索（标题、摘要、机构）与按类别、发布方、国家 / 地区、年份筛选（同电脑版 wpxFacets：组内任一、组间同时满足，数字按其他几组已选的条件算；2026-12-02 逐页对照补） */
-      '<label class="search">' + ICO.search + '<span class="sr">搜索白皮书</span><input id="wpQ" type="search" placeholder="搜标题、摘要、机构（如：NIST、治理）" autocomplete="off" enterkeyhint="search"></label>' +
-      '<div class="chips" id="wpF" role="group" aria-label="筛选">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-w="' + k + '" aria-pressed="' + (k === '') + '">' + n + '<em>' + c + '</em></button>').join('') + '</div>' +
-      ((M.facets || []).length ? '<details class="acc bx" id="wpMore"><summary>更多筛选：类别、发布方、国家 / 地区、年份</summary><div class="wpf">' +
-        M.facets.map(([k, t, vs]) => '<p>' + esc(t) + '</p><div class="wpf-g" data-f="' + k + '">' + vs.map(v => '<button class="chip" type="button" data-v="' + esc(v) + '" aria-pressed="false">' + esc(v) + '<em></em></button>').join('') + '</div>').join('') +
-        '<button class="mini" type="button" id="wpClr" hidden>清除筛选</button></div></details>' : '') +
-      '<div class="count"><span id="wpN" aria-live="polite">共 ' + M.n + ' 份</span><span></span></div>' +
-      '<div id="wpList" class="evl">' + M.items.map(x => wpCard(x, !!M.focusKey && x.k === M.focusKey)).join('') + '</div><p class="empty" id="wpNone" hidden>没有</p>';
+      '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索白皮书', 'Search white papers') + '</span><input id="wpQ" type="search" placeholder="' + LL('搜标题、摘要、机构（如：NIST、治理）', 'Search titles, summaries, publishers') + '" autocomplete="off" enterkeyhint="search"></label>' +
+      '<div class="chips" id="wpF" role="group" aria-label="' + LL('筛选', 'Filter') + '">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-w="' + k + '" aria-pressed="' + (k === '') + '">' + n + '<em>' + c + '</em></button>').join('') + '</div>' +
+      ((M.facets || []).length ? '<details class="acc bx" id="wpMore"><summary>' + LL('更多筛选：类别、发布方、国家 / 地区、年份', 'More filters: category, publisher, country, year') + '</summary><div class="wpf">' +
+        M.facets.map(([k, t, vs]) => '<p>' + esc(t) + '</p><div class="wpf-g" data-f="' + k + '">' + vs.map(v => '<button class="chip" type="button" data-v="' + esc(v) + '" aria-pressed="false">' + esc(lb(v)) + '<em></em></button>').join('') + '</div>').join('') +
+        '<button class="mini" type="button" id="wpClr" hidden>' + LL('清除筛选', 'Clear filters') + '</button></div></details>' : '') +
+      '<div class="count"><span id="wpN" aria-live="polite">' + LL('共 ' + M.n + ' 份', M.n + ' reports') + '</span><span></span></div>' +
+      '<div id="wpList" class="evl">' + M.items.map(x => wpCard(x, !!M.focusKey && x.k === M.focusKey)).join('') + '</div><p class="empty" id="wpNone" hidden>' + LL('没有', 'No matches') + '</p>';
   }
 
   return { LL, J, MON, esc, BJ, heat, statusShort, lawsPage, lawPage, morePage, safetyPage, safetyList, incidentsPage, incidentPage, wpPage,
