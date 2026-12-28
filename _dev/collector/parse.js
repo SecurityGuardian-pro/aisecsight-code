@@ -197,6 +197,7 @@ function parseFeed(xml, src) {
   for (const b of blocks) {
     let title = stripTags(tagOf(b, 'title'));
     if (!title) continue;
+    if (src.excludeBody && src.excludeBody.test(b)) continue;   // 转载站按原作者排除（2026-12-28 安全内参的「模安局」系列）
     /* 聚合检索源（Google News）条目自带 <source>，用它做真实媒体名，并去掉标题尾部“ - 媒体名” */
     const outlet = src.useItemSource ? stripTags(tagOf(b, 'source')) : '';
     if (outlet && title.endsWith(' - ' + outlet)) title = title.slice(0, -(outlet.length + 3)).trim();

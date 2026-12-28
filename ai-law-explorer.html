@@ -1976,6 +1976,13 @@
   .rk-d .sum{flex-basis:100%}
   .rk-d b{color:#14201a}
   .rk-d a,.rk-t>a,.rk-s a{color:#1f6b42}
+  .nm-box.rk-wait{padding:14px 20px 12px}
+  .rk-wait .nm-h small{font-size:13px;color:#6b7a72}
+  .rk-wl{display:flex;flex-wrap:wrap;gap:8px 26px;padding:10px 0 4px}
+  .rk-w{display:flex;align-items:center;gap:9px;min-width:0}
+  .rk-w .mb-av{width:30px;height:30px;flex:0 0 30px;border-radius:9px}
+  .rk-w b{display:block;font-size:14px;font-weight:800;line-height:1.35;color:#14201a}
+  .rk-w small{display:block;font-size:12px;color:#6b7a72}
   .rk-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   @media(max-width:1180px){.nm-box.rk-main{padding:6px 14px 14px}.rk-hd,.rk-r>summary{grid-template-columns:28px minmax(160px,1fr) minmax(90px,1.2fr) minmax(90px,1.2fr) 100px 52px;gap:9px}.rk-r .nm-who small{white-space:nowrap}.rk-r>summary>strong{font-size:18px}}
   @media(max-width:1000px){.rk-hd,.rk-r>summary{grid-template-columns:28px minmax(160px,1fr) minmax(90px,1.2fr) minmax(90px,1.2fr) 52px}.rk-hd span:nth-child(5),.rk-r .rk-ev{display:none}}
@@ -4399,7 +4406,7 @@
     <details class="hl-fold" id="candFold" open><summary class="hl-h3">候选与备查源 <span id="candSub">已实测</span></summary>
     <div class="hl-tablewrap"><table class="reltable hl-table" id="candTable"></table></div><div class="mb-pager plain" id="candTablePager"></div></details>
 
-    <div class="hl-h3">信息源优化记录 <span>最近更新 2026-12-27 · 网站功能与内容的更新见「许愿池」页底部的「网站更新记录」</span></div>
+    <div class="hl-h3">信息源优化记录 <span>最近更新 2026-12-28 · 网站功能与内容的更新见「许愿池」页底部的「网站更新记录」</span></div>
     <ul class="hl-log">
       <li><span class="add">新增</span> <b>2026-12-22</b> 开源版第一版</li>
     </ul>
@@ -10163,6 +10170,7 @@ zh: {
 'rk.note':'推荐分由本站算法给出：公开成绩按权重合成，没测到的项目按已有成绩推断，依据越少扣得越多。准不准：轮流藏起一家机构的成绩再重排，两两比较猜对 {hit}%（{pairs} 对；瞎猜是 50%）。点击任一行看各家原始成绩。','rk.noteNoBt':'推荐分由本站算法给出：公开成绩按权重合成，没测到的项目按已有成绩推断，依据越少扣得越多。点击任一行看各家原始成绩。',
 'rk.stat':'{n} 个模型 · {updated} 更新（{checked}检查）','rk.safe':'安全','rk.def':'防御','rk.confH':'依据','rk.more':'展开第 {a}–{b} 名','rk.go':'看完整榜','rk.rankOf':'{b}第 {a} 名','rk.none':'还没有足够成绩','rk.sum':'怎么得出',
 'rk.topSafe':'最安全','rk.topDef':'最会防御','rk.tap':'点任一行，看分数怎么得出',
+'rk.waitH':'等待评测','rk.waitS':'刚发布、成绩还不够，测够后自动进榜','rk.waitD':'{d} 发布','rk.waitN':'已测 {n} 项','rk.wait0':'还没有成绩','rk.waitTip':'安全 {a} 项 · 防御 {b} 项',
 'rk.nearH':'还差安全或防御成绩的新模型','rk.nearS':'补齐就能进推荐榜','rk.nearHave':'{x} {p} 分','rk.nearNeed':'等{x}成绩',
 'rk.howH':'分数怎么来的','rk.s1':'收成绩','rk.s1b':'只用公开评测的真实成绩，本站不出题','rk.s2':'补缺项','rk.s2b':'没测到的，按已有成绩和 <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch 通用能力指数 ↗</a> 推断','rk.s3':'扣分','rk.s3b':'依据越少扣得越多，不看是哪家厂商','rk.s4':'合成','rk.s4b':'安全 60% + 防御 40%；攻击能力不计分',
 'rk.btH':'准不准','rk.bt':'轮流藏起一家机构的成绩再重排，看两两比较猜对多少：安全 {a}%，防御 {b}%（瞎猜是 50%）。所以分数接近的模型，当作差不多看。',
@@ -10446,6 +10454,7 @@ en: {
 'rk.note':'Scores come from our own algorithm: public results are combined by weight, missing tests are inferred from the scores a model has, and thinner evidence costs more points. How accurate: we hide one operator’s results at a time and re-rank; {hit}% of {pairs} head-to-head pairs come out right (guessing gives 50%). Click any row to see raw scores.','rk.noteNoBt':'Scores come from our own algorithm: public results are combined by weight, missing tests are inferred from the scores a model has, and thinner evidence costs more points. Click any row to see raw scores.',
 'rk.stat':'{n} models · updated {updated} (checked {checked})','rk.safe':'Safety','rk.def':'Defense','rk.confH':'Evidence','rk.more':'Show ranks {a}–{b}','rk.go':'Full board','rk.rankOf':'#{a} in {b}','rk.none':'not enough scores yet','rk.sum':'How it adds up',
 'rk.topSafe':'Safest','rk.topDef':'Best at defense','rk.tap':'Tap a row to see how its score adds up',
+'rk.waitH':'Waiting for tests','rk.waitS':'Just released; they join the ranking once enough scores are in','rk.waitD':'{d}','rk.waitN':'scores: {n}','rk.wait0':'no scores','rk.waitTip':'Safety {a} · Defense {b}',
 'rk.nearH':'New models still missing safety or defense scores','rk.nearS':'They join once both are in','rk.nearHave':'{x} {p}','rk.nearNeed':'waiting for {x}',
 'rk.howH':'Where the score comes from','rk.s1':'Collect','rk.s1b':'Real scores from public benchmarks only; we set no tests','rk.s2':'Fill gaps','rk.s2b':'Missing tests are inferred from existing scores and the <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch Capabilities Index ↗</a>','rk.s3':'Discount','rk.s3b':'Thinner evidence costs more points; the vendor is ignored','rk.s4':'Combine','rk.s4b':'60% safety + 40% defense; offense is not scored',
 'rk.btH':'How accurate','rk.bt':'We hide one operator’s results at a time and re-rank. Head-to-head pairs called correctly: safety {a}%, defense {b}% (guessing gives 50%). Treat models with close scores as roughly equal.',
@@ -11291,6 +11300,9 @@ function recHtml(o){
   const cnN = E.filter(e=>e.domestic).length;
   let h = '<section class="nm-box rk-main"><div class="rk-tool"><span>'+t('rk.tap')+'</span>'+(cnN ? '<label class="rk-cn"><input type="checkbox"><i></i>'+t('filter.domestic')+' '+cnN+'</label>' : '')+'</div><div class="rk-hd" aria-hidden="true"><span></span><span>'+t('col.model')+'</span><span>'+t('rk.safe')+' '+pc(W.safety)+'</span><span>'+t('rk.def')+' '+pc(W.defense)+'</span><span>'+t('rk.confH')+'</span><span title="'+esc(t('tip.rec'))+'">'+t('ix.rec')+'</span></div>'+
     E.slice(0, N).map(row).join('')+(E.length>N ? '<details class="nm-more"><summary>'+t('rk.more',{a:N+1,b:E.length})+'</summary>'+E.slice(N).map(row).join('')+'</details>' : '')+'</section>';
+  const wt = R.wait||[], wItem = x => '<span class="rk-w" title="'+esc(t('rk.waitTip',{a:x.safe,b:x.def}))+'">'+o.av(x.vendor)+'<span><b>'+esc(x.name)+cn(x)+'</b><small>'+t('rk.waitD',{d:esc(String(x.release||'').slice(5))})+' · '+(x.safe+x.def ? t('rk.waitN',{n:x.safe+x.def}) : t('rk.wait0'))+'</small></span></span>';
+  if(wt.length) h += '<section class="nm-box rk-wait"><div class="nm-h"><h3>'+t('rk.waitH')+'</h3><small>'+t('rk.waitS')+'</small></div><div class="rk-wl">'+wt.slice(0,5).map(wItem).join('')+'</div>'+
+    (wt.length>5 ? '<details class="nm-more"><summary>'+t('nm.more',{n:wt.length-5})+'</summary><div class="rk-wl">'+wt.slice(5).map(wItem).join('')+'</div></details>' : '')+'</section>';
   const top = (k, tab, title, L, note) => { L = L||[]; return L.length ? '<section class="nm-box rk-t '+k+'"><div class="nm-h"><h3>'+title+'</h3>'+(note ? '<small>'+note+'</small>' : '')+'</div>'+L.map(e=>'<div><i>'+e.rank+'</i>'+o.av(e.vendor)+'<b>'+esc(e.name)+'</b><em>'+f1(e.index)+'</em></div>').join('')+(tab ? '<a href="/'+tab+q+'">'+t('rk.go')+' ›</a>' : '')+'</section>' : ''; };
   const T = R.tops||{};
   h += '<div class="rk-ts">'+top('safe','board',t('rk.topSafe'),T.safe)+top('def','capboard',t('rk.topDef'),T.def)+'</div>';

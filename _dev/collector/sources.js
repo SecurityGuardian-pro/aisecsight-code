@@ -21,7 +21,9 @@
  *   useItemSource       Google News 等聚合源：用条目自带 <source> 当媒体名
  *   wpTitleOnly         白皮书视图只收标题带“白皮书/报告/指南/标准…”的条目
  *   cap        每个视图里该源最多展示几条（默认 6）；可按视图分别给，如 { wp: 2 }
- *   dateOffsetHours     时间校正：源把北京时间标成 GMT 时填 -8
+ *   dayCap     这个源每天（北京时间）最多上几条，治理动态与安全动态合计（2026-12-28，安全内参网站）
+ *   excludeBody         订阅里的全文命中这个正则的条目不收（只对 rss 生效；转载站按原作者排除用）
+ *   dateOffsetHours     时间校正：源把北京时间标成 GMT 时填 -8，标成 CST（按美国中部时间解析）时填 -14
  *   snapshot   榜单类：每次抓取是完整快照，不在本次结果里的旧条目解除归属
  *   enabled    false 暂停（保留历史状态）
  *   keepMax    条目库里这个源最多留几条（默认 400，见 collect.js retention）；试采期间进库多、要留到评估日的源放宽

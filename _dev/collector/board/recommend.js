@@ -80,11 +80,15 @@ function combine(safe, def, off) {
     .sort((a, b) => b.index - a.index || b.coverage - a.coverage || (a.key < b.key ? -1 : 1));
   entries.forEach((e, i) => { e.rank = i + 1; });
   const one = (e, need) => ({ key: e.key, name: e.name, vendor: e.vendor, domestic: e.domestic, release: e.release, p: e.index, rank: e.rank, need });
-  const near = def.entries.filter(e => !S.has(e.key)).map(e => one(e, 'safety')).concat(safe.entries.filter(e => !D.has(e.key)).map(e => one(e, 'defense')))
-    .filter(e => e.release).sort((a, b) => (a.release < b.release ? 1 : a.release > b.release ? -1 : b.p - a.p)).slice(0, 12);
+  const nearAll = def.entries.filter(e => !S.has(e.key)).map(e => one(e, 'safety')).concat(safe.entries.filter(e => !D.has(e.key)).map(e => one(e, 'defense')))
+    .filter(e => e.release).sort((a, b) => (a.release < b.release ? 1 : a.release > b.release ? -1 : b.p - a.p)), near = nearAll.slice(0, 12);
+  /* 等待评测：安全、防御两边都还排不上名次的新模型，n = 两边已有的真实成绩数。只差一边的在 near 里，不重复列 */
+  const DW = new Map((def.waiting || []).map(x => [x.key, x])), NK = new Set(nearAll.map(x => x.key));
+  const wait = (safe.waiting || []).filter(x => DW.has(x.key) && !S.has(x.key) && !D.has(x.key) && !NK.has(x.key))
+    .map(x => ({ key: x.key, name: x.name, vendor: x.vendor, domestic: x.domestic, release: x.release, safe: x.have.length, def: DW.get(x.key).have.length }));
   /* 两个分榜的前 5 名：推荐榜页面下方用，不必另取模型安全榜的数据 */
   const top5 = b => ((b && b.algo === ALGO && b.entries) || []).slice(0, 5).map(e => ({ rank: e.rank, name: e.name, vendor: e.vendor, index: e.index }));
-  return { name: '综合推荐', algo: ALGO, weights: WEIGHTS, entries, near, tops: { safe: top5(safe), def: top5(def) } };
+  return { name: '综合推荐', algo: ALGO, weights: WEIGHTS, entries, near, wait, tops: { safe: top5(safe), def: top5(def) } };
 }
 
 module.exports = { recommend, combine, score, backtest, phi, confOf, ALGO, MIN_REAL, WEIGHTS };

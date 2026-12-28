@@ -64,6 +64,11 @@ const WEAK = new Set(('安全 全研 研究 网络 络安 数据 表现 漏洞 �
   + 'safety security research data model models agent agents report study risk risks policy').split(/\s+/));
 const strongShared = (A, B) => { let n = 0; A.forEach(x => { if (B.has(x) && !WEAK.has(x)) n += x.startsWith('型号:') ? 2 : 1; }); return n; };   // 完整型号名算两个
 
+/* 两边都有「公开征求意见」这句套话时，它拆出来的词不算共有词（2026-12-28 SX1228：上海的等保定级指引和 NIST 的风险管理框架只共有它，被当成一件事）。
+   不放进 WEAK：相似度的分母会变小，备案公告和仲裁政策反而并到一起 */
+const CONSULT = ['公开', '开征', '征求', '求意', '意见'];
+const consultShared = (A, B) => A.has('征求') && B.has('征求') ? CONSULT.filter(x => A.has(x) && B.has(x)).length : 0;
+
 /* 每条算一次的特征（按标题与译文缓存） */
 const FEAT = new Map();
 function feat(it) {
@@ -100,7 +105,7 @@ function sameEvent(a, b, windowMs) {
   if (w && Math.abs(timeOf(a) - timeOf(b)) > w) return false;
   if (notSame(a, b)) return false;
   if (a.url && a.url === b.url) return true;
-  const A = feat(a), B = feat(b), d = dice(A.s, B.s), k = strongShared(A.s, B.s);
+  const A = feat(a), B = feat(b), d = dice(A.s, B.s), k = strongShared(A.s, B.s) - consultShared(A.s, B.s);
   /* 2026-12-10：周报、简报、汇总这类一条讲好几件事的，不和别的条目算同一件事（sameObject 已这样做）。
      例：绿盟「AI与云安全事件案例分析周报」与 Together AI 通报相似度 0.242 就并进了 Together 卡。
      只有几乎同一篇（相似度 ≥ ROUNDUP_SAME，同一篇月度盘点换个标题转载）仍算同一件事 */

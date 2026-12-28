@@ -318,6 +318,12 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .rk-d .sum{flex-basis:100%}
 .rk-d b{color:#14201a}
 .rk-d a,.rk-t>a,.rk-s a{color:#1f6b42}
+.nm-box.rk-wait{padding:14px 16px 12px}
+.rk-wait .nm-h small{font-size:13px;color:#6b7a72}
+.rk-wl{display:flex;flex-direction:column;gap:10px;padding:10px 0 4px}
+.rk-w{display:flex;align-items:center;gap:9px;min-width:0}
+.rk-w b{display:block;font-size:14px;font-weight:800;line-height:1.35;color:#14201a}
+.rk-w small{display:block;font-size:12px;color:#6b7a72}
 .rk-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .nm-box.rk-t{padding:16px 18px 12px}
 .rk-t h3::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#1f8a4c}

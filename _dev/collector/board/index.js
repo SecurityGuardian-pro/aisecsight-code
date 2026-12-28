@@ -349,7 +349,7 @@ async function redoIfOld(opts) {
   opts = opts || {};
   const mb = store.readJSON(OUT, null), cb = store.readJSON(CAP_OUT, null), log = opts.log || (() => {});
   const old = b => !b || b.algo !== REC.ALGO;
-  if (!mb || !cb || !(old(mb.boards && mb.boards.overall) || old(cb.boards && cb.boards.defense) || !(cb.boards && cb.boards.recommend))) return '';
+  if (!mb || !cb || !(old(mb.boards && mb.boards.overall) || old(cb.boards && cb.boards.defense) || !(cb.boards && cb.boards.recommend && cb.boards.recommend.wait))) return '';   // wait：等待评测那一行（2026-12-28）
   const load = (list, p) => { const o = {}; list.forEach(s => { const x = loadSnap(p + s.id); if (x) o[s.id] = x; }); return o; };
   const s = load(SOURCES.concat(EXTRA), ''), c = load(CAP.SOURCES.concat(CAP.ECI_SOURCE), 'cap-');
   if (!Object.keys(s).length || !Object.keys(c).length) return '';

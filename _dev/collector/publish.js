@@ -62,7 +62,9 @@ const GOV_DOC_RE = /((发布|印发|出台|公布|推出)[^，。；]{0,24}(指�
 /* 2026-12-06 健康检查第 8 项：中国消费网「9部门部署“人工智能+城市治理”行动 打造城市智慧治理新模式」、中国妇女网「……未来智能体如何帮助治理城市？」进了治理动态——
    「城市智慧治理」「治理城市」原来认不出，补上中间带「智慧 / 智能 / 数字化 / 精细化」的写法和「治理 + 城市 / 社会……」的倒装 */
 const SOCIAL_GOV_RE = /(社会|基层|城市|老龄化|环境|生态|污染|水务|流域|交通|乡村|社区|综合|网格化|城乡|市域)(智慧|智能|数字化?|精细化)?治理|治理(城市|社会|基层|乡村|社区)/g;
-const govTitle = t => GOV_TITLE_RE.test(String(t || '').replace(SOCIAL_GOV_RE, '')) || /\b(AI|[A-Z][A-Za-z]*)\s+Act\b/.test(String(t || '')) || ((GOV_ACTOR_RE.test(t) || GOV_DOC_RE.test(t)) && AI_STRICT_RE.test(t));
+/* 征求意见的指南、指引、规范、标准：《智能体系统网络安全等级保护定级指引》公开征求意见——标题里没有「发布 / 印发」，原来认不出。须与 AI 同时出现 */
+const GOV_DRAFT_RE = /(指南|指引|规范|办法|标准)[^，。；！？]{0,20}征求意见/;
+const govTitle = t => (GOV_DRAFT_RE.test(String(t || '')) && AI_STRICT_RE.test(t)) || GOV_TITLE_RE.test(String(t || '').replace(SOCIAL_GOV_RE, '')) || /\b(AI|[A-Z][A-Za-z]*)\s+Act\b/.test(String(t || '')) || ((GOV_ACTOR_RE.test(t) || GOV_DOC_RE.test(t)) && AI_STRICT_RE.test(t));
 /* 所有来源都排除：融资估值与行情类、官方号的评论漫画类（灼言/好评中国/长图漫评） */
 /* 2026-12-06 健康检查第 8 项：卫报「Martin Rowson on Trump and AI – cartoon」是政治漫画，英文标题只写「– cartoon」，原来只认中文的漫评、长图，补上 */
 const GOV_EXCL_RE = /(融资|估值|IPO|上市首日|股价|收跌|收涨|美股|港股|A股|ETF|基金(?!会)|raises \$|\bvaluation|funding round|漫评|长漫|长图|好评中国|灼言|(新闻|资讯|动态)\s*(No\.?|第)\s*\d+|欢迎报名|立即报名|报名(开启|通道|入口|进行中)|直播预告|\bwebinar\b|register now|[–—-]\s*cartoon\s*$)/i;   // 活动报名稿（2026-11-14，与安全动态的 SAFETY_PROMO_RE 同一类）
@@ -1510,6 +1512,7 @@ function decorate(item, kind, now) {
   if (tr) { if (tr.title) o.titleZh = tidyTitle(translate.fixTerms(translate.fixTitleMarks(tr.title), o.title)); if (tr.summary) o.summaryZh = translate.fixTerms(translate.fixTitleMarks(tr.summary), o.summary); }
   const mz = manualTitleZh(item); if (mz) o.titleZh = mz;   // 人工中文标题
   if (item.manualZh) { if (item.manualZh.title) o.titleZh = item.manualZh.title; if (item.manualZh.summary) o.summaryZh = item.manualZh.summary; }   // 人工补录条目自带的中文标题与摘要（manual-items.js，2026-12-11）
+  if (item.manualZh && enrich.isCjkText(item.title)) { if (o.titleZh) { o.title = o.titleZh; delete o.titleZh; } if (o.summaryZh) { o.summary = o.summaryZh; delete o.summaryZh; } }   // 原文就是中文的（病毒中心预警，2026-12-28）：人工标题直接当标题，不标「译」
   /* 残留的 HTML 实体、摘要结尾的「继续阅读」类链接文字（2026-11-21）：只改显示，库和译文缓存不动、不重译。译文按原文有没有英文尾巴决定去不去译出来的尾巴 */
   o.title = parse.decodeText(o.title); if (o.titleZh) o.titleZh = parse.decodeText(o.titleZh);
   if (o.titleZh) o.titleZh = stripSite(o.titleZh, item) || o.titleZh;   // 译名末尾的站名（2026-12-13：原标题去掉站名前译的「AI 与密码学的未来 | cyber.gov.au」）
@@ -1565,6 +1568,17 @@ function capOf(src, view) {
   if (!src || src.cap == null) return base;
   return typeof src.cap === 'object' ? (src.cap[view] || base) : src.cap;
 }
+/* dayCap：同一信源每天（北京时间）最多几条，两个栏目合计；同一条两个栏目都上只算一次。byId 每次发布新建一份，计数跟着它走 */
+const DAY_USE = new WeakMap();
+const bjDay = d => { const t = new Date(d).getTime(); return Number.isFinite(t) ? new Date(t + 8 * 3600e3).toISOString().slice(0, 10) : ''; };
+function dayUse(byId, it) {
+  const src = byId.get(it._feed);
+  if (!src || !src.dayCap) return null;
+  if (!DAY_USE.has(byId)) DAY_USE.set(byId, new Map());
+  const m = DAY_USE.get(byId), k = it._feed + '|' + bjDay(it.date || it.discoveredAt);
+  if (!m.has(k)) m.set(k, new Set());
+  return { set: m.get(k), cap: src.dayCap };
+}
 function makeQuota(byId, view) {
   const bySrc = {}, byFeed = {};
   return {
@@ -1572,9 +1586,11 @@ function makeQuota(byId, view) {
       /* 人工补录的条目借挂一个信源（gnews-apnews），互相不算同一信源：原来 5 条补录抢 3 个名额，卡内基梅隆大学那条被挤掉（2026-12-27 CC1227）。同一显示来源的上限照旧 */
       if (/^manual:/.test(it.id || '')) return (bySrc[it.source] || 0) < (VIEW_SRC_CAP[view] || SRC_CAP);
       const f = it._feed, cap = capOf(byId.get(f), view);
+      const day = dayUse(byId, it);
+      if (day && !day.set.has(it.id) && day.set.size >= day.cap) return false;
       return (bySrc[it.source] || 0) < (VIEW_SRC_CAP[view] || SRC_CAP) && (byFeed[f] || 0) < cap;
     },
-    take(it) { bySrc[it.source] = (bySrc[it.source] || 0) + 1; if (!/^manual:/.test(it.id || '')) byFeed[it._feed] = (byFeed[it._feed] || 0) + 1; },
+    take(it) { const day = dayUse(byId, it); if (day) day.set.add(it.id); bySrc[it.source] = (bySrc[it.source] || 0) + 1; if (!/^manual:/.test(it.id || '')) byFeed[it._feed] = (byFeed[it._feed] || 0) + 1; },
   };
 }
 /* 同一来源里综合汇总排在单件事的新闻后面：安全动态每家只有 3 个名额，The Hacker News 的「⚡ Recap: …」「ThreatsDay: … + 17 More Stories」
