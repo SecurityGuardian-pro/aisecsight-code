@@ -118,3 +118,10 @@ body:not(.hm-full) .hm-live .ag-root{padding:0!important;background:transparent!
 @media(prefers-reduced-motion:reduce){.hm .hm-hz *{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.hm *,.hm-live{transition:none!important;animation:none!important}}
 .hm .hm-h1 b{color:#fff;font-weight:700;margin-right:8px}
+/* 推荐榜一行（HR1228）：深绿底，条的两段 = 安全、防御各占的分 */
+.hm-rec{--g:#b9d6c5;--ln:#2c6246;--on:#fff;--sa:#7fe0a8;--de:#8db9ff;background:#0f3d28;color:#fff}.hm-rec .hm-gl{color:#dcebe2}.hm-rec .hm-gl i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sa);margin-right:5px}.hm-rec .hm-gl i+i,.hm-rec .hm-gl i:nth-of-type(2){background:var(--de);margin-left:12px}
+.hm .hm-rec .hm-bi{grid-template-columns:24px 30px minmax(0,1fr) auto;column-gap:0}.hm-rec .hm-nm{grid-row:1;grid-column:3/5}.hm-rec .hm-bi>b:first-child{grid-row:1/3;align-self:center}.hm-rec .hm-by{grid-row:2;grid-column:3}.hm-rec .hm-sc{grid-row:2;grid-column:4;padding-left:10px;font-size:20px;line-height:1.1;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.hm-rb{grid-row:3;grid-column:2/5;display:flex;gap:2px;height:6px;margin-top:8px;border-radius:3px;background:#1d553a;overflow:hidden}.hm .hm-rb i{display:block;height:6px;background:var(--sa)}.hm .hm-rb i+i{background:var(--de)}
+@media(max-width:600px){.hm-rec .hm-bn{display:block}.hm .hm-rec .hm-bi{grid-template-columns:22px 22px minmax(0,1fr) auto;padding-bottom:9px}.hm-rec .hm-by{display:none}.hm-rec .hm-nm{grid-column:3}.hm-rec .hm-bi>b:first-child{grid-row:1}.hm-rec .hm-sc{grid-row:1;font-size:18px}.hm-rb{grid-row:2;margin-top:4px}}
+@media(min-width:1241px) and (max-width:1500px){.hm .hm-rec .hm-bi{grid-template-columns:18px 24px minmax(0,1fr) auto}}
+@media(min-width:601px){.hm .hm-rec .hm-bi{padding-right:14px}}

@@ -326,7 +326,7 @@ async function tick(ctx, opts) {
         ctx.aiWarned = '';
         PH.set('aigen');
         /* 卡片按发布实际用的视图、去掉人工卡片（2026-12-18 TR1218，workerViews.aiSafety）：只在发布视图里的卡片原来不生成综述与相关法规 */
-        try { const r = await aigen.run((V0 || workerViews(ctx.items, Date.now())).aiSafety, ctx.items); if (r.line) log(r.line); }
+        try { const V = V0 || workerViews(ctx.items, Date.now()), r = await aigen.run(V.aiSafety, ctx.items, { gov: V.aiGov }); if (r.line) log(r.line); }
         catch (e) { log('AI 生成出错：' + (e && e.message || e)); }
       }
     }

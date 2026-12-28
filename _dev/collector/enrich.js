@@ -99,9 +99,16 @@ const JUNK_P_RE = /(版权所有|copyright|©|附件[:：]|ICP备|联系我们|�
 /* 图片说明段（2026-12-13 内容检查：Piedmont Exedra 转载 CalMatters 的稿子，正文前面是 WordPress 图片说明 <p class="wp-caption-text">「Demonstrators gather … Photograph by José Luis Villegas by CalMatters」，
    被当成正文第一段摘进简述）：class 带 caption / credit 的 <p>、<figure> / <figcaption> 整块不取；文字上整段是图片说明（说明句 + 署名，见 caption.js）的也跳过 */
 const CAPTION_P_RE = /<p\b[^>]*\bclass\s*=\s*["'][^"']*\b(caption|credit|credits)\b[^"']*["'][^>]*>[\s\S]*?<\/p>/gi;
+/* 一行导航（2026-12-28：China.org.cn 的菜单写在 <p> 里，「Home China World … Special Coverage 双语」被接在摘要开头）：至少 4 个链接、链接以外几乎没有字、没有句末标点 */
+function navPara(p) {
+  const links = p.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
+  if (links.length < 4) return false;
+  const len = h => h.replace(/<[^>]+>/g, '').replace(/&nbsp;|[\s|·>]/g, '').length, all = len(p);
+  return all < 300 && len(links.join('')) >= all * 0.8 && !/[.!?。！？]\s*$/.test(p.replace(/<[^>]+>/g, '').trim());
+}
 function firstParagraph(html) {
   const body = html.replace(/<(script|style|nav|header|footer|aside|form|figure|figcaption)\b[\s\S]*?<\/\1>/gi, ' ').replace(CAPTION_P_RE, ' ');
-  const ps = (body.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).map(p => cleanSummary(p, ''))
+  const ps = (body.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).filter(p => !navPara(p)).map(p => cleanSummary(p, ''))
     .filter(t => t.length >= 30 && !JUNK_P_RE.test(t) && !caption.isCaptionPara(t));
   let out = '';
   for (const p of ps) { out = out ? out + ' ' + p : p; if (out.length >= 80) break; }
@@ -305,7 +312,7 @@ function cutLede(text, minN, maxN, strict) {
 /** 正文开头几段（跳过版权、订阅等），连起来最多约 1500 字 */
 function leadParagraphs(html) {
   const body = html.replace(/<(script|style|nav|header|footer|aside|form|figure|figcaption)\b[\s\S]*?<\/\1>/gi, ' ').replace(CAPTION_P_RE, ' ');   // 图片说明段（2026-12-13，见 firstParagraph）
-  const ps = (body.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).map(p => cleanSummary(p, ''))
+  const ps = (body.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).filter(p => !navPara(p)).map(p => cleanSummary(p, ''))
     .filter(t => t.length >= 30 && !JUNK_P_RE.test(t) && !caption.isCaptionPara(t));
   let out = '';
   for (const p of ps) { out = out ? out + ' ' + p : p; if (out.length >= 1500) break; }
@@ -669,14 +676,14 @@ function ledeOk(it) {
   if (isCjkText(old) !== isCjkText(lede)) return true;   // 旧简述是中文（AIHOT 改写）、摘录是英文原文：中文关键词没法比，只看英文名、缩写、数字
   return !cjk.length || cjk.filter(k => hasTok(n, k)).length / cjk.length >= 0.7;
 }
-const CAPTION_RULE_AT = '2026-12-13T12:00:00.000Z';
+const CAPTION_RULE_AT = '2026-12-28T08:00:00.000Z';   // 规则最近一次改动的时间（2026-12-28 补方括号署名与「is pictured」）
 /** 要不要补：没补过（或上次是可重试的失败），且现有简述不够长 */
 function needsLede(it, now) {
   if (!it || !it.url) return false;
   const u = it.origUrl || it.url;
   if (isGoogleNews(u) || skipUrl(u)) return false;
   const st = it.ledeStatus;
-  /* 已存摘录开头是图片说明的（图片说明规则 2026-12-13 之前抓的）：按新规则再抓一次；之后抓的不再重抓，避免每轮都抓 */
+  /* 已存摘录开头是图片说明的（规则最近一次改动之前抓的）：按新规则再抓一次；之后抓的不再重抓，避免每轮都抓 */
   if (it.lede && st && String(st.at || '') < CAPTION_RULE_AT && caption.captionWhy(it.lede) && !oldEnough(it.summary)) return true;
   const stale = (it.ledeV || 1) < LEDE_V && st;   // 旧规则下补过的：按新规则再抓一次
   if (st && !stale && !(st.status === 'error' && st.tries < MAX_TRIES && now - new Date(st.at).getTime() >= RETRY_AFTER_MS)) return false;

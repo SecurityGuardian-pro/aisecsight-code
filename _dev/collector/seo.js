@@ -37,7 +37,7 @@ const META = {
   experts: ['海外观点：海外 AI 安全与网络安全专家怎么看', '汇集 Bruce Schneier、Simon Willison、Brian Krebs、Troy Hunt 等海外 AI 安全与网络安全专家在博客、Newsletter 和 Bluesky 上的发言，只收讲安全的内容，附中文翻译与原文链接，并标注评论的是哪件事。', 'data/experts-data.json'],
   wp: ['AI 安全白皮书：国内外机构的 AI 安全与治理报告', '汇聚网安标委、中国信通院与 ENISA、OWASP、CSA 等国内外机构发布的 AI 安全与治理白皮书、蓝皮书和研究报告[[（已收 {wp} 份）]]，按机构与类别整理，可搜索、按机构和类别筛选，每份直达官方原文，可用 RSS 订阅新收录的报告。', 'data/white-paper-data.json'],
   weekly: ['AI 安全每周要点：每周一汇总上周 AI 治理与安全动态', '每周一汇总上一周的重要 AI 治理与安全动态、法规相关报道、新收录的法规与大事记、许愿池实现的愿望、待复核法规与榜单名次变化[[，已出 {wk} 期]]；有中英文两版，每期都有独立网址，往期随时回看，每条附原文链接，也可以用 RSS 订阅。', 'data/digest/index.json'],
-  recboard: ['AISecSight 推荐榜：综合安全与防御能力，选哪个大模型', '本站用自己的算法给大模型排的推荐榜[[，{recN} 个模型入榜]]：安全占 60%、防御能力占 40%，新模型测过两项就能排；每个模型写明依据多少、安全与防御各多少分、哪天发布，并公开算法和准确度。分数由本站给出，不是评测机构的成绩，可作挑选模型的参考。', 'data/capability-board.json'],
+  recboard: ['AISecSight 模型安全推荐榜：综合安全与防御能力，选哪个大模型', '本站用自己的算法给大模型排的推荐榜[[，{recN} 个模型入榜]]：安全占 60%、防御能力占 40%，新模型测过两项就能排；每个模型写明依据多少、安全与防御各多少分、哪天发布，并公开算法和准确度。分数由本站给出，不是评测机构的成绩，可作挑选模型的参考。', 'data/capability-board.json'],
   board: ['模型安全榜：大模型越狱、有害输出、幻觉与偏见综合排名', '汇集[[ {bdSrc} 项]]公开安全评测的真实成绩[[（{bdOrg} 家机构、{bdModels} 个模型）]]，按抵御越狱、有害输出、幻觉、过度拒答与偏见综合排名，也可按单项看；每个模型列出评测证据和最近评测日期，附各评测的来源链接与排名方法说明，帮你挑出综合表现更安全的大模型。', 'data/model-board.json'],
   capboard: ['模型防御能力榜：漏洞检测、修复与 SOC 能力排名', '汇集公开的网络安全能力评测，看哪些大模型更能胜任防御工作：漏洞检测、漏洞修复、SOC 告警调查与安全代码生成[[，{capN} 个模型入榜]]；可看综合排名或单项排名，每个模型列出评测证据，附各评测的来源链接与排名方法说明，给安全团队挑选防御用模型作参考。', 'data/capability-board.json'],
   offboard: ['模型攻击能力榜：漏洞复现、利用与 CTF 能力排名', '汇集公开的网络安全能力评测，看哪些大模型的攻击能力更强：复现真实漏洞、写出可触发的 PoC、完成漏洞利用与 CTF[[，{offN} 个模型入榜]]；可看综合排名或单项排名，每个模型列出评测证据，附各评测的来源链接与排名方法说明，供评估模型滥用风险与红队选型参考。', 'data/capability-board.json'],
@@ -113,7 +113,7 @@ const EN_TABS = ['experts', 'weekly', 'recboard', 'board', 'capboard', 'offboard
 const META_EN = {
   experts: ['Overseas Views: what overseas AI security and cybersecurity experts are saying', 'Security posts by overseas experts such as Bruce Schneier, Simon Willison, Brian Krebs and Troy Hunt, with links to the originals.'],
   weekly: ['AI Security Weekly Brief: the week in review', 'Every Monday: the past week’s key AI security and governance news, law-related reports, laws under review and leaderboard changes. RSS available.'],
-  recboard: ['AISecSight Picks: which AI model is safest and best at defense', 'Our own ranking of AI models: 60% safety, 40% defense. New models rank after two real scores; evidence, method and accuracy are public.', 'data/capability-board.json'],
+  recboard: ['AISecSight Model Safety Picks: which AI model is safest and best at defense', 'Our own ranking of AI models: 60% safety, 40% defense. New models rank after two real scores; evidence, method and accuracy are public.', 'data/capability-board.json'],
   board: ['Model Safety Leaderboard: LLM jailbreak, harmful output and hallucination rankings', 'Public safety evaluations combined to rank large models on jailbreak resistance, harmful output, hallucination, over-refusal and bias.'],
   capboard: ['Model Defense Leaderboard: vulnerability detection, patching and SOC rankings', 'Public cybersecurity evaluations ranking large models on defense: vulnerability detection, patching, SOC alert investigation and secure code.'],
   offboard: ['Model Offense Leaderboard: vulnerability reproduction, exploitation and CTF rankings', 'Public cybersecurity evaluations ranking large models on offense: reproducing real vulnerabilities, writing working PoCs, exploitation and CTF.'],

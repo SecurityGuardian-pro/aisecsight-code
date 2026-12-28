@@ -157,9 +157,10 @@ const alsoByTime = arr => (Array.isArray(arr) ? arr : []).map((a, i) => [a, i]).
 const AIB = require('./ai-brief');
 function aiOf(i, law, en) {
   const b = i.aiBrief && AIB.packOk(i.aiBrief) ? i.aiBrief : null, l = i.aiLaws && i.aiLaws.at ? i.aiLaws : null;
-  const say = p => { const x = en ? AIB.line(b, p, 'en', r => require('./aigen').srcEn(r.source)) : AIB.line(b, p, 'zh'); return x.cite + x.text; };
+  /* 一句 = { t 正文, c 出处 }：出处放句尾小字（2026-12-28 RD1228，原来每句都以「据某某报道，」开头，看不出是综述） */
+  const say = p => { const x = en ? AIB.line(b, p, 'en', r => require('./aigen').srcEn(r.source)) : AIB.line(b, p, 'zh'); return { t: x.text, c: x.cite.replace(/(，|:\s*)$/, '') }; };
   return {
-    ai: b ? { t: en ? b.titleEn || b.title : b.title, p: b.points.map(say), lt: b.latest ? { d: b.latest.date || '', s: say(b.latest) } : null, n: b.n || b.refs.length, at: b.at || '', g: JSON.stringify(AIB.aigc(i.url, b.at)) } : null,
+    ai: b ? { t: en ? b.titleEn || b.title : b.title, p: b.points.map(say), lt: b.latest ? Object.assign({ d: b.latest.date || '' }, say(b.latest)) : null, n: b.n || b.refs.length, at: b.at || '', g: JSON.stringify(AIB.aigc(i.url, b.at)) } : null,
     al: l ? { laws: (l.ids || []).map((id, k) => law && law.has(id) ? { id, name: lawNm({ en }, law.get(id)), why: en ? '' : (l.why || [])[k] || '' } : null).filter(Boolean), note: (en ? l.noteEn : l.note) || '', g: JSON.stringify(AIB.aigc(i.url, l.at)) } : null,
   };
 }
@@ -173,7 +174,7 @@ function safetyCard(i, c) {
     src: (i.source && typeof i.source === 'object' ? i.source.name : i.source) || host(i.url), date: i.date || i.publishedAt || i.discoveredAt, g: sGroup(i.type),
     x: [i.type || i.tag, (Array.isArray(i.models) ? i.models : []).join(' ')].filter(Boolean).join(' '),   // 搜索也看类别全称与模型（同电脑版 filterDyn），不显示
     sum: strip(i.summaryZh || i.summary || ''), reason: strip(i.reason || ''),
-    also: alsoByTime(i.also).filter(a => a && /^https?:\/\//.test(a.url || '')).slice(0, 6).map(a => ({ n: a.source || host(a.url), u: a.url })),
+    also: alsoByTime(i.also).filter(a => a && /^https?:\/\//.test(a.url || '')).slice(0, 6).map(a => ({ n: a.source || host(a.url), u: a.url, t: strip((en ? a.titleEn : a.titleZh) || a.title || ''), d: a.date || '', tr: !!(en ? a.titleEn && hasZh(a.title) : a.titleZh) })),
     laws: A.al ? [] : (Array.isArray(i.related) ? i.related : []).filter(id => law && law.has(id)).map(id => ({ id, name: law.get(id).name })),
     ai: A.ai, al: A.al, fx: fxOf(i, en) };
   /* 英文（同电脑版 scxCardHtml、scxMoreHtml）：英文原文直接用；中文原文用译文并标明；还没有译文的照旧是中文 */
@@ -1375,7 +1376,7 @@ function render(kind, c, seo, law) {
   if (kind === 'safety') {
     const M = safetyModel(c);
     /* 点进来的这条放到屏幕正中（同电脑版 2026-12-01「跳转定位：放到正中」）：列表一写完就滚过去，不等程序代码 */
-    return page('safety', seo.headTags('safety', c.base, c.cnt || c.lawsN, lg), RL.safetyPage(M) + (M.focusKey ? '<script>(function(){var f=document.getElementById("focus");if(f)f.scrollIntoView({block:"center"})})()</script>' : ''), { tag: M.tag });
+    return page('safety', seo.headTags('safety', c.base, c.cnt || c.lawsN, lg), RL.safetyPage(M) + (M.focusKey ? '<script>(function(){var f=document.getElementById("focus");if(f)f.scrollIntoView()})()</script>' : ''), { tag: M.tag });
   }
   if (kind === 'incidents') {
     const M = incidentsModel(c, c.sp.get('cat'));
@@ -1388,7 +1389,7 @@ function render(kind, c, seo, law) {
   }
   if (kind === 'wp') {
     const M = wpModel(c);
-    return page('wp', seo.headTags('wp', c.base, c.cnt || c.lawsN, lg), RL.wpPage(M) + (M.focusKey ? '<script>(function(){var f=document.getElementById("focus");if(f)f.scrollIntoView({block:"center"})})()</script>' : ''));
+    return page('wp', seo.headTags('wp', c.base, c.cnt || c.lawsN, lg), RL.wpPage(M) + (M.focusKey ? '<script>(function(){var f=document.getElementById("focus");if(f)f.scrollIntoView()})()</script>' : ''));
   }
   if (kind === 'board') {   // law 参数在这里是页签名（board / capboard / offboard / agentboard）
     const tab = law;

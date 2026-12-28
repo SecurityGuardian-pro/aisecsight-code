@@ -259,13 +259,12 @@ vec3 surf(vec3 n, vec3 col) {
   vec3 p = vec3(c * n.x + s * n.y, -s * n.x + c * n.y, n.z);          // 自转轴倾斜
   float a = uTime * (0.08 + 0.10 * vSeed) + vSeed * 40.0; c = cos(a); s = sin(a);
   p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);               // 自转
-  float k = fract(vSeed * 7.31), law = 1.0 - step(3.5, vKind.x);     // law = 1：法规的球，不画条纹和裂纹，云不拉长（2026-12-28）
-  k = mix(k, 0.36 + 0.64 * k, law);
+  float k = fract(vSeed * 7.31);
   vec3 o = vec3(vSeed * 31.0, vSeed * 17.0, vSeed * 53.0), hi = mix(col, vec3(1.0), 0.38), r = col;
   // 三种花纹先选好取样位置，噪声只写一处：HLSL 会把每次调用整段展开，写几处编译就慢几倍（ST1228b，画面不变）
   float w = fbm3((k < 0.36 ? p * vec3(2.2, 5.0, 2.2) : p * (k < 0.70 ? 2.7 : 2.0)) + o), g = 0.0;
   if (k >= 0.36) {
-    vec3 p2 = k < 0.70 ? p * 3.4 + o.zxy : p * vec3(2.4, mix(5.2, 2.4, law), 2.4) + o.yzx + vec3(uTime * 0.03, 0.0, 0.0);
+    vec3 p2 = k < 0.70 ? p * 3.4 + o.zxy : p * vec3(2.4, 5.2, 2.4) + o.yzx + vec3(uTime * 0.03, 0.0, 0.0);
     g = vn3(p2);
     if (k >= 0.70) g = g * 0.55 + vn3(p2 * 2.1 + 3.7) * 0.28 + vn3(p2 * 4.3 + 9.1) * 0.17;   // = fbm3(p2)
   }
@@ -276,7 +275,7 @@ vec3 surf(vec3 n, vec3 col) {
     r = mix(r, hi * 1.05, (1.0 - smoothstep(0.16, 0.34, d)) * 0.8);
   } else if (k < 0.70) {                                                   // 岩石：深浅斑块 + 暗的裂谷
     g = abs(g - 0.5) * 2.0;
-    r = mix(col * 0.50, mix(col, hi, 0.55), smoothstep(0.30, 0.66, w)) * mix(0.66, 1.0, max(law, smoothstep(0.02, 0.22, g)));
+    r = mix(col * 0.50, mix(col, hi, 0.55), smoothstep(0.30, 0.66, w)) * mix(0.66, 1.0, smoothstep(0.02, 0.22, g));
   } else {                                                            // 海陆 + 云 + 极冠
   r = mix(col * 0.52, mix(col, hi, 0.45), smoothstep(0.48, 0.55, w));
   float cl = smoothstep(0.52, 0.74, g);
@@ -458,9 +457,18 @@ void main() {
     if (r < 1.1) {
       vec3 nrm = vec3(q.x, -q.y, sqrt(max(0.0, 1.0 - r * r)));      // gl_PointCoord 的 y 向下，这里翻成向上
       float lit = clamp(dot(nrm, normalize(vec3(-0.6, 0.55, 0.6))) * 1.05 + 0.05, 0.0, 1.0);
-      vec3 s = uTex > 0.5 && rp > 4.0 && a > 0.02 ? mix(col, surf(nrm, col), smoothstep(4.0, 7.0, rp)) : col;
+      // 法规的球不画花纹（2026-12-28），按效力层级区分，见下面 LV1228；花纹只给话题星球
+      vec3 s = vKind.x > 3.5 && uTex > 0.5 && rp > 4.0 && a > 0.02 ? mix(col, surf(nrm, col), smoothstep(4.0, 7.0, rp)) : col;
       shaded = s * (vKind.x > 3.5 ? 0.14 : 0.28) + s * 1.25 * smoothstep(0.0, 0.9, lit)
              + mix(col, vec3(1.0), 0.25) * pow(1.0 - nrm.z, 3.0) * (0.12 + 0.55 * lit);     // 边缘的大气光，向光一侧亮
+    }
+    // LV1228 法规按效力层级分四种样子：法律 = 实心球；法规与政策 = 一条浅色腰带；标准与指南 = 透明玻璃球；国际文件 = 白色极冠
+    if (vKind.x > 2.5 && vKind.x < 3.5 && rp > 3.0 && r < 1.1) {
+      float lv = floor((vKind.x - 3.0) * 10.0 + 0.5), z = sqrt(max(0.0, 1.0 - r * r)), y = -q.y * 0.93 - q.x * 0.36, e = 1.2 / rp;
+      float lt = 0.45 + 0.75 * smoothstep(0.0, 0.9, dot(vec3(q.x, -q.y, z), vec3(-0.576, 0.528, 0.576)));
+      if (lv > 2.5) shaded = col * (0.10 + 1.25 * pow(1.0 - z, 1.4)) + vec3(0.55) * exp(-dot(q + vec2(0.40, 0.42), q + vec2(0.40, 0.42)) * 16.0);
+      else if (lv > 1.5) shaded = mix(shaded, mix(col, vec3(1.0), 0.72) * lt, 1.0 - smoothstep(0.17 - e, 0.17 + e, abs(y + 0.30 * z)));
+      else if (lv < 0.5) shaded = mix(shaded, mix(col, vec3(1.0), 0.80) * lt, smoothstep(0.62 - e, 0.62 + e, y));
     }
     if (vKind.x > 3.5) g *= 0.35;
   } else if (vKind.x < 0.5 && rp > 3.0) {
@@ -1377,7 +1385,7 @@ export function mount(host, data, options = {}) {
       const rc = n.type === 'law' ? P.region[n.region] : n.type === 'hub' && n.hub === 'region' ? P.region[n.id.split(':')[1]] : n.type === 'hub' && n.hub === 'topic' ? P.topic : null;
       if (rc) c = hexRgb(rc);
       const k4 = n.i * 4;
-      kindArr[k4] = n.type === 'hub' ? 1 : n.type === 'expert' ? 2 : n.type === 'law' ? 3 : 0;
+      kindArr[k4] = n.type === 'hub' ? 1 : n.type === 'expert' ? 2 : n.type === 'law' ? 3 + (n.level ?? 1) * 0.1 : 0;   // 3.0 国际文件 / 3.1 法律 / 3.2 法规与政策 / 3.3 标准与指南
       starK[n.i] = n.type === 'law' ? 1.12 : n.type === 'hub' ? 1 : 0.8;
       // ST1228：动态四星系各有自己的颜色；已失效的法规不再变灰，保留法域色相，降饱和、压暗
       if (n.type === 'news') c = hexRgb(STAR.news[n.ng] || PAL.news);
@@ -2301,9 +2309,10 @@ export function mount(host, data, options = {}) {
   // ST1228：图例图标 = 用同一个 NODE_VS / NODE_FS 把每种星体画进一张小的离屏图（只在挂载时画一次，不占每帧绘制），
   // 黑底读回后转成透明底 PNG（光晕、彗尾这些相加的光也留下来）。失败时图例退回原来的圆点
   const LEGEND_ITEMS = [
-    ['intl', 10, PAL.region.intl, 3, 13], ['eu', 11, PAL.region.eu, 3, 13], ['cn', 12, PAL.region.cn, 3, 13], ['us', 13, PAL.region.us, 3, 13],
-    ['apac', 14, PAL.region.apac, 3, 13], ['other', 15, PAL.region.other, 3, 13],
-    ['top10', 12, PAL.region.cn, 3, 10, 0, 1], ['penalty', 11, PAL.region.eu, 3, 10, 1], ['lapsed', 13, null, 3, 13], ['topic', 20, '#c9a26a', 5, 11],
+    ['intl', 10, PAL.region.intl, 3.1, 13], ['eu', 11, PAL.region.eu, 3.1, 13], ['cn', 12, PAL.region.cn, 3.1, 13], ['us', 13, PAL.region.us, 3.1, 13],
+    ['apac', 14, PAL.region.apac, 3.1, 13], ['other', 15, PAL.region.other, 3.1, 13],
+    ['lv1', 12, PAL.region.cn, 3.1, 13], ['lv2', 12, PAL.region.cn, 3.2, 13], ['lv3', 12, PAL.region.cn, 3.3, 13], ['lv0', 10, PAL.region.intl, 3, 13],
+    ['top10', 12, PAL.region.cn, 3.1, 10, 0, 1], ['penalty', 11, PAL.region.eu, 3.1, 10, 1], ['lapsed', 13, null, 3.1, 13], ['topic', 20, '#c9a26a', 5, 11],
     ['qa', 30, PAL.qa, 0, 10], ['incident', 31, PAL.incident, 0, 9], ['wp', 32, PAL.wp, 0, 10], ['view', 33, PAL.view, 0, 10],
     ['gov', 40, STAR.news.gov, 0, 9], ['agent', 41, STAR.news.agent, 0, 9], ['vuln', 42, STAR.news.vuln, 0, 9], ['model', 43, STAR.news.model, 0, 9],
     ['hub', 50, PAL.region.cn, 1, 15],
@@ -2362,6 +2371,7 @@ export function mount(host, data, options = {}) {
         .filter(([gk]) => GROUPS.some((x) => x.key === gk)).map(([gk, k, nm]) => `<span style="opacity:${S.types[gk] ? 1 : 0.4}">${ic(k)}${nm}</span>`).join('');
       const glows = Object.keys(GLOW).filter((k) => N.some((n) => n.glow === k)).map((k) => `<span><i class="ag-fx fx-${k}"></i>${GLOW[k].name}<em>${GLOW[k].how}</em></span>`).join('');
       legend.innerHTML = `<div class="ag-lmore" id="${uid}-lmore" ${S.legendOpen ? '' : 'hidden'}>
+          <div class="ag-lrow"><b>法规 · 按效力</b><span>${ic('lv1')}法律</span><span>${ic('lv2')}法规与政策</span><span>${ic('lv3')}标准与指南</span><span>${ic('lv0')}国际文件</span></div>
           <div class="ag-lrow"><b>法规星球</b><span>${ic('top10')}十大法规</span><span>${ic('penalty')}有罚则</span><span>${ic('lapsed')}已失效</span><span>${ic('topic')}话题</span></div>
           <div class="ag-lrow"><b>动态 · 四个星系</b>${nws}</div>
           <div class="ag-lrow"><b>其他</b>${oth}<span>${ic('hub')}中心</span>${hasAI ? '<span><i class="dash"></i>AI 生成</span>' : ''}</div>

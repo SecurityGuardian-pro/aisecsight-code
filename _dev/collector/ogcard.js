@@ -432,7 +432,7 @@ const renderPoster = (kind, it, base, reviewedAt, E) => draw('poster-' + kind, i
 /* ---------- 模型排行榜的长图：/poster/board/<页签>.png（前 10 名，二维码打开该榜单页） ----------
    数据就是页面读的 data/model-board.json、capability-board.json、agent-board.json；榜单重算后内容哈希变、自动重画 */
 const BOARDS = {
-  recboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.recommend, name: 'AISecSight 推荐榜', score: '推荐分', sub: '安全 60% + 防御 40%。分数由本站算法给出，不是评测机构的成绩' },
+  recboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.recommend, name: 'AISecSight 模型安全推荐榜', score: '推荐分', sub: '安全 60% + 防御 40%。分数由本站算法给出，不是评测机构的成绩' },
   board: { file: 'model-board.json', pick: d => d.boards && d.boards.overall, name: '模型安全榜', score: '推荐分', sub: '汇集多家公开安全评测的真实成绩：名次越靠前，越能抵御越狱、有害输出与幻觉' },
   capboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.defense, name: '模型防御能力榜', score: '推荐分', sub: '哪些模型更能胜任防御工作：漏洞检测、漏洞修复、告警调查' },
   offboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.offense, name: '模型攻击能力榜', score: '推荐分', sub: '哪些模型攻击能力更强：复现真实开源项目里的历史漏洞、写出利用' },
@@ -441,7 +441,7 @@ const BOARDS = {
 const bjDate = s => { const t = Date.parse(s || ''); return t ? new Date(t + 8 * 3600e3).toISOString().slice(0, 10) : ''; };
 /** 榜单长图的文字；没有这个榜或榜单数据读不出时返回 null */
 const BOARD_POSTER_EN = {
-  recboard: { name: 'AISecSight Picks', score: 'Score', sub: '60% safety + 40% defense. Scores come from our own algorithm, not from benchmark operators' },
+  recboard: { name: 'AISecSight Model Safety Picks', score: 'Score', sub: '60% safety + 40% defense. Scores come from our own algorithm, not from benchmark operators' },
   board: { name: 'Model Safety Leaderboard', score: 'Score', sub: 'Compiles real scores from multiple public safety benchmarks: a higher rank means better resistance to jailbreaks, harmful output, and hallucinations' },
   capboard: { name: 'Model Defense Leaderboard', score: 'Score', sub: 'Which models are stronger at defense work: vulnerability detection, vulnerability patching, and alert investigation' },
   offboard: { name: 'Model Offense Leaderboard', score: 'Score', sub: 'Which models are stronger at offense: reproducing historical vulnerabilities in real open-source projects, and writing exploits' },

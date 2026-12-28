@@ -198,12 +198,29 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 /* AI 生成的事件综述与相关法规（2026-12-09）：标签灰绿描边，和类别、精选标签区分开 */
 .tag.ai{background:#f3f6f4;color:#3f5648;box-shadow:inset 0 0 0 1px #b9cbbf}
 .ev-m.wrap{flex-wrap:wrap;row-gap:4px}   /* 今日头条带「AI 生成」时：放不下就折行，来源名不被挤没 */
-.ev-ai p{margin:0}.ev-ai p+p{margin-top:6px}
+/* 展开区的几块（2026-12-28 RD1228）：小标题 + 灰字说明；综述一块浅底，第一句是结论 */
+.ev,#focus{scroll-margin-top:calc(100px + env(safe-area-inset-top))}
+.ev-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ev-hd b{font-size:13.5px;font-weight:750;color:var(--ink)}
+.ev-hd span{font-size:12px;color:var(--mute)}
+.ev-ai{padding:11px 13px 12px;border-radius:12px;background:var(--gll);box-shadow:inset 0 0 0 1px var(--line2)}
+.ev-ai .ld{margin-top:5px;font-size:15px;line-height:1.65;font-weight:600;color:var(--ink)}
+.ev-ai ul{margin:8px 0 0;padding:0;list-style:none}
+.ev-ai li{position:relative;padding-left:14px;line-height:1.65}
+.ev-ai li+li{margin-top:7px}
+.ev-ai li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--g)}
+.ev-ai cite{font-style:normal;font-size:12px;font-weight:400;color:var(--mute)}
+.ev-ai .new{margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)}
 .ev-ai .new b{margin-right:6px;color:var(--g)}
-.ev-ai .by{font-size:12px;color:var(--mute)}
+.ev-cp,.ev-sc,.ev-ai~.ev-r,.ev-ai~.ev-l,.ev-ai+.ev-fxv{margin-top:14px}
+.ev-cp p+p,.ev-sc p+p{margin-top:3px}
+.ev-sc ul{margin:4px 0 0;padding:0;list-style:none}
+.ev-sc li+li{border-top:1px solid var(--line2)}
+.ev-sc li a{display:block;padding:8px 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.ev-sc li a span{display:block;font-size:12px;color:var(--mute)}
+.ev-sc summary{padding:7px 0;font-size:13px;font-weight:600;color:var(--g2)}
+.ev-b>.ev-n{margin-top:12px;font-size:12.5px;color:var(--mute)}
 .ev-o{color:var(--mute)}
-.ev-l .ai-h{display:block;font-size:12.5px;font-weight:650;color:var(--mute)}
-.ev-ai-c{font-size:13.5px}.ev-ai-c b{color:var(--g);margin-right:6px}
 .ev-l a,.ev-a a{color:var(--g2);text-decoration:underline;text-underline-offset:2px}
 /* 漏洞「怎么办」（2026-12-23）：标题下一行（不收起）+ 展开区「受影响版本」；每周要点几件事同一行 */
 .ev-fx{margin-top:-5px;padding:0 16px 12px;font-size:13px;line-height:1.6;color:var(--ink2);overflow-wrap:anywhere}
@@ -219,8 +236,10 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .ev-x{display:flex;gap:8px;margin-top:10px}
 .mini{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;color:var(--ink)}
 .ev-h[aria-expanded="true"]{background:var(--gll)}
-.ev.is-flash{background:#fff8e1;box-shadow:inset 4px 0 0 var(--amber)}
+/* 点进来的那条：左边橙条一直在，浅黄底 2 秒后退掉（一直是黄底时看不清里面分了几块） */
+.ev.is-flash{box-shadow:inset 4px 0 0 var(--amber);animation:evFl 2.4s ease-out}
 .ev.is-flash .ev-h[aria-expanded="true"]{background:transparent}
+@keyframes evFl{0%,45%{background:#fff8e1}}
 
 /* 动态 · 大事记（类别颜色同电脑版 IC_CATS）、白皮书 */
 .tag.ic{color:var(--ci,var(--c));background:#f3f4f2;background:color-mix(in srgb,var(--c) 16%,#fff)}
@@ -266,7 +285,15 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .bkv dd{font-weight:600}
 /* AISecSight 推荐榜（2026-12-28 RK1228） */
 .nm-box.rk-main{padding:6px 20px 14px}
-.rk-hd,.rk-r>summary{display:grid;grid-template-columns:36px minmax(200px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) 104px 64px;gap:18px;align-items:center}
+.rk-hd,.rk-r>summary{display:grid;grid-template-columns:36px minmax(190px,1.05fr) minmax(110px,1.15fr) minmax(110px,1.15fr) 104px 64px;gap:18px;align-items:center}
+.rk-tool{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 4px;font-size:13px;color:#6b7a72}
+.rk-cn{position:relative;display:inline-flex;align-items:center;gap:7px;flex:none;padding:7px 14px;border:1px solid #d9e3dd;border-radius:999px;background:#fff;font-size:13px;font-weight:700;color:#3a4a41;cursor:pointer;user-select:none}
+.rk-cn input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.rk-cn i{width:14px;height:14px;box-sizing:border-box;border:1.5px solid #9aa7a0;border-radius:50%}
+.rk-cn:has(:checked){border-color:#1f8a4c;color:#166534;background:#ecf6ef}
+.rk-cn :checked+i{border-color:#1f8a4c;background:#1f8a4c;box-shadow:inset 0 0 0 2px #fff}
+.rk-cn:has(:focus-visible){outline:2px solid #1f8a4c;outline-offset:2px}
+.rk-main:has(.rk-cn :checked) .rk-r:not(.cn){display:none}
 .rk-hd{padding:10px 0 8px;font-size:12.5px;font-weight:700;color:#6b7a72}
 .rk-hd span:last-child{text-align:right}
 .rk-r{border-top:1px solid #f0f4f1}
@@ -291,11 +318,10 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .rk-d .sum{flex-basis:100%}
 .rk-d b{color:#14201a}
 .rk-d a,.rk-t>a,.rk-s a{color:#1f6b42}
-.rk-ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rk-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .nm-box.rk-t{padding:16px 18px 12px}
 .rk-t h3::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#1f8a4c}
 .rk-t.def h3::before{background:#2563eb}
-.rk-t.off h3::before{background:#c2410c}
 .rk-t .nm-h{margin-bottom:6px}
 .rk-t .nm-h small{font-size:12.5px;color:#b45309}
 .rk-t>div:not(.nm-h){display:grid;grid-template-columns:16px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
@@ -750,6 +776,10 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .sx-pic img{display:block;width:100%;height:100%;object-fit:cover}
 .sx-by{margin-top:-6px;padding:0 14px 10px;font-size:12px;color:var(--mute);text-align:right}
 .sx-by a{color:var(--g2)}
+/* 有配图（2026-12-28 NT1228）：标签与来源占满整行，标题和图并排、图跟标题一样高，出处紧贴在图下面 */
+.sx-lead.im .sx-a{display:grid;grid-template-columns:minmax(0,1fr) min(150px,42%);gap:9px 12px;align-items:stretch;padding-bottom:10px}
+.sx-lead.im .sx-tx{display:contents}.sx-lead.im .ev-m{grid-column:1/-1}.sx-lead.im .sx-t{margin:0;align-self:center;text-wrap:balance}
+.sx-lead.im .sx-pic{position:relative;width:100%;height:auto;min-height:84px;max-height:124px;margin:0}.sx-lead.im .sx-pic img{position:absolute;inset:0}
 /* 往期的这一条钉在列表上方（同电脑版 focusArchItem） */
 .pin{margin-top:10px}
 .pin-h{display:flex;gap:10px;align-items:flex-start;margin:0 12px;padding:10px 12px;border-radius:12px;background:var(--amberl);font-size:12.5px;line-height:1.6;color:#6b4a06}

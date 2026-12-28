@@ -11,6 +11,7 @@
  *   一轮最长约 5 分钟（ROUND_MS + GRACE_MS）：请求超时截到 deadline，过了点不重发、不重试，发布不会被 DeepSeek 挂起拖住。
  *   综述和卡片现状对不上（briefFits：拆开了错并的报道、来源掉到 3 个以下）就不挂，往期沿用上一版时也按这条。
  *   只在公网服务（PUBLIC_MODE=1）或 AIGEN=on 时生成；AIGEN=off 一律不生成；没有 DEEPSEEK_API_KEY 不生成（与翻译同规矩，本机预览不调用）。
+ * 治理动态：run 的 opts.gov 是近 7 天、来源 ≥3 的治理卡片，只做事件综述、排在安全动态后面，不配相关法规；publish 用 attach(news, true) 挂上。
  * 缓存：state/ai-brief.json、state/ai-laws.json，按卡片原文网址存；不在当前列表、且 30 天没更新的删掉（往期里的结果已随卡片存下）。
  */
 const path = require('path');
@@ -205,14 +206,15 @@ async function run(cards, items, opts) {
   const ctl = { deadline, minLeftMs: opts.minLeftMs, chat: opts.chat };
   const L = ledger();
   const list = (cards || []).filter(c => c && c.url).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-  const keep = new Set(list.map(c => c.url));
+  const gov = (opts.gov || []).filter(c => c && c.url && !list.some(x => x.url === c.url));
+  const keep = new Set(list.concat(gov).map(c => c.url));
 
   /* 事件综述 */
   const bc = readCache(FILE.brief), more = moreOf(items), todo = [];
   /* 一次性重做（REDO_ONCE）：还没做过、有旧版综述的，排在本轮最前面 */
   const redoDue = e => !!(e && e.redo !== REDO_ONCE.id && !(e.redoErr && now - Date.parse(e.redoErr) < ERR_RETRY_MS));
   const redoB = [];
-  for (const c of list) {
+  for (const c of list.concat(gov)) {
     if (B.distinctSources(c) < MIN_SOURCES) continue;
     const reports = B.buildReports(c, more, MAX_REPORTS), sig = sigOf(reports), e = bc.items[c.url];
     if (REDO_ONCE.brief.includes(c.url) && e && e.brief && redoDue(e)) { redoB.push({ c, reports, sig, redo: true }); continue; }
@@ -318,12 +320,12 @@ async function run(cards, items, opts) {
 
 /* ---------- 发布时挂到卡片上 ---------- */
 /** arr：publish 的 safety 视图（就地改）。综述成品不完整、或和卡片现状对不上（briefFits）的不挂；法规只挂配过的（at）。返回挂上的张数 */
-function attach(arr) {
+function attach(arr, briefOnly) {
   const bc = readCache(FILE.brief).items, lc = readCache(FILE.laws).items;
   let nb = 0, nl = 0;
   for (const o of arr || []) {
     if (!o || !o.url) continue;
-    const b = bc[o.url], l = lc[o.url];
+    const b = bc[o.url], l = briefOnly ? null : lc[o.url];
     if (b && b.brief && briefFits(o, b.brief)) { o.aiBrief = b.brief; nb++; }
     if (l && l.at) { o.aiLaws = Object.assign({ ids: l.ids || [], why: l.why || [], note: l.note || '', noteEn: l.noteEn || '', at: l.at }, l.model ? { model: l.model } : {}, l.gate ? { gate: l.gate } : {}); nl++; }
   }

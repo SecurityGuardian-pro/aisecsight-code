@@ -132,25 +132,39 @@
   const dynSub = cur => '<nav class="subnav" aria-label="' + LL('动态', 'News') + '">' + [['safety', '/safety', LL('安全动态', 'Security news')], ['incidents', '/incidents', LL('大事记', 'Incidents')], ['wp', '/wp', LL('白皮书', 'White papers')], ['board', '/recboard', LL('榜单', 'Boards')]].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /** 一条：x = { k, url, t, tr（机器翻译）, pick（AIHOT 精选）, src, date, g（分组）, sum, reason, also:[{n,u}], laws:[{id,name}], sc（推荐度）, sb, n（报道家数）, hd（48 小时内的报道时间，分钟） }；
    *  focus：从今日看点或分享链接点进来的这条，展开并高亮。data-src / sc / n / hd 给来源下拉与排序用（2026-12-02 第三档补） */
-  /* AI 生成（2026-12-09）：有综述时标题换成 AI 标题，标题上方标「AI 生成」；展开后整段直接显示综述（各句带出处）、最新进展、「AI 根据 N 篇报道生成 · 时间」，
-     再给原文标题与摘要。相关法规标「AI 生成，仅供参考」，配了才显示；没配过的照旧显示关键词关联的「涉及」。data-aigc 是 GB 45438 附录 E 的隐式标识 */
+  /* 展开后的顺序：AI 综述（第一句是结论，其余几条，出处在句尾）→ 受影响版本 → 对合规意味着什么、相关法规
+     → 报道来源（本条在最前，带标题与时间；原文摘要收起）→ 来源数与推荐度、按钮。没有综述的先放摘要。相关法规标「AI 生成，仅供参考」，没配过的照旧显示关键词关联的「涉及」。
+     data-aigc 是 GB 45438 附录 E 的隐式标识 */
   const aiTime = v => v ? dayKey(v) + ' ' + hm(v) : '';
   /* 译文标记：中文页「译」；英文页写明是机器译还是本站译（tr = 'm' 机器、'h' 本站） */
   const trMark = x => !x.tr ? '' : EN ? '<i class="trm en">' + (x.tr === 'h' ? 'Translated from Chinese' : 'Machine-translated from Chinese') + '</i>' : '<i class="trm" title="标题和摘要为机器翻译，以原文为准">译</i>';
+  const evH = (t, s) => '<p class="ev-hd"><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</p>';
+  const saySrc = p => esc(p.t) + (p.c ? ' <cite>' + esc(p.c) + '</cite>' : '');
   function aiBlock(x) {
     const a = x.ai;
     if (!a) return (x.sum ? '<p>' + esc(x.sum) + '</p>' : '');
-    return '<div class="ev-ai" data-aigc="' + esc(a.g) + '">' + a.p.map(s => '<p>' + esc(s) + '</p>').join('') +
-      (a.lt ? '<p class="new"><b>' + LL('最新进展 ', 'Latest ') + esc(a.lt.d) + '</b>' + esc(a.lt.s) + '</p>' : '') +
-      '<p class="by">' + LL('AI 根据 ' + esc(a.n) + ' 篇报道生成 · ', 'AI-generated from ' + esc(a.n) + ' report' + (a.n === 1 ? '' : 's') + ' · ') + esc(aiTime(a.at)) + '</p></div>' +
-      '<p class="ev-r"><b>' + LL('原文标题', 'Original title') + '</b>' + esc(x.t) + trMark(x) + '</p>' + (x.sum ? '<p class="ev-o">' + esc(x.sum) + '</p>' : '');   // 外文原文：标题摘要是译文，照列表的写法标「译」
+    return '<div class="ev-ai" data-aigc="' + esc(a.g) + '">' + evH(LL('AI 综述', 'AI summary'), LL('根据 ' + esc(a.n) + ' 篇报道 · ', 'From ' + esc(a.n) + ' report' + (a.n === 1 ? '' : 's') + ' · ') + esc(aiTime(a.at).slice(5))) +
+      '<p class="ld">' + saySrc(a.p[0]) + '</p>' + (a.p.length > 1 ? '<ul>' + a.p.slice(1).map(s => '<li>' + saySrc(s) + '</li>').join('') + '</ul>' : '') +
+      (a.lt ? '<p class="new"><b>' + LL('最新进展 ', 'Latest ') + esc(a.lt.d) + '</b>' + saySrc(a.lt) + '</p>' : '') + '</div>';
   }
   function aiLaws(x) {
     const l = x.al;
     if (!l) return ((x.laws || []).length ? '<p class="ev-l">' + LL('涉及：', 'Related laws: ') + x.laws.map(l => '<a href="/law/' + esc(l.id) + '">' + esc(l.name) + '</a>').join(J) + '</p>' : '');
     if (!(l.laws || []).length) return '';
-    return '<p class="ev-l" data-aigc="' + esc(l.g) + '"><b class="ai-h">' + LL('相关法规（AI 生成，仅供参考）', 'Related laws (AI-generated, for reference only)') + '</b>' + l.laws.map(w => '<a href="/law/' + esc(w.id) + '"' + (w.why ? ' title="' + esc(w.why) + '"' : '') + '>' + esc(w.name) + '</a>').join(J) + '</p>' +
-      (l.note ? '<p class="ev-ai-c"><b>' + LL('对合规意味着什么', 'What it means for compliance') + '</b>' + esc(l.note) + '</p>' : '');
+    return '<div class="ev-cp" data-aigc="' + esc(l.g) + '">' + evH(l.note ? LL('对合规意味着什么', 'What it means for compliance') : LL('相关法规', 'Related laws'), LL('AI 生成，仅供参考', 'AI-generated, for reference only')) + (l.note ? '<p>' + esc(l.note) + '</p>' : '') +
+      '<p class="ev-l">' + (l.note ? LL('相关法规：', 'Related laws: ') : '') + l.laws.map(w => '<a href="/law/' + esc(w.id) + '"' + (w.why ? ' title="' + esc(w.why) + '"' : '') + '>' + esc(w.name) + '</a>').join(J) + '</p></div>';
+  }
+  /* 报道来源：有综述或不止一家时才列；本条在最前（有综述时标题换成了 AI 标题，原文标题在这里），第 4 家起收起 */
+  function srcList(x) {
+    const al = x.also || [];
+    if (!x.ai && !al.length) return '';
+    const row = (u, n, d, t, tr) => '<li><a' + extA(u, n[0], 'safety') + '><span>' + esc(n[1]) + (d ? ' · ' + esc(aiTime(d).slice(5)) : '') + '</span>' + (t ? esc(t) + tr : '') + '</a></li>';
+    const tm = '<i class="trm" title="标题为机器翻译，以原文为准">译</i>';
+    const rows = [row(x.url, [x.src, x.srcT || x.src], x.date, x.t, trMark(x))].concat(al.map(a => row(a.u, [a.n, a.nT || a.n], a.d, a.t, a.tr ? (EN ? '' : tm) : '')));
+    const rest = rows.slice(3), more = (x.n || 1) - rows.length;
+    return '<div class="ev-sc">' + evH(LL('报道来源', 'Sources'), LL((x.n || 1) + ' 家，点标题看原文', (x.n || 1) + ', tap a title to read')) + '<ul>' + rows.slice(0, 3).join('') + '</ul>' +
+      (rest.length ? '<details><summary>' + LL('再看 ' + rest.length + ' 家', rest.length + ' more') + '</summary><ul>' + rest.join('') + '</ul>' + (more > 0 ? '<p class="ev-n">' + LL('只列最新的几家，另有 ' + more + ' 家', 'Latest only; ' + more + ' more not listed') + '</p>' : '') + '</details>' : '') +
+      (x.ai && x.sum ? '<details><summary>' + LL('原文摘要', 'Original summary') + '</summary><p class="ev-o">' + esc(x.sum) + '</p></details>' : '') + '</div>';
   }
   /* 漏洞「怎么办」（2026-12-23，x.fx 见 mobile.js fxOf）：标题下一行（不收起），标签 + 单行 + 官方公告 / CVE 记录 / 已被利用链接；展开区「受影响版本」 */
   const fxLinks = l => (l || []).map(a => '<a href="' + esc(a.u) + '" target="_blank" rel="noopener"' + (/KEV/.test(a.t) ? ' class="kev"' : '') + '>' + esc(a.t) + '</a>').join(' · ');
@@ -169,10 +183,9 @@
         (TIER[x.tier] ? '<span class="tier t-' + x.tier + '">' + TIER[x.tier] + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
         '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + trMark(x)) + '</span></button>' + fxLine(x.fx) +
       '<div class="ev-b"' + (focus ? '' : ' hidden') + '>' +
+        aiBlock(x) + fxMore(x.fx) + aiLaws(x) + (x.reason ? '<p class="ev-r"><b>' + LL('推荐理由', 'Why recommended') + '</b>' + esc(x.reason) + '</p>' : '') + srcList(x) +
         /* 报道家数与推荐度（同电脑版 scxMetaHtml；来源级别与来源名已在标题上方） */
-        '<p class="ev-n">' + (x.n || 1) + LL(' 个来源', (x.n || 1) === 1 ? ' source' : ' sources') + (x.sc != null ? ' · ' + (x.sb === 'benchmark' ? LL('基准分 ', 'Benchmark ') : LL('推荐度 ', 'Score ')) + esc(x.sc) : '') + '</p>' + aiBlock(x) + (x.reason ? '<p class="ev-r"><b>' + LL('推荐理由', 'Why recommended') + '</b>' + esc(x.reason) + '</p>' : '') +
-        fxMore(x.fx) + aiLaws(x) +
-        ((x.also || []).length ? '<p class="ev-a">' + LL('另有报道：', 'Also reported by: ') + x.also.map(a => '<a' + extA(a.u, a.n, 'safety') + '>' + esc(a.nT || a.n) + '</a>').join(J) + '</p>' : '') +
+        '<p class="ev-n">' + (x.n || 1) + LL(' 个来源', (x.n || 1) === 1 ? ' source' : ' sources') + (x.sc != null ? ' · ' + (x.sb === 'benchmark' ? LL('基准分 ', 'Benchmark ') : LL('推荐度 ', 'Score ')) + esc(x.sc) : '') + '</p>' +
         '<div class="ev-x"><a class="mini"' + extA(x.url, x.src, 'safety') + '>' + LL('看原文', 'Read original') + ' ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">' + LL('复制链接', 'Copy link') + '</button></div></div></article>';
   }
   /** 按天分组的列表（「看更早的」接着往下加时，last 传上一页最后一天，同一天不重复写日期） */
@@ -187,7 +200,7 @@
   /* 今日头条（安全动态页顶）：有 AI 综述的多一个「AI 生成」标签，右边还有配图时来源名会被挤没，这时标签行折行、来源名放第二行（2026-12-09 复审截图） */
   function headCard(x) {
     if (!x) return '';
-    return '<div class="sx-lead ' + (G_TONE[x.g] || 'k k-model').slice(2) + '"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '"><span class="sx-tx">' +
+    return '<div class="sx-lead ' + (G_TONE[x.g] || 'k k-model').slice(2) + (x.img ? ' im' : '') + '"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '"><span class="sx-tx">' +
       '<span class="ev-m' + (x.ai ? ' wrap' : '') + '"><span class="tag now">' + esc(x.badge) + '</span><span class="tag ' + (G_TONE[x.g] || 'k k-model') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
       '<span class="sx-t">' + esc(x.t) + '</span></span>' + (x.img ? '<span class="sx-pic"><img src="' + esc(x.img.src) + '" width="240" height="136" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>' : '') + '</a>' + (x.img ? '<p class="sx-by">' + LL('图：', 'Image: ') + '<a' + extA(x.img.page, x.img.by, 'safety') + '>' + esc(x.img.byT || x.img.by || LL('原文', 'source')) + '</a></p>' : '') + '</div>';
   }

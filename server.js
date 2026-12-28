@@ -658,7 +658,7 @@ const PG_C = {};
 function pgData(tab) {
   const I = items(), day = calendar.bjDay(Date.now()), rd = f => store.readJSON(path.join(ROOT, 'data', f), null), list = f => { const j = rd(f); return Array.isArray(j) ? j : (j && j.items) || []; };
   const key = tab === 'oversea' ? day + '|' + statMs('data/penalties.json') : [I.key, day, statMs('data/incidents-en.json')].concat(tab === 'attacks' ? [] : ['model-safety-data.json', 'model-safety-archive.json'].map(f => statMs('data/' + f)))
-    .concat(tab === 'home' ? ['daily.json', 'laws-en.json', 'ai-news-data.json', 'ai-news-archive.json'].map(f => statMs('data/' + f)).concat(Object.values(graphFiles().poster)) : []).join('|');
+    .concat(tab === 'home' ? ['daily.json', 'laws-en.json', 'ai-news-data.json', 'ai-news-archive.json', 'capability-board.json'].map(f => statMs('data/' + f)).concat(Object.values(graphFiles().poster)) : []).join('|');
   if (PG_C[tab] && PG_C[tab].key === key) return PG_C[tab].v;
   let v;
   if (tab === 'oversea') v = pages.oversea((rd('penalties.json') || {}).fx);
@@ -669,7 +669,7 @@ function pgData(tab) {
     const S = rd('model-safety-data.json'), N = rd('ai-news-data.json'), SA = rd('model-safety-archive.json'), NA = rd('ai-news-archive.json');
     let cal = null; if (!HIDE_TABS.includes('timeline')) { try { cal = calData(); } catch (e) { cal = null; } }
     const c = { safety: S, news: N, sarch: SA, narch: NA, daily, I }, cards = safe ? mobile.weekCards(c) : [];
-    v = pages.home({ daily, cards, items: [S, SA, N, NA].map(j => (j && j.items) || []), cal, laws, detail: LD.detail, lawsEn: (rd('laws-en.json') || {}).items, feed: safe ? JSON.parse(mineFeed()) : null, incidents: [...I.incidents.values()], hide: HIDE_TABS, poster: graphFiles().poster, mark: v => { try { return mobile.vendorMark(mobile.boardText(PAGE_FILE), v); } catch (e) { return null; } } });
+    v = pages.home({ daily, cards, rec: ((rd('capability-board.json') || {}).boards || {}).recommend || null, items: [S, SA, N, NA].map(j => (j && j.items) || []), cal, laws, detail: LD.detail, lawsEn: (rd('laws-en.json') || {}).items, feed: safe ? JSON.parse(mineFeed()) : null, incidents: [...I.incidents.values()], hide: HIDE_TABS, poster: graphFiles().poster, mark: v => { try { return mobile.vendorMark(mobile.boardText(PAGE_FILE), v); } catch (e) { return null; } } });
   }
   PG_C[tab] = { key, v };
   return v;

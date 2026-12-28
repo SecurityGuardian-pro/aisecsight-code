@@ -98,7 +98,7 @@ function cutSentences(text, max) {
   return (w.length >= max * 0.3 ? w : head).trim() + '…';
 }
 /** 条目实际送译的摘要（外文的才送；titleOnly 的不送） */
-const sendSummary = it => { if (!it || it.titleOnly) return ''; const s = cutSentences(it.summary || '', sumMaxOf(it)); return s && !isZh(s) ? s : ''; };
+const sendSummary = it => { if (!it || it.titleOnly) return ''; const s = cutSentences(caption.stripCaption(it.summary || ''), sumMaxOf(it));   /* 库里旧摘要开头的图片说明不送译（2026-12-28）：去掉后和旧译文对不上，会重译一次 */  return s && !isZh(s) ? s : ''; };
 
 /** 读取 .env（KEY=VALUE，# 注释）；环境变量优先 */
 function envValue(name) {

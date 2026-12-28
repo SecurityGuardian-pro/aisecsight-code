@@ -913,6 +913,15 @@ const STORY_MERGE = [
     re: /Colorado.s New AI Law:? What to Do Before January 1|科罗拉多州新人工智能法[:：]\s*2027\s*年\s*1\s*月\s*1\s*日前该做什么/i,
     urlRe: /ebglaw\.com\/health-law-advisor\/colorados-new-ai-law-what-to-do-before|CBMixwFBVV95cUxOdjRmMVZKOWFCX0tZZGwtb2VFaUNFemk4eldZZ2F2c2VNWVB4aHZuQ0lKTHAtUEIwRDFaSWYwaHdo/i,
     lead: /ebglaw\.com\/health-law-advisor\/colorados-new-ai-law/i },
+  /* z. 人工智能法草案提请初次审议（2026-12-28）：各家写 AI law / AI bill / 综合性法律，分成了三张（11 家、7 家、1 家）。主条目用中国网刊的新华社报道（已核原文页）。
+     公开征求意见、通过、全文解读是后面的事，不认，照样单列 */
+  { id: '2026-12 中国人工智能法草案提请初次审议', from: '2026-12-27', to: '2027-01-02',
+    re: /^(?![\s\S]*(将审议|征求意见|越南|韩国|日本|印度|欧盟|巴西|俄罗斯|Korea|Vietnam|India|public comment|解读|通过了|\bpass(es|ed)\b|\badopt(s|ed)\b))[\s\S]*(China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}draft (law on )?(AI|artificial intelligence)|人工智能法(案)?草案[\s\S]{0,20}(提请|提交|初审|初次审议|首次审议)|(提请|提交|审议)[\s\S]{0,16}人工智能法(案)?草案)/i,
+    urlRe: /china\.org\.cn\/2026-12\/28\/content_118830026|news\.jkn\.co\.kr\/editions\/chinese\/post\/1203078|theblockbeats\.info\/flash\/385040/i,
+    main: { url: 'http://www.china.org.cn/2026-12/28/content_118830026.shtml', source: '新华社（中国网）', tier: 'media', date: '2026-12-28T05:31:44.000Z',
+      title: 'China\'s top legislature mulls draft AI law', titleZh: '人工智能法草案提请全国人大常委会初次审议',
+      summaryZh: '据新华社报道，人工智能法草案 12 月 28 日提请十四届全国人大常委会第二十六次会议初次审议，会议到 12 月 31 日。草案共 6 章 81 条，涉及 AI 的发展、治理和国际合作，提出建立国家统筹协调机制，实行分类分级治理，防范 AI 全生命周期的安全风险。',
+      summaryEn: 'China\'s draft AI law went to the NPC Standing Committee for a first reading on Dec. 28, Xinhua reports; the session runs to Dec. 31. The draft has six chapters and 81 articles on AI development, governance and international cooperation, and calls for a national coordination mechanism, tiered and categorized governance, and safeguards across the whole AI life cycle.' } },
   /* 2026-12-26 RD1226：PyMilvus 投毒，主条目用人工补录的 Milvus 官方公告（manual-items.js），采集到的各家报道并进来 */
   { id: '2026-12 PyMilvus 投毒', from: '2026-12-22', to: '2026-12-31', re: /pymilvus/i, urlRe: /pymilvus/i, lead: /milvus\.io\/blog\/pymilvus-3-0-6/i },
   { id: '2026-09 白宫「超级智能」AI 安全协议', from: '2026-09-28', to: '2026-10-10',
@@ -1437,6 +1446,8 @@ function workerViews(items, now) {
     V.alsoTr = (V.alsoTr || []).filter(s => !ids.has(s.id));
   }
   V.aiSafety = (V.safety || []).filter(c => !urls.has(c.url));
+  /* 治理动态的事件综述（2026-12-28 RD1228）：安全动态页会单列的那些（近 7 天、没并进安全动态、不是人工卡片）；来源够不够 3 家由 aigen 判断 */
+  V.aiGov = (V.news || []).filter(c => !c.inSafety && !urls.has(c.url) && Date.parse(c.date) >= now - 7 * 864e5);
   return V;
 }
 function enTexts(views) {
@@ -2150,7 +2161,7 @@ function publish(items, state, opts) {
   const now = (opts && opts.now) || Date.now(), result0 = {};
   const views = buildViews(require('./manual-items').withManual(items, now), now);   // 人工补录条目（2026-12-11，见 manual-items.js）：并进条目库的副本，不写回 state/items.json
   /* AI 生成的事件综述与相关法规（2026-12-09）：worker 发布前生成、存在 state/ai-brief.json、ai-laws.json，这里按卡片网址挂上；出错不影响发布 */
-  try { const n = require('./aigen').attach(views.safety); if (n.brief || n.laws) Object.assign(result0, { aiBrief: n.brief, aiLaws: n.laws }); } catch (e) { result0.aiError = String(e && e.message || e).slice(0, 120); }
+  try { const G = require('./aigen'), n = G.attach(views.safety), g = G.attach(views.news.filter(c => !c.inSafety), true); if (n.brief || n.laws || g.brief) Object.assign(result0, { aiBrief: n.brief + g.brief, aiLaws: n.laws }); } catch (e) { result0.aiError = String(e && e.message || e).slice(0, 120); }
   /* 漏洞类卡片的「怎么办」（2026-12-23 WL1223 B1，见 vulnfix.js）：只读 state/vulnfix.json 缓存（worker 发布后取数），不发请求；出错不影响发布 */
   try { const n = require('./vulnfix').attach(views.safety); if (n) result0.vulnFix = n; } catch (e) { result0.vulnFixError = String(e && e.message || e).slice(0, 120); }
   const extra = { news: { window: '24h', mode: 'multi' }, safety: { window: '7d', mode: 'multi' }, wp: { window: 'all', mode: 'wp' } };

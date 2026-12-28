@@ -104,7 +104,10 @@ function home(o) {
   const stages = A.stages.map(s => { const years = {}; seen.forEach(e => { if (e.s.has(s.id)) years[e.y] = (years[e.y] || 0) + 1; }); return { id: s.id, years }; });
   const boards = (dy.boards || []).filter(b => BOARD_EN[b.tab] && !hide.includes(b.tab)).map(b => ({ key: b.key, tab: b.tab, kind: b.tab === 'board' || b.tab === 'capboard' ? 'safe' : 'attack', name: b.name, nameEn: BOARD_EN[b.tab],
     top3: (b.top3 || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3).map(e => { const m = o.mark && o.mark(e.vendor || (/（([^（）]*)）$/.exec(e.name) || [])[1] || e.name); return m ? Object.assign({}, e, { m }) : e; }), changes: (b.changes || []).filter(c => c && c.name && /^(up|down|new|out)$/.test(c.kind)) }));
-  return withV({ today, updated: dy.updated || null, hours: dy.hours || 48, poster: o.poster || ['', ''], hot, laws, experts: ex, tiles: { week, library, mine: tools, incidents: inc, attacks: { mapped: A.totals.mapped, stages } }, boards });
+  /* AISecSight 推荐榜的前三名（HR1228）：s 推荐分，a 安全、f 防御；榜单没有或下架时不出 */
+  const rk = hide.includes('recboard') ? null : o.rec, rw = rk && rk.weights || {}, rt = (rk && rk.entries || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3 && e.safe && e.def && e.index > 0);
+  const rec = rt.length === 3 && rw.safety && rw.defense ? { n: rk.entries.length, w: [Math.round(rw.safety * 100), Math.round(rw.defense * 100)], top3: rt.map(e => { const m = o.mark && o.mark(e.vendor || e.name); return Object.assign({ name: e.name, rank: e.rank, vendor: e.vendor || '', s: e.index, a: e.safe.p, f: e.def.p }, m ? { m } : {}); }) } : null;
+  return withV({ today, updated: dy.updated || null, hours: dy.hours || 48, poster: o.poster || ['', ''], hot, laws, rec, experts: ex, tiles: { week, library, mine: tools, incidents: inc, attacks: { mapped: A.totals.mapped, stages } }, boards });
 }
 const minePage = (feed, now) => withV(Object.assign({ today: bjDay(now), tools: mine.TOOLS.map(t => ({ id: t[0], zh: t[1], en: t[2], group: t[3] })), groups: mine.GROUPS, regions: mine.REGIONS }, feed));
 const attacksPage = (incidents, en, now) => withV(Object.assign({ today: bjDay(now) }, atlas.data(incidents, en)));

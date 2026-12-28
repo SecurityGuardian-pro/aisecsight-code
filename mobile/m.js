@@ -149,6 +149,10 @@ const MO = (() => {
       const h = a.getAttribute('href') || ''; return /^https?:\/\//.test(h) ? evFnv(h) : '';
     } catch (e) { return ''; }
   }
+  /* 模型安全推荐榜「国产模型」开关：别的行由样式隐藏，这里把收着的第 11 名以后展开；返回本页时浏览器会记住勾选，也补一次 */
+  const rkCn = c => { const m = c.closest('.rk-main').querySelector(':scope>.nm-more'); if (m) m.open = c.checked; };
+  document.addEventListener('change', e => { if (e.target.matches('.rk-cn input')) rkCn(e.target); });
+  addEventListener('pageshow', () => $$('.rk-cn input:checked').forEach(rkCn));
   document.addEventListener('click', e => { const a = e.target.closest('a[data-osrc]'); if (a) { const k = a.dataset.ok || 'hl'; ev('out', k, a.dataset.osrc, evItem(a, k)); return; }
     const x = PAGE === 'today' && e.target.closest('#pg a[href^="http"]'); if (x && x.host !== location.host) ev('out', 'hl', x.hostname.replace(/^www\./, ''), evItem(x, 'hl')); }, true);
   /* 站内打开条目（2026-12-08，同电脑版 scxEvOpen）：安全动态里读者点开一张卡片（含点今日头条、在列表里展开那一条）记 t=item：治理条目（data-g="gov"）记 news，其余 safety；
@@ -254,7 +258,7 @@ const MO = (() => {
   /* 往期钉在上方的那一条：「收起」 */
   document.addEventListener('click', e => { if (e.target.closest('.pin-x')) { const p = $('#dynPin'); if (p) p.remove(); } });
 
-  /* ---------- 安全动态的今日头条：在下面的列表里展开这一条并放到屏幕正中（找不到就按链接打开 ?item= 定位） ---------- */
+  /* ---------- 安全动态的今日头条：在下面的列表里展开这一条，标题停在顶栏下面（2026-12-28 RD1228：原来放到屏幕正中，展开后比屏幕长，标题被顶出去；找不到就按链接打开 ?item= 定位） ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('.sx-a'); if (!a) return;
     const k = '/safety?item=' + encodeURIComponent(a.dataset.k || ''), btn = $$('#dynList [data-copy]').find(x => x.getAttribute('data-copy') === k), card = btn && btn.closest('.ev');
@@ -262,7 +266,7 @@ const MO = (() => {
     e.preventDefault();
     const h = $('.ev-h', card); h.setAttribute('aria-expanded', 'true'); h.nextElementSibling.hidden = false; evOpenCard(card);
     card.classList.remove('is-flash'); void card.offsetWidth; card.classList.add('is-flash');
-    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    card.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 
   /* ---------- 法规库：搜索（名称、英文名、简介、要点，同电脑版）与按地区筛选，都在已经写好的列表里过滤 ---------- */
