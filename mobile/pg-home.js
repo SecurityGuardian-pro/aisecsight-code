@@ -7,7 +7,7 @@ const T={
  hint:['点一条新闻，图谱飞过去','Pick a story, the map flies to it'],toAll:['回到全景','Whole map'],exk:['海外关注','Expert views'],exT:['{x} 评论了这件事，点开看','{x} commented on this. Open'],etc:[' 等',' and others'],hintLoad:['图谱加载中','Loading the map'],hintFail:['图谱没有加载出来，其他内容不受影响','The map did not load. Everything else still works'],hintNo:['这台设备没有启用 3D，显示静态图','3D is off here, showing a still image'],openMap:['打开全图','Open full map'],mapAlt:['安全洞察图谱：法规、事件和观点之间的关系','Security insight map: how laws, incidents and views connect'],
  days:['天后','days'],lawsMany:['{x}法规到期或生效','{k} laws due or in force: {x}'],lawK:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],
  exp:['海外专家在说什么','What experts abroad are saying'],all:['看全部','See all'],exP:['上一位','Previous expert'],exN:['下一位','Next expert'],on:['{c}','on {c}'],
- week:['安全动态','Security news'],weekS:['近 7 天 {n} 条','{n} in 7 days'],cal:['合规日历','Law calendar'],calS:['最近一个还有 {n} 天','Next in {n} days'],calNone:['近期没有日期','None upcoming'],lib:['法规与标准库','Laws & standards'],libS:['{n} 部','{n} in total'],mine:['和我有关','Relevant to me'],mineS:['{n} 类工具有高风险','{n} tools with high risk'],inc:['安全大事记','Incident log'],incS:['{y} 年以来 {n} 起','{n} since {y}'],att:['攻击手法地图','Attack map'],attS:['{n} 起事件走过哪几步','{n} incidents by step'],
+ week:['安全动态','Security news'],weekS:['近 7 天 {n} 条','{n} in 7 days'],cal:['合规日历','Law calendar'],calS:['最近还有 {n} 天','next in {n} days'],calS1:['最近就在明天','next is tomorrow'],calS0:['今天有 {k} 部','{k} today'],calDot:['一点一部','1 dot = 1 law'],inDays:['还有 {n} 天','in {n} days'],calNone:['近期没有日期','None upcoming'],lib:['法规与标准库','Laws & standards'],libS:['{n} 部','{n} in total'],mine:['和我有关','Relevant to me'],mineS:['{n} 类工具有高风险','{n} tools with high risk'],inc:['安全大事记','Incident log'],incS:['{y} 年以来 {n} 起','{n} since {y}'],att:['攻击手法地图','Attack map'],attS:['{n} 起事件走过哪几步','{n} incidents by step'],
  due14:['14 天内到期','Due within 14 days'],today:['今天','Today'],hiKey:['近 90 天高风险件数','High-risk items, 90 days'],before:['{y} 及以前','{y} and earlier'],year:['{y} 年 {n}','{y}: {n}'],
  bAll:['四个榜单，前 10 名都没有变化','Four leaderboards, no change in any top 10'],bCh:['四个榜单，{x}名次有变','Four leaderboards, changes in {x}'],safe:['安全类','Safety'],safeS:['名次越靠前，越安全','higher rank means safer'],atk:['攻击类','Offense'],atkS:['名次越靠前，攻击力越强，不代表安全','higher rank means stronger attacks, not safer'],
  g_board:['1 = 最安全','1 = safest'],g_capboard:['1 = 防御最强','1 = best defense'],g_atk:['1 = 攻击力最强','1 = strongest attacker'],same:['前 10 名没有变化','No change in top 10'],upN:['↑ {n} 个','↑ {n}'],downN:['↓ {n} 个','↓ {n}'],newN:['新进 {n}','{n} new'],isNew:['新进','New'],show:['看连线','Show chart'],hide:['收起连线','Hide chart'],
@@ -15,7 +15,7 @@ const T={
 const CATS=[['漏洞与事件','漏洞','Incidents'],['智能体安全','智能体','Agents'],['模型安全','模型','Models'],['治理与监管','治理','Governance']];
 const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']};
 const STEP=[['准备','Prepare'],['进入','Get in'],['执行','Execute'],['凭据','Creds'],['取数据','Take'],['损失','Harm']],GRP={chat:['助手','Chat'],code:['编程','Code'],infra:['平台','Infra']};
-const C={cat:['#b42318','#7c3aed','#1d4ed8','#15803d'],catN:['#ff9a8a','#c3a5ff','#8db9ff','#7fe0a8'],rg:{cn:'#dc2626',us:'#0d9488',eu:'#2563eb',apac:'#16a34a',intl:'#64748b'},yr:['#0e3a24','#2f9e69','#7d978a'],due:'#b45309',high:'#b42318',mut:'#53625a',ink:'#14201a'};
+const C={cat:['#b42318','#7c3aed','#1d4ed8','#15803d'],catN:['#ff9a8a','#7dffb2','#ffc24a','#d4ec3c'],rg:{cn:'#dc2626',us:'#0d9488',eu:'#2563eb',apac:'#16a34a',intl:'#64748b'},yr:['#0e3a24','#2f9e69','#7d978a'],due:'#b45309',high:'#b42318',mut:'#53625a',ink:'#14201a'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=864e5,num=d=>Date.parse(d.slice(0,10));
 /* 法规日期条「日出」（2026-12-27 SR1227，Claude Design 定稿）：从太空看日出，整条弧线发光，下面全黑；弧线上不放任何标记。
@@ -112,9 +112,16 @@ function tiles(d,laws,t,L,CAL,Q){const W=320,X=d.tiles,tx=(x,y,s,c,a,w)=>`<text 
  let a='';const dw=W/Math.max(1,X.week.length),mx=Math.max(1,...X.week.map(w=>w.c.reduce((p,q)=>p+q)));
  X.week.forEach((w,i)=>{let y=94;const cx=dw*(i+.5),s=w.c.reduce((p,q)=>p+q);[3,2,1,0].forEach(k=>{const h=w.c[k]/mx*70;if(h){a+=`<path d="M${(cx-12).toFixed(1)} ${y.toFixed(1)}h24v${(1-h).toFixed(1)}h-24Z" fill="${C.cat[k]}"/>`;y-=h}});a+=tx(cx,y-5,s,C.ink)+tx(cx,112,+w.d.slice(5,7)+'/'+ +w.d.slice(8))});
  const sum=k=>X.week.reduce((s,w)=>s+w.c[k],0),wk=tile('safety',t('week'),t('weekS',{n:[0,1,2,3].reduce((s,k)=>s+sum(k),0)}),a,[0,1,2,3].map(k=>[C.cat[k],CATS[k][L?2:1]+' '+sum(k)]));
- const lx=n=>10+Math.sqrt(Math.min(n,130)/130)*(W-26);let b=`<path d="M10 24H${lx(14).toFixed(1)}V94H10Z" fill="#fcf1e0"/><path d="M10 94H${W}" stroke="#9fb0a6" stroke-width="1.5"/>`+tx(10,112,t('today'),C.ink,'start'),la=46,used={};
- laws.forEach(l=>{let y=94;const x=lx(l.n);l.a.forEach(q=>{const r=4.5+Math.sqrt(q.k)*1.6;used[q.r]=1;y-=r+1;b+=ci(x,y,r,C.rg[q.r],l.soon?C.due:'',2);y-=r+1});if(l.soon)b+=tx(x,y-4,l.n,C.due,'middle',700);else if(x-la>24){b+=tx(x,112,l.n);la=x}});
- const cal=tile(CAL,t('cal'),laws.length?t('calS',{n:laws[0].n}):t('calNone'),b,(laws.some(l=>l.soon)?[[C.due,t('due14')]]:[]).concat(Object.keys(C.rg).filter(r=>used[r]).map(r=>[C.rg[r],RG[r][L]])));
+ /* 合规日历：每个日期占一格、等宽，一点一部法规，下面写日期；14 天内的格子铺浅琥珀底、日期写成琥珀色。
+    原来横轴按「还有几天」开方缩放、固定画到 130 天：第 10、11 天只差几个像素，最远的日期后面全是空线 */
+ const cs=laws.slice(0,8),sw=Math.min(56,W/Math.max(1,cs.length)),used={},near=cs.filter(l=>l.soon).length;let b=near?`<path d="M0 6H${(near*sw).toFixed(1)}V94H0Z" fill="#fcf1e0"/>`:'';
+ if(cs.length)b+=`<path d="M0 94H${(cs.length*sw).toFixed(1)}" stroke="#9fb0a6" stroke-width="1.5"/>`;
+ cs.forEach((l,i)=>{const cx=sw*(i+.5),q=l.a.flatMap(z=>(used[z.r]=1,Array(z.k).fill(z.r))),per=Math.max(6,Math.ceil(q.length/3)),p=Math.min(11,66/per),nc=Math.ceil(q.length/per),md=+l.a[0].d.slice(5,7)+'/'+ +l.a[0].d.slice(8);
+  b+=`<g><title>${md} · ${l.n?t('inDays',{n:l.n}):t('today')}${L?': ':'：'}${esc(l.t)}</title><path d="M${(cx-sw/2).toFixed(1)} 0h${sw.toFixed(1)}v118h-${sw.toFixed(1)}Z" fill="none" pointer-events="all"/>`;
+  q.forEach((r,j)=>b+=ci(cx+(Math.floor(j/per)-(nc-1)/2)*p,87-(j%per)*p,p*.42,C.rg[r]));
+  if(q.length>1)b+=tx(cx,87-(Math.min(per,q.length)-1)*p-10,q.length,C.ink,'middle',700);
+  b+=tx(cx,112,l.n?md:t('today'),l.soon?C.due:C.mut,'middle',l.soon?700:0)+'</g>'});
+ const n0=laws.length?laws[0]:null,cal=tile(CAL,t('cal'),!n0?t('calNone'):t('calDot')+(L?', ':'，')+(n0.n?t(n0.n===1?'calS1':'calS',{n:n0.n}):t('calS0',{k:n0.k})),b,(near?[['#fcf1e0;border-radius:2px;box-shadow:inset 0 0 0 1px '+C.due,t('due14')]]:[]).concat(Object.keys(C.rg).filter(r=>used[r]).map(r=>[C.rg[r],RG[r][L]])));
  const rs=['cn','us','eu','apac','intl'],lm=Math.max(1,...rs.map(r=>X.library[r]));
  const lib=tile('laws',t('lib'),t('libS',{n:X.library.total}),rs.map((r,i)=>{const y=14+i*22,w=X.library[r]/lm*(W-82);return`<path d="M48 ${y-7}h${w.toFixed(1)}v14H48Z" fill="${C.rg[r]}"/>`+tx(0,y+5,RG[r][L],C.ink,'start')+tx(55+w,y+5,X.library[r],C.ink,'start')}).join(''));
  let m='';['chat','code','infra'].forEach((g,j)=>{const y=17+j*37,row=X.mine.filter(q=>q.g===g),st=Math.min(30,(W-64)/Math.max(1,row.length));m+=tx(0,y+5,GRP[g][L],C.ink,'start');row.forEach((q,i)=>{const x=56+i*st;m+=ci(x,y,q.high?11:q.all?5:4,q.high?C.high:q.all?'#7f988a':'none',q.high||q.all?'':'#9fb0a6',1.5)+(q.high?tx(x,y+5,q.high,'#fff','middle',700):'')})});

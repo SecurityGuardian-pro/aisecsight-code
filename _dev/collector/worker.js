@@ -263,6 +263,11 @@ async function tick(ctx, opts) {
     store.saveItems(ctx.items);
   }
   if (opts.enrich && process.env.ENRICH !== 'off') startEnrich(ctx);
+  /* 榜单换了排名算法：部署后第一轮就用快照重算，推荐榜不用空等到下一个定时点（2026-12-28 RK1228）；每个进程只试一次 */
+  if (!opts.skipJobs && !ctx.boardRedo) {
+    ctx.boardRedo = true;
+    try { const s = await require('./board').redoIfOld({ log }); if (s) log(s); } catch (e) { log('榜单按新算法重算失败（等下一个定时点）：' + (e && e.message || e)); }
+  }
   for (const job of JOBS) {
     if (opts.skipJobs) break;
     if (job.enabled && !job.enabled()) continue;   // 开关关着的任务（llm-merge）：不运行、不记 jobs.json
@@ -374,6 +379,9 @@ async function runWorker() {
   await loop();
   PH.set('heal');
   await healDigest(ctx);
+  /* 往期更正（2026-12-28 WK1228）：weekly-fix.js 里写明的几处，改过的期不再改 */
+  try { const ids = require('./weekly-fix').run(log); if (ids.length) log('每周要点往期更正后重新配图' + await thumbsRun(ctx, ids)); }
+  catch (e) { log('每周要点往期更正出错：' + (e && e.message || e)); }
   PH.set('idle');
   /* 每周要点英文版（2026-11-22）：启动时给还没有英文的往期补上（已译过的只查缓存）；不等它，失败不影响采集 */
   require('./digest').enrichEnAll(ctx.items).then(r => { if (r.changed) log('每周要点英文版：' + r.issues + ' 期补译 ' + r.changed + ' 条'); })

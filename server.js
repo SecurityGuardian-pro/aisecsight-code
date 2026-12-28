@@ -60,6 +60,7 @@ const PUBLIC_URL = (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
 const HIDE_TABS = (process.env.HIDE_TABS != null ? process.env.HIDE_TABS : (PUBLIC_MODE ? 'board,capboard' : ''))
   .split(',').map(s => s.trim()).filter(s => /^[a-z]+$/.test(s));
 if (HIDE_TABS.includes('capboard') && !HIDE_TABS.includes('offboard')) HIDE_TABS.push('offboard');   // 能力榜拆成防御 / 攻击两个页签（2026-10-26），隐藏 capboard 时一并隐藏攻击页
+if ((HIDE_TABS.includes('board') || HIDE_TABS.includes('capboard')) && !HIDE_TABS.includes('recboard')) HIDE_TABS.push('recboard');   // 推荐榜由安全榜和防御榜合成（2026-12-28），缺一个就不显示
 const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+(\/[\w.-]+)?\/?$/.test((process.env.GITHUB_URL || '').trim()) ? process.env.GITHUB_URL.trim() : '';   // 开源仓库地址：配了才在侧栏底部和手机版「更多」显示 GitHub 入口（2026-12-22 GH1222）
 const REFRESH_TOKEN = process.env.REFRESH_TOKEN || '';
 const REFRESH_ENABLED = !PUBLIC_MODE || !!REFRESH_TOKEN;
@@ -67,7 +68,7 @@ const PAGE_FILE = path.join(ROOT, 'ai-law-explorer.html');
 const API_ENABLED = process.env.API !== 'off';
 const API_RATE = 60;   // 只读接口：单个 IP 每分钟最多请求数
 /* 页签路径（与页面侧栏 data-tab 一致；安全法律库是首页 /）。隐藏的页签返回 404 */
-const PAGE_TABS = ['timeline', 'calendar', 'analysis', 'graph', 'penalty', 'top10', 'guide', 'qa', 'oversea', 'weekly', 'news', 'safety', 'mine', 'incidents', 'attacks', 'agent', 'vuln', 'experts', 'wp', 'board', 'capboard', 'offboard', 'agentboard', 'health', 'connect', 'wish', 'about'];
+const PAGE_TABS = ['timeline', 'calendar', 'analysis', 'graph', 'penalty', 'top10', 'guide', 'qa', 'oversea', 'weekly', 'news', 'safety', 'mine', 'incidents', 'attacks', 'agent', 'vuln', 'experts', 'wp', 'recboard', 'board', 'capboard', 'offboard', 'agentboard', 'health', 'connect', 'wish', 'about'];
 if (PUBLIC_URL && !/^https?:\/\/[A-Za-z0-9.\-:\[\]]+$/.test(PUBLIC_URL)) { console.error('PUBLIC_URL 格式应为 https://域名（不带路径）'); process.exit(1); }
 /* IndexNow 只在对外的正式实例上开启（本机预览不通知搜索引擎）；密钥见 _dev/collector/indexnow.js */
 const INDEXNOW_KEY = PUBLIC_MODE && PUBLIC_URL && process.env.INDEXNOW !== 'off' ? indexnow.loadKey(store.STATE_DIR) : '';
@@ -445,7 +446,7 @@ function servePageImg(req, res, name) {
 /* law-news.json（约 50KB，法规卡片的「有动态」标记）第一屏用不到，不提前请求，免得和程序代码抢带宽；页面脚本起来后照常请求 */
 const HOME_PRE = ['data/daily.json', 'data/law-review.json', '/calendar.json'];
 /* 首页（home，2026-12-25 P31225）内容由服务器直出，只预取接管交互要的 /pg/home.json；法规与标准库（/laws）照旧 */
-const PRE_DATA = { board: ['data/model-board.json'], capboard: ['data/capability-board.json'], offboard: ['data/capability-board.json'], agentboard: ['data/agent-board.json'],
+const PRE_DATA = { recboard: ['data/capability-board.json'], board: ['data/model-board.json'], capboard: ['data/capability-board.json'], offboard: ['data/capability-board.json'], agentboard: ['data/agent-board.json'],
   home: ['/pg/home.json'], list: HOME_PRE, top10: HOME_PRE,
   /* 安全动态、白皮书、海外观点（2026-12-26 PF1226）：列表数据与程序同时下载，不等程序跑起来才请求 */
   safety: ['data/model-safety-data.json', 'data/ai-news-data.json', 'data/daily.json', 'data/arch-week.json'], wp: ['data/white-paper-data.json'], experts: ['data/experts-data.json'] };
@@ -555,7 +556,7 @@ function siteCounts() {
   try { const w = !hid('wp') && rd('white-paper-data.json'); v.wp = len(w && w.items); } catch (e) { /* 不写 */ }
   try { const p = !hid('penalty') && penalties(); if (p) { v.pen = (p.laws || []).filter(l => l.binding !== false && !l.proposed).length; v.penRev = p.reviewed || ''; } } catch (e) { /* 不写 */ }   // 同处罚页「N 部现行法规 · 核对至」
   try { const b = !hid('board') && rd('model-board.json'); if (b && b.stats) Object.assign(v, { bdSrc: b.stats.sources, bdOrg: b.stats.operators, bdModels: b.stats.models }); } catch (e) { /* 不写 */ }
-  try { const c = rd('capability-board.json'), bd = (c && c.boards) || {}; if (!hid('capboard')) v.capN = len(bd.defense && bd.defense.entries); if (!hid('offboard')) v.offN = len(bd.offense && bd.offense.entries); } catch (e) { /* 不写 */ }   // 同榜单「N 个模型入榜」
+  try { const c = rd('capability-board.json'), bd = (c && c.boards) || {}; if (!hid('capboard')) v.capN = len(bd.defense && bd.defense.entries); if (!hid('offboard')) v.offN = len(bd.offense && bd.offense.entries); if (!hid('recboard')) v.recN = len(bd.recommend && bd.recommend.entries); } catch (e) { /* 不写 */ }   // 同榜单「N 个模型入榜」
   try { const a = !hid('agentboard') && rd('agent-board.json'); if (a && a.stats) v.agN = a.stats.agents; } catch (e) { /* 不写 */ }
   SITE_CNT = { key: I.key, at: Date.now(), v };
   return v;
@@ -1042,7 +1043,7 @@ const server = http.createServer((req, res) => {
   /* 转发微信用的长图（带二维码）：页面「分享图」打开它，手机长按保存或发给朋友。画不出给 503（页面提示稍后再试）；
      网址不带版本号（页面不知道内容哈希），缓存 1 小时 */
   /* 模型排行榜的长图（前 10 名 + 二维码）：/poster/board/<页签>.png；?lang=en 画英文版，缺省 / lang=zh 保持中文；榜单重算后自动重画 */
-  const boardPM = urlPath.match(/^\/poster\/board\/(board|capboard|offboard|agentboard)\.png$/);
+  const boardPM = urlPath.match(/^\/poster\/board\/(recboard|board|capboard|offboard|agentboard)\.png$/);
   if (boardPM) {
     if (HIDE_TABS.includes(boardPM[1])) return send(res, 404, 'Not Found');
     let boardLang = 'zh';
@@ -1150,7 +1151,7 @@ const server = http.createServer((req, res) => {
     if (tabM[2]) return send(res, 301, '', null, { Location: '/' + tabM[1] });
     if (wantM && /^(safety|agent|vuln)$/.test(tabM[1])) return serveMobile(req, res, 'safety', tabM[1] === 'safety' ? qsp.get('tag') : tabM[1]);   // 手机版的安全动态（/agent、/vuln 是它的两个标签，2026-12-01）
     if (wantM && (tabM[1] === 'incidents' || tabM[1] === 'wp')) return serveMobile(req, res, tabM[1]);   // 手机版的大事记、白皮书（2026-12-01）
-    if (wantM && /^(board|capboard|offboard|agentboard)$/.test(tabM[1])) return serveMobile(req, res, 'board', tabM[1]);   // 手机版的四个榜（2026-12-01）
+    if (wantM && /^(recboard|board|capboard|offboard|agentboard)$/.test(tabM[1])) return serveMobile(req, res, 'board', tabM[1]);   // 手机版的四个榜（2026-12-01）
     if (wantM && /^(qa|calendar|experts|about|wish|connect)$/.test(tabM[1])) return serveMobile(req, res, tabM[1]);   // 手机版的问答、日历、海外观点、关于、许愿池（2026-12-01）、Agent 接入（2026-12-04）
     if (wantM && tabM[1] === 'top10') return serveMobile(req, res, 'laws', 'top10');   // 十大 = 手机版法规库的子页
     if (wantM && tabM[1] === 'analysis' && qsp.get('s') !== 'rel' && !HIDE_TABS.includes('analysis') && ogcard.analysisCards(PAGE_FILE).length) return serveMobile(req, res, 'analysis');   // 法规关系手机版（2026-12-24）；关系对照表 ?s=rel 仍是电脑版

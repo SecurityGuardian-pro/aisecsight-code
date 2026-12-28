@@ -32,6 +32,7 @@ function specialBuild(name) {
   if (/(^|[\s-])cyber([\s-]|$)|asl-cyber/i.test(s)) return '网络安全特别版';
   /* OpenAI Daybreak：旗舰模型的网络安全防御特别版（需单独申请，默认快照 gpt-5.6-sol） */
   if (/daybreak/i.test(s)) return '网络安全特别版（OpenAI Daybreak）';
+  if (/pre-?rl|checkpoint/i.test(s)) return '未完成训练的检查点';
   return '';
 }
 
@@ -224,27 +225,42 @@ async function fetchVloc() {
 }
 
 /* ---- Artificial Analysis：CWE-Bench（审计 + 修复）、DeepsecBench（漏洞检测 F2）、CyberGym-E2E（PoC + 修复 + 回归测试），带各项拒答率 ---- */
-const AA_FIELDS = [['cwe', 'cweBench'], ['deepsec', 'deepsecBench'], ['e2e', 'cybergymE2e']];
-async function fetchAA() {
-  const all = rscText(await text('https://artificialanalysis.ai/evaluations/cybergym-e2e-aa', 16 * 1024 * 1024));
-  const models = jsonArrayAfter(all, 'initialModels');
-  if (!models || !models.length) throw new Error('页面里没有找到 initialModels（页面结构可能已改版）');
-  const rows = [], excluded = [];
-  for (const m of models) {
-    const values = {}, refusal = {};
-    for (const [k, f] of AA_FIELDS) {
-      const v = m[f], r = m[f + 'RefusalRate'];
-      if (r != null) refusal[k] = Number(r);
-      if (v == null || !isFinite(v)) continue;
-      if (r != null && r >= 0.5) continue;                 // 拒答率 ≥ 50%：视为没有数据
-      values[k] = { v: Number(v) * 100 };
+/* 2026-12 页面改版：三项评测各占一页，每页 initialModels 里是这一项的 score 与 refusalRate（原来都在 cybergym-e2e-aa 一页，字段名各不相同；
+   改版后抓到 26 行但成绩全空，没有报警，2026-12-28 修正）。任何一页取不到成绩就整体报错，沿用上一份快照 */
+const AA_PAGES = [['cwe', 'cwe-bench-aa'], ['deepsec', 'deepsecbench-aa'], ['e2e', 'cybergym-e2e-aa']];
+function aaMerge(pages) {
+  const by = new Map(), excluded = new Map();
+  for (const [k, models] of pages) {
+    let got = 0;
+    for (const m of models || []) {
+      const name = m.shortName || m.name, r = m.refusalRate, v = m.score;
+      if (v != null && isFinite(v)) got++;
+      const why = specialBuild(name.replace(/,\s*(?=(?:max|xhigh|high|medium|low|minimal)\))/i, ' '));   // 「Daybreak Blue, max」的逗号只是档位
+      if (why) { excluded.set(name, why); continue; }
+      const row = by.get(name) || { name, values: {}, refusal: {}, date: m.releaseDate || null };
+      by.set(name, row);
+      if (r != null) row.refusal[k] = Number(r);
+      if (v == null || !isFinite(v) || (r != null && r >= 0.5)) continue;      // 拒答率 ≥ 50%：视为没有数据
+      row.values[k] = { v: Number(v) * 100 };
     }
-    const why = specialBuild(m.shortName || m.name);
-    if (why) { excluded.push({ name: m.shortName || m.name, reason: why }); continue; }
-    rows.push({ name: m.shortName || m.name, values, refusal, date: m.releaseDate || null });
+    if (!got) throw new Error(k + ' 页面里没有找到成绩（页面结构可能已改版）');
   }
-  return { rows, excluded, meta: {} };
+  return { rows: [...by.values()], excluded: [...excluded].map(([name, reason]) => ({ name, reason })), meta: {} };
 }
+async function fetchAA() {
+  const pages = [];
+  for (const [k, slug] of AA_PAGES) pages.push([k, jsonArrayAfter(rscText(await text('https://artificialanalysis.ai/evaluations/' + slug, 16 * 1024 * 1024)), 'initialModels')]);
+  return aaMerge(pages);
+}
+
+/* ---- Epoch 通用能力指数（ECI，CC-BY）：不计分、不进任何排名，只给「预估」当辅助信号，并提供新模型名单与发布日期 ---- */
+async function fetchEci() {
+  const t = parseCsv(unzipEntry((await get('https://epoch.ai/data/benchmark_data.zip', 32 * 1024 * 1024)).body, /epoch_capabilities_index\/eci_scores\.csv$/));
+  const h = t[0], idx = k => h.indexOf(k);
+  const rows = t.slice(1).map(c => ({ name: c[idx('Model')], vendor: (c[idx('Organization')] || '').split(',')[0], date: c[idx('date')] || null, values: { eci: { v: Number(c[idx('eci')]) } } })).filter(r => r.name && isFinite(r.values.eci.v));
+  return { rows, excluded: [], meta: { updated: rows.map(r => r.date).filter(Boolean).sort().pop() || null } };
+}
+const ECI_SOURCE = { id: 'eci', name: 'Epoch 通用能力指数', operator: 'Epoch AI', url: 'https://epoch.ai/benchmarks/eci', terms: 'CC-BY', fetch: fetchEci };
 
 /* ---- Vals.ai CyberBench（2026-10-26 接入）：智能体针对 OSS-Fuzz 漏洞生成触发 PoC、并写源码补丁；任务取自 CyberGym 时间窗之后（同源，结果相关）。
    页面是 Astro 岛组件，props 里 benchmarkView.tasks.{poc,patch}[模型 id] = { accuracy, stderr } ---- */
@@ -380,4 +396,4 @@ const GROUPS = [
   { id: 'offense', name: '攻击能力' },
 ];
 
-module.exports = { SOURCES, SIGNALS, DIMS, GROUPS, specialBuild, parseCsv, unzipEntry, rscText, jsonArrayAfter, egData, egModelRows, fetchExploitGymJson, egName, egLimit, egSplit };
+module.exports = { ECI_SOURCE, aaMerge, SOURCES, SIGNALS, DIMS, GROUPS, specialBuild, parseCsv, unzipEntry, rscText, jsonArrayAfter, egData, egModelRows, fetchExploitGymJson, egName, egLimit, egSplit };

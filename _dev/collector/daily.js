@@ -21,7 +21,7 @@
 'use strict';
 const path = require('path');
 const store = require('./store');
-const { boardTops, diffBoard } = require('./digest');
+const { boardTops, diffBoard, algoOf, sameAlgo } = require('./digest');
 
 const FILE = path.join(store.DATA_DIR, 'daily.json');
 const SNAP = path.join(store.STATE_DIR, 'daily-boards.json');
@@ -369,7 +369,7 @@ function build(now, pool, tops, snaps, aihot, links, exPosts, bridge) {
   const trendOf = (it, i) => { if (!prev) return null; const j = prev.hot.indexOf(it.url); return j < 0 ? 'new' : j > i ? 'up' : j < i ? 'down' : 'same'; };
   const last = snaps[snaps.length - 1];
   if ((tops.length || hot.length) && (!last || now - new Date(last.at).getTime() >= SNAP_GAP)) {
-    snaps.push({ at: new Date(now).toISOString(), boards: Object.fromEntries(tops.map(b => [b.key, b.top])), hot: hot.map(it => it.url) });
+    snaps.push({ at: new Date(now).toISOString(), algo: algoOf(tops), boards: Object.fromEntries(tops.map(b => [b.key, b.top])), hot: hot.map(it => it.url) });
   }
   const older = snaps.filter(s => now - new Date(s.at).getTime() >= DAY);
   const base = older.length ? older[older.length - 1] : (snaps.length > 1 ? snaps[0] : null);
@@ -380,7 +380,7 @@ function build(now, pool, tops, snaps, aihot, links, exPosts, bridge) {
       if (xs.length) it = Object.assign({}, it, { experts: xs.slice(0, 5).map(o => Object.assign({ who: o.who, name: o.name, url: o.url }, o.zh ? { zh: o.zh } : {})) });
       return Object.assign(brief(it, links), { heat: rk(it), hb: heatParts(it, exPosts), trend: trendOf(it, i) }); }),
     since: base ? base.at : null,
-    boards: tops.map(b => ({ key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), changes: base && base.boards && base.boards[b.key] ? diffBoard(b.top, base.boards[b.key]) : null })),
+    boards: tops.map(b => ({ key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), changes: base && base.boards && base.boards[b.key] && sameAlgo(base, b) ? diffBoard(b.top, base.boards[b.key]) : null })),
   };
   return { out, snaps };
 }

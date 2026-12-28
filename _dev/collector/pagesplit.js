@@ -15,7 +15,7 @@ const PD_PARTS = { law: ['SOURCES', 'LAW_DETAIL'], qa: ['QA_SEED'], inc: ['INCID
 /* 各页签要的几份（页面脚本的切页签、进站与这里的预加载共用）。用法见页面脚本：law 详情与法规演进 / 关系用 LAW_DETAIL、SOURCES；
    问答页的题目带关联大事记；大事记卡片带问答题数；榜单只用图标。没列的页签（以后新加的）等全部，不会缺数据 */
 const PD_TAB = { home: [], list: [], top10: [], guide: [], news: [], safety: [], wp: [], weekly: [], penalty: [], wish: [], about: [], connect: [], health: [],
-  board: ['logo'], capboard: ['logo'], offboard: ['logo'], agentboard: ['logo'], qa: ['qa', 'inc'], incidents: ['inc', 'qa'],
+  recboard: ['logo'], board: ['logo'], capboard: ['logo'], offboard: ['logo'], agentboard: ['logo'], qa: ['qa', 'inc'], incidents: ['inc', 'qa'],
   timeline: ['law', 'qa', 'inc'], calendar: ['law', 'qa', 'inc'], analysis: ['law'], graph: ['law'] };   // calendar：侧栏「合规日历」入口（2026-11-20），同法规演进
 /* 单条内容页：法规详情只等法规数据（相关问答、相关大事记两节等数据到了再补，见页面 openModal）；问答带关联大事记；大事记卡片带问答题数 */
 const PD_ITEM = { law: ['law'], qa: ['qa', 'inc'], incidents: ['inc', 'qa'] };

@@ -88,15 +88,21 @@ const isTool = it => has(it) ? it._cls === 'promo' : kw.tool(it);
 const isStudy = it => !isPaper(it) && (has(it) ? it._cls === 'research' : kw.study(it));
 const isResearch = it => isPaper(it) || isStudy(it);
 const isInc = it => !isPaper(it) && (has(it) ? (it._cls === 'incident' || it._cls === 'vuln') : kw.inc(it));
-/** 治理进展档：2 已落地、1 提出或推进中、0 其他 */
-const govLevel = it => has(it) ? (it._cls === 'gov-landed' ? 2 : it._cls === 'gov-progress' ? 1 : 0) : kw.gov(it);
+/* 我国《人工智能法》的立法节点（提请审议、审议、通过、公布……）：排在其他治理进展前面。
+   标题要同时有我国或全国人大的字样、法名和立法动作；评论、汇总稿不算；别国的（「越南最高立法机关……人工智能法」）不算 */
+const CN_AILAW_RE = /(中国|我国|全国人大|人大常委会|委员长会议|最高立法机关|国务院)[^。]{0,30}人工智能法(?![院案治学律规])/;
+const CN_AILAW_ACT = /(审议|提请|提交|通过|表决|公布|施行|生效|征求意见)/;
+const CN_AILAW_NOT = /(韩国|日本|越南|印度|欧盟|欧洲|意大利|巴西|美国|英国|加拿大|哈萨克斯坦|马来西亚|建议稿)/;
+const milestone = it => { const t = govText(it); return CN_AILAW_RE.test(t) && CN_AILAW_ACT.test(t) && !CN_AILAW_NOT.test(t) && !kw.comment(it) && !kw.roundup(it); };
+/** 治理进展档：3 我国《人工智能法》立法节点、2 已落地、1 提出或推进中、0 其他 */
+const govLevel = it => { const g = has(it) ? (it._cls === 'gov-landed' ? 2 : it._cls === 'gov-progress' ? 1 : 0) : kw.gov(it); return g && milestone(it) ? 3 : g; };
 const VULN_RE = /(漏洞|补丁|CVE-\d|0-?day|零日|vulnerab|exploit|\bRCE\b|remote code|\bpatch)/i;
 const isVuln = it => has(it) ? it._cls === 'vuln' : VULN_RE.test(T(it));
 /** 分类名（对照、存档、抽查用；kind 'gov' = 治理栏） */
 const classOf = (it, kind) => {
   if (!aiRelated(it)) return '与AI无关';
   if (isRoundup(it)) return '汇总';
-  if (kind === 'gov' || govLevel(it)) { const g = govLevel(it); if (g || kind === 'gov') return g === 2 ? '进展·落地' : g === 1 ? '进展·推进' : isComment(it) ? '评论' : '治理·其他'; }
+  if (kind === 'gov' || govLevel(it)) { const g = govLevel(it); if (g || kind === 'gov') return g >= 2 ? '进展·落地' : g === 1 ? '进展·推进' : isComment(it) ? '评论' : '治理·其他'; }
   if (isPaper(it)) return '研究·论文';
   if (isStudy(it)) return '研究·机构测试';
   if (isInc(it)) return isVuln(it) ? '漏洞' : '事件';
@@ -106,7 +112,7 @@ const classOf = (it, kind) => {
 };
 
 /* ---- 排序分：评分 + 多家报道 min(COVER_MAX, COVER_PER × 另有报道数) + 加分（真实事件 +10；治理已落地 +10、推进 +5） ---- */
-const COVER_PER = 5, COVER_MAX = 20, INC_BONUS = 10, GOV_BONUS = [0, 5, 10], RESEARCH_MAX = 1;
+const COVER_PER = 5, COVER_MAX = 20, INC_BONUS = 10, GOV_BONUS = [0, 5, 10, 20], RESEARCH_MAX = 1;
 /** nAlso(it) = 另有报道数（生成时是 also 的条数，重选旧期时是存的 alsoCount）；asGov：治理栏或按治理算的条目 */
 const rank5 = nAlso => (it, asGov) => (it.score || 0) + Math.min(COVER_MAX, COVER_PER * nAlso(it)) + (asGov ? GOV_BONUS[govLevel(it)] : (isInc(it) ? INC_BONUS : 0));
 
@@ -136,7 +142,7 @@ function sameLead(a, b, WEEK_MS) {
  *   - 安全栏里的法规进展（「美国四州起诉 Anthropic 等 AI 巨头」）按治理算：按进展档加分、标签「治理」；
  *   - 事件保底：真实事件或漏洞，高危优先；
  *   - 安全动态保底：最好的非事件条目（不是论文；评论、工具排后）排序分不低于剩下事件里最高的那条才占，否则这个名额给事件（AISecSight 12-22）；
- *   - 治理保底：已落地 → 推进中 → 其他 → 评论；
+ *   - 治理保底：我国《人工智能法》立法节点 → 已落地 → 推进中 → 其他 → 评论；
  *   - 其余名额按排序分，评论与工具排在其他候选之后、论文排在最后；
  *   - 研究类（论文 + 机构测试，大事记必选的除外）合计最多 RESEARCH_MAX 件。
  * @returns [[kind, item], …]，kind：incident / safety / gov，顺序 incident → safety → gov
@@ -167,7 +173,7 @@ function pick5(news, safety, nAlso, n, must) {
   /* 治理保底 */
   if (out.length < n) {
     const lv = k => by(news.filter(i => govLevel(i) === k), rg);
-    const it = firstFree(lv(2).concat(lv(1), by(news.filter(i => !govLevel(i) && !isComment(i)), rg), by(news.filter(i => !govLevel(i) && isComment(i)), rg)));
+    const it = firstFree(lv(3).concat(lv(2), lv(1), by(news.filter(i => !govLevel(i) && !isComment(i)), rg), by(news.filter(i => !govLevel(i) && isComment(i)), rg)));
     if (it) add('gov', it);
   }
   /* 其余名额 */

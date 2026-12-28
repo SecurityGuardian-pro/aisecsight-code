@@ -603,8 +603,10 @@ function safetySev(title, score) {
 }
 /* 关联法规：与法规复核、相关动态时间线共用 review.RULES 的专属关键词，只看标题与中文译名
    （摘要里顺带一提的法规、「加州」「欧盟」这类泛词都不算） */
+/* 2026-12-28 WK1228：排除词两种标题都查、译名「人工智能法」不算我国草案（同法规动态 buildLawNews）。原来分开各查各的，
+   蒙大拿、埃及、威斯康星、毛里求斯的「AI law」译成「人工智能法」，卡片就标了「关联：《人工智能法（草案）》」 */
 function mapLaws(title, titleZh) {
-  return [...new Set(review.lawTitleMatch(title).concat(titleZh ? review.lawTitleMatch(titleZh) : []))];
+  return [...new Set(review.lawTitleMatch(title, titleZh || '').concat(titleZh ? review.lawTitleMatch(titleZh, title, true) : []))];
 }
 function pickModels(text) {
   const t = String(text || ''), out = [];
@@ -2088,6 +2090,7 @@ function mergeArchive(cur, prev, now, drop) {
   });
   /* 归档里沿用下来的旧条目也去残留实体与「继续阅读」尾巴（2026-11-21；归档摘要可能是译文，看不到原文，只去中英文明确的尾巴）；标题末尾的关键词串同当前列表去掉（2026-12-02） */
   out.forEach(e => {
+    if (e.related) { const ok = mapLaws(e.title, e.titleZh); e.related = e.related.filter(id => ok.includes(id)); if (!e.related.length) delete e.related; }   // 往期卡片存的关联按现在的规则去掉挂错的（2026-12-28），只减不加
     archTierUp(e);   // 往期卡片的来源等级按域名只升不降（2026-12-09）
     bingFixEntry(e); (e.also || []).forEach(bingFixEntry);   // Bing 时间改正表（2026-12-05）：往期卡片与另有报道
     [e].concat(e.also || []).forEach(x => { if (x && x.source) x.source = networkName(x.source, x.url); });   // 姊妹站稿件的来源名（2026-12-11 B2）

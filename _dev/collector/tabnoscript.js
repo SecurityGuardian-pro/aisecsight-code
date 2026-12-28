@@ -117,9 +117,9 @@ function homeTabEn(D) { return h3('Sections') + list(HOME_LINKS_EN.map(([u, t]) 
 /* 页签 → 生成函数；null 表示只写说明。英文版只出 EN 里列的（有英文数据的） */
 const ZH = { home: homeTab, list: lawsTab, top10: top10Tab, timeline: timelineTab, calendar: calendarTab, analysis: relationsTab, graph: relationsTab, penalty: penaltyTab,
   safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab, wp: wpTab,
-  board: null, capboard: null, offboard: null, agentboard: null, health: null, connect: null, wish: null, about: null };
+  recboard: null, board: null, capboard: null, offboard: null, agentboard: null, health: null, connect: null, wish: null, about: null };
 const EN = { home: homeTabEn, list: lawsTab, top10: top10Tab, safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab,
-  board: null, capboard: null, offboard: null, agentboard: null, connect: null, wish: null, about: null };
+  recboard: null, board: null, capboard: null, offboard: null, agentboard: null, connect: null, wish: null, about: null };
 
 /**
  * @param tab  页签

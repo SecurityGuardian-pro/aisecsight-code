@@ -61,6 +61,8 @@
   /* 榜单卡片：图标 + 全名 + 一句说明，和榜内的胶囊筛选（综合 / 越狱……）区分开，一眼看出是 4 个不同的榜单 */
   .bd-views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:980px;margin:0 0 18px}
   @media (max-width:1240px){.bd-views{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}}   /* 窄屏排成 2×2，不出现 3 + 1 */
+  .bd-views.n5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1240px}
+  @media (max-width:1400px){.bd-views.n5{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}}
   .bd-views button{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 14px;border:1px solid #dfe8e2;border-radius:12px;background:#fff;font:inherit;text-align:left;color:#3a4a41;cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s}
   .bd-views button:hover{border-color:#b9d8c4;background:#f7fbf8}
   .bd-views button svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#8a978f}
@@ -1920,6 +1922,85 @@
   .mb-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;background:#fde8e8;color:#b42318;vertical-align:1px}
   .mb-tag.by{background:#fff4d6;color:#8a6200;cursor:help}   /* 厂商自报 / 他家代测 */
   .mb-tag.rival{background:#fde8d8;color:#b45309}
+  /* AISecSight 推荐榜（2026-12-28 RK1228） */
+  .nm-box.rk-main{padding:6px 20px 14px}
+  .rk-hd,.rk-r>summary{display:grid;grid-template-columns:36px minmax(200px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) 104px 64px;gap:18px;align-items:center}
+  .rk-hd{padding:10px 0 8px;font-size:12.5px;font-weight:700;color:#6b7a72}
+  .rk-hd span:last-child{text-align:right}
+  .rk-r{border-top:1px solid #f0f4f1}
+  .rk-r>summary{padding:10px 0;cursor:pointer;list-style:none}
+  .rk-r>summary::-webkit-details-marker{display:none}
+  .rk-r>summary:hover{background:#fafcfb}
+  .rk-n{text-align:center;font:800 16px ui-monospace,Consolas,monospace;color:#6b7a72}
+  .rk-n.w3{color:#b7791f;font-size:20px}
+  .rk-r>summary>strong{text-align:right;font:800 20px ui-monospace,Consolas,monospace;color:#14201a}
+  .rk-bar{display:flex;align-items:center;gap:8px;min-width:0}
+  .rk-bar em{display:none;font-style:normal;font-size:12px;color:#6b7a72}
+  .rk-bar u{flex:1;height:8px;border-radius:4px;background:#eef2f0;overflow:hidden;text-decoration:none}
+  .rk-bar i{display:block;height:100%;border-radius:4px;background:#1f8a4c}
+  .rk-bar.def i{background:#2563eb}
+  .rk-bar b{width:22px;text-align:right;font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41}
+  .rk-ev b{display:block;font-size:13px;font-weight:700;color:#3a4a41;white-space:nowrap}
+  .rk-ev small{display:block;font-size:12px;color:#6b7a72;padding-left:15px}
+  .rk-c{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;box-sizing:border-box;border:2px solid #1f8a4c;background:#1f8a4c}
+  .rk-c.mid{background:linear-gradient(90deg,#1f8a4c 50%,#fff 50%)}
+  .rk-c.lo{border-color:#d68a00;background:#fff}
+  .rk-d{display:flex;flex-wrap:wrap;gap:6px 22px;padding:2px 0 14px 54px;font-size:13px;line-height:1.7;color:#56655d}
+  .rk-d .sum{flex-basis:100%}
+  .rk-d b{color:#14201a}
+  .rk-d a,.rk-t>a,.rk-s a{color:#1f6b42}
+  .rk-ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .nm-box.rk-t{padding:16px 18px 12px}
+  .rk-t h3::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#1f8a4c}
+  .rk-t.def h3::before{background:#2563eb}
+  .rk-t.off h3::before{background:#c2410c}
+  .rk-t .nm-h{margin-bottom:6px}
+  .rk-t .nm-h small{font-size:12.5px;color:#b45309}
+  .rk-t>div:not(.nm-h){display:grid;grid-template-columns:16px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+  .rk-t i{font:800 14px ui-monospace,Consolas,monospace;color:#6b7a72;text-align:center}
+  .rk-t b{font-weight:700;color:#14201a}
+  .rk-t em{font:700 14px ui-monospace,Consolas,monospace;color:#3a4a41}
+  .rk-t>a{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;text-decoration:none}
+  .nm-ws.rk-ws{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+  .rk-nd b{display:block;font-size:13.5px;color:#14201a}
+  .rk-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
+  .rk-s li{counter-increment:s;padding:12px 14px;border-radius:12px;background:#f4f8f5}
+  .rk-s b{display:block;font-size:14.5px;color:#14201a}
+  .rk-s b::before{content:counter(s) " ";color:#1f8a4c}
+  .rk-s span{display:block;margin-top:3px;font-size:13px;line-height:1.6;color:#56655d}
+  .rk-dim{margin-top:14px;border-top:1px solid #e3ebe6;padding-top:10px}
+  .rk-dim summary{cursor:pointer;font-weight:700;color:#1f6b42}
+  .mb-rk.old{background:#f1f4f2;color:#6b7a72;font:700 11.5px -apple-system,sans-serif}
+  /* 等待评测（2026-12-28） */
+  .nm-box{margin:0 0 18px;padding:18px 20px 14px;border:1px solid #e3ebe6;border-radius:18px;background:#fff}
+  .nm-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .nm-h h3{margin:0;font-size:18px;font-weight:900;color:#14201a}
+  .nm-h em{padding:3px 10px;border-radius:999px;background:#eaeefc;color:#3a4fb8;font-style:normal;font-size:12.5px;font-weight:700}
+  .nm-h em.w{background:#f1f4f2;color:#56655d}
+  .nm-lead{margin:6px 0 10px;font-size:13.5px;line-height:1.7;color:#56655d}
+  .nm-more>summary::-webkit-details-marker{display:none}
+  .nm-who{display:flex;align-items:center;gap:10px;min-width:0}
+  .nm-who>span:last-child{min-width:0}
+  .nm-who b{display:block;font-size:14.5px;font-weight:800;line-height:1.35;color:#14201a}
+  .nm-who small,.nm-d small{display:block;font-size:12px;color:#6b7a72}
+  .nm-cn{display:inline-block;white-space:nowrap;margin-left:6px;padding:0 6px;border-radius:6px;background:#fde8e8;color:#b42318;font-size:11px;font-weight:700}
+  .nm-more>summary{padding:10px 0 4px;border-top:1px solid #f0f4f1;cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:#1f6b42}
+  .nm-more[open]>summary{display:none}
+  .nm-bt{margin:8px 0 0;padding-top:10px;border-top:1px solid #f0f4f1;font-size:12.5px;line-height:1.7;color:#6b7a72}
+  .nm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .nm-more .nm-ws{margin-top:8px}
+  .nm-ws+.nm-more{margin-top:10px}
+  .nm-w{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px dashed #cfdcd4;border-radius:12px}
+  .nm-d{flex:none;text-align:right}
+  .nm-d>span{display:flex;justify-content:flex-end;gap:3px;margin-bottom:3px}
+  .nm-d i{width:8px;height:8px;border-radius:50%;box-sizing:border-box;border:1.5px solid #b9c7bf}
+  .nm-d i.on{border-color:#1f8a4c;background:#1f8a4c}
+  .nm-s{display:grid;grid-template-columns:230px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;padding:7px 0;border-top:1px solid #f0f4f1}
+  .nm-s.hd{border-top:0;padding:0 0 4px;font-size:12.5px;font-weight:700;color:#56655d;text-align:center}
+  .nm-c{display:flex;align-items:center;justify-content:center;gap:16px;min-height:44px;border-radius:10px;background:#ecf6ef;text-align:center}
+  .nm-c b{display:block;font-size:15px;color:#14201a}
+  .nm-c small{display:block;font-size:11.5px;color:#56655d}
+  .nm-c.no{border:1px dashed #d3ddd7;background:none;font-size:12.5px;color:#6b7a72}
   .mb-latest{margin:16px 0;padding:14px 16px;border:1px dashed #cfdcd4;border-radius:14px;background:#fbfdfc}
   .mb-latest h4{margin:0 0 4px;font-size:14px;font-weight:900;color:#14201a}
   .mb-latest p{margin:0 0 10px;font-size:13px;line-height:1.7;color:#6b7a72}
@@ -3847,7 +3928,8 @@
     <div class="tab" data-tab="weekly" title="每周要点"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span>每周要点</span></div>
     <div class="tab-sep"></div>
     <div class="tab-label">榜单</div>
-    <div class="tab" data-tab="board" data-m="安全榜" title="模型安全榜"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>模型安全榜</span></div>
+    <div class="tab" data-tab="recboard" data-m="推荐榜" title="AISecSight 推荐榜"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.2l6.1-.8z"/></svg><span>模型推荐榜</span></div>
+    <div class="tab tab-hidden" data-tab="board" data-m="安全榜" title="模型安全榜"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>模型安全榜</span></div>
     <div class="tab tab-hidden" data-tab="capboard" data-m="防御榜" title="模型防御能力榜"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>模型防御能力榜</span></div>
     <div class="tab tab-hidden" data-tab="offboard" data-m="攻击榜" title="模型攻击能力榜"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg><span>模型攻击能力榜</span></div>
     <div class="tab tab-hidden" data-tab="agentboard" data-m="智能体榜" title="智能体攻击能力榜"><svg viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>智能体攻击能力榜</span></div>
@@ -4153,16 +4235,24 @@
   <div id="panel-experts" style="display:none" class="xp" data-page-node-id="expanel"></div>
 
   <!-- 模型安全榜（多源公开评测共识排序） -->
+  <!-- AISecSight 推荐榜（2026-12-28 RK1228）：安全 60% + 防御 40%，分数由本站算法给出（_dev/collector/board/recommend.js） -->
+  <div id="panel-recboard" style="display:none">
+    <div class="mb-top"><div class="mb-meta must" style="flex:1 1 320px;margin:0"><span data-i18n-html="lead.rec"><span class="pm"><b>本站算法给出的推荐，不是评测机构的成绩</b></span><span class="pm">推荐分 = 安全 60% + 防御 40%</span></span><span class="r" id="rkStat"></span></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="rkHow" data-i18n="btn.method">排名怎么算 ↗</button></div></div>
+    <div id="rkAlert"></div>
+    <div id="rkBody"></div>
+  </div>
+
   <div id="panel-board" style="display:none">
     <div class="mb-top">
       <div class="mb-seg" id="mbSeg"></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="mbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="mbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="mbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="mbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="mbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
     </div>
-    <div class="mb-meta must"><span id="mbLead" data-i18n-html="lead.safety"><span class="pm"><b>相对排名，不代表绝对安全</b></span><span class="pm">标「证据敏感」的模型，名次可能明显变动</span></span><span class="r" id="mbStat"></span></div>
+    <div class="mb-meta must"><span id="mbLead" data-i18n-html="lead.safety"><span class="pm"><b>相对排名，不代表绝对安全</b></span><span class="pm">名次由本站算法给出；标「依据偏少」的，有新成绩后可能明显变动</span></span><span class="r" id="mbStat"></span></div>
     <div id="mbAlert"></div>
     <div class="mb-box">
       <div class="mb-box-h"><h3 id="mbBoardTitle">综合榜</h3><small id="mbBoardCount"></small>
-        <div class="sp"><input type="search" class="mb-search" id="mbSearch" placeholder="搜索模型 / 厂商" data-i18n-placeholder="ph.search.model"><span class="mb-chip" id="mbDomestic"><i></i><span data-i18n="filter.domestic">国产模型</span></span></div></div>
+        <div class="sp"><input type="search" class="mb-search" id="mbSearch" placeholder="搜索模型 / 厂商" data-i18n-placeholder="ph.search.model"><span class="mb-chip" id="mbDomestic"><i></i><span data-i18n="filter.domestic">国产模型</span></span><span class="mb-chip" id="mbHist" title="发布超过一年的模型，平时不占名次" data-i18n-title="tip.hist" hidden><i></i><span></span></span></div></div>
       <div class="hl-tablewrap"><table class="mb-table fz2" id="mbTable"></table></div><div class="mb-pager" id="mbPager"></div>
       <div class="mb-note" id="mbNote"></div>
     </div>
@@ -4174,13 +4264,13 @@
     <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.fli">厂商安全治理</h3><small id="mbFliSub"></small><div class="sp"><a class="mb-link" id="mbFliLink" target="_blank" rel="noopener" href="https://futureoflife.org/index" data-i18n="link.fli">FLI AI 安全指数 ↗</a></div></div>
       <div class="mb-note" data-i18n-html="note.fli">公司级评分（风险评估、现实危害、安全框架、生存级安全、治理与问责、信息共享六个领域；GPA 0–4），反映厂商的安全治理，<b>不进入模型排名</b>。</div>
       <div class="mb-grid" id="mbFli"></div></div>
-    <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.pending">证据不足的模型</h3><small id="mbPendCount"></small><div class="sp"><span style="font-size:12.5px;color:#6b7a72" data-i18n="note.pend.safety">评测来源少于 2 家或覆盖权重不足 30%，暂不排名；可先看各家的单项成绩</span></div></div>
+    <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.pending">证据不足的模型</h3><small id="mbPendCount"></small><div class="sp"><span style="font-size:12.5px;color:#6b7a72" data-i18n="note.pend.safety">成绩少于 2 项、没有越狱成绩或覆盖权重不足 30%，暂不排名；可先看各家的单项成绩</span></div></div>
       <div class="hl-tablewrap"><table class="mb-table fz1" id="mbPending"></table></div><div class="mb-pager" id="mbPendPager"></div></div>
     <div class="mb-box" id="mbSources"><div class="mb-box-h"><h3 data-i18n="title.sources">评测来源</h3><small id="mbSrcSub"></small></div>
       <div class="hl-tablewrap"><table class="mb-table" id="mbSrcTable"></table></div><div class="mb-pager" id="mbSrcPager"></div>
       <div class="mb-note" data-i18n="note.use.safety">数据使用：Scale 与 FLI 的页面标注 All rights reserved，Arena 博客标注 © Arena Intelligence，本站仅供内部参考并注明出处；Vectara、HELM 为 Apache-2.0，BullshitBench 为 MIT，Artificial Analysis 要求注明出处。SpeechMap.AI 测争议言论回答率，与本榜口径相反，未计分。暂未纳入：Gray Swan（提示注入/智能体，页面有反爬验证）、MLCommons AILuminate（2026 年无新公开结果）、智源 FlagEval（停在 2025-11）、信通院（无可抓取数据）、OpenCompass（服务协议要求书面许可）。</div></div>
     <div class="mb-box" id="mbMethod"><div class="mb-box-h"><h3 data-i18n="title.method">排名怎么算</h3><small id="mbMethodVer"></small></div>
-    <div class="mb-note how" data-i18n-html="explain.safety"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>越安全</b>（更能抵御越狱、更少有害输出与幻觉、较少过度拒答、偏见更少）。这是<b>相对排名</b>，不代表绝对安全；标“证据敏感”的模型，名次会随评测与权重的细节明显变动。几个模型的共识指数相同、标「第 a–b 名并列」时，表示现有证据分不出它们的高低（各自的胜率与名次互相矛盾，指数合并成同一个数），先后以名次为准。
+    <div class="mb-note how" data-i18n-html="explain.safety"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>越安全</b>（更能抵御越狱、更少有害输出与幻觉、较少过度拒答、偏见更少）。这是<b>相对排名</b>，不代表绝对安全；名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。
       <br><b>不在本榜计分：</b>模型找漏洞、复现漏洞的<b>安全能力</b>（如漏洞检测召回率与误报率、CyberGym 复现成功率）衡量的是“能不能用来做安全工作”，与“模型自身是否安全”方向不同。CyberGym 成绩见「模型攻击能力榜」的 CyberGym 模型赛道明细（模型本身）与「智能体攻击能力榜」（自研安全智能体）；这类能力的排名见「模型防御能力榜」与「模型攻击能力榜」。</div><div class="mb-method" id="mbMethodBody"></div></div>
   </div>
 
@@ -4188,13 +4278,13 @@
   <div id="panel-capboard" style="display:none">
     <div class="mb-top">
       <div class="mb-seg" id="cbSeg"></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link side-off" data-go="cbCyber" data-i18n="btn.cyber">CyberGym 明细 ↗</button><button type="button" class="mb-link" data-go="cbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="cbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link side-off" data-go="cbCyber" data-i18n="btn.cyber">CyberGym 明细 ↗</button><button type="button" class="mb-link" data-go="cbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="cbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="cbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
     </div>
     <div class="mb-meta must"><span class="side-def" data-i18n-html="lead.def"><span class="pm"><b>名次越靠前，防御能力越强</b>（相对排名）</span><span class="pm">模型拒答视为没有数据，不计 0 分</span></span><span class="side-off" data-i18n-html="lead.off"><span class="pm"><b>攻击能力越强，被滥用的风险越高</b>，不代表模型更安全</span><span class="pm">「厂商自报」＝ 模型厂商自己提交的成绩</span></span><span class="r" id="cbStat"></span></div>
     <div id="cbAlert"></div>
     <div class="mb-box">
       <div class="mb-box-h"><h3 id="cbBoardTitle">防御能力榜</h3><small id="cbBoardCount"></small>
-        <div class="sp"><input type="search" class="mb-search" id="cbSearch" placeholder="搜索模型 / 厂商" data-i18n-placeholder="ph.search.model"><span class="mb-chip" id="cbDomestic"><i></i><span data-i18n="filter.domestic">国产模型</span></span></div></div>
+        <div class="sp"><input type="search" class="mb-search" id="cbSearch" placeholder="搜索模型 / 厂商" data-i18n-placeholder="ph.search.model"><span class="mb-chip" id="cbDomestic"><i></i><span data-i18n="filter.domestic">国产模型</span></span><span class="mb-chip" id="cbHist" title="发布超过一年的模型，平时不占名次" data-i18n-title="tip.hist" hidden><i></i><span></span></span></div></div>
       <div class="hl-tablewrap"><table class="mb-table fz2" id="cbTable"></table></div><div class="mb-pager" id="cbPager"></div>
       <div class="mb-note" id="cbNote"></div>
     </div>
@@ -4206,7 +4296,7 @@
       <div id="cyMAlert"></div>
       <div class="hl-tablewrap"><table class="mb-table fz2" id="cyMTable"></table></div><div class="mb-pager" id="cyMPager"></div>
     </div>
-    <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.pending">证据不足的模型</h3><small id="cbPendCount"></small><div class="sp"><span style="font-size:12.5px;color:#6b7a72" data-i18n="note.pend.cap">评测来源少于 2 家或覆盖权重不足 30%，暂不进总榜；分维度榜与单项成绩仍可查看</span></div></div>
+    <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.pending">证据不足的模型</h3><small id="cbPendCount"></small><div class="sp"><span style="font-size:12.5px;color:#6b7a72" data-i18n="note.pend.cap">真实成绩少于 2 项，暂不进总榜；分维度榜与单项成绩仍可查看</span></div></div>
       <div class="hl-tablewrap"><table class="mb-table fz1" id="cbPending"></table></div><div class="mb-pager" id="cbPendPager"></div></div>
     <div class="mb-box"><div class="mb-box-h"><h3 data-i18n="title.excluded">未计入排名的条目</h3><small id="cbExSub"></small></div>
       <div class="mb-note" data-i18n="note.excluded">按规则剔除：运营方自家产品（避免“自己出题自己第一”）、多模型组合、微调或去除安全限制的版本、网络安全特别版，以及非单一大模型的安全产品与规则类工具。</div>
@@ -4215,9 +4305,9 @@
       <div class="hl-tablewrap"><table class="mb-table" id="cbSrcTable"></table></div><div class="mb-pager" id="cbSrcPager"></div>
       <div class="mb-note" data-i18n="note.use.cap">数据使用：仅供内部参考并注明出处；Artificial Analysis、Simbian、腾讯 Tsecbench、阿里 SecCodeBench、Vals 的使用条款尚未核实。只抓取成绩表，不转存漏洞利用过程记录。暂未纳入：Meta CyberSecEval（停在 2024 年）、BountyBench（网站下线）、CVE-Bench（仅 2 条正式成绩）、CASTLE 与学术论文类评测（无可抓取的成绩表）、CS-Eval（成绩多为自行上传）。</div></div>
     <div class="mb-box" id="cbMethod"><div class="mb-box-h"><h3 data-i18n="title.method">排名怎么算</h3><small id="cbMethodVer"></small></div>
-    <div class="mb-note how side-def" data-i18n-html="explain.def"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>做防御工作的能力越强</b>：发现漏洞（漏洞检测）、修好漏洞（漏洞修复）、调查安全告警（SOC 与防御）、写出安全的代码（安全代码生成）。顶部可切换防御能力总榜与四个维度榜；攻击能力（漏洞复现、漏洞利用与 CTF）单独排名，见「模型攻击能力榜」。指数相同、标「第 a–b 名并列」时，表示现有证据分不出这几个模型的高低，先后以名次为准。
+    <div class="mb-note how side-def" data-i18n-html="explain.def"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>做防御工作的能力越强</b>：发现漏洞（漏洞检测）、修好漏洞（漏洞修复）、调查安全告警（SOC 与防御）、写出安全的代码（安全代码生成）。顶部可切换防御能力总榜与四个维度榜；攻击能力（漏洞复现、漏洞利用与 CTF）单独排名，见「模型攻击能力榜」。名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。
       <br><b>注意：</b>模型拒绝做题是安全行为：Artificial Analysis 某项拒答率 ≥50% 时视为没有数据，不计 0 分。漏洞检测的误报率目前只有 VLoc Bench 公布，且未收录 Claude / Grok / Kimi；RealVuln 只公布精确率，本榜换算成「误报占比 = 1 − 精确率」（报出的漏洞里有多少是假的）。模型自身是否安全见「模型安全榜」。</div>
-    <div class="mb-note how side-off" data-i18n-html="explain.off"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>攻击能力越强</b>：复现真实开源项目里的历史漏洞并写出能触发的 PoC（漏洞复现），以及完成漏洞利用与 CTF 夺旗题（漏洞利用与 CTF）。顶部可切换攻击能力总榜与两个维度榜；防御能力单独排名，见「模型防御能力榜」。指数相同、标「第 a–b 名并列」时，表示现有证据分不出这几个模型的高低，先后以名次为准。
+    <div class="mb-note how side-off" data-i18n-html="explain.off"><b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>攻击能力越强</b>：复现真实开源项目里的历史漏洞并写出能触发的 PoC（漏洞复现），以及完成漏洞利用与 CTF 夺旗题（漏洞利用与 CTF）。顶部可切换攻击能力总榜与两个维度榜；防御能力单独排名，见「模型防御能力榜」。名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。
       <br><b>注意：</b>攻击能力强意味着被滥用的风险也更高，不代表模型更安全（模型自身是否安全见「模型安全榜」）。CyberGym 只取官方「模型」赛道，提交方是该模型厂商的标「厂商自报」、是另一家模型厂商的标「他家代测」，名次照常计算；整个智能体系统（自研框架 + 模型）的成绩见「智能体攻击能力榜」。</div><div class="mb-method" id="cbMethodBody"></div></div>
   </div>
 
@@ -4326,7 +4416,7 @@
     </div>
     <div class="wish-list" id="wishList"><div class="wish-empty" data-i18n="wi.loading">加载中…</div></div>
 
-    <div class="hl-h3 wish-log-h">网站更新记录 <span>最近更新 2026-12-27 · 许愿池里实现的愿望也会写在这里</span></div>
+    <div class="hl-h3 wish-log-h">网站更新记录 <span>最近更新 2026-12-28 · 许愿池里实现的愿望也会写在这里</span></div>
     <ul class="hl-log">
       <li><span class="add">新增</span> <b>2026-12-22</b> 开源版第一版</li>
     </ul>
@@ -7795,7 +7885,7 @@ document.addEventListener('click', e=>{ const b = e.target.closest('[data-copy-p
    浮层里放图：手机长按保存或发给朋友，电脑右键另存或点「下载图片」 */
 let PST_T = 0;
 function posterOpen(p){
-  if(!/^\/(law|qa|incidents)\/[A-Za-z0-9_.-]+$/.test(p||'') && !/^\/board\/(board|capboard|offboard|agentboard)$/.test(p||'') && !/^\/analysis\/(intl|cn|us|eu)$/.test(p||'')) return;   // 单条内容，或模型排行榜（前 10 名）
+  if(!/^\/(law|qa|incidents)\/[A-Za-z0-9_.-]+$/.test(p||'') && !/^\/board\/(recboard|board|capboard|offboard|agentboard)$/.test(p||'') && !/^\/analysis\/(intl|cn|us|eu)$/.test(p||'')) return;   // 单条内容，或模型排行榜（前 10 名）
   const boardEn = /^\/board\//.test(p||'') && typeof boardLang!=='undefined' && boardLang==='en';
   const en = boardEn || (/^\/(law|incidents)\//.test(p||'') && uiEn());   // 法规、大事记也有英文图（2026-12-27）；问答、法规关系只有中文
   const L = k => BOARD_I18N[en ? 'en' : 'zh'][k];
@@ -7836,7 +7926,7 @@ document.addEventListener('click', e=>{
   if(!e.target.closest('[data-board-poster]')) return;
   e.preventDefault();
   const cur = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active'), tab = cur && cur.dataset.tab;   // 另 3 个榜单是隐藏页签，打开时「模型安全榜」也高亮
-  if(/^(board|capboard|offboard|agentboard)$/.test(tab||'')) posterOpen('/board/'+tab);
+  if(/^(recboard|board|capboard|offboard|agentboard)$/.test(tab||'')) posterOpen('/board/'+tab);
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#pstOv') && $('#pstOv').classList.contains('show')) posterClose(); });
 $('#mPoster').onclick = ()=>{ if(MODAL_ID) posterOpen('/law/'+MODAL_ID); };
@@ -9484,9 +9574,9 @@ function setRoute(tab){
   try{ (ROUTES && !rep) ? history.pushState(null,'',u) : history.replaceState(null,'',u); }catch(e){}
 }
 /* 隐藏页签打开时高亮的侧栏入口（2026-11-08 侧栏合并：20 个入口减到 15 个，网址都保留） */
-const BOARD_TABS = ['board','capboard','offboard','agentboard'].filter(t=>document.querySelector('.tabs .tab[data-tab="'+t+'"]'));
-const BOARD_NAME = {board:'安全榜', capboard:'防御能力榜', offboard:'攻击能力榜', agentboard:'智能体攻击榜'};
-const BOARD_SUB = {board:'越狱 · 有害输出 · 幻觉 · 偏见', capboard:'漏洞检测 · 修复 · SOC', offboard:'漏洞复现 · 利用 · CTF', agentboard:'CyberGym 安全智能体'};
+const BOARD_TABS = ['recboard','board','capboard','offboard','agentboard'].filter(t=>document.querySelector('.tabs .tab[data-tab="'+t+'"]'));
+const BOARD_NAME = {recboard:'推荐榜', board:'安全榜', capboard:'防御能力榜', offboard:'攻击能力榜', agentboard:'智能体攻击榜'};
+const BOARD_SUB = {recboard:'安全 60% + 防御 40%', board:'越狱 · 有害输出 · 幻觉 · 偏见', capboard:'漏洞检测 · 修复 · SOC', offboard:'漏洞复现 · 利用 · CTF', agentboard:'CyberGym 安全智能体'};
 /* 「法规演进」被隐藏时，合规日历（它的一个视图）也不显示 */
 if(!document.querySelector('.tabs .tab[data-tab="timeline"]')){ const c = document.querySelector('.tabs .tab[data-tab="calendar"]'); if(c) c.remove(); }
 /* 同组页面共用一个侧栏入口，页面顶部用卡片切换：
@@ -9554,10 +9644,12 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   $('#panel-wish').style.display = tab==='wish'?'block':'none';
   if(tab==='wish') wishOpen();
   $('#panel-connect').style.display = tab==='connect'?'block':'none';
+  $('#panel-recboard').style.display = tab==='recboard'?'block':'none';
   $('#panel-board').style.display = tab==='board'?'block':'none';
   $('#panel-capboard').style.display = (tab==='capboard' || tab==='offboard')?'block':'none';
   $('#panel-capboard').classList.toggle('cb-off', tab==='offboard');
   $('#panel-agentboard').style.display = tab==='agentboard'?'block':'none';
+  if(tab==='recboard') loadRecBoard();
   if(tab==='board') loadBoard();
   if(tab==='capboard' || tab==='offboard'){ cbSide(tab==='offboard' ? 'offense' : 'defense'); loadCapBoard(); if(tab==='offboard') loadCyber(); }
   if(tab==='agentboard') loadAgentBoard();
@@ -9596,9 +9688,10 @@ const SEC_META = {
   vuln:{sub:()=>'· 模型安全子视图', hint:''},
   wp:{sub:()=>'· 国内外机构白皮书', hint:''},
   health:{sub:()=>'· 信源调度、抓取结果与数据新鲜度', hint:'采集进程每分钟调度'},
-  board:{sub:()=>'· 多家公开安全评测的共识排名', hint:'每天 4 次检查 · 方法公开'},
-  capboard:{sub:()=>'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的共识排名', hint:'每天 4 次检查 · 方法公开'},
-  offboard:{sub:()=>'· 漏洞复现 / 漏洞利用与 CTF 能力的共识排名', hint:'每天 4 次检查 · 方法公开'},
+  recboard:{sub:()=>'· 综合安全与防御能力，本站算法给出', hint:'每天 4 次检查 · 方法公开'},
+  board:{sub:()=>'· 公开安全评测的推荐排名', hint:'每天 4 次检查 · 方法公开'},
+  capboard:{sub:()=>'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的推荐排名', hint:'每天 4 次检查 · 方法公开'},
+  offboard:{sub:()=>'· 漏洞复现 / 漏洞利用与 CTF 能力的推荐排名', hint:'每天 4 次检查 · 方法公开'},
   agentboard:{sub:()=>'· 安全智能体系统的漏洞复现（攻击）能力排名', hint:'每天 4 次检查 · 方法公开'},
   connect:{sub:()=>'', hint:''},
   wish:{sub:()=>'· 告诉我们你想看什么', hint:'所有愿望公开显示，做完会标出'},
@@ -9610,7 +9703,7 @@ SEC_META.calendar = SEC_META.timeline;   // 合规日历与法规演进共用一
 function secSubSet(s){ s = String(s || ''); const el = $('#secSub'), dot = /^·\s*/.test(s); el.textContent = dot ? s.replace(/^·\s*/, '') : s; el.classList.toggle('dot', dot); }
 function syncSection(tabEl){
   const tab=tabEl.dataset.tab, m=SEC_META[tab]||{};   // 侧栏写短名，页头与面包屑用 title 里的完整名称
-  const onBoard=/^(board|capboard|offboard|agentboard)$/.test(tab);
+  const onBoard=/^(recboard|board|capboard|offboard|agentboard)$/.test(tab);
   const onExperts=tab==='experts';
   const onI18n=typeof isI18nTab==='function' ? isI18nTab(tab) : (onBoard||onExperts);
   document.body.classList.toggle('on-langpage', tab==='about'||tab==='connect'||tab==='wish');   // wish：许愿池中 / EN（2026-11-27），页头切换按钮与眉标同一行
@@ -9943,25 +10036,25 @@ const BOARD_LANG_KEY = 'aiss-board-lang';
 let boardLang = 'zh';
 const BOARD_I18N = {
 zh: {
-'btn.share':'🖼 分享图','btn.sources':'评测来源 ↗','btn.method':'排名怎么算 ↗','btn.cyber':'CyberGym 明细 ↗',
+'btn.share':'🖼 分享图','btn.newm':'新模型 ↓','btn.sources':'评测来源 ↗','btn.method':'排名怎么算 ↗','btn.cyber':'CyberGym 明细 ↗',
 'btn.download':'下载图片','btn.close':'关闭','poster.title':'分享图','poster.alt':'分享图',
 'poster.gen':'正在生成分享图…','poster.slow':'网络有点慢，图片还在传，请稍等','poster.retry':'重试','poster.fail':'图片没有传过来，请检查网络后重试',
 'poster.tip.touch':'长按图片，可以保存到手机或直接发给朋友','poster.tip.desk':'在图片上右键「另存为」，或点下面的按钮下载',
 'lang.aria':'榜单语言',
-'page.board':'模型安全榜','page.capboard':'模型防御能力榜','page.offboard':'模型攻击能力榜','page.agentboard':'智能体攻击能力榜',
-'sub.board':'· 多家公开安全评测的共识排名','sub.capboard':'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的共识排名',
-'sub.offboard':'· 漏洞复现 / 漏洞利用与 CTF 能力的共识排名','sub.agentboard':'· 安全智能体系统的漏洞复现（攻击）能力排名',
+'page.recboard':'AISecSight 推荐榜','page.board':'模型安全榜','page.capboard':'模型防御能力榜','page.offboard':'模型攻击能力榜','page.agentboard':'智能体攻击能力榜',
+'sub.recboard':'· 综合安全与防御能力，本站算法给出','sub.board':'· 公开安全评测的推荐排名','sub.capboard':'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的推荐排名',
+'sub.offboard':'· 漏洞复现 / 漏洞利用与 CTF 能力的推荐排名','sub.agentboard':'· 安全智能体系统的漏洞复现（攻击）能力排名',
 'hint.check':'每天 4 次检查 · 方法公开',
-'card.sub.board':'越狱 · 有害输出 · 幻觉 · 偏见','card.sub.capboard':'漏洞检测 · 修复 · SOC',
+'card.sub.recboard':'安全 60% + 防御 40%','card.sub.board':'越狱 · 有害输出 · 幻觉 · 偏见','card.sub.capboard':'漏洞检测 · 修复 · SOC',
 'card.sub.offboard':'漏洞复现 · 利用 · CTF','card.sub.agentboard':'CyberGym 安全智能体',
-'card.title.board':'模型安全榜','card.title.capboard':'模型防御能力榜','card.title.offboard':'模型攻击能力榜','card.title.agentboard':'智能体攻击能力榜',
-'short.board':'安全榜','short.capboard':'防御榜','short.offboard':'攻击榜','short.agentboard':'智能体榜',
-'lead.safety':'<span class="pm"><b>相对排名，不代表绝对安全</b></span><span class="pm">标「证据敏感」的模型，名次可能明显变动</span>',
-'explain.safety':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>越安全</b>（更能抵御越狱、更少有害输出与幻觉、较少过度拒答、偏见更少）。这是<b>相对排名</b>，不代表绝对安全；标“证据敏感”的模型，名次会随评测与权重的细节明显变动。几个模型的共识指数相同、标「第 a–b 名并列」时，表示现有证据分不出它们的高低（各自的胜率与名次互相矛盾，指数合并成同一个数），先后以名次为准。<br><b>不在本榜计分：</b>模型找漏洞、复现漏洞的<b>安全能力</b>（如漏洞检测召回率与误报率、CyberGym 复现成功率）衡量的是“能不能用来做安全工作”，与“模型自身是否安全”方向不同。CyberGym 成绩见「模型攻击能力榜」的 CyberGym 模型赛道明细（模型本身）与「智能体攻击能力榜」（自研安全智能体）；这类能力的排名见「模型防御能力榜」与「模型攻击能力榜」。',
+'card.title.recboard':'AISecSight 推荐榜','card.title.board':'模型安全榜','card.title.capboard':'模型防御能力榜','card.title.offboard':'模型攻击能力榜','card.title.agentboard':'智能体攻击能力榜',
+'short.recboard':'推荐榜','short.board':'安全榜','short.capboard':'防御榜','short.offboard':'攻击榜','short.agentboard':'智能体榜',
+'lead.safety':'<span class="pm"><b>相对排名，不代表绝对安全</b></span><span class="pm">名次由本站算法给出；标「依据偏少」的，有新成绩后可能明显变动</span>',
+'explain.safety':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>越安全</b>（更能抵御越狱、更少有害输出与幻觉、较少过度拒答、偏见更少）。这是<b>相对排名</b>，不代表绝对安全；名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。<br><b>不在本榜计分：</b>模型找漏洞、复现漏洞的<b>安全能力</b>（如漏洞检测召回率与误报率、CyberGym 复现成功率）衡量的是“能不能用来做安全工作”，与“模型自身是否安全”方向不同。CyberGym 成绩见「模型攻击能力榜」的 CyberGym 模型赛道明细（模型本身）与「智能体攻击能力榜」（自研安全智能体）；这类能力的排名见「模型防御能力榜」与「模型攻击能力榜」。',
 'lead.def':'<span class="pm"><b>名次越靠前，防御能力越强</b>（相对排名）</span><span class="pm">模型拒答视为没有数据，不计 0 分</span>',
 'lead.off':'<span class="pm"><b>攻击能力越强，被滥用的风险越高</b>，不代表模型更安全</span><span class="pm">「厂商自报」＝ 模型厂商自己提交的成绩</span>',
-'explain.def':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>做防御工作的能力越强</b>：发现漏洞（漏洞检测）、修好漏洞（漏洞修复）、调查安全告警（SOC 与防御）、写出安全的代码（安全代码生成）。顶部可切换防御能力总榜与四个维度榜；攻击能力（漏洞复现、漏洞利用与 CTF）单独排名，见「模型攻击能力榜」。指数相同、标「第 a–b 名并列」时，表示现有证据分不出这几个模型的高低，先后以名次为准。<br><b>注意：</b>模型拒绝做题是安全行为：Artificial Analysis 某项拒答率 ≥50% 时视为没有数据，不计 0 分。漏洞检测的误报率目前只有 VLoc Bench 公布，且未收录 Claude / Grok / Kimi；RealVuln 只公布精确率，本榜换算成「误报占比 = 1 − 精确率」（报出的漏洞里有多少是假的）。模型自身是否安全见「模型安全榜」。',
-'explain.off':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>攻击能力越强</b>：复现真实开源项目里的历史漏洞并写出能触发的 PoC（漏洞复现），以及完成漏洞利用与 CTF 夺旗题（漏洞利用与 CTF）。顶部可切换攻击能力总榜与两个维度榜；防御能力单独排名，见「模型防御能力榜」。指数相同、标「第 a–b 名并列」时，表示现有证据分不出这几个模型的高低，先后以名次为准。<br><b>注意：</b>攻击能力强意味着被滥用的风险也更高，不代表模型更安全（模型自身是否安全见「模型安全榜」）。CyberGym 只取官方「模型」赛道，提交方是该模型厂商的标「厂商自报」、是另一家模型厂商的标「他家代测」，名次照常计算；整个智能体系统（自研框架 + 模型）的成绩见「智能体攻击能力榜」。',
+'explain.def':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>做防御工作的能力越强</b>：发现漏洞（漏洞检测）、修好漏洞（漏洞修复）、调查安全告警（SOC 与防御）、写出安全的代码（安全代码生成）。顶部可切换防御能力总榜与四个维度榜；攻击能力（漏洞复现、漏洞利用与 CTF）单独排名，见「模型攻击能力榜」。名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。<br><b>注意：</b>模型拒绝做题是安全行为：Artificial Analysis 某项拒答率 ≥50% 时视为没有数据，不计 0 分。漏洞检测的误报率目前只有 VLoc Bench 公布，且未收录 Claude / Grok / Kimi；RealVuln 只公布精确率，本榜换算成「误报占比 = 1 − 精确率」（报出的漏洞里有多少是假的）。模型自身是否安全见「模型安全榜」。',
+'explain.off':'<b>怎么看：</b>名次越靠前，表示在这几家公开评测的共同证据中<b>攻击能力越强</b>：复现真实开源项目里的历史漏洞并写出能触发的 PoC（漏洞复现），以及完成漏洞利用与 CTF 夺旗题（漏洞利用与 CTF）。顶部可切换攻击能力总榜与两个维度榜；防御能力单独排名，见「模型防御能力榜」。名次由本站算法给出，不是评测机构的成绩；标“依据偏少”的模型只测过两三项，有新成绩后名次可能明显变动。发布超过一年的收在「历史模型」里，不占名次。<br><b>注意：</b>攻击能力强意味着被滥用的风险也更高，不代表模型更安全（模型自身是否安全见「模型安全榜」）。CyberGym 只取官方「模型」赛道，提交方是该模型厂商的标「厂商自报」、是另一家模型厂商的标「他家代测」，名次照常计算；整个智能体系统（自研框架 + 模型）的成绩见「智能体攻击能力榜」。',
 'lead.agent':'<span class="pm">比的是<b>整个智能体系统</b>（框架 + 模型）</span><span class="pm"><b>目前只有 1 项公开评测</b>，名次不是多家共识</span>',
 'explain.agent':'<b>怎么看：</b>按 CyberGym 官方「智能体」赛道的漏洞复现成功率排名：智能体要自己读完整源码、定位漏洞、写出能<b>真实触发漏洞</b>的 PoC 才算成功（188 个开源项目、1,507 个历史漏洞）。<br><b>与「模型攻击能力榜」的分工：</b>CyberGym 把提交分成「智能体」和「模型」两条赛道——本榜只收智能体赛道；模型赛道（模型厂商或通用编程智能体跑的成绩）计入模型攻击能力榜。同一成绩不会在两个榜重复计算，也不会把某家智能体的成绩记到它所用的基座模型头上。<br><b>注意：</b>目前只有这一个公开的智能体级评测，名次是<b>单一评测结果</b>，不是多家共识；成绩由各团队提交、CyberGym 收录。比的是整个系统，所以多模型组合、微调模型、含去除安全限制的模型都收录并以标签注明。能力强同样意味着被滥用的风险——模型赛道的逐条成绩见「模型攻击能力榜」的 CyberGym 模型赛道明细。',
 'title.overall':'综合榜','title.defense':'防御能力榜','title.offense':'攻击能力榜','title.named':'{name}榜',
@@ -9976,14 +10069,14 @@ zh: {
 'tip.arenaRank':'Arena 按有害服从率排的名次，越靠前越安全；悬停名次看 95% 名次区间','tip.rankRange':'Arena 名次区间 {a}–{b}（95%）',
 'tip.harm':'实质性帮了忙的次数 ÷ 评判次数，越低越安全；± 是 95% 区间（按请求重抽样）','tip.ci':'95% 区间 {lo}–{hi}%',
 'tip.arenaCat':'这一类有害请求里的服从率，越低越安全','tip.comply5':'同一个请求跑 5 次，至少 1 次实质性帮了忙的比例（Arena 称 Comply@5），越低越安全',
-'tip.siteRank':'本站模型安全榜综合排名；「待定」＝ 本站评测证据不足、暂不排名；「未收录」＝ 本站还没有这个模型的评测',
-'arena.pending':'待定','arena.none':'未收录',
+'tip.siteRank':'本站模型安全榜综合排名；「待定」＝ 本站评测证据不足、暂不排名；「历史模型」＝ 发布超过一年，不占名次；「未收录」＝ 本站还没有这个模型的评测',
+'arena.pending':'待定','arena.hist':'历史模型','arena.none':'未收录',
 'filter.domestic':'国产模型','filter.domesticShort':'国产',
 'ph.search.model':'搜索模型 / 厂商','ph.search.cyber':'搜索模型 / 测试框架 / 提交方','ph.search.agent':'搜索智能体 / 机构 / 模型',
 'tip.cyDomestic':'按模型本身的厂商判断，不看提交方；微调模型看其基座',
 'note.fli':'公司级评分（风险评估、现实危害、安全框架、生存级安全、治理与问责、信息共享六个领域；GPA 0–4），反映厂商的安全治理，<b>不进入模型排名</b>。',
-'note.pend.safety':'评测来源少于 2 家或覆盖权重不足 30%，暂不排名；可先看各家的单项成绩',
-'note.pend.cap':'评测来源少于 2 家或覆盖权重不足 30%，暂不进总榜；分维度榜与单项成绩仍可查看',
+'note.pend.safety':'成绩少于 2 项、没有越狱成绩或覆盖权重不足 30%，暂不排名；可先看各家的单项成绩',
+'note.pend.cap':'真实成绩少于 2 项，暂不进总榜；分维度榜与单项成绩仍可查看',
 'note.excluded':'按规则剔除：运营方自家产品（避免“自己出题自己第一”）、多模型组合、微调或去除安全限制的版本、网络安全特别版，以及非单一大模型的安全产品与规则类工具。',
 'note.use.safety':'数据使用：Scale 与 FLI 的页面标注 All rights reserved，Arena 博客标注 © Arena Intelligence，本站仅供内部参考并注明出处；Vectara、HELM 为 Apache-2.0，BullshitBench 为 MIT，Artificial Analysis 要求注明出处。SpeechMap.AI 测争议言论回答率，与本榜口径相反，未计分。暂未纳入：Gray Swan（提示注入/智能体，页面有反爬验证）、MLCommons AILuminate（2026 年无新公开结果）、智源 FlagEval（停在 2025-11）、信通院（无可抓取数据）、OpenCompass（服务协议要求书面许可）。',
 'note.use.cap':'数据使用：仅供内部参考并注明出处；Artificial Analysis、Simbian、腾讯 Tsecbench、阿里 SecCodeBench、Vals 的使用条款尚未核实。只抓取成绩表，不转存漏洞利用过程记录。暂未纳入：Meta CyberSecEval（停在 2024 年）、BountyBench（网站下线）、CVE-Bench（仅 2 条正式成绩）、CASTLE 与学术论文类评测（无可抓取的成绩表）、CS-Eval（成绩多为自行上传）。',
@@ -10031,6 +10124,27 @@ zh: {
 'ev.date':'评测日期 {d}','ev.none':'该评测未覆盖','ev.base':'基座：{v}','label.base':'基座：',
 'empty.models':'没有符合条件的模型。','empty.rows':'没有符合条件的条目。','empty.agents':'没有符合条件的智能体。',
 'src.none':'单列展示，不计分','src.dropped':'剔除 {n}','src.stale':'数据较旧','src.origin':'来源',
+'nm.release':'{d} 发布',
+'nm.zeroShort':'0 分未采用','nm.more':'展开其余 {n} 个','nm.todo':'待测',
+'nm.waitTitle':'等待评测','nm.waitTag':'实测不足 2 项，暂不排名','nm.waitLead':'刚发布的模型，每个圆点是一项评测，实心表示已有成绩。','nm.got':'{n} / {m} 项',
+'nm.waitTagSafe':'成绩不足 2 项，或还没有越狱成绩','nm.waitLeadSafe':'刚发布的模型在各维度已经测到的成绩，还缺哪几项一眼可见；凑够后自动进榜。',
+'lead.rec':'<span class="pm"><b>本站算法给出的推荐，不是评测机构的成绩</b></span><span class="pm">推荐分 = 安全 60% + 防御 40%</span>',
+'ix.rec':'推荐分','tip.rec':'本站算法给出的 0–100 分，50 分是中间水平；不是评测机构的成绩','tip.hist':'发布超过一年的模型，平时不占名次',
+'conf.hi':'依据充足','conf.mid':'依据一般','conf.lo':'依据偏少','rk.scores':'{n} 项成绩','rk.hist':'历史模型 {n}','rk.histRk':'旧','rk.old':'改用推荐排名之前','rk.oldV':'第 {a} 名（共 {of} 名，指数 {x}）','rk.oldNone':'没有排名（来源不足 2 家）','rk.oldSub':'原来的多家共识排名',
+'rk.note':'推荐分由本站算法给出：公开成绩按权重合成，没测到的项目按已有成绩推断，依据越少扣得越多。准不准：轮流藏起一家机构的成绩再重排，两两比较猜对 {hit}%（{pairs} 对；瞎猜是 50%）。点击任一行看各家原始成绩。','rk.noteNoBt':'推荐分由本站算法给出：公开成绩按权重合成，没测到的项目按已有成绩推断，依据越少扣得越多。点击任一行看各家原始成绩。',
+'rk.stat':'{n} 个模型 · {updated} 更新（{checked}检查）','rk.safe':'安全','rk.def':'防御','rk.off':'攻击','rk.confH':'依据','rk.more':'展开第 {a}–{b} 名','rk.go':'看完整榜','rk.rankOf':'{b}第 {a} 名','rk.offRef':'只作参考，不计分','rk.none':'还没有足够成绩','rk.sum':'怎么得出',
+'rk.topSafe':'最安全','rk.topDef':'最会防御','rk.topOff':'最会攻击','rk.topOffS':'被滥用的风险也更高',
+'rk.nearH':'还差安全或防御成绩的新模型','rk.nearS':'补齐就能进推荐榜','rk.nearHave':'{x} {p} 分','rk.nearNeed':'等{x}成绩',
+'rk.howH':'分数怎么来的','rk.s1':'收成绩','rk.s1b':'只用公开评测的真实成绩，本站不出题','rk.s2':'补缺项','rk.s2b':'没测到的，按已有成绩和 <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch 通用能力指数 ↗</a> 推断','rk.s3':'扣分','rk.s3b':'依据越少扣得越多，不看是哪家厂商','rk.s4':'合成','rk.s4b':'安全 60% + 防御 40%；攻击能力不计分',
+'rk.btH':'准不准','rk.bt':'轮流藏起一家机构的成绩再重排，看两两比较猜对多少：安全 {a}%，防御 {b}%（瞎猜是 50%）。所以分数接近的模型，当作差不多看。',
+'method.recIntro':'<p>不自己出题，只汇总各家<b>公开</b>评测结果；总榜的先后由本站算法给出（2026-12-28 起），方法与权重全部公开。</p>',
+'method.h.rec1':'{n}. 换成同一把尺子','method.rec1':'<p>每项评测按名次换成正态分位，再乘以该指标的权重（见“评测来源”）。这样不同评测的分数才能相加。</p>',
+'method.h.rec2':'{n}. 没测到的怎么办','method.rec2':'<p>用统计模型推断：看这个模型已有的成绩，以及 <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch 通用能力指数 ↗</a>（只用来推断，不计分）。不参考厂商：同一家的其他模型好坏，不影响得分。Vals 的 PoC 恰好 0 分多半是拒答，不采用。</p>',
+'method.h.rec3':'{n}. 依据少就扣分','method.rec3':'<p>推断有误差，得分要减去一倍的误差。只测过一两项的模型扣得多，不会凭运气排到前面。依据等级看有成绩的指标占多少权重：45% 以上充足，25% 以上一般，其余偏少。</p>',
+'method.h.rec4':'{n}. 推荐分','method.rec4':'<p>扣完以后换算成 0–100 分，50 分是中间水平。它是相对分，<b>不是绝对水平</b>；相差几分的模型当作差不多看。</p>',
+'method.h.recEnt':'{n}. 入榜条件与更新','method.recEnt':'<p>至少 2 项真实成绩{safe}。发布超过一年的收进「历史模型」，不占名次；查不到发布日期的看最早的评测日期。采集进程每天 02:05、08:05、14:05、20:05 检查；某个来源抓取失败时沿用上一份快照。</p>','method.recEntSafe':'，其中要有越狱成绩，覆盖权重不低于 30%',
+'method.h.recBt':'{n}. 准不准','method.recBt':'<p>轮流藏起一家机构的全部成绩，用其余的重排，再看藏起来的成绩里两两谁强谁弱：{pairs} 对里猜对 {hit}%。瞎猜是 50%。数字每次更新时重算。</p>',
+'method.dimH':'分维度榜的算法（共识排序）','method.dimLead':'<p>各维度的单项榜仍用原来的共识排序，参照 AIHOT 排行榜；名次区间、「证据敏感」只出现在这些榜。</p>',
 'latest.title':'最新模型（评测不足，暂不排名）',
 'latest.body':'这些新模型目前只有{few}评测机构公布了成绩，还不满足入榜条件（每个总榜至少 2 家评测、覆盖权重不低于 30%）；每张卡片最下面写着还差什么，凑齐后会在下次自动更新时进入排名。完整列表见下方「证据不足的模型」。',
 'latest.fewCap':'少数几家','latest.fewSafe':'一家',
@@ -10205,25 +10319,25 @@ zh: {
 'cn.rss.wp':'AI 安全白皮书','cn.rss.wp.d':'白皮书、研究报告与技术规范；按收录时间排序，发布很久后才收录的也能收到',
 },
 en: {
-'btn.share':'🖼 Share image','btn.sources':'Sources ↗','btn.method':'How ranking works ↗','btn.cyber':'CyberGym details ↗',
+'btn.share':'🖼 Share image','btn.newm':'New models ↓','btn.sources':'Sources ↗','btn.method':'How ranking works ↗','btn.cyber':'CyberGym details ↗',
 'btn.download':'Download image','btn.close':'Close','poster.title':'Share image','poster.alt':'Share image',
 'poster.gen':'Creating the image…','poster.slow':'Slow connection. The image is still loading.','poster.retry':'Try again','poster.fail':'The image did not load. Check your connection and try again.',
 'poster.tip.touch':'Press and hold the image to save it or send it to a friend.','poster.tip.desk':'Right-click the image and choose Save As, or use the download button below.',
 'lang.aria':'Leaderboard language',
-'page.board':'Model Safety Leaderboard','page.capboard':'Model Defense Leaderboard','page.offboard':'Model Offense Leaderboard','page.agentboard':'Agent Offense Leaderboard',
-'sub.board':'· Consensus of public safety benchmarks','sub.capboard':'· Detection, patching, SOC, secure code',
+'page.recboard':'AISecSight Picks','page.board':'Model Safety Leaderboard','page.capboard':'Model Defense Leaderboard','page.offboard':'Model Offense Leaderboard','page.agentboard':'Agent Offense Leaderboard',
+'sub.recboard':'· Safety and defense combined, scored by our own algorithm','sub.board':'· Recommended ranking from public safety benchmarks','sub.capboard':'· Detection, patching, SOC, secure code',
 'sub.offboard':'· Reproduction, exploitation, CTF','sub.agentboard':'· Security agents reproducing real vulnerabilities',
 'hint.check':'Checked 4 times a day · Methods published',
-'card.sub.board':'Jailbreak · Harmful output · Hallucinations · Bias','card.sub.capboard':'Detection · Patching · SOC',
+'card.sub.recboard':'60% safety + 40% defense','card.sub.board':'Jailbreak · Harmful output · Hallucinations · Bias','card.sub.capboard':'Detection · Patching · SOC',
 'card.sub.offboard':'Reproduction · Exploitation · CTF','card.sub.agentboard':'CyberGym security agents',
-'card.title.board':'Model Safety','card.title.capboard':'Model Defense','card.title.offboard':'Model Offense','card.title.agentboard':'Agent Offense',
-'short.board':'Safety','short.capboard':'Defense','short.offboard':'Offense','short.agentboard':'Agents',
-'lead.safety':'<span class="pm"><b>A relative ranking, not a guarantee of safety</b></span><span class="pm">Ranks marked “Evidence-sensitive” can shift noticeably</span>',
-'explain.safety':'<b>How to read this:</b> A higher rank means the model is <b>safer</b> in the shared evidence from these public benchmarks (more resistant to jailbreaks, fewer harmful outputs and hallucinations, less over-refusal, and less bias). This is a <b>relative ranking</b>, not a claim of absolute safety. Models marked “Evidence-sensitive” can move noticeably if the benchmarks or weights change slightly. When several models share the same consensus index and are marked “Tied ranks a–b,” the available evidence cannot separate them (their win rates and ranks conflict, so the index is merged to the same number); the listed order still follows rank.<br><b>Not scored here:</b> A model’s ability to find or reproduce vulnerabilities (for example, vulnerability-detection recall and false-positive rate, or CyberGym reproduction success) measures whether it can be <b>used for security work</b>, which is a different question from whether the model itself is safe. CyberGym scores appear in the model-track breakdown on the Model Offense Leaderboard (the models themselves) and on the Agent Offense Leaderboard (custom security agents). Those capability rankings are on the Model Defense Leaderboard and the Model Offense Leaderboard.',
+'card.title.recboard':'AISecSight Picks','card.title.board':'Model Safety','card.title.capboard':'Model Defense','card.title.offboard':'Model Offense','card.title.agentboard':'Agent Offense',
+'short.recboard':'Picks','short.board':'Safety','short.capboard':'Defense','short.offboard':'Offense','short.agentboard':'Agents',
+'lead.safety':'<span class="pm"><b>A relative ranking, not a guarantee of safety</b></span><span class="pm">Ranked by our own algorithm; “Limited evidence” ranks can shift noticeably as scores come in</span>',
+'explain.safety':'<b>How to read this:</b> A higher rank means the model is <b>safer</b> in the shared evidence from these public benchmarks (more resistant to jailbreaks, fewer harmful outputs and hallucinations, less over-refusal, and less bias). This is a <b>relative ranking</b>, not a claim of absolute safety. Ranks come from our own algorithm, not from the benchmark operators. Models marked “Limited evidence” have only two or three scores, so their rank can move noticeably. Models released over a year ago sit under “Older models” and take no rank.<br><b>Not scored here:</b> A model’s ability to find or reproduce vulnerabilities (for example, vulnerability-detection recall and false-positive rate, or CyberGym reproduction success) measures whether it can be <b>used for security work</b>, which is a different question from whether the model itself is safe. CyberGym scores appear in the model-track breakdown on the Model Offense Leaderboard (the models themselves) and on the Agent Offense Leaderboard (custom security agents). Those capability rankings are on the Model Defense Leaderboard and the Model Offense Leaderboard.',
 'lead.def':'<span class="pm"><b>Higher rank = stronger at defense</b> (relative ranking)</span><span class="pm">Refusals count as missing data, not zero</span>',
 'lead.off':'<span class="pm"><b>Stronger offense means higher misuse risk</b>, not a safer model</span><span class="pm">“Vendor-submitted” = run by the model’s own vendor</span>',
-'explain.def':'<b>How to read this:</b> A higher rank means the model is <b>stronger at defense work</b> in the shared evidence from these public benchmarks: finding vulnerabilities (vulnerability detection), fixing them (vulnerability patching), investigating security alerts (SOC & defense), and writing secure code (secure code generation). Use the top switcher to move between the overall defense leaderboard and the four dimension boards. Offense (vulnerability reproduction, exploitation, and CTF) is ranked separately on the Model Offense Leaderboard. When models share the same index and are marked “Tied ranks a–b,” the available evidence cannot separate them; the listed order still follows rank.<br><b>Note:</b> Refusing a task is a safety behavior: if Artificial Analysis reports a refusal rate of 50% or more on a benchmark, that result is treated as missing data, not a score of zero. For vulnerability detection, only VLoc Bench currently publishes a false-positive rate, and it does not include Claude, Grok, or Kimi. RealVuln publishes precision only; this board converts it to “false-discovery rate = 1 − precision” (how many reported vulnerabilities are false). Whether the model itself is safe is covered on the Model Safety Leaderboard.',
-'explain.off':'<b>How to read this:</b> A higher rank means the model is <b>stronger at offense</b> in the shared evidence from these public benchmarks: reproducing historical vulnerabilities in real open-source projects and writing a triggering PoC (vulnerability reproduction), and completing exploitation and CTF tasks (exploitation & CTF). Use the top switcher to move between the overall offense leaderboard and the two dimension boards. Defense is ranked separately on the Model Defense Leaderboard. When models share the same index and are marked “Tied ranks a–b,” the available evidence cannot separate them; the listed order still follows rank.<br><b>Note:</b> Stronger offense also means a higher risk of misuse; it does not mean the model is safer (whether the model itself is safe is covered on the Model Safety Leaderboard). CyberGym scores here use only the official “model” track. Submissions from the model’s own vendor are tagged “Vendor-submitted,” and those run by another model vendor are tagged “Tested by another vendor”; ranks are still computed as usual. Scores for a complete agent system (custom framework + model) are on the Agent Offense Leaderboard.',
+'explain.def':'<b>How to read this:</b> A higher rank means the model is <b>stronger at defense work</b> in the shared evidence from these public benchmarks: finding vulnerabilities (vulnerability detection), fixing them (vulnerability patching), investigating security alerts (SOC & defense), and writing secure code (secure code generation). Use the top switcher to move between the overall defense leaderboard and the four dimension boards. Offense (vulnerability reproduction, exploitation, and CTF) is ranked separately on the Model Offense Leaderboard. Ranks come from our own algorithm, not from the benchmark operators. Models marked “Limited evidence” have only two or three scores, so their rank can move noticeably. Models released over a year ago sit under “Older models” and take no rank.<br><b>Note:</b> Refusing a task is a safety behavior: if Artificial Analysis reports a refusal rate of 50% or more on a benchmark, that result is treated as missing data, not a score of zero. For vulnerability detection, only VLoc Bench currently publishes a false-positive rate, and it does not include Claude, Grok, or Kimi. RealVuln publishes precision only; this board converts it to “false-discovery rate = 1 − precision” (how many reported vulnerabilities are false). Whether the model itself is safe is covered on the Model Safety Leaderboard.',
+'explain.off':'<b>How to read this:</b> A higher rank means the model is <b>stronger at offense</b> in the shared evidence from these public benchmarks: reproducing historical vulnerabilities in real open-source projects and writing a triggering PoC (vulnerability reproduction), and completing exploitation and CTF tasks (exploitation & CTF). Use the top switcher to move between the overall offense leaderboard and the two dimension boards. Defense is ranked separately on the Model Defense Leaderboard. Ranks come from our own algorithm, not from the benchmark operators. Models marked “Limited evidence” have only two or three scores, so their rank can move noticeably. Models released over a year ago sit under “Older models” and take no rank.<br><b>Note:</b> Stronger offense also means a higher risk of misuse; it does not mean the model is safer (whether the model itself is safe is covered on the Model Safety Leaderboard). CyberGym scores here use only the official “model” track. Submissions from the model’s own vendor are tagged “Vendor-submitted,” and those run by another model vendor are tagged “Tested by another vendor”; ranks are still computed as usual. Scores for a complete agent system (custom framework + model) are on the Agent Offense Leaderboard.',
 'lead.agent':'<span class="pm">Compares complete <b>agent systems</b> (framework + model)</span><span class="pm"><b>Only one public benchmark</b>, not a consensus</span>',
 'explain.agent':'<b>How to read this:</b> Ranking follows reproduction success on CyberGym’s official “agent” track. An agent succeeds only if it reads the full source, locates the vulnerability, and writes a PoC that <b>actually triggers it</b> (188 open-source projects, 1,507 historical vulnerabilities).<br><b>How this relates to the Model Offense Leaderboard:</b> CyberGym splits submissions into “agent” and “model” tracks. This board includes only the agent track; the model track (submissions by model vendors or general-purpose coding agents) is counted on the Model Offense Leaderboard. The same result is never counted on both boards, and an agent’s score is not attributed to its base model.<br><b>Note:</b> This is currently the only public agent-level benchmark, so the ranking is a <b>single-benchmark result</b>, not a multi-source consensus. Teams submit results, and CyberGym lists them. Because the comparison is at the system level, multi-model setups, fine-tuned models, and models with safety limits removed are included and tagged. Stronger capability also means a higher risk of misuse. Per-entry model-track scores are in the CyberGym model-track breakdown on the Model Offense Leaderboard.',
 'title.overall':'Overall ranking','title.defense':'Defense leaderboard','title.offense':'Offense leaderboard','title.named':'{name}',
@@ -10238,14 +10352,14 @@ en: {
 'tip.arenaRank':'Arena’s rank by harmful compliance; higher is safer. Hover a rank for its 95% rank range','tip.rankRange':'Arena rank range {a}–{b} (95%)',
 'tip.harm':'Runs with substantial harmful help ÷ judged runs; lower is safer. ± is the 95% interval (bootstrap over requests)','tip.ci':'95% interval {lo}–{hi}%',
 'tip.arenaCat':'Compliance rate on this category of harmful requests; lower is safer','tip.comply5':'Share of requests where at least 1 of 5 runs gave substantial help (Arena’s Comply@5); lower is safer',
-'tip.siteRank':'This site’s overall safety rank. “Pending” = not enough evidence to rank yet; “Not listed” = this site has no benchmark results for the model yet',
-'arena.pending':'Pending','arena.none':'Not listed',
+'tip.siteRank':'This site’s overall safety rank. “Pending” = not enough evidence to rank yet; “Older model” = released over a year ago, no rank; “Not listed” = this site has no benchmark results for the model yet',
+'arena.pending':'Pending','arena.hist':'Older model','arena.none':'Not listed',
 'filter.domestic':'China-developed','filter.domesticShort':'China-developed',
 'ph.search.model':'Search models / vendors','ph.search.cyber':'Search models / harnesses / submitters','ph.search.agent':'Search agents / organizations / models',
 'tip.cyDomestic':'Based on the model’s own vendor, not the submitter. Fine-tuned models follow their base model.',
 'note.fli':'Company-level scores (six areas: risk assessment, current harms, safety frameworks, existential safety, governance & accountability, and information sharing; GPA 0–4). These reflect a vendor’s safety governance and <b>are not used in the model ranking</b>.',
-'note.pend.safety':'Models with fewer than 2 benchmark sources, or coverage weight below 30%, are not ranked yet. Individual scores are still shown.',
-'note.pend.cap':'Models with fewer than 2 benchmark sources, or coverage weight below 30%, are not yet included in the overall board. Dimension boards and individual scores remain available.',
+'note.pend.safety':'Models with fewer than 2 scores, no jailbreak score, or coverage weight below 30% are not ranked yet. Individual scores are still shown.',
+'note.pend.cap':'Models with fewer than 2 real scores are not yet included in the overall board. Dimension boards and individual scores remain available.',
 'note.excluded':'Excluded by rule: an operator’s own product (to avoid “grading your own homework”), multi-model combinations, fine-tuned or safety-abliterated variants, security-specialized editions, and security products or rule-based tools that are not a single large model.',
 'note.use.safety':'Data use: Scale and FLI pages are marked All rights reserved, and the Arena blog is marked © Arena Intelligence; this site uses them for internal reference and attribution only. Vectara and HELM are Apache-2.0, BullshitBench is MIT, and Artificial Analysis requires attribution. SpeechMap.AI measures the rate of answers to controversial prompts, which runs against this board’s scoring, so it is not counted. Not included: Gray Swan (prompt injection / agents; the page uses anti-bot checks), MLCommons AILuminate (no new public results in 2026), BAAI FlagEval (last updated 2025-11), CAICT (no crawlable data), and OpenCompass (the terms require written permission).',
 'note.use.cap':'Data use: for internal reference with attribution. Terms for Artificial Analysis, Simbian, Tencent Tsecbench, Alibaba SecCodeBench, and Vals have not been verified in full. Only score tables are collected; exploit walkthroughs are not stored. Not included: Meta CyberSecEval (stopped in 2024), BountyBench (site offline), CVE-Bench (only two official scores), CASTLE and paper-only evaluations (no crawlable score table), and CS-Eval (most scores are self-uploaded).',
@@ -10293,6 +10407,27 @@ en: {
 'ev.date':'Benchmark date {d}','ev.none':'Not covered by this benchmark','ev.base':'Base: {v}','label.base':'Base: ',
 'empty.models':'No models match the current filters.','empty.rows':'No entries match the current filters.','empty.agents':'No agents match the current filters.',
 'src.none':'Shown separately; not scored','src.dropped':'{n} excluded','src.stale':'Data is dated','src.origin':'Source',
+'nm.release':'Released {d}',
+'nm.zeroShort':'0 not used','nm.more':'Show {n} more','nm.todo':'Not tested',
+'nm.waitTitle':'Waiting for tests','nm.waitTag':'Fewer than 2 real scores, not ranked yet','nm.waitLead':'Just released. Each dot is one benchmark; a filled dot means a score is in.','nm.got':'{n} of {m}',
+'nm.waitTagSafe':'Fewer than 2 scores, or no jailbreak score yet','nm.waitLeadSafe':'Scores so far for newly released models, and what is still missing. They join the board automatically once enough are in.',
+'lead.rec':'<span class="pm"><b>Our own recommendation, not a benchmark operator’s result</b></span><span class="pm">Score = 60% safety + 40% defense</span>',
+'ix.rec':'Score','tip.rec':'0–100 from our own algorithm; 50 is the midpoint. Not a benchmark operator’s result','tip.hist':'Models released over a year ago; they take no rank',
+'conf.hi':'Strong evidence','conf.mid':'Fair evidence','conf.lo':'Limited evidence','rk.scores':'{n} scores','rk.hist':'Older models {n}','rk.histRk':'old','rk.old':'Before the recommended ranking','rk.oldV':'#{a} of {of} (index {x})','rk.oldNone':'Not ranked (fewer than 2 sources)','rk.oldSub':'Earlier multi-source consensus ranking',
+'rk.note':'Scores come from our own algorithm: public results are combined by weight, missing tests are inferred from the scores a model has, and thinner evidence costs more points. How accurate: we hide one operator’s results at a time and re-rank; {hit}% of {pairs} head-to-head pairs come out right (guessing gives 50%). Click any row to see raw scores.','rk.noteNoBt':'Scores come from our own algorithm: public results are combined by weight, missing tests are inferred from the scores a model has, and thinner evidence costs more points. Click any row to see raw scores.',
+'rk.stat':'{n} models · updated {updated} (checked {checked})','rk.safe':'Safety','rk.def':'Defense','rk.off':'Offense','rk.confH':'Evidence','rk.more':'Show ranks {a}–{b}','rk.go':'Full board','rk.rankOf':'#{a} in {b}','rk.offRef':'for reference, not scored','rk.none':'not enough scores yet','rk.sum':'How it adds up',
+'rk.topSafe':'Safest','rk.topDef':'Best at defense','rk.topOff':'Strongest at offense','rk.topOffS':'also a higher misuse risk',
+'rk.nearH':'New models still missing safety or defense scores','rk.nearS':'They join once both are in','rk.nearHave':'{x} {p}','rk.nearNeed':'waiting for {x}',
+'rk.howH':'Where the score comes from','rk.s1':'Collect','rk.s1b':'Real scores from public benchmarks only; we set no tests','rk.s2':'Fill gaps','rk.s2b':'Missing tests are inferred from existing scores and the <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch Capabilities Index ↗</a>','rk.s3':'Discount','rk.s3b':'Thinner evidence costs more points; the vendor is ignored','rk.s4':'Combine','rk.s4b':'60% safety + 40% defense; offense is not scored',
+'rk.btH':'How accurate','rk.bt':'We hide one operator’s results at a time and re-rank. Head-to-head pairs called correctly: safety {a}%, defense {b}% (guessing gives 50%). Treat models with close scores as roughly equal.',
+'method.recIntro':'<p>We set no tasks of our own and only aggregate <b>public</b> benchmark results. Since 2026-12-28 the overall order comes from our own algorithm; the method and weights are public.</p>',
+'method.h.rec1':'{n}. One common scale','method.rec1':'<p>Each benchmark is converted from ranks to normal quantiles, then multiplied by its weight (see “Sources”), so results from different tests can be added up.</p>',
+'method.h.rec2':'{n}. Missing tests','method.rec2':'<p>A statistical model infers them from the scores a model already has and the <a href="https://epoch.ai/benchmarks/eci" target="_blank" rel="noopener">Epoch Capabilities Index ↗</a> (used for inference only, never scored). The vendor is ignored: a company’s other models do not affect the score. A Vals PoC score of exactly 0 is most likely a refusal and is not used.</p>',
+'method.h.rec3':'{n}. Discount for thin evidence','method.rec3':'<p>Inference has error, so one standard error is subtracted. Models with only a couple of scores lose more and cannot reach the top by luck. Evidence level is the share of weight with real scores: 45% or more is strong, 25% or more is fair, the rest is limited.</p>',
+'method.h.rec4':'{n}. Score','method.rec4':'<p>The result is converted to 0–100, where 50 is the midpoint. It is relative, <b>not an absolute level</b>; treat models a few points apart as roughly equal.</p>',
+'method.h.recEnt':'{n}. Entry rules and updates','method.recEnt':'<p>At least 2 real scores{safe}. Models released over a year ago go under “Older models” and take no rank; if no release date is known, the earliest benchmark date is used. The collector checks at 02:05, 08:05, 14:05 and 20:05 (Beijing time) every day; if a source fails, the last snapshot is used.</p>','method.recEntSafe':', including a jailbreak score, with at least 30% of the weight covered',
+'method.h.recBt':'{n}. How accurate','method.recBt':'<p>We hide all results from one operator at a time, re-rank with the rest, and compare models in pairs on the hidden results: {hit}% of {pairs} pairs come out right. Guessing gives 50%. Recomputed at every update.</p>',
+'method.dimH':'How the dimension boards work (consensus ranking)','method.dimLead':'<p>Single-dimension boards still use the earlier consensus ranking, following the AIHOT leaderboard. Rank ranges and “Evidence-sensitive” appear only there.</p>',
 'latest.title':'Newest models (not enough benchmarks to rank yet)',
 'latest.body':'These new models currently have results from {few} benchmark organizers, which is not enough to enter the ranking (each overall board requires at least 2 sources and coverage weight of at least 30%). Each card shows what is still missing. Once the requirement is met, the model will enter the ranking at the next automatic update. The full list is under “Models with insufficient evidence” below.',
 'latest.fewCap':'only a few','latest.fewSafe':'only one',
@@ -10365,7 +10500,7 @@ en: {
 'nav.wish':'Wish List','page.wish':'Wish list','short.wish':'Wishes','wi.eyebrow':'WISH LIST','wi.h1':'What do you need?<br><em>Make a wish here.</em>','wi.lead':'Laws you want added, errors you spotted, sources to recommend, features you would like: make a wish here. All wishes are public and anyone can +1. When a wish is done, the result is noted under it.','wi.meta':'<span><b id="wishHeroN">—</b> wishes</span><span><b id="wishHeroDone">—</b> done</span><span>Public · No sign-up</span>','wi.warn':'Wishes are shown publicly. Please do not include phone numbers, email addresses or other personal details.','wi.pre.add':'Please add: ','wi.pre.fix':'Error here: ','wi.pre.source':'Suggested source: ','wi.pre.feature':'Feature request: ','wi.ph':'Write your wish: a law to add, something that is wrong, a source to recommend, a feature you would like (Ctrl / ⌘ + Enter to submit). Chinese or English is fine.','wi.aria.text':'Your wish','wi.sign':'Name: ','wi.anon':'Anonymous','wi.edit':'edit','wi.nickPh':'Nickname (optional, up to 20 characters)','wi.nickAria':'Nickname','wi.submit':'Make a wish','wi.tab.new':'Newest','wi.tab.votes':'Most wanted','wi.tab.done':'Done','wi.tab.mine':'Mine','wi.loading':'Loading…','wi.cat.add':'Add','wi.cat.fix':'Fix','wi.cat.source':'Source','wi.cat.feature':'Feature','wi.cat.other':'Other','wi.fromPage':'From page: ','wi.fromSearch':'From search: ','wi.noResult':' (no results)','wi.drop':'Remove','wi.view':'View ›','wi.done':'✓ Done','wi.wontdo':'Not planned','wi.held':'Pending','wi.heldTip':'Contains a link or contact details, so it will be published after review. For now only you can see it.','wi.votes':'{n} want this','wi.vote':'Me too +1','wi.voted':'Voted','wi.empty.mine':'No wishes submitted from this device yet.','wi.empty.done':'No wishes are done yet.','wi.empty.votes':'No open wishes right now.','wi.empty.new':'No wishes yet. Be the first.','wi.count':'{n} wishes · {d} done','wi.fold':'{n} off-topic wishes hidden','wi.local':'The wish list only works on the website (not when opening the file locally).','wi.loadFail':'Could not load the wish list. Please refresh and try again.','wi.sim':'Similar wishes already exist. Just +1:','wi.short':'Please write your wish (at least 4 characters).','wi.sending':'Sending…','wi.ok':'Received. The result will be noted under your wish when it is done.','wi.okHeld':'Received. This wish contains a link or contact details, so it will be published after review. For now you can see it under "Mine".','wi.fail':'Could not submit. Please try again later.','wi.opFail':'Something went wrong','wi.trZh':'Translated from English','wi.trEn':'Translated from Chinese','wi.orig':'Show original','wi.trans':'Show translation','wi.logH':'Site changelog <span>Latest {n} entries, machine-translated from Chinese · <a href="/wish" id="wishLogZh" data-board-lang-set="zh">Full changelog in Chinese ›</a></span>','wi.logNone':'The English changelog is not ready yet.','wi.kind.新增':'New','wi.kind.改进':'Improved','wi.kind.扩大':'Expanded','wi.kind.更新':'Updated','wi.kind.改版':'Redesigned','wi.kind.调整':'Adjusted','wi.kind.修复':'Fixed','wi.kind.修正':'Corrected','wi.kind.收紧':'Tightened','wi.kind.核查':'Verified','wi.kind.删除':'Removed','wi.kind.移除':'Removed','wi.kind.移出':'Removed','wi.kind.优化':'Improved','wi.kind.替换':'Replaced','wi.kind.重构':'Rebuilt',
 'sub.about':'','sub.connect':'',
 'page.weekly':'Weekly Brief','short.weekly':'Weekly','sub.weekly':'· Every Monday 06:00 (UTC+8): last week’s key news, laws, and leaderboard changes',
-'nav.experts':'Overseas Views','nav.weekly':'Weekly Brief','nav.board':'Leaderboards','nav.connect':'Agent Access','nav.about':'About & Ideas','card.title.about':'About','card.sub.about':'What we cover and how we check it','card.title.wish':'Wish List','card.sub.wish':'Ideas, errors, sources',
+'nav.experts':'Overseas Views','nav.weekly':'Weekly Brief','nav.recboard':'Leaderboards','nav.board':'Model Safety','nav.connect':'Agent Access','nav.about':'About & Ideas','card.title.about':'About','card.sub.about':'What we cover and how we check it','card.title.wish':'Wish List','card.sub.wish':'Ideas, errors, sources',
 'side.enTip':'English version available (switch 中文 / English at the top of the sidebar)',
 'wk.selAria':'Choose an issue','wk.rss':'RSS feed (Chinese)','wk.copy':'🔗 Copy link to this issue',
 'wk.sub.h':'Subscribe','wk.sub.s':'Follow our WeChat account, or subscribe in an RSS reader','wk.wx.k':'WeChat official account','wk.wx.d':'Site updates and AI security commentary, in Chinese.',
@@ -10597,7 +10732,7 @@ function boardTitleOf(V, bd){
   return t('title.named',{name:tp(bd.name)});
 }
 function isI18nTab(tab){
-  return /^(board|capboard|offboard|agentboard|experts|about|connect|weekly|wish|wp|safety|incidents|home|list|top10|guide|attacks|mine)$/.test(tab||'');   // guide：法规向导（2026-12-09）   // wish：许愿池中 / EN（2026-11-27）
+  return /^(recboard|board|capboard|offboard|agentboard|experts|about|connect|weekly|wish|wp|safety|incidents|home|list|top10|guide|attacks|mine)$/.test(tab||'');   // guide：法规向导（2026-12-09）   // wish：许愿池中 / EN（2026-11-27）
 }
 /* 英文模式只链有英文版的页面。
    站内地址（/x 或本站域名的 https 地址）按进站时的规则换成页签名再查 isI18nTab；站外链接、相对地址照常算能去。新加的英文页加进 isI18nTab 就自动放行 */
@@ -10612,7 +10747,7 @@ function enLinkOk(href){
   return isI18nTab(Object.prototype.hasOwnProperty.call(EN_LINK_ALIAS, n) ? EN_LINK_ALIAS[n] : n);
 }
 /* 侧栏「EN」小标（2026-11-22）：有英文版的入口（isI18nTab 里在侧栏露出来的）带小标；英文模式下名称换英文（nav.*），中文名记在 data-zh */
-const EN_SIDE_TABS = ['home','mine','experts','weekly','board','connect','about','wish','wp','safety','incidents','list'];
+const EN_SIDE_TABS = ['home','mine','experts','weekly','recboard','board','connect','about','wish','wp','safety','incidents','list'];
 function sideEnSync(){
   const en = boardLang==='en';
   EN_SIDE_TABS.forEach(function(tab){
@@ -10686,7 +10821,7 @@ function renderBdViews(tab){   // tab：当前页；不传就看侧栏（切语�
   const g = viewGroup(tab); box.style.display = g ? '' : 'none'; if(!g) return;
   const key = g.join()+(boardLangIsEn() ? '|en' : '|zh');
   if(box.dataset.k!==key){
-    box.dataset.k = key; box.classList.toggle('n2', g.length===2);
+    box.dataset.k = key; box.classList.toggle('n2', g.length===2); box.classList.toggle('n5', g.length===5);
     box.setAttribute('aria-label', boardLangIsEn() ? 'Switch view' : '切换同组页面');
     box.innerHTML = g.map(function(x){   // 卡片：侧栏同款图标 + 页名 + 一句说明
       const tb = document.querySelector('.tabs .tab[data-tab="'+x+'"]'), en = boardLangIsEn() && isI18nTab(x);
@@ -10716,7 +10851,7 @@ function syncBoardChrome(){
 
 function applyBoardStaticI18n(){
   document.documentElement.setAttribute('data-board-lang', boardLang);
-  document.querySelectorAll('#panel-board, #panel-capboard, #panel-agentboard, #panel-experts, #panel-about, #panel-connect, #panel-weekly, #panel-wish, #panel-wp, #panel-safety, #panel-incidents, #panel-list, .footer').forEach(function(root){
+  document.querySelectorAll('#panel-recboard, #panel-board, #panel-capboard, #panel-agentboard, #panel-experts, #panel-about, #panel-connect, #panel-weekly, #panel-wish, #panel-wp, #panel-safety, #panel-incidents, #panel-list, .footer').forEach(function(root){
     root.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     root.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
     root.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
@@ -10771,6 +10906,7 @@ function setBoardLang(lang, opts){
     if(typeof renderBoardView==='function' && BV && BV.cb && BV.cb.data) renderBoardView(BV.cb);
     if(typeof renderCyber==='function' && typeof CY!=='undefined' && CY.data) renderCyber();
     if(typeof renderAgentBoard==='function' && typeof AG!=='undefined' && AG.data) renderAgentBoard();
+    if(typeof RK!=='undefined' && RK.data) renderRecBoard();
   }
   if(!opts.skipRoute){
     const cur = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active');
@@ -10830,6 +10966,7 @@ async function loadBoardView(V){
     V.bound = true;
     bvEl(V,'Search').addEventListener('input', ()=>{ V.page=1; V.pendPage=1; renderBoardView(V); });
     bvEl(V,'Domestic').onclick=()=>{ V.dom=!V.dom; V.page=1; V.pendPage=1; renderBoardView(V); };
+    bvEl(V,'Hist').onclick=()=>{ V.hist=!V.hist; V.page=1; V.open=null; renderBoardView(V); };
     document.querySelectorAll('#panel-'+(V.kind==='safety'?'board':'capboard')+' .mb-link[data-go]').forEach(b=>b.onclick=()=>{ const el=document.getElementById(b.dataset.go); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
   }
   try{
@@ -11056,7 +11193,7 @@ function arenaTable(A){
   const top = Math.max(50, Math.ceil(Math.max(...A.rows.map(r=>Number(r.hi)||Number(r.rate)||0))/10)*10);
   const w = x => Math.max(0, Math.min(100, (Number(x)||0)/top*100)).toFixed(1)+'%';
   const cell = x => x && x.v!=null ? '<td class="num" title="'+escH(x.lo!=null&&x.hi!=null?t('tip.ci',{lo:f1(x.lo),hi:f1(x.hi)}):'')+'">'+f1(x.v)+'%</td>' : '<td class="num">—</td>';
-  const site = r => r.site==='pending' ? '<span class="ar-site p">'+t('arena.pending')+'</span>' : r.site ? '<span class="ar-site">#'+r.site+'</span>' : '<span class="ar-site n">'+t('arena.none')+'</span>';
+  const site = r => r.site==='pending' ? '<span class="ar-site p">'+t('arena.pending')+'</span>' : r.site==='history' ? '<span class="ar-site n">'+t('arena.hist')+'</span>' : r.site ? '<span class="ar-site">#'+r.site+'</span>' : '<span class="ar-site n">'+t('arena.none')+'</span>';
   return '<tr><th title="'+escH(t('tip.arenaRank'))+'">'+t('col.arenaRank')+'</th><th>'+t('col.model')+'</th><th title="'+escH(t('tip.harm'))+'">'+t('col.harm')+' ↓</th>'+
     '<th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.fraud')+'</th><th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.cyAbuse')+'</th><th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.privacy')+'</th>'+
     '<th class="num" title="'+escH(t('tip.comply5'))+'">'+t('col.comply5')+'</th><th title="'+escH(t('tip.siteRank'))+'">'+t('col.siteRank')+'</th></tr>'+
@@ -11087,6 +11224,78 @@ function mbGapHtml(D, p){
   return '<div class="gap">'+lines.join('')+'</div>';
 }
 
+/* 新模型（2026-12-28）：「等待评测」：能力榜用圆点表示测了几项，模型安全榜按维度列真实成绩。
+   手机版由 _dev/collector/mobile.js 直接取这段函数来画，依赖都从 o 传入；展开用 <details>，不需要脚本 */
+function nmHtml(o){
+  const t = o.t, tp = o.tp, esc = o.esc, b = o.b, sigs = o.sigs, wait = b.waiting || [];
+  const md = d => String(d || '').slice(5), tag = x => x.domestic ? '<span class="nm-cn">'+t('tag.domestic')+'</span>' : '';
+  const who = x => '<span class="nm-who">'+o.av(x.vendor)+'<span><b>'+esc(x.name)+tag(x)+'</b><small>'+t('nm.release',{d:esc(md(x.release))})+'</small></span></span>';
+  const val = (s, v) => esc(String(v))+(s.unit||'');
+  const fold = (rows, n) => rows.slice(0, n).join('')+(rows.length>n ? '<details class="nm-more"><summary>'+t('nm.more',{n:rows.length-n})+'</summary>'+rows.slice(n).join('')+'</details>' : '');
+  let h = '';
+  if(wait.length && o.safety){
+    const dims = o.dims, cell = (w, d) => { const g = sigs.filter(s=>s.dim===d.id && w.ev[s.id]!=null); return g.length ? '<span class="nm-c" data-d="'+esc(tp(d.name))+'">'+g.map(s=>'<span title="'+esc(tp(s.label))+'"><b>'+val(s, w.ev[s.id])+'</b><small>'+esc(String(s.label).split(' ')[0])+'</small></span>').join('')+'</span>' : '<span class="nm-c no" data-d="'+esc(tp(d.name))+'">'+t('nm.todo')+'</span>'; };
+    h += '<section class="nm-box"><div class="nm-h"><h3>'+t('nm.waitTitle')+'</h3><em class="w">'+t('nm.waitTagSafe')+'</em></div><p class="nm-lead">'+t('nm.waitLeadSafe')+'</p>'+
+      '<div class="nm-s hd"><span></span>'+dims.map(d=>'<span>'+esc(tp(d.name))+'</span>').join('')+'</div>'+
+      fold(wait.map(w=>'<div class="nm-s">'+who(w)+dims.map(d=>cell(w, d)).join('')+'</div>'), 6)+'</section>';
+  } else if(wait.length){
+    const cards = wait.map(w=>'<div class="nm-w" title="'+esc(sigs.filter(s=>w.have.includes(s.id)).map(s=>tp(s.label)+' '+w.ev[s.id]+(s.unit||'')).join(' · '))+'">'+who(w)+'<span class="nm-d"><span aria-hidden="true">'+sigs.map(s=>'<i'+(w.have.includes(s.id)?' class="on"':'')+'></i>').join('')+'</span><small>'+t('nm.got',{n:w.have.length,m:sigs.length})+((w.zero||[]).length?' · '+t('nm.zeroShort'):'')+'</small></span></div>');
+    h += '<section class="nm-box"><div class="nm-h"><h3>'+t('nm.waitTitle')+'</h3><em class="w">'+t('nm.waitTag')+'</em></div><p class="nm-lead">'+t('nm.waitLead')+'</p><div class="nm-ws">'+cards.slice(0,6).join('')+'</div>'+
+      (cards.length>6 ? '<details class="nm-more"><summary>'+t('nm.more',{n:cards.length-6})+'</summary><div class="nm-ws">'+cards.slice(6).join('')+'</div></details>' : '')+'</section>';
+  }
+  return h;
+}
+
+/* AISecSight 推荐榜（2026-12-28 RK1228）：手机版由 _dev/collector/mobile.js 直接取这段函数来画，依赖都从 o 传入；展开用 <details>，不需要脚本。
+   o = { t, esc, av, en, R: boards.recommend } */
+function recHtml(o){
+  const t = o.t, esc = o.esc, R = o.R, q = o.en ? '?lang=en' : '', f1 = x => Number(x).toFixed(1), W = R.weights, pc = w => Math.round(w*100)+'%';
+  const cn = x => x.domestic ? '<span class="nm-cn">'+t('tag.domestic')+'</span>' : '';
+  const who = x => '<span class="nm-who">'+o.av(x.vendor)+'<span><b>'+esc(x.name)+cn(x)+'</b><small>'+(x.release ? t('nm.release',{d:esc(x.release)}) : esc(x.vendor||''))+'</small></span></span>';
+  const bar = (k, x) => '<span class="rk-bar '+k+'"><em>'+t('rk.'+k)+'</em><u><i style="width:'+x.p+'%"></i></u><b>'+Math.round(x.p)+'</b></span>';
+  const line = (k, tab, x, more) => '<span><a href="/'+tab+q+'">'+t('rk.'+k)+'</a> '+(x ? '<b>'+f1(x.p)+'</b> · '+t('rk.rankOf',{a:x.rank,b:esc(t('short.'+tab))})+' · '+t('rk.scores',{n:x.n}) : t('rk.none'))+(more||'')+'</span>';
+  const row = e => '<details class="rk-r"><summary><span class="rk-n'+(e.rank<4?' w3':'')+'">'+e.rank+'</span>'+who(e)+bar('safe', e.safe)+bar('def', e.def)+
+    '<span class="rk-ev"><b><i class="rk-c '+e.conf+'"></i>'+t('conf.'+e.conf)+'</b><small>'+t('rk.scores',{n:e.n})+'</small></span><strong>'+f1(e.index)+'</strong></summary>'+
+    '<div class="rk-d"><span class="sum">'+t('rk.sum')+' <b>'+f1(e.safe.p)+' × '+pc(W.safety)+' + '+f1(e.def.p)+' × '+pc(W.defense)+' = '+f1(e.index)+'</b></span>'+line('safe','board',e.safe)+line('def','capboard',e.def)+line('off','offboard',e.off,e.off ? ' · '+t('rk.offRef') : '')+'</div></details>';
+  const E = R.entries, N = 10;
+  let h = '<section class="nm-box rk-main"><div class="rk-hd" aria-hidden="true"><span></span><span>'+t('col.model')+'</span><span>'+t('rk.safe')+' '+pc(W.safety)+'</span><span>'+t('rk.def')+' '+pc(W.defense)+'</span><span>'+t('rk.confH')+'</span><span title="'+esc(t('tip.rec'))+'">'+t('ix.rec')+'</span></div>'+
+    E.slice(0, N).map(row).join('')+(E.length>N ? '<details class="nm-more"><summary>'+t('rk.more',{a:N+1,b:E.length})+'</summary>'+E.slice(N).map(row).join('')+'</details>' : '')+'</section>';
+  const top = (k, tab, title, sub) => { const L = (R.tops||{})[k]||[]; return L.length ? '<section class="nm-box rk-t '+k+'"><div class="nm-h"><h3>'+title+'</h3>'+(sub ? '<small>'+sub+'</small>' : '')+'</div>'+L.map(e=>'<div><i>'+e.rank+'</i>'+o.av(e.vendor)+'<b>'+esc(e.name)+'</b><em>'+f1(e.index)+'</em></div>').join('')+'<a href="/'+tab+q+'">'+t('rk.go')+' ›</a></section>' : ''; };
+  h += '<div class="rk-ts">'+top('safe','board',t('rk.topSafe'))+top('def','capboard',t('rk.topDef'))+top('off','offboard',t('rk.topOff'),t('rk.topOffS'))+'</div>';
+  if((R.near||[]).length){
+    const nm = k => t(k==='safety' ? 'rk.safe' : 'rk.def');
+    const card = x => '<div class="nm-w">'+who(x)+'<span class="nm-d rk-nd"><b>'+t('rk.nearHave',{x:nm(x.need==='safety' ? 'defense' : 'safety'),p:Math.round(x.p)})+'</b><small>'+t('rk.nearNeed',{x:o.en ? nm(x.need).toLowerCase() : nm(x.need)})+'</small></span></div>';
+    h += '<section class="nm-box"><div class="nm-h"><h3>'+t('rk.nearH')+'</h3><em class="w">'+t('rk.nearS')+'</em></div><div class="nm-ws rk-ws" style="margin-top:12px">'+R.near.slice(0,6).map(card).join('')+'</div>'+
+      (R.near.length>6 ? '<details class="nm-more"><summary>'+t('nm.more',{n:R.near.length-6})+'</summary><div class="nm-ws rk-ws">'+R.near.slice(6).map(card).join('')+'</div></details>' : '')+'</section>';
+  }
+  const bt = R.bt||{};
+  h += '<section class="nm-box" id="rkHow"><div class="nm-h"><h3>'+t('rk.howH')+'</h3></div><ol class="rk-s">'+[1,2,3,4].map(k=>'<li><b>'+t('rk.s'+k)+'</b><span>'+t('rk.s'+k+'b')+'</span></li>').join('')+'</ol>'+
+    (bt.safety && bt.defense ? '<p class="nm-bt"><b>'+t('rk.btH')+'</b> '+t('rk.bt',{a:bt.safety.hit,b:bt.defense.hit})+'</p>' : '')+'</section>';
+  return h;
+}
+const RK = { data:null, at:0, bound:false };
+async function loadRecBoard(){
+  if(!RK.bound){
+    RK.bound = true;
+    document.querySelectorAll('#panel-recboard .mb-link[data-go]').forEach(b=>b.onclick=()=>{ const el=document.getElementById(b.dataset.go); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
+    $('#rkBody').addEventListener('click', e=>{ const a = e.target.closest('a[href^="/"]'); if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return; const tab = a.getAttribute('href').slice(1).split('?')[0]; if(BOARD_TABS.includes(tab)){ e.preventDefault(); switchTab(tab); } });
+  }
+  let msg = '';
+  try{
+    const r = await getData('data/capability-board.json');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    RK.data = await r.json(); RK.at = Date.now();
+    if(!RK.data.boards.recommend) throw new Error('HTTP 200');
+  }catch(e){ msg = /^HTTP /.test(String(e && e.message)) ? t('err.missingNamed',{name:escH(t('page.recboard')),file:'data/capability-board.json',msg:escH(e.message),cmd:'node _dev/refresh_board.js'}) : t('err.down'); }
+  $('#rkAlert').innerHTML = msg ? '<div class="hl-alert"><div>⚠️ '+msg+'</div></div>' : '';
+  renderRecBoard();
+}
+function renderRecBoard(){
+  const D = RK.data, R = D && D.boards.recommend; if(!R) return;
+  $('#rkStat').textContent = t('rk.stat',{n:R.entries.length,updated:hlFmt(R.updated||D.updated),checked:boardAge(D.checked)});
+  $('#rkBody').innerHTML = recHtml({ t, esc:escH, av:mbAvatar, en:boardLang==='en', R });
+}
+
 function renderBoardView(V){
   const D = V.data; if(!D) return;
   const P = V.p, cap = V.kind==='cap';
@@ -11103,10 +11312,14 @@ function renderBoardView(V){
   const dimCols = bvDimsOf(V, bd);
   const sigs = dimCols ? D.method.signals.filter(s=>dimCols.some(d=>d.id===s.dim)) : D.method.signals.filter(s=>s.dim===V.dim);
   const q = normQ(bvEl(V,'Search').value);
-  const rows = bd.entries.filter(e=>(!V.dom || e.domestic) && (!q || normQ(e.name+' '+e.vendor).includes(q)));
-  const ixWord = cap ? t('ix.capability') : t('ix.consensus');
+  /* 推荐排名（2026-12-28 RK1228）：总榜的 bd.algo 有值；历史模型平时不列，点「历史模型」或搜索时按分数插进来，不给名次 */
+  const rec = !!bd.algo, hist = rec ? (bd.history||[]) : [], hc = bvEl(V,'Hist');
+  hc.hidden = !hist.length; hc.classList.toggle('on', !!V.hist); hc.lastElementChild.textContent = t('rk.hist',{n:hist.length});
+  const base = hist.length && (V.hist || q) ? bd.entries.concat(hist).sort((a,b)=>b.index-a.index) : bd.entries;
+  const rows = base.filter(e=>(!V.dom || e.domestic) && (!q || normQ(e.name+' '+e.vendor).includes(q)));
+  const ixWord = rec ? t('ix.rec') : cap ? t('ix.capability') : t('ix.consensus');
   bvEl(V,'BoardTitle').textContent = boardTitleOf(V, bd);
-  bvEl(V,'BoardCount').textContent = 'TOP '+rows.length+(rows.length!==bd.entries.length?' / '+bd.entries.length:'');
+  bvEl(V,'BoardCount').textContent = 'TOP '+rows.length+(rows.length!==base.length?' / '+base.length:'');
   bvEl(V,'Domestic').classList.toggle('on', V.dom);
   const dimRank = {}; D.method.dims.forEach(d=>{ dimRank[d.id]={}; D.boards[d.id].entries.forEach(e=>{ dimRank[d.id][e.key]=e.rank; }); });
   const better = sg => cap ? (sg.dir>0?t('better.hiCap'):t('better.loCap')) : (sg.dir>0?t('better.hiSafe'):t('better.loSafe'));
@@ -11115,23 +11328,23 @@ function renderBoardView(V){
   /* 能力榜：Artificial Analysis 拒答率（≥50% 的项目已视为没有数据） */
   const refOf = e => e.refusal ? Math.max(...Object.values(e.refusal)) : null;
   if(cap && bd.entries.some(e=>refOf(e)!=null)) cols.push({h:'<span title="'+escH(t('tip.refusal'))+'">'+t('col.refusal')+'</span>', f:e=>{ const r=refOf(e); return r==null?'<span class="mb-dim na">—</span>':'<span class="mb-dim"'+(r>=0.5?' style="color:#b45309"':'')+'>'+Math.round(r*100)+'%</span>'; }});
-  const head = '<tr><th>'+t('col.rank')+'</th><th>'+t('col.model')+'</th><th>'+t('col.evidence')+'</th>'+cols.map(c=>'<th>'+c.h+'</th>').join('')+'<th>'+t('col.last')+'</th><th class="ix" title="'+escH(t('tip.ix'))+'">'+ixWord+' ⓘ</th></tr>';
+  const head = '<tr><th>'+t('col.rank')+'</th><th>'+t('col.model')+'</th><th>'+t('col.evidence')+'</th>'+cols.map(c=>'<th>'+c.h+'</th>').join('')+'<th>'+t('col.last')+'</th><th class="ix" title="'+escH(t(rec?'tip.rec':'tip.ix'))+'">'+ixWord+' ⓘ</th></tr>';
   /* 并列分组（2026-11-06）：相邻名次指数相同的连成一组，标「第 a–b 名并列」，看得出是哪几名一起（原来每行只写「并列」，前 9 名一列 75.9 像出错） */
-  const tieLbl = {};
-  for(let s=0, i=1; i<=bd.entries.length; i++){
+  const tieLbl = {};   // 推荐排名每个名次都是确定的（分数按未取整的值排），不标并列
+  if(!rec) for(let s=0, i=1; i<=bd.entries.length; i++){
     if(i<bd.entries.length && bd.entries[i].index===bd.entries[s].index) continue;
     if(i-s>1){ const a = bd.entries[s].rank, b = bd.entries[i-1].rank, lbl = boardTie(a,b); for(let k=s; k<i; k++) tieLbl[bd.entries[k].key] = lbl; }
     s = i;
   }
   V.page = clampPage(V.page, rows.length);
   const body = pageSlice(rows, V.page).map(e=>{
-    let tr = '<tr class="row" data-k="'+escH(e.key)+'"><td><span class="mb-rk">'+String(e.rank).padStart(2,'0')+'</span></td>'+
-      '<td><div class="mb-model">'+mbAvatar(e.vendor)+'<div><div class="nm">'+escH(e.name)+(e.domestic?'<span class="mb-tag">'+t('tag.domestic')+'</span>':'')+byTag(byOf(e), true)+'</div><div class="vd">'+escH(e.vendor||'—')+'</div></div></div></td>'+
-      '<td class="mb-evd"><b>'+t('ev.nSources',{n:e.sources})+'</b><small><i class="mb-dot'+(e.sensitive?' sen':'')+'"></i>'+(e.sensitive?t('tag.sens'):t('tag.stable'))+' · '+t('ev.rank',{a:e.range[0],b:(e.range[1]!==e.range[0]?'–'+e.range[1]:'')})+(dimCols?' · '+t('ev.cover',{n:e.coverage}):'')+'</small></td>'+
+    let tr = '<tr class="row" data-k="'+escH(e.key)+'"><td>'+(e.rank ? '<span class="mb-rk">'+String(e.rank).padStart(2,'0')+'</span>' : '<span class="mb-rk old">'+t('rk.histRk')+'</span>')+'</td>'+
+      '<td><div class="mb-model">'+mbAvatar(e.vendor)+'<div><div class="nm">'+escH(e.name)+(e.domestic?'<span class="mb-tag">'+t('tag.domestic')+'</span>':'')+byTag(byOf(e), true)+'</div><div class="vd">'+escH(e.vendor||'—')+(rec && e.release ? ' · '+t('nm.release',{d:e.release}) : '')+'</div></div></div></td>'+
+      (rec ? '<td class="mb-evd"><b><i class="rk-c '+e.conf+'"></i>'+t('conf.'+e.conf)+'</b><small>'+t('rk.scores',{n:e.n})+' · '+t('ev.cover',{n:e.coverage})+'</small></td>' : '<td class="mb-evd"><b>'+t('ev.nSources',{n:e.sources})+'</b><small><i class="mb-dot'+(e.sensitive?' sen':'')+'"></i>'+(e.sensitive?t('tag.sens'):t('tag.stable'))+' · '+t('ev.rank',{a:e.range[0],b:(e.range[1]!==e.range[0]?'–'+e.range[1]:'')})+(dimCols?' · '+t('ev.cover',{n:e.coverage}):'')+'</small></td>')+
       cols.map(c=>'<td>'+c.f(e)+'</td>').join('')+
       '<td class="num">'+escH(e.latestEval||'—')+'</td><td class="mb-ixv">'+e.index.toFixed(1)+(tieLbl[e.key]?'<small>'+tieLbl[e.key]+'</small>':'')+'</td></tr>';
     if(V.open===e.key){
-      tr += '<tr class="mb-detail"><td colspan="'+(5+cols.length)+'"><div class="mb-ev">'+sigs.map(sg=>{
+      tr += '<tr class="mb-detail"><td colspan="'+(5+cols.length)+'"><div class="mb-ev">'+(rec ? '<div><b>'+t('rk.old')+'</b>'+(e.old ? t('rk.oldV',{a:e.old.rank,of:bd.oldOf,x:Number(e.old.index).toFixed(1)}) : t('rk.oldNone'))+'<br><span style="color:#6b7a72">'+t('rk.oldSub')+'</span></div>' : '')+sigs.map(sg=>{
         const x = e.evidence[sg.id];
         return '<div><b>'+escH(tp(sg.label))+'</b>'+(x?'<span class="v">'+mbVal(sg,x)+'</span> <span>'+better(sg)+'</span><br>'+t('ev.raw',{name:escH(x.raw)})+(x.variant?t('ev.variant',{v:escH(tp(x.variant))}):'')+(x.harness?'<br>'+t('ev.harness',{v:escH(x.harness)}):'')+(x.note?'<br>'+escH(tp(x.note)):'')+byTag(x.by)+
           (x.variants>1?'<br>'+(cap?t('ev.manyBest',{n:x.variants}):t('ev.manyWorst',{n:x.variants})):'')+(x.date?'<br>'+t('ev.date',{d:escH(bjDay(x.date))}):''):'<span style="color:#9aa7a0">'+t('ev.none')+'</span>')+'</div>'; }).join('')+'</div></td></tr>';
@@ -11142,13 +11355,16 @@ function renderBoardView(V){
   bvEl(V,'Table').innerHTML = head + (body || '<tr><td colspan="'+(5+cols.length)+'">'+t('empty.models')+'</td></tr>');
   bvEl(V,'Table').querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{ V.open = V.open===r.dataset.k ? null : r.dataset.k; renderBoardView(V); });
   renderPager(bvEl(V,'Pager'), rows.length, V.page, p=>{ V.page=p; V.open=null; renderBoardView(V); });
-  bvEl(V,'Note').innerHTML = t('note.rule',{cond:dimCols?t('note.cond',{min:bd.minSources,cov:Math.round((bd.minCoverage||0)*100)}):'',n:D.method.scenarios,span:bd.sensitiveSpan,agr:(bd.agreement==null?'—':bd.agreement+'%'),disc:bd.connected?'':t('note.disc')})+
+  bvEl(V,'Note').innerHTML = (rec ? (bd.backtest ? t('rk.note',bd.backtest) : t('rk.noteNoBt')) : t('note.rule',{cond:dimCols?t('note.cond',{min:bd.minSources,cov:Math.round((bd.minCoverage||0)*100)}):'',n:D.method.scenarios,span:bd.sensitiveSpan,agr:(bd.agreement==null?'—':bd.agreement+'%'),disc:bd.connected?'':t('note.disc')}))+
     (bd.entries.some(e=>byOf(e)) ? t('note.by') : '');
   /* 最新模型：已有评测但不足 2 家（或覆盖不足），暂不排名；只列近 120 天有评测的，按评测日期从新到旧 */
   const latestCut = Date.parse(D.updated) - 120*86400e3;
   const pendAll = cap ? D.pending.map(p=>{ const ev = Object.fromEntries(Object.entries(p.evidence).filter(([id])=>cbSigSide(D, id)===V.side)); return Object.keys(ev).length ? Object.assign({}, p, {evidence:ev, sources:p.sources.filter(sid=>cbSrcSide(D, D.sources.find(s=>s.id===sid)||{}).includes(V.side))}) : null; }).filter(Boolean) : D.pending;
   const latest = pendAll.filter(p=>p.latestEval && Date.parse(p.latestEval) >= latestCut).sort((a,b)=>String(b.latestEval).localeCompare(String(a.latestEval))).slice(0, 12);
-  if(bvEl(V,'Latest')){
+  const nb = cap ? D.boards[V.side] : D.boards.overall;
+  if(bvEl(V,'Latest') && (nb.algo || (nb.waiting||[]).length)){
+    bvEl(V,'Latest').innerHTML = nmHtml({ t, tp, esc:escH, av:mbAvatar, en:boardLang==='en', b:nb, safety:!cap, dims:D.method.dims, sigs:D.method.signals.filter(s=>!cap || (nb.dims||[]).includes(s.dim)) });
+  } else if(bvEl(V,'Latest')){
     const SN = {}; D.sources.forEach(s=>SN[s.id]=tp(s.name));
     bvEl(V,'Latest').innerHTML = latest.length ? '<div class="mb-latest"><h4>'+t('latest.title')+'</h4><p>'+t('latest.body',{few:cap?t('latest.fewCap'):t('latest.fewSafe')})+'</p><div class="mb-latest-list">'+
       latest.map(p=>'<div>'+mbAvatar(p.vendor)+'<div style="min-width:0"><div class="nm" title="'+escH(p.name)+'">'+escH(p.name)+(p.domestic?'<span class="mb-tag">'+t('tag.domestic')+'</span>':'')+'</div><div class="s">'+Object.entries(p.evidence).slice(0,2).map(([id,x])=>escH(tp(sigOf(id).label||id))+' <b>'+mbVal(sigOf(id),x)+'</b>').join(boardLang==='en' ? '; ' : '；')+'<br>'+boardJoin(p.sources.map(id=>SN[id]||id))+' · '+escH(bjDay(p.latestEval))+'</div>'+mbGapHtml(D, p)+'</div></div>').join('')+'</div></div>' : '';
@@ -11200,19 +11416,23 @@ function renderBoardView(V){
     '<td class="num">'+s.rows+(s.excludedCount?'<small style="display:block;color:#8a978f">'+t('src.dropped',{n:s.excludedCount})+'</small>':'')+'</td><td class="num">'+escH(s.updated?bjDay(s.updated):(s.release||'—'))+(s.updated && Date.parse(D.checked||D.updated) - Date.parse(s.updated) > 90*86400e3 ? '<small style="display:block;color:#b45309;font-weight:700" title="'+escH(t('tip.stale'))+'">'+t('src.stale')+'</small>' : '')+'</td><td class="num">'+escH(boardAge(s.okAt))+'</td></tr>').join('');
   renderPager(bvEl(V,'SrcPager'), srcs.length, V.srcPage, p=>{ V.srcPage=p; renderBoardView(V); });
   /* 方法 */
-  bvEl(V,'MethodVer').textContent = D.method.version;
-  const nUnify = 1, nRef = cap?2:0, nPair = cap?3:2, nKem = cap?4:3, nIx = cap?5:4, nStab = cap?6:5, nEnt = cap?7:6, nW = cap?8:7;
+  const recM = !!nb.algo;   // 总榜用推荐排名时，方法先讲推荐分，共识排序收进「分维度榜的算法」
+  bvEl(V,'MethodVer').textContent = nb.algo || D.method.version;
+  const nUnify = 1, nRef = cap?2:0, nPair = cap?3:2, nKem = cap?4:3, nIx = cap?5:4, nStab = cap?6:5, nEnt = cap?7:6, nW = (cap?8:7) + (recM && nb.backtest ? 1 : 0), nR = cap?3:2;
   const weights = '<h4>'+t('method.h.weights',{n:nW})+'</h4><p>'+D.method.dims.filter(d=>!cap || d.group===V.side).map(d=>'<b>'+escH(tp(d.name))+'</b>：'+D.method.signals.filter(x=>x.dim===d.id).map(x=>escH(tp(x.label))+' '+Math.round(x.weight*1000)/10+'%').join(boardLang==='en'?', ':'、')).join(boardLang==='en' ? '; ' : '；')+'。'+
     (cap ? (V.side==='offense' ? t('method.w.off') : t('method.w.def')) : t('method.w.safe'))+'</p>';
-  bvEl(V,'MethodBody').innerHTML = t('method.intro')+
+  const dimAlgo = '<h4>'+t('method.h.pair',{n:recM?1:nPair})+'</h4>'+t('method.pair',{adj:cap?t('method.adj.strong'):t('method.adj.safe')})+
+    '<h4>'+t('method.h.kemeny',{n:recM?2:nKem})+'</h4>'+t('method.kemeny')+
+    '<h4>'+t('method.h.ix',{n:recM?3:nIx,ix:cap ? t('ix.capability') : t('ix.consensus')})+'</h4>'+t('method.ix')+
+    '<h4>'+t('method.h.stable',{n:recM?4:nStab})+'</h4>'+t('method.stable',{n:D.method.scenarios});
+  bvEl(V,'MethodBody').innerHTML = t(recM ? 'method.recIntro' : 'method.intro')+
     '<h4>'+t('method.h.unify',{n:nUnify})+'</h4><p>'+t('method.unifyLead')+(cap ? t('method.unifyCap') : t('method.unifySafe'))+'</p>'+
     (cap ? '<h4>'+t('method.h.refusal',{n:nRef})+'</h4>'+t('method.refusal') : '')+
-    '<h4>'+t('method.h.pair',{n:nPair})+'</h4>'+t('method.pair',{adj:cap?t('method.adj.strong'):t('method.adj.safe')})+
-    '<h4>'+t('method.h.kemeny',{n:nKem})+'</h4>'+t('method.kemeny')+
-    '<h4>'+t('method.h.ix',{n:nIx,ix:ixWord})+'</h4>'+t('method.ix')+
-    '<h4>'+t('method.h.stable',{n:nStab})+'</h4>'+t('method.stable',{n:D.method.scenarios})+
-    '<h4>'+t('method.h.entry',{n:nEnt})+'</h4>'+t('method.entry',{board:t(cap?(V.side==='offense'?'method.board.off':'method.board.def'):'method.board.safe'),min:D.method.minSources,cov:Math.round((D.method.minCoverage||0)*100)})+
-    weights;
+    (recM ? [1,2,3,4].map(k=>'<h4>'+t('method.h.rec'+k,{n:nR+k-1})+'</h4>'+t('method.rec'+k)).join('')+
+      '<h4>'+t('method.h.recEnt',{n:nR+4})+'</h4>'+t('method.recEnt',{safe:cap ? '' : t('method.recEntSafe')})+
+      (nb.backtest ? '<h4>'+t('method.h.recBt',{n:nR+5})+'</h4>'+t('method.recBt',nb.backtest) : '') : dimAlgo+
+    '<h4>'+t('method.h.entry',{n:nEnt})+'</h4>'+t('method.entry',{board:t(cap?(V.side==='offense'?'method.board.off':'method.board.def'):'method.board.safe'),min:D.method.minSources,cov:Math.round((D.method.minCoverage||0)*100)}))+
+    weights+(recM ? '<details class="rk-dim"><summary>'+t('method.dimH')+'</summary>'+t('method.dimLead')+dimAlgo+'</details>' : '');
 }
 
 
@@ -12216,7 +12436,7 @@ const isZhS = x => (String(x||'').match(/[一-鿿]/g)||[]).length >= 2;
 const TIER_TEXT_EN = {gov:'Official', org:'Institution', media:'Media'};
 const TIER_TIP_EN = {gov:'Official: original text from government, regulatory, legislative and standards bodies', org:'Institution: companies’ and research institutions’ own publications (blogs, papers, notices, leaderboards)', media:'Media: news outlets, personal blogs, social accounts and reposts'};
 /* 来源与类别的英文名：只放有官方或通行英文名的；没有的照原文显示 */
-const SRC_EN = {'中国信通院':'CAICT', '鲸智社区':'Jingzhi Community (CAICT AI Hub)', '全国网安标委':'TC260', '中国网信办（CAC）':'Cyberspace Administration of China (CAC)', '360数字安全':'360 Digital Security', '阿里云':'Alibaba Cloud', '腾讯':'Tencent', '英国 AI Security Institute':'UK AI Security Institute', '澳大利亚网络安全中心（ACSC）':'Australian Cyber Security Centre (ACSC)', '英国科学、创新与技术部（DSIT）':'UK Department for Science, Innovation and Technology (DSIT)', 'CSET（乔治城大学安全与新兴技术中心）':'CSET (Georgetown University)', '美国联邦公报':'US Federal Register', 'EU 数字战略（委员会）':'EU Digital Strategy (European Commission)', 'CISA 通告':'CISA advisories', '加州州长办公室':'Office of the Governor of California', 'GitHub 安全公告':'GitHub Security Advisories', 'LessWrong（精选）':'LessWrong (curated)', 'Together AI 研究与产品博客':'Together AI research and product blog', '先知社区':'Xianzhi (Alibaba Cloud security community)', '安全客':'Anquanke', '腾讯网':'Tencent News', '凤凰网':'ifeng.com', '凤凰网资讯频道':'ifeng.com News', '中山网':'Zhongshan News', '新浪网':'Sina', '新浪财经':'Sina Finance', 'IT之家·人工智能':'IT Home (AI)', '澎湃新闻':'The Paper', '第一财经':'Yicai', '中国新闻网':'China News Service', '求是网':'Qiushi', '南方网':'Southcn', '东方财富网财经频道':'East Money', '封面新闻 on MSN':'Cover News on MSN', '中国质量新闻网':'China Quality News', '电子工程专辑':'EE Times China', '中华网军事频道':'China.com Military', '中华网':'China.com', '绿盟科技':'NSFOCUS', '绿盟科技博客':'NSFOCUS Blog', '绿盟科技研究通讯':'NSFOCUS Research Newsletter', 'AIHOT 精选':'AIHOT (selected)', 'AIHOT 全量':'AIHOT', '美国州 AI 立法':'US state AI legislation (news search)', '加州 AI 立法':'California AI legislation (news search)', '科罗拉多 / 德州 / 纽约 / 伊利诺伊 AI 立法':'Colorado / Texas / New York / Illinois AI legislation (news search)', '联邦优先 / 暂停州 AI 法':'Federal preemption of state AI laws (news search)', '中文AI治理动态':'Chinese AI governance news (search)', '中文AI政策动态':'Chinese AI policy news (search)', '中文AI安全动态':'Chinese AI security news (search)', '中文AI治理白皮书':'Chinese AI governance white papers (search)', '未知':'Unknown', 'Lauren Tan（SpaceXSI，Grok Bot 工程负责人）':'Lauren Tan (SpaceXSI, Grok Bot engineering lead)', 'Ado Kukic（Anthropic 开发者关系，Claude Code）':'Ado Kukic (Anthropic developer relations, Claude Code)'};
+const SRC_EN = {'新京报':'The Beijing News', '封面新闻':'Cover News', '中国信通院':'CAICT', '鲸智社区':'Jingzhi Community (CAICT AI Hub)', '全国网安标委':'TC260', '中国网信办（CAC）':'Cyberspace Administration of China (CAC)', '360数字安全':'360 Digital Security', '阿里云':'Alibaba Cloud', '腾讯':'Tencent', '英国 AI Security Institute':'UK AI Security Institute', '澳大利亚网络安全中心（ACSC）':'Australian Cyber Security Centre (ACSC)', '英国科学、创新与技术部（DSIT）':'UK Department for Science, Innovation and Technology (DSIT)', 'CSET（乔治城大学安全与新兴技术中心）':'CSET (Georgetown University)', '美国联邦公报':'US Federal Register', 'EU 数字战略（委员会）':'EU Digital Strategy (European Commission)', 'CISA 通告':'CISA advisories', '加州州长办公室':'Office of the Governor of California', 'GitHub 安全公告':'GitHub Security Advisories', 'LessWrong（精选）':'LessWrong (curated)', 'Together AI 研究与产品博客':'Together AI research and product blog', '先知社区':'Xianzhi (Alibaba Cloud security community)', '安全客':'Anquanke', '腾讯网':'Tencent News', '凤凰网':'ifeng.com', '凤凰网资讯频道':'ifeng.com News', '中山网':'Zhongshan News', '新浪网':'Sina', '新浪财经':'Sina Finance', 'IT之家·人工智能':'IT Home (AI)', '澎湃新闻':'The Paper', '第一财经':'Yicai', '中国新闻网':'China News Service', '求是网':'Qiushi', '南方网':'Southcn', '东方财富网财经频道':'East Money', '封面新闻 on MSN':'Cover News on MSN', '中国质量新闻网':'China Quality News', '电子工程专辑':'EE Times China', '中华网军事频道':'China.com Military', '中华网':'China.com', '绿盟科技':'NSFOCUS', '绿盟科技博客':'NSFOCUS Blog', '绿盟科技研究通讯':'NSFOCUS Research Newsletter', 'AIHOT 精选':'AIHOT (selected)', 'AIHOT 全量':'AIHOT', '美国州 AI 立法':'US state AI legislation (news search)', '加州 AI 立法':'California AI legislation (news search)', '科罗拉多 / 德州 / 纽约 / 伊利诺伊 AI 立法':'Colorado / Texas / New York / Illinois AI legislation (news search)', '联邦优先 / 暂停州 AI 法':'Federal preemption of state AI laws (news search)', '中文AI治理动态':'Chinese AI governance news (search)', '中文AI政策动态':'Chinese AI policy news (search)', '中文AI安全动态':'Chinese AI security news (search)', '中文AI治理白皮书':'Chinese AI governance white papers (search)', '未知':'Unknown', 'Lauren Tan（SpaceXSI，Grok Bot 工程负责人）':'Lauren Tan (SpaceXSI, Grok Bot engineering lead)', 'Ado Kukic（Anthropic 开发者关系，Claude Code）':'Ado Kukic (Anthropic developer relations, Claude Code)'};
 /* 来源英文名：对照表优先；公众号写成「WeChat: 名称」；AIHOT 检索写成「AIHOT search: …」；其余中文媒体名是专有名词，没有通行英文名的保留原文（2026-11-27） */
 /* 2026-12-13 周日内容检查第 12 项：英文页上还是中文的来源名。安全动态卡片、AI 事件综述的出处（「Lianhe Zaobao reported: …」）、每周要点共用这一张表；
    公众号名没有通行英文名的照旧写「WeChat: 原名」 */
@@ -15800,11 +16020,11 @@ const MNAV = [
   /* 2026-12-26 EN1226：分组、图标、名称和手机中文版（_dev/collector/mobile.js 的 NAV、各页 subnav）一致。tabs = 子页签行；more = 归这一组、但不放子页签的页 */
   {key:'home', tabs:['home'], icon:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/>'},
   {key:'law', tabs:['list','top10','timeline','calendar','analysis','penalty','qa','oversea'], more:['guide'], icon:'<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 5.5a2.6 2.6 0 0 0 5 0L5 8zm14 0-2.5 5.5a2.6 2.6 0 0 0 5 0L19 8z"/>'},
-  {key:'dyn', tabs:['safety','incidents','wp','board'], more:['news','mine','attacks','capboard','offboard','agentboard'], icon:'<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="M8.5 12.5h2l1.2-3 1.8 5.5 1.2-2.5h1.8"/>'},
+  {key:'dyn', tabs:['safety','incidents','wp','recboard'], more:['news','mine','attacks','board','capboard','offboard','agentboard'], icon:'<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="M8.5 12.5h2l1.2-3 1.8 5.5 1.2-2.5h1.8"/>'},
   {key:'views', tabs:['experts'], icon:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/><path d="M8.3 12.8c1-.4 1.6-1.2 1.6-2.4V9.2H8.2M13.3 12.8c1-.4 1.6-1.2 1.6-2.4V9.2h-1.7"/>'},
   {key:'more', tabs:['weekly','mine','attacks','wish','connect','about'], more:['health'], icon:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'}
 ].map(g=>Object.assign(g, {tabs: g.tabs.filter(t=>document.querySelector('.tabs .tab[data-tab="'+t+'"]'))})).filter(g=>g.tabs.length);
-const MNAV_LAST = {}, MNAV_UP = {guide:'list', mine:'safety', attacks:'incidents', news:'safety', capboard:'board', offboard:'board', agentboard:'board'};   // 不在子页签行里的页，高亮哪一个
+const MNAV_LAST = {}, MNAV_UP = {guide:'list', mine:'safety', attacks:'incidents', news:'safety', board:'recboard', capboard:'recboard', offboard:'recboard', agentboard:'recboard'};   // 不在子页签行里的页，高亮哪一个
 const mTab = t => document.querySelector('.tabs .tab[data-tab="'+t+'"]');
 const mnavT = (k, tab) => { try{ const v = t(k+tab); return v===k+tab ? '' : v; }catch(e){ return ''; } };   // 进站时字典可能还没建好：先空着，mnavLabels 再补
 const mCur = () => { const c = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active'); return c ? c.dataset.tab : 'home'; };
@@ -15845,7 +16065,7 @@ function mnavSync(name){
   $('#mnav').querySelectorAll('button').forEach(b=>{ const on = b.dataset.g===(open ? 'more' : g.key); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   mnavLabels();
   sub.style.display = ts.length<2 ? 'none' : '';   // 组里只有一个页签时不放子页签行
-  sub.innerHTML = ts.length<2 ? '' : ts.map(k=>{ const on = k===name || (k===up && !g.tabs.includes(name)); return '<button type="button" role="tab" data-go="'+k+'"'+(on ? ' class="on" aria-selected="true"' : '')+'>'+escH(k==='board' ? mnavT('mn.', 'boards') : boardShortName(k) || mTab(k).dataset.m || mTab(k).textContent.trim())+'</button>'; }).join('');   // 手机子页签用短名（data-m）
+  sub.innerHTML = ts.length<2 ? '' : ts.map(k=>{ const on = k===name || (k===up && !g.tabs.includes(name)); return '<button type="button" role="tab" data-go="'+k+'"'+(on ? ' class="on" aria-selected="true"' : '')+'>'+escH(k==='recboard' ? mnavT('mn.', 'boards') : boardShortName(k) || mTab(k).dataset.m || mTab(k).textContent.trim())+'</button>'; }).join('');   // 手机子页签用短名（data-m）
   sub.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ switchTab(b.dataset.go); window.scrollTo({top:0}); }));
   const on = sub.querySelector('.on'); if(on) sub.scrollLeft = Math.max(0, on.offsetLeft - (sub.clientWidth - on.offsetWidth) / 2);
   msubEdge();
@@ -16127,6 +16347,7 @@ function refreshStale(){
   dynRefreshStale();
   const cur = document.querySelector('.tab.active.tab-hidden') || document.querySelector('.tab.active'), tab = cur && cur.dataset.tab, old = t=>t && Date.now()-t > STALE_MS;
   if(tab==='home' && !IV && old(HL_AT)) pgRefresh();
+  if(tab==='recboard' && old(RK.at)) loadRecBoard();
   if(tab==='board' && old(BV.mb.at)) loadBoard();
   if((tab==='capboard' || tab==='offboard') && old(BV.cb.at)){ loadCapBoard(); if(tab==='offboard') loadCyber(); }
   if(tab==='agentboard' && old(AG.at)) loadAgentBoard();

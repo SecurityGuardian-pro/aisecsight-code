@@ -129,7 +129,7 @@
   const hm = v => { const b = BJ(v); return p2(b.h) + ':' + p2(b.mi); };
   const dayKey = v => { const b = BJ(v); return b.y + '-' + p2(b.m) + '-' + p2(b.d); };
   const dayLabel = (k, today) => k === today ? LL('今天', 'Today') : k === new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10) ? LL('昨天', 'Yesterday') : LL(+k.slice(5, 7) + ' 月 ' + +k.slice(8) + ' 日', MD(k));
-  const dynSub = cur => '<nav class="subnav" aria-label="' + LL('动态', 'News') + '">' + [['safety', '/safety', LL('安全动态', 'Security news')], ['incidents', '/incidents', LL('大事记', 'Incidents')], ['wp', '/wp', LL('白皮书', 'White papers')], ['board', '/board', LL('榜单', 'Boards')]].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
+  const dynSub = cur => '<nav class="subnav" aria-label="' + LL('动态', 'News') + '">' + [['safety', '/safety', LL('安全动态', 'Security news')], ['incidents', '/incidents', LL('大事记', 'Incidents')], ['wp', '/wp', LL('白皮书', 'White papers')], ['board', '/recboard', LL('榜单', 'Boards')]].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /** 一条：x = { k, url, t, tr（机器翻译）, pick（AIHOT 精选）, src, date, g（分组）, sum, reason, also:[{n,u}], laws:[{id,name}], sc（推荐度）, sb, n（报道家数）, hd（48 小时内的报道时间，分钟） }；
    *  focus：从今日看点或分享链接点进来的这条，展开并高亮。data-src / sc / n / hd 给来源下拉与排序用（2026-12-02 第三档补） */
   /* AI 生成（2026-12-09）：有综述时标题换成 AI 标题，标题上方标「AI 生成」；展开后整段直接显示综述（各句带出处）、最新进展、「AI 根据 N 篇报道生成 · 时间」，

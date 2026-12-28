@@ -11,7 +11,7 @@
  */
 const llm = require('./llm'), B = require('./ai-brief');
 const FEATURE = 'weekly';
-const SUM_V = 1;   // 摘要的提示词版本（改了提示词就加 1；旧版的不自动重做）
+const SUM_V = 2;   // 摘要的提示词版本（改了提示词就加 1；旧版的不自动重做）
 
 /* ---------- ① 分类 ---------- */
 const CLASS_DEF = [
@@ -89,9 +89,10 @@ const SUM_SYSTEM = [
   '你是 AISecSight（AI 安全法规与动态网站）的新闻编辑助手。用户消息给出每周要点里一件事的报道（只有来源名、来源类型、时间、标题、摘要，可能只有一篇），请把这件事写成 2 到 3 句话，中英文各一份。',
   '规则：',
   '1. 只写报道里有的事实；不推测、不评价、不补充报道以外的背景，也不写报道里没有的比较或结论。各家说法不一致时，分别写明。',
+  '1a. 几篇报道对同一个数量给出不同数字时（多半是统计时间不同），只写时间最新的那个，不要把两个数都写进来。',
   '2. 指控、未经证实或只有一方说法的内容，写明是谁说的（例如「美方称」「该公司称」「据称」），不能写成已确定的事实；不用褒贬词。',
   '3. 数字（数量、金额、比例、日期、版本号等）只能照抄这句所引用报道里出现过的，不换算、不估计、不四舍五入。',
-  '4. 每句的 src 只写一个报道编号（如 "r1"），这句里的全部事实都必须在这一篇里写着。几家说的是不同的事实，就分成不同的句子，不要拼进一句；几家都写了的，选写得最全的那篇。不相干的两件事不要用「也」「同时」连起来。网站会在每句前面自动加上「据某某报道 / 某某称」，所以句子里不要再写出处：不写「据……」，也不要把 src 里的来源自己写成说话人。只有说话的是报道里提到的第三方（例如 FBI、某公司发言人）时，才写「某某称」。每句要能单独读懂：不要用「其」「该公司」指代句子里没出现过的对象。',
+  '4. 每句的 src 只写一个报道编号（如 "r1"），这句里的全部事实都必须在这一篇里写着。几家说的是不同的事实，就分成不同的句子，不要拼进一句；几家都写了的，选写得最全的那篇。不相干的两件事不要用「也」「同时」连起来。网站会在每句前面自动加上「据某某报道 / 某某称」，所以句子里不要再写出处：不写「据……」，也不要把 src 里的来源自己写成说话人。只有说话的是报道里提到的第三方（例如 FBI、某公司发言人）时，才写「某某称」。每句要有主语：来源是机构自己的公告时，也不要写成「12月23日表示，……」这种没有主语的句子，直接写它做了什么（「12 月 23 日，司法部撤销了……」）。每句要能单独读懂：不要用「其」「该公司」指代句子里没出现过的对象。',
   '4a. 某篇报道转述别家媒体或机构的数据或说法时（例如 IT之家转述路透社的数据），这句必须加 via 写原始出处，照报道里的写法（例如 "路透社"），viaEn 写它的英文名（例如 "Reuters"）；网站会拼成「据 IT之家援引路透社报道」。句子里不要再写「据报道」。报道里写着「路透社……报道」「美联社援引……」的数字，都属于这种情况；来源本身就是那家媒体时不用写。',
   '5. 结构：用户消息会说明这件事的类型和写法（谁、怎么发生、影响、现状等），按它写；报道里没有的要素就不写，不要编。',
   '6. points：2 到 3 句，最重要的放前面，每句中文不超过 55 个字，几句中文合计不超过 130 个字；每句英文不超过 150 个字符，几句合计不超过 450 个字符。材料少就写 2 句短的，不要为凑字数重复同一件事，也不要写「这不是最终定论」这类没有事实的话。',
@@ -121,6 +122,17 @@ function wireMissing(zh, r) {
   }
   return '';
 }
+/* 「12月23日表示，因……」：网站前面加了「据美国司法部称，」，句子自己没有主语（2026-12-28，第 13 期） */
+const NO_SUBJ = /^(\d{1,2}\s*月\s*\d{1,2}\s*日)?[，,\s]*(表示|称|宣布称|说|指出|透露|确认称)(?![^，。]{0,2}(号|为))/;
+/* 两句里同一样东西的数量不同（「超 4000 个技能」「约 9100 个恶意技能」，第 13 期）：量词相同、后面 8 个字内有共同的词、数都不小于 100 */
+const COUNT_RE = /(\d[\d,.]*)\s*(万|亿)?\s*(?:多|余)?\s*(个|家|名|人|起|款|台|条)([^，。；、]{0,8})/g;
+function countClash(points) {
+  const all = points.map(p => [...String(p.zh).matchAll(COUNT_RE)].map(m => ({ s: m[0], n: parseFloat(m[1].replace(/,/g, '')) * (m[2] === '万' ? 1e4 : m[2] === '亿' ? 1e8 : 1), q: m[3], w: m[4] })).filter(x => x.n >= 100));
+  const big = s => { const o = new Set(); for (const r of String(s).match(/[一-鿿]{2,}/g) || []) for (let i = 0; i + 2 <= r.length; i++) o.add(r.slice(i, i + 2)); return o; };
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) for (const a of all[i]) for (const b of all[j])
+    if (a.n !== b.n && a.q === b.q) { const g = big(b.w); if ([...big(a.w)].some(x => g.has(x))) return [a.s, b.s]; }
+  return null;
+}
 /**
  * 校验：返回 { errors, data }；data = { skip } 或 { points: [{ zh, en, src, via?, viaEn? }] }。
  * trim（第二次重写时用）：只是总长度超了、有 3 句时，去掉最后一句（提示词要求最重要的放前面），剩下两句合格就用，不整条作废（2026-12-23：试跑 10 条里 2 条因为超长没写成）
@@ -140,11 +152,12 @@ function validateSum(obj, reports, trim) {
   pts.slice(0, 4).forEach((p, i) => {
     const label = '第 ' + (i + 1) + ' 句', e = [];
     if (!p || typeof p !== 'object') { errors.push(label + ' 格式不对'); return; }
-    const zh = llm.clean(p.zh), en = llm.clean(p.en), src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
+    const zh = B.fixAgent(llm.clean(p.zh), reports), en = llm.clean(p.en), src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
     if (!src.length) e.push(label + ' 没有 src');
     if (src.length > 1) e.push(label + ' 的 src 只能写一个编号：这句的事实要都在这一篇里，几家各说一部分的就分成几句');
     const bad = src.filter(id => !byId.has(id)); if (bad.length) e.push(label + ' 的 src 不在报道列表里：' + bad.join('、'));
     e.push(...llm.textErrors(label + ' zh', zh, 'zh', ZH_ONE + 12, 6), ...llm.textErrors(label + ' en', en, 'en', 400, 15));
+    if (NO_SUBJ.test(zh)) e.push(label + ' zh 没有主语（「' + NO_SUBJ.exec(zh)[0] + '」）：写清是谁，或直接写做了什么');
     if (/^(据|根据|按照)/.test(zh)) e.push(label + ' zh 自带了出处（「据……」由网站加）');
     if (B.HEARSAY_ZH.test(zh)) e.push(label + ' 以「有报道称」开头：转引别家时写 via（原始出处），不是转引就删掉这几个字');
     else { const m = B.SELF_SRC_ZH.exec(zh); if (m) e.push(label + ' zh 以「' + m[0] + '」开头：网站已经加了「据……称」，删掉这几个字'); }
@@ -172,6 +185,7 @@ function validateSum(obj, reports, trim) {
     }
     if (e.length) errors.push(...e); else points.push(Object.assign({ zh, en, src: src.filter(id => byId.has(id)) }, via && viaEn ? { via, viaEn } : {}));
   });
+  if (!trim) { const c = countClash(points); if (c) errors.push('两句给出了不同的数量（' + c.join('、') + '）：只写时间最新的那个'); }   // 只在第一次写时要求重写：分项数字也可能碰巧像，第二次放行
   if (!errors.length) {
     const total = points.reduce((n, p) => n + llm.zhLen(p.zh), 0);
     if (total < ZH_MIN || total > ZH_MAX) errors.push('几句中文合计要 ' + ZH_MIN + '–' + ZH_MAX + ' 字，现在 ' + total + ' 字');
@@ -180,7 +194,7 @@ function validateSum(obj, reports, trim) {
   }
   return { errors, data: errors.length ? null : { points } };
 }
-const SUM_FAIL_RULES = B.FAIL_RULES.concat([[/^points 要 2–3 句/, '句数不是 2–3'], [/^几句中文合计要/, '总字数不合要求'], [/的 src 只能写一个编号/, '一句引了几家'], [/转述「.*」的：加 via/, '漏写原始出处'], [/zh 以来源名「|zh 又写了「/, '句首重复来源'], [/^几句英文合计不超过/, '英文太长']]);
+const SUM_FAIL_RULES = B.FAIL_RULES.concat([[/^points 要 2–3 句/, '句数不是 2–3'], [/^几句中文合计要/, '总字数不合要求'], [/的 src 只能写一个编号/, '一句引了几家'], [/转述「.*」的：加 via/, '漏写原始出处'], [/zh 以来源名「|zh 又写了「/, '句首重复来源'], [/^几句英文合计不超过/, '英文太长'], [/zh 没有主语/, '没有主语'], [/^两句给出了不同的数量/, '数量前后不一']]);
 
 /** 一件事的报道：card = 视图或往期里的卡片（主条目 + also）；没有卡片时用这一期存的条目和 others。more(url) → 条目库里那篇 */
 function reportsOf(e, card, more) {

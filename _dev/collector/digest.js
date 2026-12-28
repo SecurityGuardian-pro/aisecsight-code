@@ -267,15 +267,18 @@ function reselect(d, n, rule) {
 function boardTops() {
   const rd = f => store.readJSON(path.join(store.DATA_DIR, f), null);
   /* 模型榜的条目带厂商（vendor），首页今日看点前三名轮播按它放模型 logo（2026-11-30）；比较名次仍只看 name */
-  const mk = (key, name, tab, entries, nm) => ({ key, name, tab, top: (entries || []).slice(0, BOARD_TOP).map(e => Object.assign({ name: nm(e), rank: e.rank }, e.vendor ? { vendor: e.vendor } : {})), all: (entries || []).map(nm) });
+  const mk = (key, name, tab, entries, nm, algo) => ({ algo: algo || '', key, name, tab, top: (entries || []).slice(0, BOARD_TOP).map(e => Object.assign({ name: nm(e), rank: e.rank }, e.vendor ? { vendor: e.vendor } : {})), all: (entries || []).map(nm) });
   const out = [];
   const mb = rd('model-board.json'), cb = rd('capability-board.json'), ag = rd('agent-board.json');
-  if (mb && mb.boards && mb.boards.overall) out.push(mk('board', '模型安全榜', 'board', mb.boards.overall.entries, e => e.name));
-  if (cb && cb.boards && cb.boards.defense) out.push(mk('cap-defense', '模型防御能力榜', 'capboard', cb.boards.defense.entries, e => e.name));
-  if (cb && cb.boards && cb.boards.offense) out.push(mk('cap-offense', '模型攻击能力榜', 'offboard', cb.boards.offense.entries, e => e.name));
+  if (mb && mb.boards && mb.boards.overall) out.push(mk('board', '模型安全榜', 'board', mb.boards.overall.entries, e => e.name, mb.boards.overall.algo));
+  if (cb && cb.boards && cb.boards.defense) out.push(mk('cap-defense', '模型防御能力榜', 'capboard', cb.boards.defense.entries, e => e.name, cb.boards.defense.algo));
+  if (cb && cb.boards && cb.boards.offense) out.push(mk('cap-offense', '模型攻击能力榜', 'offboard', cb.boards.offense.entries, e => e.name, cb.boards.offense.algo));
   if (ag && ag.boards && ag.sources && ag.sources[0] && ag.boards[ag.sources[0].id]) out.push(mk('agent', '智能体攻击能力榜', 'agentboard', ag.boards[ag.sources[0].id].entries, e => e.agent + (e.org && e.org !== e.agent ? '（' + e.org + '）' : '')));
   return out;
 }
+/* 快照里记下各榜用的算法；算法不同的两份快照不比较 */
+const algoOf = tops => Object.fromEntries(tops.map(b => [b.key, b.algo || '']));
+const sameAlgo = (snap, b) => ((snap.algo || {})[b.key] || '') === (b.algo || '');
 /** 与上一期快照比较：新进前 N、退出前 N、名次变化 */
 function diffBoard(cur, prev) {
   if (!prev) return null;
@@ -432,7 +435,10 @@ function weekPools(now) {
   const ev = require('./events'), WEEK_MS = 7 * 86400e3;
   const byEvent = arr => ev.groupEvents(arr, WEEK_MS).map(x => { const dups = x._dups; delete x._dups;
     if (dups.length) x.also = (x.also || []).concat(dups.map(o => ({ source: o.source, url: o.url, title: o.title, date: o.date }))); return x; });
-  const newsAll = byEvent(pickTop((rd('ai-news-data.json').items || []).filter(weeklyNews))), safetyAll = byEvent(pickTop(rd('model-safety-data.json').items));
+  /* 候选 = 当前列表 + 这一周上过列表、周一生成时已被挤下去的往期卡片（2026-12-28 WK1228：第 13 期漏了「人工智能法草案提请全国人大常委会审议」，
+     12-21、12-24 都上过治理动态，6 家报道，周一早上已不在列表里）。往期只存上过列表的、按现行收录规则清过的卡片；同网址的以当前列表为准 */
+  const weekOf = (cur, arch) => { const c = rd(cur).items || [], have = new Set(c.map(i => i.url)); return c.concat((rd(arch).items || []).filter(i => i && i.url && !have.has(i.url))); };
+  const newsAll = byEvent(pickTop(weekOf('ai-news-data.json', 'ai-news-archive.json').filter(weeklyNews))), safetyAll = byEvent(pickTop(weekOf('model-safety-data.json', 'model-safety-archive.json')));
   /* 两个视图都有的同一件事（如政策 + 安全）只在治理动态里出现：原来只比网址，现在同一件事也算 */
   const newsTop = newsAll.slice(0, DIGEST_TOP);
   const safety = safetyAll.filter(i => !newsTop.some(n => ev.sameEvent(n, i, WEEK_MS)));
@@ -459,17 +465,18 @@ function buildDigest(now, opts) {
 
   const snap = store.readJSON(SNAP, null);
   /* 对比基准：上一期（早于本期）的快照；同一周重复生成时沿用当初的基准 */
-  const base = snap && snap.week === ymd(w.start) ? snap.base : (snap && snap.boards ? { week: snap.week, boards: snap.boards, all: snap.all, lawIds: snap.lawIds, icIds: snap.icIds } : null);
+  const base = snap && snap.week === ymd(w.start) ? snap.base : (snap && snap.boards ? { week: snap.week, algo: snap.algo, boards: snap.boards, all: snap.all, lawIds: snap.lawIds, icIds: snap.icIds } : null);
   const tops = boardTops();
   const boards = tops.map(b => {
-    const prev = base && base.boards && base.boards[b.key], prevAll = base && base.all && base.all[b.key];
+    /* 排名算法换过（2026-12-28 总榜改用推荐排名）：和上一期没法比，这一期不列名次变化 */
+    const prev = base && base.boards && sameAlgo(base, b) && base.boards[b.key], prevAll = base && base.all && base.all[b.key];
     const changes = diffBoard(b.top, prev);
     /* 新进前 10 的：上一期就在榜上（只是不在前 10）标 enter「升入前 10」，上一期没有的才是 new「新上榜」；旧快照没有全名单时都按 new */
     if (changes && prevAll) changes.forEach(c => { if (c.kind === 'new' && prevAll.includes(c.name)) c.kind = 'enter'; });
     return { key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), changes };
   });
   const ids = siteIds();
-  store.writeJSON(SNAP, { week: ymd(w.start), at: new Date(now).toISOString(), boards: Object.fromEntries(tops.map(b => [b.key, b.top])), all: Object.fromEntries(tops.map(b => [b.key, b.all])),
+  store.writeJSON(SNAP, { week: ymd(w.start), at: new Date(now).toISOString(), algo: algoOf(tops), boards: Object.fromEntries(tops.map(b => [b.key, b.top])), all: Object.fromEntries(tops.map(b => [b.key, b.all])),
     lawIds: ids.laws, icIds: ids.incidents, base });
 
   const id = ymd(w.start);
@@ -500,4 +507,4 @@ function buildDigest(now, opts) {
   return d;
 }
 
-module.exports = { weekPools, leadCandidates, clsCandidates, clsRecord, withCls, leadEntry, leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, diffBoard, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };
+module.exports = { weekPools, leadCandidates, clsCandidates, clsRecord, withCls, leadEntry, leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, diffBoard, algoOf, sameAlgo, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };

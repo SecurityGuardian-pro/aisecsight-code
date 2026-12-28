@@ -42,7 +42,7 @@ async function main() {
   }
   if (want('--cap')) {
     const t0 = Date.now();
-    const r = await board.runCapability({ snaps: offline ? offlineSnaps(CAP.SOURCES, 'cap-') : undefined, log });
+    const r = await board.runCapability({ snaps: offline ? offlineSnaps(CAP.SOURCES.concat(CAP.ECI_SOURCE), 'cap-') : undefined, log });
     const j = JSON.parse(fs.readFileSync(board.CAP_OUT, 'utf8'));
     console.log('模型攻防能力榜：' + (r.changed ? '证据有变化，已发布新一轮' : '证据未变化，只更新检查时间') + '；防御能力 ' + r.defense + ' 个、攻击能力 ' + r.offense + ' 个模型，名录 ' + r.models + ' 个' +
       (r.failed.length ? '；抓取失败（沿用旧快照）：' + r.failed.join('、') : '') + '（' + (Date.now() - t0) + 'ms）');

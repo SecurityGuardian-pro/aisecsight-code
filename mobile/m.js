@@ -216,7 +216,7 @@ const MO = (() => {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-poster]'); if (!b) { if (e.target.id === 'pstOv' || e.target.closest('.pst-x')) posterClose(); return; }
     const p = b.getAttribute('data-poster');
-    if (!/^\/(law|qa|incidents)\/[A-Za-z0-9_.-]+$/.test(p) && !/^\/board\/(board|capboard|offboard|agentboard)$/.test(p)) return;
+    if (!/^\/(law|qa|incidents)\/[A-Za-z0-9_.-]+$/.test(p) && !/^\/board\/(recboard|board|capboard|offboard|agentboard)$/.test(p)) return;
     let o = $('#pstOv');
     if (!o) {
       o = document.createElement('div'); o.id = 'pstOv'; o.className = 'pst';

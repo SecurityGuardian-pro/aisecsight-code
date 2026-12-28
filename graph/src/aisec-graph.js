@@ -11,6 +11,7 @@ import {
   LineLoop, LineSegments, Group, LineBasicMaterial, AdditiveBlending, DynamicDrawUsage,
   CustomBlending, AddEquation, OneFactor, OneMinusSrcAlphaFactor, NormalBlending,
   Vector3, Matrix4, Color, Quaternion, DataTexture, RepeatWrapping, LinearFilter, RGBAFormat, UnsignedByteType,
+  OrthographicCamera,
 } from 'three';
 
 /* ======================================================================
@@ -41,7 +42,7 @@ const MOTION = { spinSec: 40, hoverSpin: 0.3, resumeAfterDeselect: 3000, dustSpi
 const REL_NAME = { der: '上位法 → 下位法 / 配套', inf: '影响 / 借鉴', con: '冲突 / 预占', co: '共同签署', fam: '同源 / 关联' };
 // 画质档（2026-12-14 GC1214 统一）：0 全效果 / 1 降级 / 2 再降级。像素比上限、光晕倍数（乘 PAL.halo）、名字上限只在这一处；
 // 手动 setQuality 和自动降级都按这张表（原来 setQuality 把光晕恢复成满值，自动降级是乘 0.6 / 0，两边不一致）
-const QUALITY = [{ dpr: 2, glow: 1, labels: 34 }, { dpr: 1.5, glow: 0.6, labels: 22 }, { dpr: 1, glow: 0, labels: 14 }];
+const QUALITY = [{ dpr: 2, glow: 1, labels: 34, tex: 1 }, { dpr: 1.5, glow: 0.6, labels: 22, tex: 1 }, { dpr: 1, glow: 0, labels: 14, tex: 0 }];
 // 自动降级 / 恢复（2026-12-14 GC1214）。约每 win 毫秒一个窗口（至少 2 帧；帧很慢时窗口变长，最长 maxWin），窗口分类：
 //   skip    不计入：页面隐藏、刚切回 / 刚进视野（backMs 内）、正在滚动（scrollMs 内有 scroll）、刚改尺寸或画质（settleMs 内）、开场舒展中；
 //           或者帧之间停了 gapMs 以上、上一帧主线程没忙那么久、GPU 也不忙（浏览器暂停了动画，或主线程被页面别的事占住）
@@ -60,8 +61,9 @@ const DENSITY = { k: 0.3, rMin: 18, rMax: 44, wLaw: 1, wHub: 0.5, wOther: 0.35 }
 // 点的类型色（7 类）。法规用品牌绿；其余避开关系色（红紫橙青蓝）的饱和区，用金、莓、铜、海青、雾紫、石墨
 const PAL = {
   // 法规按法域上星光色（大而亮、带星芒）；其余 5 类是小而偏淡的星，色相避开法域 6 色
+  // 其他国家 2026-12-28 由近白 #eef3fa 改为玫红
   // 中国 2026-12-15 由珊瑚红 #ff7a72 改为暖橙 #ff9a2e：与处罚红 #ff5a5a、问答金 #f2d488、光点金 #ffdf9e、白皮书 #f3b68c 拉开，亮度接近国际 / 欧盟
-  region: { intl: '#b89dff', eu: '#6fa9ff', cn: '#ff9a2e', us: '#4fe0d6', apac: '#86e78f', other: '#eef3fa' },
+  region: { intl: '#b89dff', eu: '#6fa9ff', cn: '#ff9a2e', us: '#4fe0d6', apac: '#86e78f', other: '#ff5fa8' },
   law: '#e8eefb', qa: '#f2d488', incident: '#f6a6c9', wp: '#f3b68c', news: '#d3ea92', view: '#e3aaf2', model: '#b8c4d4',
   topic: '#d9e2ee',
   // 轨道环 2026-12-20 GR1220 由青绿 #7fd7c4 改为冷蓝 #9fc3f2（星辰大海外观，见下面 SEA）
@@ -90,6 +92,14 @@ const SEA = {
   safe: { l: 12, r: 12, t: 12, b: 12 },                 // 画布四边留白（CSS px）；按钮和图例另按实际位置避开
   topicCap: 1.3,                                        // 话题小星球拉近后屏幕大小的上限：约为全景距离时的 1.3 倍（环跟着缩；全景时不受影响，GR1220b）
   polGap: 6,                                            // 话题小星球（含环）离北极星本体或它的名字不到 6px 时淡出（GR1220b）
+};
+// 2026-12-28 ST1228 星体样式「真实天体」：每类内容一种真实天体，动态四个星系各有自己的星体和星云。
+// 每个点多一个种类码 aGlyph（见 glyphCode），NODE_FS 按它选画法；法规、话题仍走原来的星球画法。
+const STAR = {
+  // 动态四个星系的颜色。漏洞与事件 = 首页新闻列表里的珊瑚红 #ff9a8a，靠更亮的星心、彗星外形和尾巴和罚则红 / 中国橙 / 其他国家玫红 / 大事记粉 / 白皮书分开
+  news: { gov: '#d4ec3c', agent: '#7dffb2', vuln: '#ff9a8a', model: '#ffc24a' },
+  newsKeys: ['gov', 'agent', 'vuln', 'model'],
+  newsName: { gov: '治理与监管', agent: '智能体安全', vuln: '漏洞与事件', model: '模型安全与评估' },
 };
 const GATE_MS = 1150;              // 星门进场总长（≤ 1.2 秒，只在第一次进入视野时放）
 const REGS = ['intl', 'eu', 'cn', 'us', 'apac', 'other'];
@@ -140,6 +150,16 @@ function approach(cur, target, dt, tau) { return cur + (target - cur) * (1 - Mat
 function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const h01 = (s) => (hashStr(s) % 100000) / 100000;
 function hexRgb(hex) { const c = new Color(hex); return [c.r, c.g, c.b]; }
+// ST1228：星体种类码（NODE_VS 的 aGlyph）。只看节点类型和类别，数据每天更新也不用改：
+// 10–15 法规（按法域，仍走星球画法）/ 20 话题 / 30 合规问答 / 31 大事记 / 32 白皮书 / 33 海外观点（及其他人物类）
+// 40–43 动态：治理与监管 / 智能体安全 / 漏洞与事件 / 模型安全与评估（news.group = gov / agent / vuln / model；没有类别的按治理画）
+// 50 法域中心 / 51–54 动态星系中心（newsgroup:gov … newsgroup:model）
+function glyphCode(n) {
+  if (n.type === 'law') return 10 + Math.max(0, REGS.indexOf(n.region));
+  if (n.type === 'hub') return n.hub === 'topic' ? 20 : n.hub === 'newsgroup' ? 51 + Math.max(0, STAR.newsKeys.indexOf(n.id.split(':')[1])) : 50;
+  if (n.type === 'news') return 40 + Math.max(0, STAR.newsKeys.indexOf(n.ng));
+  return { qa: 30, incident: 31, wp: 32, post: 33, expert: 33 }[n.type] || 30;
+}
 function mixRgb(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function h(tag, attrs, html) {
@@ -172,15 +192,17 @@ const ICON = {
 const NODE_VS = /* glsl */`
 attribute vec4 aCol;      // rgb + 不透明度
 attribute float aSize;    // 世界尺寸（直径）
-attribute vec4 aKind;     // x: 0 实心 / 1 空心环(归属点) / 2 人物 / 3 星芒(深色版法规) / 4 小星球(主题) / 5 带环小星球  y: 罚则红环  z: 十大  w: 额外辉光(回放新生)
+attribute vec4 aKind;     // x: 0 实心 / 1 空心环(归属点) / 2 人物 / 3 星球(法规；z = 1 的十大带环) / 4 小星球(主题) / 5 带环小星球  y: 罚则红环  z: 十大  w: 额外辉光(回放新生)
 attribute vec2 aAnim;    // x: 闪烁 0 无 / 1 今日头条 / 2 近期热点 / 3 上周要点 / 4 法规变更   y: 相位
 attribute float aDen;     // 拥挤系数：1 稀疏 … 越挤越小（光晕、星芒、星芯乘它，2026-12-14）
+attribute float aGlyph;   // ST1228 星体种类码：10–15 法规 / 20 话题 / 30 问答 / 31 大事记 / 32 白皮书 / 33 海外观点 / 40–43 动态四星系 / 50 法域中心 / 51–54 动态星系中心
+varying vec2 vGl;         // x 种类码, y 星体半径（CSS 像素）
 uniform float uProj, uHalo, uFogNear, uFogFar, uMinPx, uMaxPx, uDpr, uTime, uAnimOn, uScanW, uScanA, uPlD;
 uniform vec4 uScan;       // 扫描光：xyz 方向, w 当前位置
 varying vec4 vCol; varying vec4 vKind; varying float vPx; varying float vFog;
-varying float vMod; varying float vExt; varying float vRing; varying float vDen;
+varying float vMod; varying float vExt; varying float vRing; varying float vDen; varying float vSeed;
 void main() {
-  vDen = aDen;
+  vDen = aDen; vSeed = aAnim.y;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float dz = max(1.0, -mv.z);
   if (aKind.x > 3.5) dz = max(dz, uPlD);       // 话题小星球：距离按不近于 uPlD 算，拉近后不再变大（GR1220b，见 stepPlCap）
@@ -203,20 +225,187 @@ void main() {
     m = 0.5 + 0.7 * s; sz = 0.94 + 0.12 * s;
   }
   if (uScanA > 0.0) { float d = dot(position, uScan.xyz) - uScan.w; m *= 1.0 + 0.9 * exp(-d * d / (2.0 * uScanW * uScanW)) * uScanA; }
-  if (aKind.x > 2.5 && aKind.x < 3.5) ext = max(ext, 1.8);       // 星芒需要更大的画布
   if (aKind.x > 4.5) ext = max(ext, 2.0);       // 带环小星球
   px *= sz;
+  // ST1228：小星体的彗尾、卫星、光束伸出星体外，方块要大一些；首页全景（星体半径 2–3.5 CSS px）时按像素长度画，要的地方更多
+  float rpc = px * 0.5 / uDpr, sm = 1.0 - smoothstep(3.5, 7.0, rpc);
+  vGl = vec2(aGlyph, rpc);
+  if (aGlyph > 29.5 && aGlyph < 49.5) ext = max(ext, 1.12);
+  if (aGlyph > 39.5 && aGlyph < 40.5) ext = max(ext, 1.15);                                   // 恒星的十字星芒
+  if (aGlyph > 40.5 && aGlyph < 41.5) ext = max(ext, mix(1.12, max(1.12, 7.8 / (rpc * uHalo)), sm));   // 卫星轨道
+  if (aGlyph > 41.5 && aGlyph < 42.5) ext = max(ext, mix(1.30, max(1.30, 21.0 / (rpc * uHalo)), sm));  // 彗尾
+  if (aGlyph > 42.5 && aGlyph < 43.5) ext = max(ext, mix(1.10, max(1.10, 13.5 / (rpc * uHalo)), sm));  // 脉冲星光束
   vPx = px; vCol = aCol; vKind = aKind; vMod = m; vExt = ext;
   gl_PointSize = px * uHalo * ext * (1.0 + aKind.w * 0.8);
   gl_Position = projectionMatrix * mv;
   if (aCol.a < 0.004) gl_PointSize = 0.0;
 }`;
+// 2026-12-28 PL1228：法规、话题、普通的点都画成星球。地貌按每个点的种子定，分三种：
+// 条纹气态 / 岩石 / 海陆加云；颜色都在这个点自己的类别色里深浅变化，不换色相。光从左上来，背光面压暗，慢慢自转。
+// uTex：1 画地貌，0 只画明暗（最低画质档）；太小的点（半径 < 4 设备像素）也只画明暗
 const NODE_FS = /* glsl */`
 precision highp float;
-uniform float uHalo, uGlow;
+uniform float uHalo, uGlow, uTime, uTex;
+varying float vSeed; varying vec4 vKind;
+float hs3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn3(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm3(vec3 p) { return vn3(p) * 0.55 + vn3(p * 2.1 + 3.7) * 0.28 + vn3(p * 4.3 + 9.1) * 0.17; }
+vec3 surf(vec3 n, vec3 col) {
+  float t = (vSeed - 0.5) * 1.3, c = cos(t), s = sin(t);
+  vec3 p = vec3(c * n.x + s * n.y, -s * n.x + c * n.y, n.z);          // 自转轴倾斜
+  float a = uTime * (0.08 + 0.10 * vSeed) + vSeed * 40.0; c = cos(a); s = sin(a);
+  p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);               // 自转
+  float k = fract(vSeed * 7.31), law = 1.0 - step(3.5, vKind.x);     // law = 1：法规的球，不画条纹和裂纹，云不拉长（2026-12-28）
+  k = mix(k, 0.36 + 0.64 * k, law);
+  vec3 o = vec3(vSeed * 31.0, vSeed * 17.0, vSeed * 53.0), hi = mix(col, vec3(1.0), 0.38), r = col;
+  // 三种花纹先选好取样位置，噪声只写一处：HLSL 会把每次调用整段展开，写几处编译就慢几倍（ST1228b，画面不变）
+  float w = fbm3((k < 0.36 ? p * vec3(2.2, 5.0, 2.2) : p * (k < 0.70 ? 2.7 : 2.0)) + o), g = 0.0;
+  if (k >= 0.36) {
+    vec3 p2 = k < 0.70 ? p * 3.4 + o.zxy : p * vec3(2.4, mix(5.2, 2.4, law), 2.4) + o.yzx + vec3(uTime * 0.03, 0.0, 0.0);
+    g = vn3(p2);
+    if (k >= 0.70) g = g * 0.55 + vn3(p2 * 2.1 + 3.7) * 0.28 + vn3(p2 * 4.3 + 9.1) * 0.17;   // = fbm3(p2)
+  }
+  if (k < 0.36) {                                                     // 气态：条纹 + 一个风暴斑
+    float b = sin(p.y * (8.0 + 6.0 * vSeed) + w * 3.4);
+    r = mix(col * 0.58, hi, 0.5 + 0.5 * b);
+    float d = length((p - normalize(vec3(0.8, -0.35, 0.5))) * vec3(1.0, 1.7, 1.0));
+    r = mix(r, hi * 1.05, (1.0 - smoothstep(0.16, 0.34, d)) * 0.8);
+  } else if (k < 0.70) {                                                   // 岩石：深浅斑块 + 暗的裂谷
+    g = abs(g - 0.5) * 2.0;
+    r = mix(col * 0.50, mix(col, hi, 0.55), smoothstep(0.30, 0.66, w)) * mix(0.66, 1.0, max(law, smoothstep(0.02, 0.22, g)));
+  } else {                                                            // 海陆 + 云 + 极冠
+  r = mix(col * 0.52, mix(col, hi, 0.45), smoothstep(0.48, 0.55, w));
+  float cl = smoothstep(0.52, 0.74, g);
+  r = mix(r, mix(col, vec3(1.0), 0.62), max(cl * 0.7, smoothstep(0.80, 0.90, abs(p.y)) * 0.75));
+  }
+  return r;
+}
 uniform vec3 uPenalty, uCore;
-varying vec4 vCol; varying vec4 vKind; varying float vPx; varying float vFog;
+varying vec4 vCol; varying float vPx; varying float vFog;
 varying float vMod; varying float vExt; varying float vRing; varying float vDen;
+
+// ===== ST1228 星体样式「真实天体」=====
+// 小星体（问答、大事记、白皮书、海外观点、动态四星系）和中心点走这里；法规、话题仍走下面原来的星球画法。
+// 首页全景时星体只有 4–7 px：彗尾、卫星、脉冲星光束按「像素长度」单独画（sm = 1），放大到直径 14 px 以上时过渡回按星体半径画（sm = 0）。
+// uTex = 0（最低画质）：去掉循环和噪声（星团只画星心和一圈毛边、遗迹壳不加纹理、彗星只留一条尾、没有轨道线）。
+uniform float uGT;
+varying vec2 vGl;
+const vec3 LD = vec3(-0.5718, 0.5241, 0.5718);          // 光从左上来
+vec2 rot2(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+float disc(float r, float R, float aa) { return 1.0 - smoothstep(R - aa, R + aa, r); }
+float ringL(float r, float R, float w, float aa) { return 1.0 - smoothstep(w - aa, w + aa, abs(r - R)); }
+vec3 nrmOf(vec2 q, float R) { vec2 u = q / R; return vec3(u.x, -u.y, sqrt(max(0.0, 1.0 - dot(u, u)))); }
+vec3 ballCol(vec2 q, float R, vec3 col, float dark) {
+  vec3 n = nrmOf(q, R); float l = clamp(dot(n, LD) * 1.05 + 0.05, 0.0, 1.0);
+  return col * dark + col * 1.2 * smoothstep(0.0, 0.9, l) + mix(col, vec3(1.0), 0.25) * pow(1.0 - n.z, 3.0) * (0.1 + 0.5 * l);
+}
+vec3 starC(float u, vec3 col) { u = clamp(u, 0.0, 1.0); return col * (0.82 + 0.45 * (1.0 - u * u)) + mix(col, vec3(1.0), 0.5) * pow(1.0 - u, 4.0) * 0.35; }   // 发光的星：中间亮
+void over(inout float B, inout vec3 RB, float c, vec3 rgb) { RB = mix(RB, rgb, c); B = max(B, c); }
+// B 本体覆盖度（挡住后面）/ RB 本体颜色 / AD 相加的光（尾巴、星芒、光束）
+void smallGlyph(float g, vec2 q, float rp, float rpc, float aa, vec3 col, inout float B, inout vec3 RB, inout vec3 AD) {
+  float r = length(q), t = uGT, sd = vSeed * 6.2832, lo = uTex;   // lo = 0：最低画质
+  float sm = 1.0 - smoothstep(3.5, 7.0, rpc);                      // 1 = 首页全景的小尺寸，0 = 放大后
+  vec2 qp = q * rpc;                                              // 以 CSS 像素计的坐标
+  float th = max(0.12, 0.85 / rp);                                // 最细的线不细于约 0.85 个设备像素
+  float cmin = mix(0.0, 1.15 / rpc, sm);                          // 小尺寸时星心至少约 1.15 CSS px 半径（只保证星心看得见，不放大整个星体）
+  if (g < 30.5) {                                                 // 合规问答：卫星 · 月相（反射法规的光）
+    vec3 n = nrmOf(q, 1.0);
+    over(B, RB, disc(r, 1.0, aa), col * (0.07 + 1.2 * smoothstep(-0.05, 0.32, dot(n, normalize(vec3(-0.85, 0.45, 0.25))))) + mix(col, vec3(1.0), 0.2) * pow(1.0 - n.z, 4.0) * 0.25);
+  } else if (g < 31.5) {                                          // AI 安全大事记：超新星遗迹，亮核 + 一圈已经散开的壳
+    over(B, RB, disc(r, 0.56, aa), starC(r / 0.56, col));
+    float an = atan(q.y, q.x), fil = lo > 0.5 ? 0.775 + 0.225 * sin(an * 5.0 + sd) * sin(an * 3.0 - sd * 2.0) : 0.8;
+    AD += col * ringL(r, 1.55, max(0.12, th * 0.7), aa) * fil * 0.6 + col * exp(-r * 2.6) * 0.25;
+  } else if (g < 32.5) {                                          // 白皮书：球状星团，很多颗小星聚成一团
+    over(B, RB, disc(r, 0.55, aa * 1.6) * 0.9, starC(r / 0.55, col));
+    float sp = 0.0;
+    if (lo > 0.5) {
+      // 每格一颗位置随机的小星，不用循环（ST1228b：循环在 Windows 的显卡程序编译里要多花好几秒）
+      vec2 gp = rot2(q, sd) * 1.9 + 7.0 + vSeed * 5.0, id = floor(gp), h = fract(sin(vec2(dot(id, vec2(12.9898, 78.233)), dot(id, vec2(39.3468, 11.135)))) * 43758.55);
+      float cr = max(0.10, 0.55 / rp) * 1.9;
+      sp = disc(length(fract(gp) - mix(vec2(cr), vec2(1.0 - cr), h)), cr, aa * 1.9) * (0.65 + 0.35 * sin(t * (0.8 + h.y) + h.x * 14.0)) * (1.0 - smoothstep(1.15, 1.4, r));
+    } else sp = exp(-r * 1.8) * 0.6;
+    AD += col * (min(sp, 1.0) * 0.85 + exp(-r * 1.5) * 0.30);
+  } else if (g < 33.5) {                                          // 海外观点：河外星系，远处的一小团椭圆光
+    vec2 p = rot2(q, 0.22 + sd * 0.05); float e = length(vec2(p.x, p.y * 1.9));
+    float arm = 0.75 + 0.25 * sin(atan(p.y * 1.9, p.x) * 2.0 - e * 4.0 + t * 0.2);
+    over(B, RB, disc(e, 1.05, aa * 2.0) * 0.8, col * (0.40 + 1.0 * exp(-e * 2.4)) * mix(1.0, arm, smoothstep(5.0, 10.0, rp)));
+    AD += col * exp(-e * 1.3) * 0.18;
+  } else if (g < 40.5) {                                          // 治理与监管：恒星 + 四道衍射十字（稳定、给出方向）
+    float cr = max(0.62, cmin); over(B, RB, disc(r, cr, aa), starC(r / cr, col));
+    float w = max(0.11, 0.55 / rp), L = 2.5;
+    float sx = exp(-pow(q.y / w, 2.0)) * pow(max(0.0, 1.0 - abs(q.x) / L), 1.7), sy = exp(-pow(q.x / w, 2.0)) * pow(max(0.0, 1.0 - abs(q.y) / L), 1.7);
+    AD += col * (max(sx, sy) * 0.9 + exp(-r * 2.4) * 0.3);
+  } else if (g < 41.5) {                                          // 智能体安全：一颗星带两颗伴飞的卫星（自己会动、成群）
+    float cr = max(0.60, cmin); over(B, RB, disc(r, cr, aa), mix(ballCol(q, cr, col, 0.30), starC(r / cr, col), sm));
+    // 小尺寸：卫星绕得远（约 5 px）、更扁、两颗正好对开、更亮、不被星挡住 → 一眼是「· ● ·」；放大后回到 1.75 倍半径、相位错开、会转到星后面
+    float R = mix(1.75, 5.0 / rpc, sm), sq = mix(2.4, 3.3, sm), mr = mix(max(0.34, 0.8 / rp), max(0.95 / rpc, 1.05 / rp), sm);
+    vec2 p = rot2(q, -0.35); float e = length(vec2(p.x, p.y * sq));
+    if (lo > 0.5) AD += col * ringL(e, R, max(0.05, 0.6 / rp), aa) * mix(0.20, 0.14, sm);
+    // 两颗卫星一起算（向量化，不写循环）：每个像素只会落在离它近的那颗上，颜色按近的那颗算一次
+    vec2 ak = t * mix(vec2(1.05, 1.30), vec2(0.7), sm) + sd + vec2(0.0, mix(2.7, 3.1416, sm)), sa = sin(ak), px = cos(ak) * R, py = sa * R / sq;
+    vec2 cx = 0.9394 * px - 0.3429 * py, cy = 0.3429 * px + 0.9394 * py;       // 转 0.35 弧度
+    vec2 dx = q.x - cx, dy = q.y - cy, dd = sqrt(dx * dx + dy * dy);
+    float nr = step(dd.y, dd.x); vec2 nq = mix(vec2(dx.x, dy.x), vec2(dx.y, dy.y), nr); vec2 cc = mix(vec2(cx.x, cy.x), vec2(cx.y, cy.y), nr);
+    float hid = mix((mix(sa.x, sa.y, nr) > 0.0 && length(cc) < 0.62) ? 0.0 : 1.0, 1.0, sm);
+    over(B, RB, disc(min(dd.x, dd.y), mr, aa) * hid, mix(ballCol(nq, mr, col, 0.35), mix(col, vec3(1.0), 0.3), sm));
+    AD += col * (exp(-dd.x / mr * 1.3) + exp(-dd.y / mr * 1.3)) * 0.25 * sm;
+  } else if (g < 42.5) {                                          // 漏洞与事件：彗星，尾巴背着左上的光（真实的彗尾方向）
+    vec2 d = vec2(0.78, 0.62), nd = vec2(-0.62, 0.78);
+    float u = dot(q, d), v = dot(q, nd), v2 = v - 0.07 * u * u;
+    float tail = smoothstep(-0.3, 0.55, u) * exp(-max(u, 0.0) / 1.55) * exp(-pow(v2 / (0.24 + 0.24 * max(u, 0.0)), 2.0));
+    float ion = lo > 0.5 ? smoothstep(0.0, 0.6, u) * exp(-max(u, 0.0) / 2.3) * exp(-pow(v / (0.09 + 0.04 * max(u, 0.0)), 2.0)) : 0.0;
+    float shim = lo > 0.5 ? 0.85 + 0.15 * sin(u * 5.0 - t * 2.4) : 1.0;
+    // 小尺寸：按像素画一条约 16 px 长、近头处约 2 px 宽、更亮的尾（不按星体半径缩）
+    float up = dot(qp, d), vp = dot(qp, nd);
+    float tailS = smoothstep(-0.4, 1.6, up) * exp(-max(up, 0.0) / 5.6) * exp(-pow(vp / (0.72 + 0.11 * max(up, 0.0)), 2.0));
+    AD += col * (mix(tail * shim * 0.95, tailS * 1.55, sm) + exp(-r * 2.0) * 0.45) + mix(col, vec3(1.0, 0.9, 0.86), 0.5) * ion * 0.6 * (1.0 - sm);
+    float cr = max(0.60, cmin); over(B, RB, disc(r, cr, aa), starC(r / cr, mix(col, vec3(1.0, 0.92, 0.88), 0.18 * sm)));   // 星心更亮一点：和其他红、粉、橙的点按明度分开
+  } else {                                                        // 模型安全与评估：脉冲星，一对光束慢慢扫（定期检测）
+    float cr = max(0.50, cmin); over(B, RB, disc(r, cr, aa), starC(r / cr, col));
+    vec2 p = rot2(q, t * mix(1.25, 0.8, sm) + sd);
+    float bm = exp(-pow(p.y / (max(0.09, 0.5 / rp) + 0.07 * abs(p.x)), 2.0)) * pow(max(0.0, 1.0 - abs(p.x) / 2.7), 1.3);
+    // 小尺寸：光束按像素画，两边各约 11 px、约 0.6 px 粗（不细于 1 个设备像素）、更亮，一眼是一条穿过星的细线
+    vec2 pp = p * rpc;
+    float bmS = exp(-pow(pp.y / max(0.55, 0.9 * rpc / rp), 2.0)) * pow(max(0.0, 1.0 - abs(pp.x) / 12.0), 1.1) * smoothstep(0.0, 1.2, abs(pp.x));
+    AD += col * (mix(bm * 0.95, bmS * 1.6, sm) + exp(-r * 2.6) * 0.35 + (lo > 0.5 ? ringL(r, 1.1, max(0.05, 0.5 / rp), aa) * 0.12 * (1.0 - sm) : 0.0));
+  }
+}
+void glyphMain(vec2 q, float r, float rp, float aa, float a, vec3 col, float halo) {
+  float g = vGl.x, rpc = vGl.y, B = 0.0; vec3 RB = col, AD = vec3(0.0);
+  float gfac = 0.35;
+  if (g > 49.5) {                                       // 中心点：虚线环（像星图上的标记，和实心的小星体分开）；动态星系的中心里画这个星系的星体
+    float w = max(mix(0.12, 0.06, smoothstep(8.0, 30.0, rp)), 1.1 / rp), an = atan(q.y, q.x);
+    float dash = mix(1.0, smoothstep(-0.35, 0.15, cos(an * 18.0 + uGT * 0.15)), smoothstep(5.0, 9.0, rp));   // 太小时画实线
+    over(B, RB, ringL(r, 0.86, w, aa) * dash, col);
+    if (g < 50.5) over(B, RB, disc(r, 0.18, aa), col);
+    gfac = 0.7;
+  }
+  // smallGlyph 只调用一次：HLSL 会把函数整段展开，写两次编译时间就翻倍（ST1228b）
+  if (g < 49.5 || g > 50.5) {
+    float ct = g > 49.5 ? 2.4 : 1.0, B2 = 0.0; vec3 R2 = col, A2 = vec3(0.0);
+    smallGlyph(g > 49.5 ? g - 11.0 : g, q * ct, rp / ct, g > 49.5 ? 99.0 : rpc, aa * ct, col, B2, R2, A2);
+    over(B, RB, B2, R2); AD += A2 * (g > 49.5 ? 0.8 : 1.0);
+  }
+  float gg = exp(-r * 1.5) * (1.0 - smoothstep(halo * 0.6, halo * 0.95, r));     // 光晕从中心散开（星体比 r = 1 小，不能留一圈空）
+  if (g > 49.5) gg = r > 0.95 ? exp(-(r - 0.95) * 3.2) * (1.0 - smoothstep(halo * 0.82, halo, r)) : 0.0;
+  gg *= uGlow * (1.0 + vKind.w * 2.0) * vDen * gfac;
+  AD *= 1.0 - smoothstep(halo * 0.74, halo * 0.97, max(abs(q.x), abs(q.y)));    // 尾巴、光束在方块边上淡出，不切出直边
+  float ring = 0.0, hot = 0.0;
+  if (vRing >= 0.0) {
+    float R = 1.35 + vRing * (halo * 0.92 - 1.35), w = 0.10 + 0.14 * vRing;
+    ring = (1.0 - smoothstep(w - aa, w + aa, abs(r - R))) * pow(1.0 - vRing, 1.5) * 0.95;
+    hot = 1.0 - smoothstep(0.0, 0.8, r);
+  }
+  RB = mix(RB, mix(col, vec3(1.0), 0.45), hot * 0.4);   // 今日头条：星心更亮，但不变成白球
+  float smg = 1.0 - smoothstep(3.5, 7.0, rpc), dk = (g > 39.5 && g < 43.5) ? mix(0.55, 0.8, smg) : 0.55;   // 小尺寸的尾巴、卫星、光束在拥挤处少收一点，才看得见
+  float aS = vCol.a * mix(mix(0.28, 0.62, smg), 1.0, vFog);   // 小尺寸的尾巴、卫星、光束在远处少压暗一点（星体本身照常按远近变暗）
+  vec3 outc = RB * B * a * 1.05 + AD * aS * mix(dk, 1.0, vDen) + col * gg * a * 0.55 + mix(col, vec3(1.0), 0.45) * ring * a;
+  gl_FragColor = vec4(outc * vMod, clamp(B, 0.0, 1.0) * a * 0.8);
+}
 void main() {
   float halo = uHalo * (1.0 + vKind.w * 0.8) * vExt;
   vec2 c = gl_PointCoord * 2.0 - 1.0;
@@ -227,6 +416,7 @@ void main() {
   float fog = mix(0.28, 1.0, vFog);
   float a = vCol.a * fog;
   vec3 col = vCol.rgb;
+  if (vGl.x > 29.5) { glyphMain(q, r, rp, aa, a, col, halo); return; }   // ST1228：小星体和中心点
   float body;
   if (vKind.x > 0.5 && vKind.x < 1.5) {         // 归属点：空心环
     float w = max(0.13, 1.1 / rp);
@@ -240,27 +430,21 @@ void main() {
   }
   // 小星球（主题归属点，2026-12-20 GR1220）：明暗分界 + 边缘光；5 = 带环（环的后半圈被球挡住）
   float pring = 0.0;
-  if (vKind.x > 3.5) {
-    vec2 rq = vec2(q.x * 0.96 + q.y * 0.28, -q.x * 0.28 + q.y * 0.96);
+  if (vKind.x > 2.5) {
+    vec2 rq = vec2(q.x * 0.96 - q.y * 0.28, -q.x * 0.28 - q.y * 0.96);   // y 翻成向上，和装饰行星一个方向：环的前半圈在下
     float e = length(vec2(rq.x, rq.y * 3.4));
-    if (vKind.x > 4.5) pring = smoothstep(1.32, 1.42, e) * (1.0 - smoothstep(1.78, 1.92, e)) * ((rq.y < 0.0 || r > 1.0) ? 0.55 : 0.0);
+    if (vKind.x > 4.5 || vKind.z > 0.5) pring = smoothstep(1.32, 1.42, e) * (1.0 - smoothstep(1.78, 1.92, e)) * (0.62 + 0.38 * smoothstep(1.52, 1.58, e)) * ((rq.y < 0.0 || r > 1.0) ? (vKind.x > 3.5 ? 0.55 : 0.8) : 0.0);
   }
   body = clamp(body, 0.0, 1.0);
   float pen = 0.0;
   if (vKind.y > 0.5) { float w = max(0.06, 0.6 / rp); pen = (1.0 - smoothstep(w - aa, w + aa, abs(r - 1.32))) * 0.8; }
   float core = 0.0;
-  if (vKind.z > 0.5) core = 1.0 - smoothstep(0.28 - aa, 0.28 + aa, r);
+  if (vKind.z > 0.5 && vKind.x < 2.5) core = 1.0 - smoothstep(0.28 - aa, 0.28 + aa, r);
   float gl = 1.0 + vKind.w * 0.8;
   float g = r > 0.95 ? exp(-(r - 0.95) * 3.2) * (1.0 - smoothstep(uHalo * gl * 0.82, uHalo * gl, r)) : 0.0;
   g *= uGlow * (1.0 + vKind.w * 2.0) * vDen;     // 拥挤处光晕收小，不叠成白团（2026-12-14）
-  // 星芒（深色版法规）：四道细光 + 白热的星芯
-  float sp = 0.0, hot = 0.0;
-  if (vKind.x > 2.5 && vKind.x < 3.5) {
-    float L = 2.9 + 0.5 * vMod;
-    sp = exp(-abs(q.y) * 7.0) * max(0.0, 1.0 - abs(q.x) / L) + exp(-abs(q.x) * 7.0) * max(0.0, 1.0 - abs(q.y) / L);
-    sp *= 0.5 * smoothstep(0.55, 1.0, r) * vDen;
-    hot = (1.0 - smoothstep(0.0, 0.7, r)) * mix(0.35, 1.0, vDen);
-  }
+  // 法规原来的四道星芒和白热的星芯 2026-12-28 去掉（PL1228：挤在一起时球心叠成白色，也不像星球）
+  float hot = 0.0;
   // 今日头条：扩散光环
   float ring = 0.0;
   if (vRing >= 0.0) {
@@ -270,11 +454,15 @@ void main() {
     hot = max(hot, 1.0 - smoothstep(0.0, 0.8, r));
   }
   vec3 shaded = col;
-  if (vKind.x > 3.5) {
-    vec3 nrm = vec3(q, sqrt(max(0.0, 1.0 - r * r)));
-    float lit = clamp(dot(nrm, normalize(vec3(-0.6, 0.55, 0.6))), 0.0, 1.0);
-    shaded = col * (0.10 + 1.05 * lit) + col * pow(1.0 - nrm.z, 3.0) * 0.30 + vec3(pow(lit, 24.0) * 0.25);
-    g *= 0.35;
+  if (vKind.x > 2.5 || (vKind.x < 0.5 && rp > 2.5)) {
+    if (r < 1.1) {
+      vec3 nrm = vec3(q.x, -q.y, sqrt(max(0.0, 1.0 - r * r)));      // gl_PointCoord 的 y 向下，这里翻成向上
+      float lit = clamp(dot(nrm, normalize(vec3(-0.6, 0.55, 0.6))) * 1.05 + 0.05, 0.0, 1.0);
+      vec3 s = uTex > 0.5 && rp > 4.0 && a > 0.02 ? mix(col, surf(nrm, col), smoothstep(4.0, 7.0, rp)) : col;
+      shaded = s * (vKind.x > 3.5 ? 0.14 : 0.28) + s * 1.25 * smoothstep(0.0, 0.9, lit)
+             + mix(col, vec3(1.0), 0.25) * pow(1.0 - nrm.z, 3.0) * (0.12 + 0.55 * lit);     // 边缘的大气光，向光一侧亮
+    }
+    if (vKind.x > 3.5) g *= 0.35;
   } else if (vKind.x < 0.5 && rp > 3.0) {
     float r2 = clamp(r * r, 0.0, 1.0);
     float spec = exp(-dot(q - vec2(-0.38, 0.38), q - vec2(-0.38, 0.38)) * 9.0);
@@ -284,7 +472,7 @@ void main() {
   rgb = mix(rgb, uPenalty, pen);
   float lum = body + pen * 0.9;
   vec3 outc = rgb * lum * a * 1.05 + col * g * a * 0.55 + uCore * core * a * 0.25
-            + mix(col, vec3(1.0), 0.35) * sp * a + mix(col, vec3(1.0), 0.45) * ring * a + col * pring * a;
+            + mix(col, vec3(1.0), 0.45) * ring * a + col * pring * a;
   // 星体本身挡住后面（点已按远到近排序）：混合是 ONE / ONE_MINUS_SRC_ALPHA，alpha = 星体覆盖度 × 0.8；
   // 光晕、星芒、光环 alpha 为 0，仍是加法发光。重叠的星体显示前面那颗的颜色，不再相加成白色（2026-12-14）
   gl_FragColor = vec4(outc * vMod, clamp(body, 0.0, 1.0) * a * 0.8);
@@ -467,9 +655,11 @@ void main() {
 const NEB_VS = /* glsl */`
 attribute vec4 aN;   // xyz 中心, w 半径（世界单位）
 attribute vec2 aNS;  // x 种子, y 亮度
+attribute vec4 aNK;  // ST1228：rgb 星云色, w 形状（1 治理 / 2 智能体 / 3 漏洞 / 4 模型）
 uniform float uTime, uDrift;
-varying vec2 vQ; varying vec2 vS;
+varying vec2 vQ; varying vec2 vS; varying vec4 vK;
 void main() {
+  vK = aNK;
   vec3 c = aN.xyz + vec3(sin(uTime * 0.11 + aNS.x * 7.0), sin(uTime * 0.07 + aNS.x * 3.0) * 0.6, cos(uTime * 0.09 + aNS.x * 5.0)) * 6.0 * uDrift;
   vec4 mv = modelViewMatrix * vec4(c, 1.0);
   mv.xy += position.xy * aN.w * 1.45;
@@ -479,14 +669,20 @@ void main() {
 const NEB_FS = /* glsl */`
 precision highp float;
 uniform sampler2D tNoise; uniform float uTime, uDrift; uniform vec3 uCol;
-varying vec2 vQ; varying vec2 vS;
+varying vec2 vQ; varying vec2 vS; varying vec4 vK;
 void main() {
-  float r = length(vQ);
+  float r = length(vQ); vec2 p = vQ;
   float n = texture2D(tNoise, vQ * 0.32 + vec2(vS.x * 3.1, vS.x * 1.7) + vec2(uTime * 0.004, uTime * 0.003) * uDrift).g;
   float n2 = texture2D(tNoise, vQ * 0.7 + vec2(vS.x * 1.3, 0.5)).r;
-  float m = exp(-r * r * 1.25) * (0.35 + 1.1 * n * n2);
+  // ST1228：四种星云形状。治理：圆、匀的发射星云；智能体：环状（卫星轨道）；漏洞：顺着彗尾方向拉长；模型：两瓣（脉冲星风）
+  float base;
+  if (vK.w < 1.5) base = exp(-r * r * 1.4);
+  else if (vK.w < 2.5) base = exp(-pow((r - 0.62) / 0.30, 2.0)) + exp(-r * r * 7.0) * 0.25;
+  else if (vK.w < 3.5) { float u = dot(p, vec2(0.78, -0.62)), v = dot(p, vec2(0.62, 0.78)); base = exp(-pow((u - 0.22) / 0.78, 2.0) - pow(v / (0.26 + 0.12 * max(u, 0.0)), 2.0)); }
+  else { vec2 pr = vec2(0.8253 * p.x - 0.5646 * p.y, 0.5646 * p.x + 0.8253 * p.y); base = exp(-(pow(abs(pr.x) - 0.55, 2.0) * 6.0 + pr.y * pr.y * 9.0)) + exp(-r * r * 10.0) * 0.4; }
+  float m = base * (0.35 + 1.1 * n * n2);
   m *= 1.0 - smoothstep(1.1, 1.45, r);
-  gl_FragColor = vec4(mix(uCol, vec3(0.75, 0.80, 1.0), 0.35) * m * 0.26 * vS.y, 1.0);
+  gl_FragColor = vec4(mix(vK.rgb, vec3(0.75, 0.80, 1.0), 0.25) * m * 0.26 * vS.y, 1.0);
 }`;
 
 // 装饰行星：屏幕固定位置、一次绘制 4 颗（带环的金色气态行星 + 蓝 / 青 / 灰）；2026-12-20 GR1220 从背景着色器里移出来
@@ -696,6 +892,7 @@ export function mount(host, data, options = {}) {
   for (const n of raw) {
     if (!(n.degree > 0)) continue;
     const o = { ...n, i: N.length };
+    o.ng = n.type === 'news' ? n.group : null;   // ST1228：动态的类别（gov / agent / vuln / model），下一行会被类型组覆盖
     o.group = n.type === 'hub' ? HUB_GROUP[n.hub] : GROUP_OF[n.type];
     o.shell = n.type === 'hub' ? SHELL[n.hub] : SHELL[n.type];
     N.push(o); idx.set(n.id, o.i);
@@ -1028,7 +1225,10 @@ export function mount(host, data, options = {}) {
   const nebBase = nebs.map((nb) => 0.6 + 0.4 * Math.sqrt(nb.m / nebMax));
   const nebR = nebs.map((nb) => 18 + 6 * Math.sqrt(nb.m));
   nebs.forEach((nb, k) => nbS.array.set([h01(nb.key), 0], k * 2));
-  nbGeo.setAttribute('aN', nbA); nbGeo.setAttribute('aNS', nbS); nbGeo.instanceCount = nebs.length;
+  // ST1228：每团星云自己的颜色 + 形状（1 治理 / 2 智能体 / 3 漏洞 / 4 模型），和星系里的星体同一个比喻
+  const nbK = new InstancedBufferAttribute(new Float32Array(4 * 4), 4);
+  nebs.forEach((nb, k) => { const c = hexRgb(STAR.news[nb.key] || PAL.news); nbK.array.set([c[0], c[1], c[2], 1 + Math.max(0, STAR.newsKeys.indexOf(nb.key))], k * 4); });
+  nbGeo.setAttribute('aN', nbA); nbGeo.setAttribute('aNS', nbS); nbGeo.setAttribute('aNK', nbK); nbGeo.instanceCount = nebs.length;
   const nbUni = { tNoise: { value: noiseTex }, uTime: { value: 0 }, uDrift: { value: 1 }, uCol: { value: new Color(PAL.news) } };
   const nbMat = new ShaderMaterial({ vertexShader: NEB_VS, fragmentShader: NEB_FS, uniforms: nbUni, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending, side: 2 });
   const nbMesh = new Mesh(nbGeo, nbMat); nbMesh.frustumCulled = false; nbMesh.renderOrder = -1; nbMesh.visible = nebs.length > 0;
@@ -1053,11 +1253,17 @@ export function mount(host, data, options = {}) {
   const denArr = new Float32Array(NC).fill(1);   // 拥挤系数，每帧按画面位置算（density()）
   const aDen = new BufferAttribute(denArr, 1).setUsage(DynamicDrawUsage);
   nGeo.setAttribute('aDen', aDen);
+  // ST1228：每个点的星体种类码（见 NODE_VS 的 aGlyph），只看类型，加载时定一次
+  const glyphArr = new Float32Array(NC);
+  for (const n of N) glyphArr[n.i] = glyphCode(n);
+  nGeo.setAttribute('aGlyph', new BufferAttribute(glyphArr, 1));
+  let glyphT = 0, nodeT = 0;   // 星体自己的时钟（卫星、光束、星团闪烁）和点的动画时钟：减少动态时都不走
   nGeo.setIndex(aIndex);
   const nUni = {
     uProj: { value: 1 }, uHalo: { value: 2 }, uFogNear: { value: 400 }, uFogFar: { value: 1600 }, uMinPx: { value: 2.2 }, uMaxPx: { value: Math.min(maxPoint, 256) }, uPlD: { value: 1 },
-    uDpr: { value: 1 }, uGlow: { value: 0.2 }, uPenalty: { value: new Color() }, uCore: { value: new Color() },
+    uDpr: { value: 1 }, uTex: { value: 1 }, uGlow: { value: 0.2 }, uPenalty: { value: new Color() }, uCore: { value: new Color() },
     uTime: { value: 0 }, uAnimOn: { value: 0 }, uScan: { value: [1, 0, 0, 0] }, uScanW: { value: 26 }, uScanA: { value: 0 },
+    uGT: { value: 0 },
   };
   const nMat = new ShaderMaterial({ vertexShader: NODE_VS, fragmentShader: NODE_FS, uniforms: nUni, transparent: true, depthTest: false, depthWrite: false });
   const points = new Points(nGeo, nMat);
@@ -1157,7 +1363,7 @@ export function mount(host, data, options = {}) {
     Object.assign(nMat, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor }); nMat.needsUpdate = true;
     eMat.blending = AdditiveBlending; eMat.needsUpdate = true;
     nUni.uHalo.value = 2.6;
-    nUni.uGlow.value = P.halo * QUALITY[S.quality].glow;
+    nUni.uGlow.value = P.halo * QUALITY[S.quality].glow; nUni.uTex.value = QUALITY[S.quality].tex;
     nUni.uPenalty.value.set(P.penalty);
     nUni.uCore.value.set('#ffffff');
     eUni.uFlow.value.set(P.flow);
@@ -1173,10 +1379,13 @@ export function mount(host, data, options = {}) {
       const k4 = n.i * 4;
       kindArr[k4] = n.type === 'hub' ? 1 : n.type === 'expert' ? 2 : n.type === 'law' ? 3 : 0;
       starK[n.i] = n.type === 'law' ? 1.12 : n.type === 'hub' ? 1 : 0.8;
-      if (n.type === 'law' && n.lapsed) c = mixRgb(c, [0.35, 0.45, 0.4], 0.6);
-      if (n.type === 'hub') c = mixRgb(c, [1, 1, 1], 0.15);
-      // 话题小星球：≥ 9 部法规的带环；颜色在类别色上略加一点各自的色调（GR1220）
-      if (planetOf.has(n.i)) { const { pl, k } = planetOf.get(n.i); kindArr[k4] = pl.laws >= 9 ? 5 : 4; c = mixRgb(c, hexRgb(SEA.planetTint[k % SEA.planetTint.length]), 0.45); }
+      // ST1228：动态四星系各有自己的颜色；已失效的法规不再变灰，保留法域色相，降饱和、压暗
+      if (n.type === 'news') c = hexRgb(STAR.news[n.ng] || PAL.news);
+      if (n.type === 'hub' && n.hub === 'newsgroup') c = hexRgb(STAR.news[n.id.split(':')[1]] || PAL.news);
+      if (n.type === 'law' && n.lapsed) { const y = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; c = mixRgb(c, [y, y, y], 0.45).map((v) => v * 0.62); }
+      if (n.type === 'hub') c = mixRgb(c, [1, 1, 1], n.hub === 'newsgroup' ? 0.08 : 0.15);
+      // 话题小星球：≥ 9 部法规的带环；颜色以各自的色调为主（GR1220 只加 0.45，看着灰白；PL1228 改 0.82）
+      if (planetOf.has(n.i)) { const { pl, k } = planetOf.get(n.i); kindArr[k4] = pl.laws >= 9 ? 5 : 4; c = mixRgb(c, hexRgb(SEA.planetTint[k % SEA.planetTint.length]), 0.82); }
       nodeRgb.set(c, n.i * 3);
     }
     const lawE = hexRgb(P.lawEdge), bel = hexRgb(P.belong), neu = hexRgb(P.neutral);
@@ -2089,8 +2298,83 @@ export function mount(host, data, options = {}) {
   results.addEventListener('pointerleave', () => { S.pinnedHover = -1; markDirty(); });
 
   /* ---------------- 4.14 图例 ---------------- */
+  // ST1228：图例图标 = 用同一个 NODE_VS / NODE_FS 把每种星体画进一张小的离屏图（只在挂载时画一次，不占每帧绘制），
+  // 黑底读回后转成透明底 PNG（光晕、彗尾这些相加的光也留下来）。失败时图例退回原来的圆点
+  const LEGEND_ITEMS = [
+    ['intl', 10, PAL.region.intl, 3, 13], ['eu', 11, PAL.region.eu, 3, 13], ['cn', 12, PAL.region.cn, 3, 13], ['us', 13, PAL.region.us, 3, 13],
+    ['apac', 14, PAL.region.apac, 3, 13], ['other', 15, PAL.region.other, 3, 13],
+    ['top10', 12, PAL.region.cn, 3, 10, 0, 1], ['penalty', 11, PAL.region.eu, 3, 10, 1], ['lapsed', 13, null, 3, 13], ['topic', 20, '#c9a26a', 5, 11],
+    ['qa', 30, PAL.qa, 0, 10], ['incident', 31, PAL.incident, 0, 9], ['wp', 32, PAL.wp, 0, 10], ['view', 33, PAL.view, 0, 10],
+    ['gov', 40, STAR.news.gov, 0, 9], ['agent', 41, STAR.news.agent, 0, 9], ['vuln', 42, STAR.news.vuln, 0, 9], ['model', 43, STAR.news.model, 0, 9],
+    ['hub', 50, PAL.region.cn, 1, 15],
+  ];
+  function buildLegendIcons() {
+    try {
+      const CELL = 32, D = 2, COL = 5, n = LEGEND_ITEMS.length, W = CELL * COL, H = CELL * Math.ceil(n / COL);
+      const g = new BufferGeometry(), p3 = new Float32Array(n * 3), cl = new Float32Array(n * 4), sz = new Float32Array(n), kd = new Float32Array(n * 4), an = new Float32Array(n * 2), dn = new Float32Array(n).fill(1), gy = new Float32Array(n);
+      LEGEND_ITEMS.forEach((it, k) => {
+        let c = it[2] ? hexRgb(it[2]) : hexRgb(PAL.region.us);
+        if (it[0] === 'lapsed') { const y = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; c = mixRgb(c, [y, y, y], 0.45).map((v) => v * 0.62); }
+        if (it[0] === 'hub') c = mixRgb(c, [1, 1, 1], 0.15);
+        p3.set([(k % COL) * CELL + CELL / 2, -Math.floor(k / COL) * CELL - CELL / 2, 0], k * 3); cl.set([c[0], c[1], c[2], 1], k * 4); sz[k] = it[4];
+        kd.set([it[3], it[5] ? 1 : 0, it[6] ? 1 : 0, 0], k * 4); an.set([0, 0.37 + k * 0.05], k * 2); gy[k] = it[1];
+      });
+      [['position', p3, 3], ['aCol', cl, 4], ['aSize', sz, 1], ['aKind', kd, 4], ['aAnim', an, 2], ['aDen', dn, 1], ['aGlyph', gy, 1]].forEach(([k, a, w]) => g.setAttribute(k, new BufferAttribute(a, w)));
+      const u = {};
+      for (const k in nUni) u[k] = { value: nUni[k].value };
+      Object.assign(u, { uProj: { value: 10 * D }, uDpr: { value: D }, uMinPx: { value: 0 }, uMaxPx: { value: 4096 }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 }, uPlD: { value: 1 },
+        uTex: { value: 1 }, uGlow: { value: PAL.halo }, uAnimOn: { value: 0 }, uScanA: { value: 0 }, uTime: { value: 2 }, uGT: { value: 2 } });
+      const mat = new ShaderMaterial({ vertexShader: NODE_VS, fragmentShader: NODE_FS, uniforms: u, transparent: true, depthTest: false, depthWrite: false,
+        blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+      const sc = new Scene(), pts = new Points(g, mat); pts.frustumCulled = false; sc.add(pts);
+      const cm = new OrthographicCamera(0, W, 0, -H, 0.1, 100); cm.position.set(0, 0, 10);
+      // 直接画进还没用上的主画布再读回，不用离屏图：three 给离屏图另编一份同样的显卡程序，Windows 上要多等好几秒（ST1228b）。画布大小随后由 resize() 设好
+      const prevC = new Color(), prevA = renderer.getClearAlpha(), prevP = renderer.getPixelRatio(), gl = renderer.getContext(); renderer.getClearColor(prevC);
+      renderer.setPixelRatio(1); renderer.setSize(W * D, H * D, false);
+      renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(sc, cm);
+      const buf = new Uint8Array(W * D * H * D * 4); gl.readPixels(0, 0, W * D, H * D, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      renderer.setClearColor(prevC, prevA); renderer.clear(); renderer.setPixelRatio(prevP);
+      g.dispose(); mat.dispose();
+      const out = {}, cv = document.createElement('canvas'), S2 = CELL * D; cv.width = cv.height = S2;
+      const cx = cv.getContext('2d'), img = cx.createImageData(S2, S2);
+      LEGEND_ITEMS.forEach((it, k) => {
+        for (let y = 0; y < S2; y++) for (let x = 0; x < S2; x++) {
+          const si = ((H * D - 1 - Math.floor(k / COL) * S2 - y) * W * D + (k % COL) * S2 + x) * 4, di = (y * S2 + x) * 4;   // 读回的是左下原点，翻过来
+          const r = buf[si], gg = buf[si + 1], b = buf[si + 2], al = Math.min(255, Math.max(r, gg, b) * 1.08);
+          const f = al > 0 ? 255 / al : 0;
+          img.data[di] = Math.min(255, r * f); img.data[di + 1] = Math.min(255, gg * f); img.data[di + 2] = Math.min(255, b * f); img.data[di + 3] = al;
+        }
+        cx.putImageData(img, 0, 0); out[it[0]] = cv.toDataURL('image/png');
+      });
+      return out;
+    } catch (e) { return null; }
+  }
+  let legendIcons = null;
   function updateLegend() {
     const P = PAL;
+    if (legendIcons) {
+      // ST1228：新图例，图标是图谱里真正的星体；每种只写名字，不堆说明
+      const ic = (k) => `<img class="ag-ico" src="${legendIcons[k]}" alt="">`;
+      const hasAI = E.some((e) => e.ai && visT[e.si] && visT[e.ti]);
+      const regs = REGIONS.filter((r) => lawsByRegion[r.key]).map((r) => `<span>${ic(r.key)}${r.name}</span>`).join('');
+      const nws = STAR.newsKeys.map((k) => `<span style="opacity:${S.types.news ? 1 : 0.4}">${ic(k)}${STAR.newsName[k]}</span>`).join('');
+      const oth = [['qa', 'qa', '合规问答'], ['incident', 'incident', 'AI 安全大事记'], ['wp', 'wp', '白皮书'], ['view', 'view', '海外观点']]
+        .filter(([gk]) => GROUPS.some((x) => x.key === gk)).map(([gk, k, nm]) => `<span style="opacity:${S.types[gk] ? 1 : 0.4}">${ic(k)}${nm}</span>`).join('');
+      const glows = Object.keys(GLOW).filter((k) => N.some((n) => n.glow === k)).map((k) => `<span><i class="ag-fx fx-${k}"></i>${GLOW[k].name}<em>${GLOW[k].how}</em></span>`).join('');
+      legend.innerHTML = `<div class="ag-lmore" id="${uid}-lmore" ${S.legendOpen ? '' : 'hidden'}>
+          <div class="ag-lrow"><b>法规星球</b><span>${ic('top10')}十大法规</span><span>${ic('penalty')}有罚则</span><span>${ic('lapsed')}已失效</span><span>${ic('topic')}话题</span></div>
+          <div class="ag-lrow"><b>动态 · 四个星系</b>${nws}</div>
+          <div class="ag-lrow"><b>其他</b>${oth}<span>${ic('hub')}中心</span>${hasAI ? '<span><i class="dash"></i>AI 生成</span>' : ''}</div>
+          ${glows ? `<div class="ag-lrow"><b>动效</b>${glows}</div>` : ''}
+          <div class="ag-lrow"><b>关系</b><span><i class="ag-relln"></i>选中法规后，关系线统一为白金色，暖金光点指向下位 / 被影响的一方</span></div>
+          <div class="ag-lrow"><b>操作</b><span>拖动旋转 · ${S.full ? '滚轮' : 'Ctrl + 滚轮'}缩放 · 点击查看 · Esc 取消选中</span></div>
+        </div>
+        <div class="ag-lrow ag-lmain"><b>法规 · 按法域</b>${regs}<button type="button" class="ag-lbtn" data-act="legend" aria-expanded="${S.legendOpen ? 'true' : 'false'}" aria-controls="${uid}-lmore">图例${ICON.chev}</button></div>`;
+      legend.classList.toggle('open', !!S.legendOpen);
+      legend.classList.add('ag-rows');
+      blkAt = -1e9;
+      return;
+    }
     {
       const hasAI = E.some((e) => e.ai && visT[e.si] && visT[e.ti]);
       const regs = REGIONS.filter((r) => lawsByRegion[r.key]).map((r) => `<span><i class="ag-dot star" style="--c:${P.region[r.key]}"></i>${r.name}</span>`).join('');
@@ -2098,6 +2382,7 @@ export function mount(host, data, options = {}) {
       const glows = Object.keys(GLOW).filter((k) => N.some((n) => n.glow === k)).map((k) => `<span><i class="ag-fx fx-${k}"></i>${GLOW[k].name}<em>${GLOW[k].how}</em></span>`).join('');
       // 默认收起成一行（只有法域 6 色 +「图例」按钮），其余点开才显示
       legend.innerHTML = `<div class="ag-lmore" id="${uid}-lmore" ${S.legendOpen ? '' : 'hidden'}>
+          <div class="ag-lrow"><b>法规星球</b><span>带环的是十大法规</span><span>外圈细环表示有罚则</span></div>
           <div class="ag-lrow"><b>其他 · 按类型</b>${types}<span><i class="ag-dot hub" style="--c:${P.topic}"></i>类别</span>${hasAI ? '<span><i class="dash"></i>AI 生成</span>' : ''}</div>
           ${glows ? `<div class="ag-lrow"><b>动效</b>${glows}</div>` : ''}
           <div class="ag-lrow"><b>关系</b><span><i class="ag-relln"></i>选中法规后，关系线统一为白金色，暖金光点指向下位 / 被影响的一方；关系类型看右侧面板</span></div>
@@ -2831,7 +3116,7 @@ export function mount(host, data, options = {}) {
   function resetWindow() { fps.t = now(); fps.n = 0; fps.gap = 0; fps.work = 0; fps.busy = 0; fps.busyN = 0; fps.pause = false; }
   function applyQuality() {
     labelBudget = QUALITY[S.quality].labels;
-    nUni.uGlow.value = PAL.halo * QUALITY[S.quality].glow;
+    nUni.uGlow.value = PAL.halo * QUALITY[S.quality].glow; nUni.uTex.value = QUALITY[S.quality].tex;
     resize();
   }
   function evalWindow(t) {
@@ -2930,7 +3215,9 @@ export function mount(host, data, options = {}) {
     const nodesAnim = writeNodes(dt, introK);
     writeEdges(dt, introK);
     const flowOn = S.quality < 2;
-    nUni.uTime.value = t / 1000;
+    // ST1228：系统设了「减少动态」时，数据点这一层整个停住：星体时钟（卫星、光束、星团闪烁）和点的动画时钟（自转、动效标记的闪烁和光环）都不走
+    if (!still()) { glyphT += dt; nodeT = t / 1000; }
+    nUni.uTime.value = nodeT; nUni.uGT.value = glyphT;
     stepScan(t);
     // 雾：以镜头到目标的距离为基准
     const fn = cam.dist - sceneR * 0.35, ff = cam.dist + sceneR * 1.25;
@@ -3023,6 +3310,7 @@ export function mount(host, data, options = {}) {
     pos.set(posTo); renderPos.set(pos); aPos._dirty = true;
     for (let i = 0; i < NC; i++) vis[i] = visT[i];
   }
+  legendIcons = buildLegendIcons();   // ST1228：图例里的星体图标（画一次）
   updateLegend();   // 图例先画出来：全景取景要避开图例行（GR1220）
   resize();
   homeDist = fitDist();
@@ -3084,6 +3372,12 @@ export function mount(host, data, options = {}) {
     // 手动设画质：和自动降级用同一张表（QUALITY）；自动降级照常工作，但只会把自己降的那几级升回来
     setQuality(q) { S.quality = clamp(Math.round(q) || 0, 0, 2); fps.auto = 0; fps.lockQ = 0; fps.low = 0; fps.ok = 0; fps.gpu = -1; applyQuality(); },
     nodeById: (id) => N[idx.get(id)],
+    // ST1228（可选）：镜头飞到某个点（如 'newsgroup:agent' 的星云中心），放大 k 倍；用于演示页和截图，网站不用也可以
+    focusOn(id, k = 6, dur = 900) {
+      const i = idx.get(id); if (i == null) return;
+      const nb = nebs.find((x) => x.i === i), c = nb ? nebCenter(nb, posTo) : [posTo[i * 3], posTo[i * 3 + 1], posTo[i * 3 + 2]];
+      opt.autoRotate = false; flyTo(c, homeDist / k, dur);
+    },
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDocDown, true);

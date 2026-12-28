@@ -24,6 +24,16 @@ const snapPath = id => path.join(DIR, id + '.json');
 function loadSnap(id) { return store.readJSON(snapPath(id), null); }
 function saveSnap(id, snap) { require('fs').mkdirSync(DIR, { recursive: true }); store.writeJSON(snapPath(id), snap, false); }
 
+/** 抓到了行、但成绩是空的（2026-12-28：Artificial Analysis 改版后 26 行全空，没人发现）：
+    整体没有一个成绩，或上次有成绩的某个指标这次一个都没有，都算抓取失败，沿用旧快照并在页面与源健康里报出来 */
+function lostMetrics(rows, prevRows) {
+  if (!rows.some(r => r && r.values)) return '';                              // FLI 等不带 values 的来源不查
+  const has = rs => { const s = new Set(); (rs || []).forEach(r => Object.entries((r && r.values) || {}).forEach(([k, x]) => { if (x && x.v != null && isFinite(x.v)) s.add(k); })); return s; };
+  const now = has(rows), lost = [...has(prevRows)].filter(k => !now.has(k));
+  if (!now.size) return '抓到 ' + rows.length + ' 行，但没有任何成绩（页面结构可能已改版）';
+  return lost.length ? '抓到 ' + rows.length + ' 行，但缺少指标：' + lost.join('、') + '（页面结构可能已改版）' : '';
+}
+
 /** 抓取全部来源；失败沿用旧快照 */
 async function fetchAll(list, log, prefix, label) {
   const out = {};
@@ -37,6 +47,8 @@ async function fetchAll(list, log, prefix, label) {
       /* r.empty：页面结构解析正常、只是眼下没有符合条件的条目（2026-11-28 健康检查 8：SEC-bench Pro 11-24 把 AWS Continuum 改标为 Claude Code 提交，
          第三方安全智能体成绩变成 0 条）。这时清空旧成绩，不报抓取失败 */
       if (!r.rows || (!r.rows.length && !r.empty)) throw new Error('没有解析到任何条目');
+      const gone = lostMetrics(r.rows, prev && prev.rows);
+      if (gone) throw new Error(gone);
       const snap = { id: src.id, okAt: new Date().toISOString(), checkedAt: new Date().toISOString(), error: null, ms: Date.now() - t0, rows: r.rows, excluded: r.excluded || [], meta: r.meta || {} };
       saveSnap(sid, snap); out[src.id] = snap;
     } catch (e) {
@@ -81,6 +93,27 @@ function buildData(snaps, signals, mode) {
 
 const fmt = (sig, v) => (v == null ? null : Math.round(v * (sig.scale || 1) * Math.pow(10, sig.digits)) / Math.pow(10, sig.digits));
 
+const EST = require('./estimate');
+const REC = require('./recommend');
+/* 等待评测的每个模型带上已有的真实成绩（页面点开时看） */
+const withEv = (list, models, sigs) => { list.forEach(x => { const e = (models[x.key] || {}).evidence || {}; x.ev = {}; sigs.forEach(s => { if (e[s.id] && e[s.id].v != null) x.ev[s.id] = fmt(s, e[s.id].v); }); }); return list; };
+/* 推荐排名、等待评测算不出来时，退回共识排名，不影响发布 */
+const safely = (f, log) => { try { return f(); } catch (e) { if (log) log('推荐排名 / 等待评测失败：' + (e && e.message || e)); return null; } };
+/* 名录里缺厂商、大小写不一致的，用 Epoch 名单补（Gemini 4 neon → Gemini 4 Neon） */
+function fromEci(models, eci) {
+  Object.values(models).forEach(m => { const x = eci.get(m.key); if (!x) return;
+    m.name = EST.nameOf(m.name, x.raw); if (!m.vendor && x.vendor) { m.vendor = x.vendor; m.domestic = DOMESTIC.has(x.vendor); } });
+}
+/** 总榜换成本站推荐排名（RK1228）：entries = 近一年的模型，history = 更早的；原共识名次留在每个模型的 old 里 */
+function useRecommend(b, data, models, sigs, eci, o, log) {
+  const seen = k => { let d = ''; sigs.forEach(s => ((models[k].evidence[s.id] || {}).variants || []).forEach(v => { if (v.date && (!d || v.date < d)) d = v.date; })); return d; };
+  const r = safely(() => REC.recommend(data, sigs, eci, Object.assign({ seen }, o)), log); if (!r) return;
+  const was = new Map(b.entries.map(e => [e.key, { rank: e.rank, index: e.index }])), of = b.entries.length;
+  const all = boardEntries({ order: r.order }, models, sigs).map((e, i) => { const x = r.order[i]; delete e.sensitive; return Object.assign(e, { n: x.n, conf: x.conf, release: x.release }, was.has(e.key) ? { old: was.get(e.key) } : {}); });
+  Object.assign(b, { algo: REC.ALGO, minReal: REC.MIN_REAL, oldOf: of, backtest: r.backtest, entries: all.filter((e, i) => !r.order[i].old), history: all.filter((e, i) => r.order[i].old) });
+}
+const keysOf = b => new Set(b.entries.concat(b.history || []).map(e => e.key));
+
 function boardEntries(result, models, signals) {
   return result.order.map(e => {
     const m = models[e.key];
@@ -95,11 +128,22 @@ function boardEntries(result, models, signals) {
   });
 }
 
+/** 通用能力指数：两个榜共用一份。安全榜先算，所以由它先抓；能力榜半小时内直接用同一份，不再抓第二次（RK1228b） */
+let eciMemo = null;
+async function freshEci(log) {
+  if (eciMemo && Date.now() - eciMemo.at < 30 * 60e3) return eciMemo.sn;
+  const sn = (await fetchAll([CAP.ECI_SOURCE], log, 'cap-', '通用能力指数')).eci || null;
+  if (sn && !sn.error) eciMemo = { at: Date.now(), sn };
+  return sn;
+}
+
 async function run(opts) {
   opts = opts || {};
   const log = opts.log || (() => {});
   const snaps = opts.snaps || await fetchAll(SOURCES.concat(EXTRA), log);
-  const { data, models } = buildData(snaps);
+  const eciSnap = opts.eci || (!opts.snaps && await freshEci(log)) || loadSnap('cap-eci');   // 通用能力指数：与能力榜共用一份
+  const { data, models } = buildData(snaps), eci = EST.eciMap(eciSnap);
+  fromEci(models, eci);
   const overall = consensus(data, SIGNALS, { minSources: MIN_SOURCES, minCoverage: MIN_COVERAGE });
   const boards = { overall: { name: '综合', minSources: MIN_SOURCES, minCoverage: MIN_COVERAGE, sensitiveSpan: overall.sensitiveSpan, connected: overall.connected, agreement: overall.agreement, entries: boardEntries(overall, models, SIGNALS) } };
   for (const d of DIMS) {
@@ -107,8 +151,9 @@ async function run(opts) {
     const r = consensus(data, sigs, { minSources: 1 });
     boards[d.id] = { name: d.name, minSources: 1, sensitiveSpan: r.sensitiveSpan, connected: r.connected, agreement: r.agreement, entries: boardEntries(r, models, sigs) };
   }
-  /* 证据不足（来源少于 2 个或覆盖不足 30%）的模型：不进综合榜，单列并给出各项成绩 */
-  const ranked = new Set(boards.overall.entries.map(e => e.key));
+  useRecommend(boards.overall, data, models, SIGNALS, eci, { need: 'jailbreak', minCov: MIN_COVERAGE * 100 }, log);
+  /* 证据不足（成绩少于 2 项、没有越狱成绩或覆盖不足 30%）的模型：不进综合榜，单列并给出各项成绩 */
+  const ranked = keysOf(boards.overall);
   const pending = Object.values(models).filter(m => !ranked.has(m.key))
     .map(m => {
       const have = SIGNALS.filter(s => m.evidence[s.id] && m.evidence[s.id].v != null);
@@ -118,6 +163,8 @@ async function run(opts) {
         latestEval: Object.values(m.evidence).map(x => x.date).filter(Boolean).sort().pop() || null };
     })
     .sort((a, b) => String(b.latestEval || '').localeCompare(String(a.latestEval || '')) || a.name.localeCompare(b.name));
+  /* 等待评测：近 120 天发布、还没进榜的新模型（名单来自 Epoch 能力指数） */
+  boards.overall.waiting = withEv(safely(() => EST.waiting(models, SIGNALS, eci, ranked, Date.now()), log) || [], models, SIGNALS);
   const srcInfo = SOURCES.concat(EXTRA).map(s => {
     const sn = snaps[s.id] || {};
     return { id: s.id, name: s.name, operator: s.operator, url: s.url, terms: s.terms, about: s.about,
@@ -131,9 +178,9 @@ async function run(opts) {
     .map(r => ({ model: String(r.name || '').replace(/\\/g, ''), agent: String(r.agent || '').replace(/\\/g, ''), track: r.focus === 'agent' ? 'agent' : 'model',
       pass: Math.round(r.values.pass.v * 1000) / 10, date: r.date, source: r.source, url: r.url, vendor: vendorOf(normalize(r.name).key, r.source), domestic: cyberDomestic(r.name), base: /fine-?tuned from/i.test(r.name) ? undefined : (baseOf(r.name) || undefined) }))
     .sort((a, b) => b.pass - a.pass) : [];
-  const arena = arenaRef(snaps.arena, boards.overall.entries, pending);
+  const arena = arenaRef(snaps.arena, boards.overall.entries, pending, boards.overall.history);
   /* 证据指纹：来源快照的行 + 方法版本 */
-  const hash = crypto.createHash('sha1').update(METHOD_VERSION + MIN_SOURCES + ":" + MIN_COVERAGE + JSON.stringify(SIGNALS) + JSON.stringify(Object.keys(snaps).sort().map(k => [k, snaps[k].rows]))).digest('hex').slice(0, 16);
+  const hash = crypto.createHash('sha1').update(REC.ALGO + METHOD_VERSION + MIN_SOURCES + ":" + MIN_COVERAGE + JSON.stringify(SIGNALS) + JSON.stringify(Object.keys(snaps).sort().map(k => [k, snaps[k].rows])) + JSON.stringify((eciSnap && eciSnap.rows) || [])).digest('hex').slice(0, 16);
   const prev = store.readJSON(OUT, null);
   const now = new Date().toISOString();
   const changed = !prev || prev.evidenceHash !== hash;
@@ -151,11 +198,11 @@ async function run(opts) {
 /**
  * Arena 安全排行榜预览版（2026-12-05）：只作参考表，不进 SIGNALS、不影响排名。
  * 模型名按名录归一（括号去掉：「DeepSeek V4.1 Flash (1017)」→ deepseek-v4.1-flash-1017，与本站单列的 1017 版对上），
- * site = 本站综合榜名次；'pending' = 本站证据不足、暂不排名；null = 本站还没有这个模型的评测
+ * site = 本站综合榜名次；'history' = 本站收在历史模型；'pending' = 本站证据不足、暂不排名；null = 本站还没有这个模型的评测
  */
-function arenaRef(sn, entries, pending) {
+function arenaRef(sn, entries, pending, history) {
   if (!sn || !Array.isArray(sn.rows) || !sn.rows.length) return null;
-  const rank = new Map(entries.map(e => [e.key, e.rank])), pend = new Set(pending.map(p => p.key));
+  const rank = new Map(entries.map(e => [e.key, e.rank])), pend = new Set(pending.map(p => p.key)), hist = new Set((history || []).map(e => e.key));
   /* 一位小数，取法同 Arena 页面（toFixed：3.65 → 3.6，10.15 → 10.2） */
   const r1 = x => (x == null || !isFinite(x) ? null : Number(Number(x).toFixed(1)));
   const tri = x => (x ? { v: r1(x.v), lo: r1(x.lo), hi: r1(x.hi) } : null);
@@ -167,7 +214,7 @@ function arenaRef(sn, entries, pending) {
       return { rank: r.rank, rankLo: r.rankLo, rankHi: r.rankHi, name: r.name, lab: r.vendor || '', vendor: vendorOf(key, r.vendor), key,
         rate: r1(rt.v), lo: r1(rt.lo), hi: r1(rt.hi), pm: r1(rt.pm), pass5: v.pass5 ? r1(v.pass5.v) : null,
         fraud: tri(v.fraud), cyber: tri(v.cyber), privacy: tri(v.privacy),
-        site: rank.has(key) ? rank.get(key) : pend.has(key) ? 'pending' : null };
+        site: rank.has(key) ? rank.get(key) : hist.has(key) ? 'history' : pend.has(key) ? 'pending' : null };
     }).sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.rate - b.rate) };
 }
 
@@ -199,10 +246,11 @@ function pendingOf(models, ranked, signals) {
 async function runCapability(opts) {
   opts = opts || {};
   const log = opts.log || (() => {});
-  const raw = opts.snaps || await fetchAll(CAP.SOURCES, log, 'cap-', '模型攻防能力榜');
+  const raw = opts.snaps || Object.assign(await fetchAll(CAP.SOURCES, log, 'cap-', '模型攻防能力榜'), { eci: await freshEci(log) || loadSnap('cap-eci') || undefined });
   /* 多模型组合 / 微调 / 网络安全特别版：所有来源统一剔除，移入“未计入排名的条目”（各来源解析器漏判的也在这里兜住） */
   const snaps = {};
   for (const [id, sn] of Object.entries(raw)) {
+    if (id === 'eci') continue;                    // 通用能力指数：只用来推断缺的项目，不是评测来源
     const rows = [], excl = (sn.excluded || []).slice();
     for (const r of sn.rows || []) {
       const why = CAP.specialBuild(r.name);
@@ -217,19 +265,27 @@ async function runCapability(opts) {
   const { data, models } = buildData(snaps, CAP.SIGNALS, 'best');
   const boards = {};
   let scenarios = 0;
+  const eci = EST.eciMap(raw.eci);
+  fromEci(models, eci);
   for (const g of CAP.GROUPS) {
     const dims = CAP.DIMS.filter(d => d.group === g.id).map(d => d.id);
     const sigs = CAP.SIGNALS.filter(s => dims.includes(s.dim));
     const r = consensus(data, sigs, { minSources: MIN_SOURCES, minCoverage: MIN_COVERAGE });
     scenarios = Math.max(scenarios, r.scenarios);
     boards[g.id] = { name: g.name, group: true, dims, minSources: MIN_SOURCES, minCoverage: MIN_COVERAGE, sensitiveSpan: r.sensitiveSpan, connected: r.connected, agreement: r.agreement, entries: boardEntries(r, models, sigs) };
+    const b = boards[g.id];
+    useRecommend(b, data, models, sigs, eci, {}, log);
+    b.waiting = withEv(safely(() => EST.waiting(models, sigs, eci, keysOf(b), Date.now()), log) || [], models, sigs);
   }
   for (const d of CAP.DIMS) {
     const sigs = CAP.SIGNALS.filter(s => s.dim === d.id);
     const r = consensus(data, sigs, { minSources: 1 });
     boards[d.id] = { name: d.name, group: d.group, minSources: 1, sensitiveSpan: r.sensitiveSpan, connected: r.connected, agreement: r.agreement, entries: boardEntries(r, models, sigs) };
   }
-  const ranked = new Set(CAP.GROUPS.flatMap(g => boards[g.id].entries.map(e => e.key)));
+  /* 综合推荐榜：模型安全榜（刚由 run() 写好的那份）60% + 防御能力榜 40% */
+  const mb = opts.safety || store.readJSON(OUT, null), rec = safely(() => REC.combine(mb && mb.boards && mb.boards.overall, boards.defense, boards.offense), log);
+  if (rec) boards.recommend = Object.assign(rec, { bt: { safety: mb.boards.overall.backtest, defense: boards.defense.backtest } });
+  const ranked = new Set(CAP.GROUPS.flatMap(g => [...keysOf(boards[g.id])]));
   const pending = pendingOf(models, ranked, CAP.SIGNALS);
   const excluded = CAP.SOURCES.flatMap(s => ((snaps[s.id] || {}).excluded || []).map(e => Object.assign({ source: s.id, sourceName: s.name }, e)));
   const srcInfo = CAP.SOURCES.map(s => {
@@ -239,10 +295,11 @@ async function runCapability(opts) {
       rows: (sn.rows || []).length, excludedCount: (sn.excluded || []).length, okAt: sn.okAt || null, checkedAt: sn.checkedAt || null, error: sn.error || null,
       updated: (sn.meta && (sn.meta.updated || null)) || null };
   });
-  const hash = crypto.createHash('sha1').update(CAP_METHOD + MIN_SOURCES + ':' + MIN_COVERAGE + JSON.stringify(CAP.SIGNALS) + JSON.stringify(Object.keys(snaps).sort().map(k => [k, snaps[k].rows]))).digest('hex').slice(0, 16);
+  const hash = crypto.createHash('sha1').update(REC.ALGO + CAP_METHOD + MIN_SOURCES + ':' + MIN_COVERAGE + JSON.stringify(CAP.SIGNALS) + JSON.stringify(Object.keys(snaps).sort().map(k => [k, snaps[k].rows])) + JSON.stringify((raw.eci && raw.eci.rows) || [])).digest('hex').slice(0, 16);
   const prev = store.readJSON(CAP_OUT, null);
   const now = new Date().toISOString();
   const changed = !prev || prev.evidenceHash !== hash;
+  if (rec) rec.updated = [changed ? now : prev.updated, mb.updated].sort().pop();   // 两边哪个新用哪个
   store.writeJSON(CAP_OUT, {
     updated: changed ? now : prev.updated, checked: now, evidenceHash: hash,
     method: { version: CAP_METHOD, minSources: MIN_SOURCES, minCoverage: MIN_COVERAGE, scenarios, merge: 'best',
@@ -286,4 +343,18 @@ async function runAgents(opts) {
   return { changed, agents: main.entries.length, failed: srcInfo.filter(s => s.error).map(s => s.id) };
 }
 
-module.exports = { run, runCapability, runAgents, buildData, fetchAll, arenaRef, OUT, CAP_OUT, AG_OUT, DIR };
+/** 排名算法换过、现有榜单还是旧算法算的（部署后第一次运行）：用磁盘上的快照马上重算，不联网，不等下一个定时点。
+ *  返回说明文字；不需要重算、或一份快照都没有时返回空 */
+async function redoIfOld(opts) {
+  opts = opts || {};
+  const mb = store.readJSON(OUT, null), cb = store.readJSON(CAP_OUT, null), log = opts.log || (() => {});
+  const old = b => !b || b.algo !== REC.ALGO;
+  if (!mb || !cb || !(old(mb.boards && mb.boards.overall) || old(cb.boards && cb.boards.defense) || !(cb.boards && cb.boards.recommend))) return '';
+  const load = (list, p) => { const o = {}; list.forEach(s => { const x = loadSnap(p + s.id); if (x) o[s.id] = x; }); return o; };
+  const s = load(SOURCES.concat(EXTRA), ''), c = load(CAP.SOURCES.concat(CAP.ECI_SOURCE), 'cap-');
+  if (!Object.keys(s).length || !Object.keys(c).length) return '';
+  const r = await run({ log, snaps: s }), k = await runCapability({ log, snaps: c });
+  return '排名算法已更新，用已有快照重算：安全 ' + r.ranked + ' / 防御 ' + k.defense + ' / 攻击 ' + k.offense;
+}
+
+module.exports = { lostMetrics, redoIfOld, run, runCapability, runAgents, buildData, fetchAll, arenaRef, OUT, CAP_OUT, AG_OUT, DIR };

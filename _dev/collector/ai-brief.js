@@ -244,6 +244,12 @@ const selfSrcEn = (zh, en) => { const m = SELF_SRC_EN.exec(en); return m && !(/^
 /* 日期漏字（2026-12-24 TX1224 试算：「美国政府在 12 2 日公告中提及」） */
 const BAD_DATE_ZH = /(?:^|[^\d.])\d{1,2}\s+\d{1,2}\s*日/;
 const HEARSAY_ZH = /^(有报道(称|指出|说)|据报道|报道称|有媒体(报道|称))/;
+/* 「AI 代理」统一成「AI 智能体」（同 translate.js 的术语）：报道原文讲 agent 或智能体、没有 proxy 时才改 */
+function fixAgent(zh, reports) {
+  const t = (reports || []).map(r => r.text || '').join('\n');
+  if (!/\bagent(s|ic)?\b|智能体/i.test(t) || /\bprox(y|ies)\b/i.test(t)) return zh;
+  return String(zh || '').replace(/(AI|人工智能)(\s*)代理(?!商|服务|机构|公司|人)/g, '$1$2智能体');
+}
 /** 校验并整理：返回 { errors, data }；data = { skip, notSame } 或 { title, titleEn, points:[{zh,en,src}], latest:{zh,en,src,date} 或 null } */
 function validate(obj, reports) {
   const errors = [], byId = new Map(reports.map(r => [r.id, r])), allText = reports.map(r => r.text).join('\n');
@@ -260,7 +266,7 @@ function validate(obj, reports) {
   const sentence = (p, label) => {
     const e = [];
     if (!p || typeof p !== 'object') return [label + ' 格式不对'];
-    const zh = llm.clean(p.zh), en = llm.clean(p.en), src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
+    const zh = fixAgent(llm.clean(p.zh), reports), en = llm.clean(p.en), src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
     if (!src.length) e.push(label + ' 没有 src');
     const bad = src.filter(id => !byId.has(id)); if (bad.length) e.push(label + ' 的 src 不在报道列表里：' + bad.join('、'));
     e.push(...llm.textErrors(label + ' zh', zh, 'zh', 72, 6), ...llm.textErrors(label + ' en', en, 'en', 400, 15));
@@ -383,4 +389,4 @@ const FAIL_RULES = [
   [/^latest 没用最近 24 小时/, 'latest 不是最近 24 小时'], [/^latest 写的是报道本身/, 'latest 写成报道本身'], [/^latest 和第 \d+ 句意思重复/, 'latest 和前文重复'], [/^latest 要么是对象/, 'latest 格式不对'],
 ];
 
-module.exports = { sourceKind, cite, pack, packOk, line, aigc, refRep, aliases, buildReports, distinctSources, SYSTEM, userMsg, validate, compose, generate, nameZh, nameEn, bjDay, bjTime, selfCite, quoteErrors, FAIL_RULES, SELF_SRC_ZH, SELF_SRC_EN, HEARSAY_ZH, REPORT_ZH, selfSrcEn };
+module.exports = { fixAgent, sourceKind, cite, pack, packOk, line, aigc, refRep, aliases, buildReports, distinctSources, SYSTEM, userMsg, validate, compose, generate, nameZh, nameEn, bjDay, bjTime, selfCite, quoteErrors, FAIL_RULES, SELF_SRC_ZH, SELF_SRC_EN, HEARSAY_ZH, REPORT_ZH, selfSrcEn };

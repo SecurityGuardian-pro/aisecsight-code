@@ -32,13 +32,13 @@ const { isCrawler } = require('./seo');
 const cookieOf = req => { const m = /(?:^|;\s*)aiss_m=([01])(?:;|$)/.exec(String(req.headers.cookie || '')); return m ? m[1] : ''; };
 /** sp：这次请求的查询参数（URLSearchParams） */
 /* 英文手机版（2026-12-26 EN1226b）：这些页有真正的英文手机版，其余英文页仍是电脑版页面（≤900px 布局，EN1226）。爬虫看英文页照旧给电脑版 */
-const EN_PATH = /^\/(?:laws\/?|top10|law\/[^/]+|safety|incidents(?:\/[^/]+)?|experts(?:\/[pu]\/[^/]+\/?)?|mine|attacks|more|wp|board|capboard|offboard|agentboard|weekly(?:\/[^/]+)?|about|connect|wish|guide)?$/;
+const EN_PATH = /^\/(?:laws\/?|top10|law\/[^/]+|safety|incidents(?:\/[^/]+)?|experts(?:\/[pu]\/[^/]+\/?)?|mine|attacks|more|wp|recboard|board|capboard|offboard|agentboard|weekly(?:\/[^/]+)?|about|connect|wish|guide)?$/;
 /* 只有中文、又有手机版的页（2026-12-27 EN1227）：英文模式下手机也给手机版，页首写明只有中文；原来给的是电脑版缩窄的样子 */
 const ZH_ONLY = /^\/(?:qa(?:\/[^/]+)?|calendar|analysis|oversea)$/;
 const EN_KINDS = ['today', 'laws', 'law', 'safety', 'incidents', 'incident', 'experts', 'xp', 'mine', 'attacks', 'more', 'wp', 'board', 'weekly', 'about', 'connect', 'wish', 'guide'];
 /* 手机上的英文电脑版页面（白皮书、榜单、每周要点等，server.js deskPill 插入）：点到有英文手机版的页时整页打开，不在电脑版页面里切换。
    本来就在这些路径上的（手机版生成失败、临时给了电脑版）不装，免得来回跳；load 之后才装，不碰页面开场自己的切换 */
-const MEN_JS = '<script>addEventListener("load",function(){var R=' + EN_PATH + ',P={home:"/",list:"/laws",top10:"/top10",safety:"/safety",news:"/safety?tag=gov",incidents:"/incidents",experts:"/experts",mine:"/mine",attacks:"/attacks",wp:"/wp",board:"/board",capboard:"/capboard",offboard:"/offboard",agentboard:"/agentboard",weekly:"/weekly",about:"/about",connect:"/connect",wish:"/wish",guide:"/guide"};' +
+const MEN_JS = '<script>addEventListener("load",function(){var R=' + EN_PATH + ',P={home:"/",list:"/laws",top10:"/top10",safety:"/safety",news:"/safety?tag=gov",incidents:"/incidents",experts:"/experts",mine:"/mine",attacks:"/attacks",wp:"/wp",recboard:"/recboard",board:"/board",capboard:"/capboard",offboard:"/offboard",agentboard:"/agentboard",weekly:"/weekly",about:"/about",connect:"/connect",wish:"/wish",guide:"/guide"};' +
   'if(!matchMedia("(max-width:900px)").matches||R.test(location.pathname))return;function go(u){u=new URL(u,location.origin);u.searchParams.set("lang","en");location.href=u.pathname+u.search+u.hash}' +
   'addEventListener("click",function(e){var t=e.target,b,a,u="";if(!t||!t.closest||e.ctrlKey||e.metaKey||e.shiftKey)return;if(b=t.closest(".tabs .tab[data-tab]"))u=P[b.dataset.tab];else if(t.closest("#mnav [data-g=more]"))u="/more";else if(t.closest("#mFind"))u="/laws";' +
   'else if((a=t.closest("a[href]"))&&a.origin===location.origin&&a.target!=="_blank"&&!a.hasAttribute("download")&&R.test(a.pathname)&&!/[?&]m=0/.test(a.search))u=a.pathname+a.search+a.hash;if(u){e.preventDefault();e.stopImmediatePropagation();go(u)}},true);' +
@@ -473,7 +473,11 @@ function boardText(pageFile) {
   /* 英文（EN1227）：词条没有英文的用中文那条；数据里的中文短语（维度名、评测说明、备注）照电脑版的 tp() 换，函数和对照表都直接取页面里的 */
   let tp = x => x == null ? '' : x;
   try { const a = html.indexOf('\nfunction tp(s){'), p = html.indexOf('\nconst BOARD_PHRASE = {'); if (a < 0 || p < 0) throw new Error('找不到 tp / BOARD_PHRASE'); tp = vm.runInNewContext('var boardLang="en";' + html.slice(p, html.indexOf('\n};', p) + 3) + html.slice(a, html.indexOf('\n}', a) + 2) + '\ntp'); } catch (e) { console.warn('[mobile] 榜单英文短语取不到：' + e.message); }
-  return Object.assign(BI, { at: st.mtimeMs, zh: I18N.zh, en: Object.assign({}, I18N.zh, I18N.en), tp, agDesc: block('AG_TAG_DESC'), agCss: line('AG_TAG_CSS'), byTag: line('BY_TAG'),
+  /* 等待评测：直接用电脑版那段函数画（nmHtml，依赖都从参数传入） */
+  let nmHtml = () => ''; try { const a = html.indexOf('\nfunction nmHtml(o){'); if (a < 0) throw new Error('找不到 nmHtml'); nmHtml = vm.runInNewContext(html.slice(a, html.indexOf('\n}', a) + 2) + '\nnmHtml'); } catch (e) { console.warn('[mobile] 等待评测取不到：' + e.message); }
+  /* AISecSight 推荐榜：同样直接用电脑版的 recHtml（RK1228） */
+  let recHtml = null; try { const a = html.indexOf('\nfunction recHtml(o){'); if (a < 0) throw new Error('找不到 recHtml'); recHtml = vm.runInNewContext(html.slice(a, html.indexOf('\n}', a) + 2) + '\nrecHtml'); } catch (e) { console.warn('[mobile] 推荐榜取不到：' + e.message); }
+  return Object.assign(BI, { at: st.mtimeMs, nmHtml, recHtml, zh: I18N.zh, en: Object.assign({}, I18N.zh, I18N.en), tp, agDesc: block('AG_TAG_DESC'), agCss: line('AG_TAG_CSS'), byTag: line('BY_TAG'),
     logos, logoOf: line('MB_LOGO_OF'), coLogoOf: line('MB_CO_LOGO_OF'), logoDark: line('MB_LOGO_DARK'), colors: line('MB_COLORS') });
 }
 /** 厂商头像（同电脑版 mbAvatar）：有 logo 用 logo，没有用厂商颜色的首字母圆标；co = 公司（FLI 评分用公司 logo） */
@@ -501,9 +505,9 @@ const ageOf = iso => { const t = new Date(iso).getTime(); if (!iso || isNaN(t)) 
 const ageEn = iso => { const t = new Date(iso).getTime(); if (!iso || isNaN(t)) return '—'; const h = (Date.now() - t) / 36e5, n = (x, u) => x + ' ' + u + (x === 1 ? '' : 's'); return h < 0 ? 'soon' : h < 1 ? n(Math.max(1, Math.round(h * 60)), 'minute') + ' ago' : h < 48 ? n(Math.round(h), 'hour') + ' ago' : n(Math.round(h / 24), 'day') + ' ago'; };
 /* 榜单、许愿池、Agent 接入共用：这一页语言的词条；数据里的中文短语（EN1227） */
 const BT = c => c.en ? c.bt.en : c.bt.zh, TP = c => c.en ? c.bt.tp : x => x;
-const BOARD_TABS = [['board', '/board'], ['capboard', '/capboard'], ['offboard', '/offboard'], ['agentboard', '/agentboard']];
+const BOARD_TABS = [['recboard', '/recboard'], ['board', '/board'], ['capboard', '/capboard'], ['offboard', '/offboard'], ['agentboard', '/agentboard']];
 /* 「动态」的子页（同 render.js 的 dynSub，当前是榜单）+ 四个榜的切换（一排按钮，不吸顶，免得和子页叠在一起） */
-const boardSub = (T, tab, en) => (en ? R.en.H.dynSub('board') : '<nav class="subnav" aria-label="动态">' + [['/safety', '安全动态'], ['/incidents', '大事记'], ['/wp', '白皮书'], ['/board', '榜单']].map(([h, n]) => '<a href="' + h + '"' + (n === '榜单' ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>') +
+const boardSub = (T, tab, en) => (en ? R.en.H.dynSub('board') : '<nav class="subnav" aria-label="动态">' + [['/safety', '安全动态'], ['/incidents', '大事记'], ['/wp', '白皮书'], ['/recboard', '榜单']].map(([h, n]) => '<a href="' + h + '"' + (n === '榜单' ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>') +
   '<div class="chips" role="group" aria-label="' + (en ? 'Boards' : '榜单') + '">' + BOARD_TABS.map(([k, h]) => '<a class="chip" href="' + h + '" aria-pressed="' + (k === tab) + '">' + R.esc(T['short.' + k] || k) + '</a>').join('') + '</div>';
 /** 一个模型榜（安全榜 / 防御榜 / 攻击榜）的当前视图：同 renderBoardView 的 tabs、bd、dimCols、sigs */
 function boardView(c, tab, dim) {
@@ -518,13 +522,21 @@ function boardView(c, tab, dim) {
   const sigs = dimCols ? D.method.signals.filter(sg => dimCols.some(d => d.id === sg.dim)) : D.method.signals.filter(sg => sg.dim === dim);
   return { kind, side, D, T, P, t, tabs, dim, bd, dimCols, sigs };
 }
+/** AISecSight 推荐榜（RK1228）：版式与电脑版同一段函数 recHtml */
+function recBoardHtml(c) {
+  const D = c.cb, RB = D && D.boards && D.boards.recommend, T = BT(c), t = (k, v) => fill(T[k], v), X = LX(c);
+  if (!RB || !c.bt.recHtml) throw new Error('推荐榜数据缺失');
+  return boardSub(T, 'recboard', c.en) + '<div class="blead">' + (T['lead.rec'] || '') + '</div><p class="bstat">' + R.esc(t('rk.stat', { n: RB.entries.length, updated: bjFmt(RB.updated || D.updated), checked: (c.en ? ageEn : ageOf)(D.checked) })) + '</p>' +
+    c.bt.recHtml({ t, esc: R.esc, av: v => bAvatar(c.bt, v), en: !!c.en, R: RB }) +
+    '<button class="btn" type="button" data-poster="/board/recboard">' + R.esc(t('poster.title')) + X('（前 10 名）', ' (top 10)') + '</button>';
+}
 const byOf = e => { const v = Object.values(e.evidence || {}); return v.some(x => x && x.by === 'rival') ? 'rival' : v.some(x => x && x.by === 'self') ? 'self' : ''; };
 function boardPageHtml(c, tab, dim) {
   const V = boardView(c, tab, dim); if (!V) throw new Error('榜单数据缺失：' + tab);
   const { kind, side, D, T, P, t, tabs, bd, dimCols } = V, X = LX(c), J = X('、', ', '), age = c.en ? ageEn : ageOf;
-  const cap = kind === 'cap', lead = cap ? (side === 'defense' ? 'def' : 'off') : 'safety';
+  const cap = kind === 'cap', rec = !!bd.algo, lead = cap ? (side === 'defense' ? 'def' : 'off') : 'safety';
   const byTag = by => c.bt.byTag[by] ? '<span class="tag by' + (by === 'rival' ? ' rival' : '') + '" title="' + R.esc(t(by === 'rival' ? 'by.rivalTip' : 'by.selfTip')) + '">' + R.esc(t(by === 'rival' ? 'tag.rivalShort' : 'tag.selfShort')) + '</span>' : '';
-  const tie = {}; for (let a = 0, i = 1; i <= bd.entries.length; i++) { if (i < bd.entries.length && bd.entries[i].index === bd.entries[a].index) continue; if (i - a > 1) { const x = bd.entries[a].rank, y = bd.entries[i - 1].rank, lbl = x === y ? t('tie.same', { a: x }) : t('tie.span', { a: x, b: y }); for (let k = a; k < i; k++) tie[bd.entries[k].key] = lbl; } a = i; }
+  const tie = {}; if (!rec) for (let a = 0, i = 1; i <= bd.entries.length; i++) { if (i < bd.entries.length && bd.entries[i].index === bd.entries[a].index) continue; if (i - a > 1) { const x = bd.entries[a].rank, y = bd.entries[i - 1].rank, lbl = x === y ? t('tie.same', { a: x }) : t('tie.span', { a: x, b: y }); for (let k = a; k < i; k++) tie[bd.entries[k].key] = lbl; } a = i; }
   const title = !cap && V.dim === 'overall' ? t('title.overall') : V.dim === 'defense' ? t('title.defense') : V.dim === 'offense' ? t('title.offense') : t('title.named', { name: P(bd.name) });
   const failed = D.sources.filter(x => x.error);
   const srcOnSide = x => !cap || (x.signals || []).some(g => { const dm = D.method.dims.find(d => d.id === g.dim); return dm && dm.group === side; });
@@ -534,22 +546,26 @@ function boardPageHtml(c, tab, dim) {
   let h = boardSub(T, tab, c.en) + '<div class="blead">' + (T['lead.' + lead] || '') + '</div>' +
     '<details class="acc bx"><summary>' + R.esc(T['explain.' + lead] ? X('怎么看这个榜', 'How to read this board') : '') + '</summary><div class="prose bx-b">' + (T['explain.' + lead] || '') + '</div></details>' +
     (tabs.length > 1 ? '<div class="chips" role="group" aria-label="' + X('维度', 'Dimension') + '">' + tabs.map(x => '<a class="chip" href="/' + tab + (x.id === tabs[0].id ? '' : '?dim=' + encodeURIComponent(x.id)) + '" aria-pressed="' + (x.id === V.dim) + '">' + R.esc(x.name) + '</a>').join('') + '</div>' : '') +
-    '<div class="bhead"><h2>' + R.esc(title) + '</h2><span>TOP ' + bd.entries.length + '</span></div><p class="bstat">' + R.esc(stat) + '</p>' +
+    '<div class="bhead"><h2>' + R.esc(title) + '</h2><span>TOP ' + bd.entries.length + '</span></div>' + (((cap ? D.boards[side] : D.boards.overall).waiting || []).length ? '<a class="nm-jump" href="#nm">' + R.esc(t('btn.newm')) + '</a>' : '') + '<p class="bstat">' + R.esc(stat) + '</p>' +
     (failed.length ? '<p class="bwarn">⚠️ ' + R.esc(t('alert.fetchFail', { names: failed.map(x => P(x.name)).join(J), dates: failed.map(x => bjFmt(x.okAt)).join(J) })) + '</p>' : '') +
     '<div id="bList" data-tab="' + tab + '" data-dim="' + R.esc(V.dim) + '">';
-  h += bd.entries.map((e, i) => { const b = byOf(e);
-    return '<article class="bcard"' + (i >= SHOW ? ' hidden data-more' : '') + '><button class="bc-h with-av" type="button" aria-expanded="false" data-k="' + R.esc(e.key) + '"><span class="bc-rk">' + String(e.rank).padStart(2, '0') + '</span>' + bAvatar(c.bt, e.vendor) + '<span class="bc-m"><span class="bc-n">' + R.esc(e.name) + (e.domestic ? '<span class="tag g">' + R.esc(t('tag.domestic')) + '</span>' : '') + (b ? byTag(b) : '') + '</span>' +
-      '<span class="bc-v">' + R.esc(e.vendor || '—') + '</span><span class="bc-s"><i class="bdot' + (e.sensitive ? ' sen' : '') + '"></i>' + R.esc(t('ev.nSources', { n: e.sources }) + ' · ' + (e.sensitive ? t('tag.sens') : t('tag.stable')) + ' · ' + t('ev.rank', { a: e.range[0], b: e.range[1] !== e.range[0] ? '–' + e.range[1] : '' }) + (dimCols ? ' · ' + t('ev.cover', { n: e.coverage }) : '')) + '</span></span>' +
-      '<span class="bc-ix"><b>' + e.index.toFixed(1) + '</b>' + (tie[e.key] ? '<small>' + R.esc(tie[e.key]) + '</small>' : '') + '</span></button><div class="bc-b" hidden></div></article>'; }).join('');
+  const card = (e, i) => { const b = byOf(e);
+    return '<article class="bcard"' + (i >= SHOW ? ' hidden data-more' : '') + '><button class="bc-h with-av" type="button" aria-expanded="false" data-k="' + R.esc(e.key) + '"><span class="bc-rk">' + (e.rank ? String(e.rank).padStart(2, '0') : '<small>' + R.esc(t('rk.histRk')) + '</small>') + '</span>' + bAvatar(c.bt, e.vendor) + '<span class="bc-m"><span class="bc-n">' + R.esc(e.name) + (e.domestic ? '<span class="tag g">' + R.esc(t('tag.domestic')) + '</span>' : '') + (b ? byTag(b) : '') + '</span>' +
+      '<span class="bc-v">' + R.esc(e.vendor || '—') + (rec && e.release ? ' · ' + R.esc(t('nm.release', { d: e.release })) : '') + '</span><span class="bc-s">' + (rec ? '<i class="rk-c ' + e.conf + '"></i>' + R.esc(t('conf.' + e.conf) + ' · ' + t('rk.scores', { n: e.n }) + ' · ' + t('ev.cover', { n: e.coverage })) : '<i class="bdot' + (e.sensitive ? ' sen' : '') + '"></i>' + R.esc(t('ev.nSources', { n: e.sources }) + ' · ' + (e.sensitive ? t('tag.sens') : t('tag.stable')) + ' · ' + t('ev.rank', { a: e.range[0], b: e.range[1] !== e.range[0] ? '–' + e.range[1] : '' }) + (dimCols ? ' · ' + t('ev.cover', { n: e.coverage }) : ''))) + '</span></span>' +
+      '<span class="bc-ix"><b>' + e.index.toFixed(1) + '</b>' + (tie[e.key] ? '<small>' + R.esc(tie[e.key]) + '</small>' : '') + '</span></button><div class="bc-b" hidden></div></article>'; };
+  h += bd.entries.map(card).join('');
+  if (rec && (bd.history || []).length) h += '<details class="acc bx bhist"><summary>' + R.esc(t('rk.hist', { n: bd.history.length })) + '</summary>' + bd.history.map(e => card(e, 0)).join('') + '</details>';
   h += '</div>' + (bd.entries.length > SHOW ? '<button class="btn ghost" type="button" id="bMore">' + X('显示全部 ' + bd.entries.length + ' 个', 'Show all ' + bd.entries.length) + '</button>' : '');
-  h += '<p class="bnote">' + R.esc(cap ? t('ix.capability') : t('ix.consensus')) + X('：', ': ') + R.esc(t('tip.ix')) + '</p><p class="bnote">' + t('note.rule', { cond: dimCols ? t('note.cond', { min: bd.minSources, cov: Math.round((bd.minCoverage || 0) * 100) }) : '', n: D.method.scenarios, span: bd.sensitiveSpan, agr: bd.agreement == null ? '—' : bd.agreement + '%', disc: bd.connected ? '' : t('note.disc') }).replace('点击任一行查看各家原始成绩。', '点开任一个模型查看各家原始成绩。').replace(/\b[Cc]lick (?:any|a) row\b/, m => m[0] === 'C' ? 'Tap any model' : 'tap any model') + (bd.entries.some(byOf) ? t('note.by') : '') + '</p>';
+  h += '<p class="bnote">' + R.esc(rec ? t('ix.rec') : cap ? t('ix.capability') : t('ix.consensus')) + X('：', ': ') + R.esc(t(rec ? 'tip.rec' : 'tip.ix')) + '</p><p class="bnote">' + (rec ? (bd.backtest ? t('rk.note', bd.backtest) : t('rk.noteNoBt')) : t('note.rule', { cond: dimCols ? t('note.cond', { min: bd.minSources, cov: Math.round((bd.minCoverage || 0) * 100) }) : '', n: D.method.scenarios, span: bd.sensitiveSpan, agr: bd.agreement == null ? '—' : bd.agreement + '%', disc: bd.connected ? '' : t('note.disc') })).replace('点击任一行查看各家原始成绩。', '点开任一个模型查看各家原始成绩。').replace(/\b[Cc]lick (?:any|a) row\b/, m => m[0] === 'C' ? 'Tap any model' : 'tap any model') + (bd.entries.some(byOf) ? t('note.by') : '') + '</p>';
+  const nb = cap ? D.boards[side] : D.boards.overall, nmOn = !!(nb.algo || (nb.waiting || []).length);
+  if (nmOn) h += '<div id="nm">' + c.bt.nmHtml({ t, tp: P, esc: R.esc, av: v => bAvatar(c.bt, v), en: !!c.en, b: nb, safety: !cap, dims: D.method.dims, sigs: D.method.signals.filter(x => !cap || (nb.dims || []).includes(x.dim)) }) + '</div>';
   // 最新模型（评测不足，暂不排名）：近 120 天有评测的，最多 12 个（同电脑版）
   const sigOf = id => D.method.signals.find(x => x.id === id) || {};
   const sideOf = id => { const sg = sigOf(id), dm = sg && D.method.dims.find(d => d.id === sg.dim); return dm ? dm.group : null; };
   const pend = (cap ? (D.pending || []).map(p => { const ev = Object.fromEntries(Object.entries(p.evidence || {}).filter(([id]) => sideOf(id) === side)); return Object.keys(ev).length ? Object.assign({}, p, { evidence: ev }) : null; }).filter(Boolean) : (D.pending || []));
   const cut = Date.parse(D.updated) - 120 * 864e5;
   const latest = pend.filter(p => p.latestEval && Date.parse(p.latestEval) >= cut).sort((a, b) => String(b.latestEval).localeCompare(String(a.latestEval))).slice(0, 12);
-  if (latest.length) {
+  if (latest.length && !nmOn) {
     const groups = Object.values(D.boards).filter(b => b.group === true).map(b => ({ name: P(b.name), dims: b.dims, min: b.minSources, cov: b.minCoverage }));
     if (!groups.length && D.boards.overall) groups.push({ name: t('title.overall'), dims: null, min: D.boards.overall.minSources, cov: D.boards.overall.minCoverage });
     const gap = p => groups.map(g => { const gs = D.method.signals.filter(x => !g.dims || g.dims.includes(x.dim)), tot = gs.reduce((a, x) => a + x.weight, 0) || 1, have = gs.filter(x => p.evidence[x.id]), src = new Set(have.map(x => x.source)), cov = have.reduce((a, x) => a + x.weight, 0) / tot;
@@ -584,7 +600,7 @@ function arenaHtml(c, A) {
   const f1 = x => (x == null || !isFinite(x) ? '—' : Number(x).toFixed(1));
   const top = Math.max(50, Math.ceil(Math.max(...A.rows.map(r => Number(r.hi) || Number(r.rate) || 0)) / 10) * 10);
   const w = x => Math.max(0, Math.min(100, (Number(x) || 0) / top * 100)).toFixed(1) + '%';
-  const site = r => R.esc(t('col.siteRank')) + ' ' + (r.site === 'pending' ? '<span class="ar-st p">' + R.esc(t('arena.pending')) + '</span>' : r.site ? '<span class="ar-st">#' + r.site + '</span>' : '<span class="ar-st n">' + R.esc(t('arena.none')) + '</span>');
+  const site = r => R.esc(t('col.siteRank')) + ' ' + (r.site === 'pending' ? '<span class="ar-st p">' + R.esc(t('arena.pending')) + '</span>' : r.site === 'history' ? '<span class="ar-st n">' + R.esc(t('arena.hist')) + '</span>' : r.site ? '<span class="ar-st">#' + r.site + '</span>' : '<span class="ar-st n">' + R.esc(t('arena.none')) + '</span>');
   const tags = [A.preview ? t('arena.preview') : '', A.openOnly ? t('arena.openOnly') : '', A.published ? t('arena.src', { d: String(A.published).slice(0, 10) }) : '', t('arena.ref')].filter(Boolean).join(' · ');
   const nN = A.requests && A.runs ? t('arena.noteN', { req: Number(A.requests).toLocaleString('en-US'), runs: A.runs, ov: A.overall != null ? t('arena.noteOv', { v: Number(A.overall).toFixed(1) }) : '' }) : '';
   return '<details class="acc bx"><summary>' + R.esc(t('title.arena')) + (A.preview ? ' · ' + R.esc(t('arena.preview')) : '') + ' · ' + A.rows.length + '</summary>' +
@@ -600,10 +616,12 @@ function arenaHtml(c, A) {
 function boardDetailHtml(c, tab, dim, key) {
   const V = boardView(c, tab, dim); if (!V) return '';
   const { kind, D, P, t, bd, dimCols, sigs } = V, cap = kind === 'cap';
-  const e = bd.entries.find(x => x.key === key); if (!e) return '';
+  const e = bd.entries.concat(bd.history || []).find(x => x.key === key); if (!e) return '';
+  const rec = !!bd.algo;
   const better = sg => cap ? (sg.dir > 0 ? t('better.hiCap') : t('better.loCap')) : (sg.dir > 0 ? t('better.hiSafe') : t('better.loSafe'));
   const byTag = by => c.bt.byTag[by] ? ' <span class="tag by' + (by === 'rival' ? ' rival' : '') + '">' + R.esc(t(by === 'rival' ? 'tag.rival' : 'tag.self')) + '</span>' : '';
-  let h = '<dl class="kv bkv"><dt>' + R.esc(cap ? t('ix.capability') : t('ix.consensus')) + '</dt><dd>' + e.index.toFixed(1) + '</dd><dt>' + R.esc(t('col.last')) + '</dt><dd>' + R.esc(e.latestEval || '—') + '</dd>';
+  let h = '<dl class="kv bkv"><dt>' + R.esc(rec ? t('ix.rec') : cap ? t('ix.capability') : t('ix.consensus')) + '</dt><dd>' + e.index.toFixed(1) + '</dd><dt>' + R.esc(t('col.last')) + '</dt><dd>' + R.esc(e.latestEval || '—') + '</dd>';
+  if (rec) h += '<dt>' + R.esc(t('rk.old')) + '</dt><dd>' + R.esc(e.old ? t('rk.oldV', { a: e.old.rank, of: bd.oldOf, x: Number(e.old.index).toFixed(1) }) : t('rk.oldNone')) + '</dd>';
   if (dimCols) h += dimCols.map(d => { const r = (D.boards[d.id].entries.find(x => x.key === e.key) || {}).rank; return '<dt>' + R.esc(P(d.name)) + '</dt><dd>' + (r ? '#' + r + ' <small class="dim">/ ' + D.boards[d.id].entries.length + '</small>' : '—') + '</dd>'; }).join('');
   const ref = e.refusal ? Math.max(...Object.values(e.refusal)) : null;
   if (cap && ref != null) h += '<dt>' + R.esc(t('col.refusal').replace(' ⓘ', '')) + '</dt><dd' + (ref >= 0.5 ? ' style="color:var(--amber)"' : '') + '>' + Math.round(ref * 100) + '%</dd>';
@@ -1374,7 +1392,7 @@ function render(kind, c, seo, law) {
   }
   if (kind === 'board') {   // law 参数在这里是页签名（board / capboard / offboard / agentboard）
     const tab = law;
-    return page('board', seo.headTags(tab, c.base, c.cnt || c.lawsN, lg), tab === 'agentboard' ? agentBoardHtml(c) : boardPageHtml(c, tab, c.sp.get('dim') || ''));
+    return page('board', seo.headTags(tab, c.base, c.cnt || c.lawsN, lg), tab === 'recboard' ? recBoardHtml(c) : tab === 'agentboard' ? agentBoardHtml(c) : boardPageHtml(c, tab, c.sp.get('dim') || ''));
   }
   if (kind === 'more') {
     const head = '<title>' + RL.LL('更多', 'More') + ' · AISecSight</title>\n<meta name="robots" content="noindex">';   // 只是手机版的入口清单，不收录

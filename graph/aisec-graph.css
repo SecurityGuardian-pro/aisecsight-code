@@ -286,8 +286,9 @@
 
 /* ---------- 星色、闪烁、要点 ---------- */
 .ag-root .ag-p-brief { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ag-ink); opacity: .88; }
-.ag-root .ag-dot.star { width: 11px; height: 11px; border-radius: 0; box-shadow: none; background: var(--c);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+/* 法规是一颗小星球（2026-12-28 PL1228，原来是四角星），光从左上来，和图里一致 */
+.ag-root .ag-dot.star { width: 11px; height: 11px; box-shadow: none;
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--c) 72%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 32%, #060a1c) 100%); }
 .ag-root .ag-dot.small { width: 6px; height: 6px; box-shadow: 0 0 4px color-mix(in srgb, var(--c) 70%, transparent); }
 .ag-root .ag-chip.glow { border-color: color-mix(in srgb, var(--g) 45%, transparent); color: var(--g); background: color-mix(in srgb, var(--g) 10%, transparent); }
 .ag-root .ag-chip.g-headline { --g: #fff3b0; } .ag-root .ag-chip.g-hot { --g: #ffd27a; } .ag-root .ag-chip.g-weekly { --g: #c9e6ff; } .ag-root .ag-chip.g-lawChange { --g: #a9f0d2; }
@@ -356,3 +357,6 @@
 .ag-root .ag-back svg { transform: rotate(90deg); }
 .ag-root .ag-back:hover { background: rgba(20, 24, 60, .9); }
 .ag-root .ag-back.on { opacity: 1; pointer-events: auto; transform: none; }
+
+/* ST1228：图例里的星体图标（挂载时由着色器画成透明底 PNG，32×32 CSS px 的格子缩到 24px；负边距让行高不变，全景取景避开图例行的计算不受影响） */
+.ag-root .ag-legend .ag-ico { width: 24px; height: 24px; margin: -5px -5px -5px -2px; vertical-align: middle; flex: none; }

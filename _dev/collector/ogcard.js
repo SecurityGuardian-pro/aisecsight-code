@@ -432,17 +432,19 @@ const renderPoster = (kind, it, base, reviewedAt, E) => draw('poster-' + kind, i
 /* ---------- 模型排行榜的长图：/poster/board/<页签>.png（前 10 名，二维码打开该榜单页） ----------
    数据就是页面读的 data/model-board.json、capability-board.json、agent-board.json；榜单重算后内容哈希变、自动重画 */
 const BOARDS = {
-  board: { file: 'model-board.json', pick: d => d.boards && d.boards.overall, name: '模型安全榜', score: '安全指数', sub: '汇集多家公开安全评测的真实成绩：名次越靠前，越能抵御越狱、有害输出与幻觉' },
-  capboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.defense, name: '模型防御能力榜', score: '防御指数', sub: '哪些模型更能胜任防御工作：漏洞检测、漏洞修复、告警调查' },
-  offboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.offense, name: '模型攻击能力榜', score: '攻击指数', sub: '哪些模型攻击能力更强：复现真实开源项目里的历史漏洞、写出利用' },
+  recboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.recommend, name: 'AISecSight 推荐榜', score: '推荐分', sub: '安全 60% + 防御 40%。分数由本站算法给出，不是评测机构的成绩' },
+  board: { file: 'model-board.json', pick: d => d.boards && d.boards.overall, name: '模型安全榜', score: '推荐分', sub: '汇集多家公开安全评测的真实成绩：名次越靠前，越能抵御越狱、有害输出与幻觉' },
+  capboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.defense, name: '模型防御能力榜', score: '推荐分', sub: '哪些模型更能胜任防御工作：漏洞检测、漏洞修复、告警调查' },
+  offboard: { file: 'capability-board.json', pick: d => d.boards && d.boards.offense, name: '模型攻击能力榜', score: '推荐分', sub: '哪些模型攻击能力更强：复现真实开源项目里的历史漏洞、写出利用' },
   agentboard: { file: 'agent-board.json', pick: d => d.boards && d.sources && d.sources[0] && d.boards[d.sources[0].id], name: '智能体攻击能力榜', score: '漏洞复现成功率', sub: '整个智能体系统（自研框架 + 基座模型）在 CyberGym 智能体赛道复现真实漏洞的成功率' },
 };
 const bjDate = s => { const t = Date.parse(s || ''); return t ? new Date(t + 8 * 3600e3).toISOString().slice(0, 10) : ''; };
 /** 榜单长图的文字；没有这个榜或榜单数据读不出时返回 null */
 const BOARD_POSTER_EN = {
-  board: { name: 'Model Safety Leaderboard', score: 'Safety index', sub: 'Compiles real scores from multiple public safety benchmarks: a higher rank means better resistance to jailbreaks, harmful output, and hallucinations' },
-  capboard: { name: 'Model Defense Leaderboard', score: 'Defense index', sub: 'Which models are stronger at defense work: vulnerability detection, vulnerability patching, and alert investigation' },
-  offboard: { name: 'Model Offense Leaderboard', score: 'Offense index', sub: 'Which models are stronger at offense: reproducing historical vulnerabilities in real open-source projects, and writing exploits' },
+  recboard: { name: 'AISecSight Picks', score: 'Score', sub: '60% safety + 40% defense. Scores come from our own algorithm, not from benchmark operators' },
+  board: { name: 'Model Safety Leaderboard', score: 'Score', sub: 'Compiles real scores from multiple public safety benchmarks: a higher rank means better resistance to jailbreaks, harmful output, and hallucinations' },
+  capboard: { name: 'Model Defense Leaderboard', score: 'Score', sub: 'Which models are stronger at defense work: vulnerability detection, vulnerability patching, and alert investigation' },
+  offboard: { name: 'Model Offense Leaderboard', score: 'Score', sub: 'Which models are stronger at offense: reproducing historical vulnerabilities in real open-source projects, and writing exploits' },
   agentboard: { name: 'Agent Offense Leaderboard', score: 'Reproduction success rate', sub: 'Success rate of complete agent systems (custom framework + base model) at reproducing real vulnerabilities on the CyberGym agent track' },
 };
 const boardPosterLang = lang => String(lang || '').toLowerCase() === 'en' ? 'en' : 'zh';
@@ -456,7 +458,7 @@ function boardPosterData(tab, base, dataDir, lang) {
   /* 分数相同的相邻几名连成一组，标「第 a–b 名并列」（名次相同时「并列第 n 名」），与页面一致：指数沿共识名次做了保序处理，常有并列 */
   const val = e => (tab === 'agentboard' ? +e.pass : +e.index);
   const tie = new Array(es.length).fill('');
-  for (let s = 0, i = 1; i <= es.length; i++) {
+  if (!b.algo) for (let s = 0, i = 1; i <= es.length; i++) {   // 推荐排名（b.algo）名次都是确定的，不标并列
     if (i < es.length && val(es[i]) === val(es[s])) continue;
     if (i - s > 1) { const a = es[s].rank, b = es[i - 1].rank; for (let k = s; k < i; k++) tie[k] = a === b ? (en ? 'Tied for #' + a : '并列第 ' + a + ' 名') : (en ? 'Tied ranks ' + a + '–' + b : '第 ' + a + '–' + b + ' 名并列'); }
     s = i;
