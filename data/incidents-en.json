@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "note": "AI 安全大事记的人工英译（2026-11-28）。h 是中文原文（标题、摘要、来源名、详情、注记）的 FNV-1a 指纹，与页面 icZhSig 一致；中文改动后需同步更新译文与 h，否则页面这一条显示中文。",
  "items": {
   "2023-03-20": {
@@ -1066,6 +1066,33 @@
      "Give application service accounts least privilege and keep credentials and keys out of environment variables where possible, so that reading the runtime environment yields less.",
      "Public URL scanners, sandboxed browsers and link shorteners send requests on other people’s behalf: review requests from these services in your logs too, and do not judge who is attacking from the source IP alone.",
      "These services leave a public record by default: add their public results to threat-intelligence monitoring to spot exploitation of your own systems early."
+    ]
+   }
+  },
+  "2026-12-24": {
+   "h": "f8d08f62",
+   "t": "Direct bank payment links of Chinese companies breached; money taken from some accounts",
+   "s": "A direct bank link lets a company’s finance system pay through its bank without anyone logging in to online banking. The Shandong branch of China’s national CERT warned that intruders in several parts of the country have recently broken into company networks and used these links to move money out. Caixin reports that the attackers used AI tools to enter companies’ ERP and office systems, changed code and sent payment orders to banks, with the latest wave on the night of 24 December. Software vendors Yonyou and Kingdee told customers without secondary online-banking approval to switch off direct payments.",
+   "note": "Unverified: settlement accounts tied to more than 50 third-party payment firms breached and millions of yuan taken from some companies, according to Caixin; total losses above 10 million yuan, according to Caijing. The claim that AI was used comes from industry sources quoted by the media; the CERT alert does not mention AI. Officials have not named the victims, the attackers or the tools",
+   "src": [
+    "Shandong branch of China’s CERT, risk alert (republished by SecRSS, in Chinese)",
+    "SecRSS repost citing Caixin (in Chinese)",
+    "Caijing report, 28 December (in Chinese)",
+    "SiliconANGLE report"
+   ],
+   "x": {
+    "how": [
+     "A direct bank link connects a company’s finance system to its bank account: once a payment is approved inside the company, it goes to the bank automatically. The bank checks the certificate, signature and format, but does not ask the company again whether the payment should be made. That missing human check is the gap used here.",
+     "Caixin reports that the attackers got into companies’ ERP and office systems through software flaws, changed code and sent payment orders to banks. One company that lost money used an interface supplied by an agent of a Shanghai payment firm (a “fourth party”), and a UnionPay source confirmed that a fourth-party interface was compromised. Industry sources quoted by Caijing disagree on whether the finance software or the bank-link interface was breached, and responsibility is still disputed. A banking source said the banks’ own systems were not breached.",
+     "Was AI involved? Caixin and Caijing both quote industry sources who say the attackers used AI tools. The reports do not say which tools, or which steps AI carried out; the CERT alert does not mention AI."
+    ],
+    "hit": "The Shandong CERT branch confirmed cases in several parts of the country in which intruders entered company networks and moved money through direct bank links. It gave no company names or amounts. Caijing reports that most of those affected are small and medium-sized companies. Of two payment firms mentioned in the report, one denied that it or its customers lost money and the other did not respond.",
+    "resp": "Yonyou and Kingdee notified customers on 24 and 25 December to turn on secondary approval in online banking, to switch off direct payments until it is on, and to set payee allowlists and transaction limits. Several banks also warned business customers. The Shandong CERT branch published a checklist: on any abnormal payment, stop the payment gateway at once, keep the logs, ask the bank to block the payment, and report to the police and the cyberspace authority.",
+    "tips": [
+     "Turn on secondary approval at the bank so that a person confirms every direct payment; switch off automatic payments until it is on.",
+     "Set payee allowlists and per-payment and daily limits, and block payments at night and on holidays.",
+     "Do not expose payment gateway ports to the internet, and allow only named ERP servers to connect; users of Kingdee’s bank platform should check ports 5289 and 5389 first.",
+     "Compare three records every day: internal approvals, payments sent by the system, and bank receipts."
     ]
    }
   }

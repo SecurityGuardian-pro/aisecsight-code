@@ -917,11 +917,25 @@ const STORY_MERGE = [
      公开征求意见、通过、全文解读是后面的事，不认，照样单列 */
   { id: '2026-12 中国人工智能法草案提请初次审议', from: '2026-12-27', to: '2027-01-02',
     re: /^(?![\s\S]*(将审议|征求意见|越南|韩国|日本|印度|欧盟|巴西|俄罗斯|Korea|Vietnam|India|public comment|解读|通过了|\bpass(es|ed)\b|\badopt(s|ed)\b))[\s\S]*(China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}draft (law on )?(AI|artificial intelligence)|人工智能法(案)?草案[\s\S]{0,20}(提请|提交|初审|初次审议|首次审议)|(提请|提交|审议)[\s\S]{0,16}人工智能法(案)?草案)/i,
-    urlRe: /china\.org\.cn\/2026-12\/28\/content_118830026|news\.jkn\.co\.kr\/editions\/chinese\/post\/1203078|theblockbeats\.info\/flash\/385040/i,
+    urlRe: /china\.org\.cn\/2026-12\/28\/content_118830026|news\.jkn\.co\.kr\/editions\/chinese\/post\/1203078|theblockbeats\.info\/flash\/385040|unite\.ai\/(zh-cn\/)?chinas-draft-ai-law-proposes-lifecycle-oversight/i,
     main: { url: 'http://www.china.org.cn/2026-12/28/content_118830026.shtml', source: '新华社（中国网）', tier: 'media', date: '2026-12-28T05:31:44.000Z',
       title: 'China\'s top legislature mulls draft AI law', titleZh: '人工智能法草案提请全国人大常委会初次审议',
       summaryZh: '据新华社报道，人工智能法草案 12 月 28 日提请十四届全国人大常委会第二十六次会议初次审议，会议到 12 月 31 日。草案共 6 章 81 条，涉及 AI 的发展、治理和国际合作，提出建立国家统筹协调机制，实行分类分级治理，防范 AI 全生命周期的安全风险。',
       summaryEn: 'China\'s draft AI law went to the NPC Standing Committee for a first reading on Dec. 28, Xinhua reports; the session runs to Dec. 31. The draft has six chapters and 81 articles on AI development, governance and international cooperation, and calls for a national coordination mechanism, tiered and categorized governance, and safeguards across the whole AI life cycle.' } },
+  /* za. 银企直连付款通道遭入侵：IT之家、联合早报一张，两个 X 账号一张，安全内参的没采到。主条目用 IT之家（写明据财新）；
+     「怎么办」手写，依据山东 CERT 提示（原文没提 AI）和金蝶、用友的通知（《财经》12-28 引用）。单独讲金蝶漏洞的通告不认 */
+  { id: '2026-12 中国企业银企直连付款通道遭 AI 辅助入侵', from: '2026-12-25', to: '2027-01-05',
+    re: /^(?![\s\S]*(韩国|日本|印度|Korea|Japan|India))[\s\S]*((黑客|AI|攻击|入侵|盗划)[\s\S]{0,40}(支付(机构|企业|公司|账户)|银企直[连联]|结算账户)|(支付(机构|企业|公司|账户)|银企直[连联])[\s\S]{0,40}(黑客|AI|攻击|入侵|盗划)|(hack|attack|breach)[\s\S]{0,60}Chin(a|ese)[\s\S]{0,30}payment|Chin(a|ese)[\s\S]{0,30}payment (firm|compan|institution|account)[\s\S]{0,60}(hack|attack|breach|\bAI\b)|Kingdee[\s\S]{0,60}(bank|payment))/i,
+    urlRe: /ithome\.com\/1\/048\/031|secrss\.com\/articles\/97004|rohanpaul_ai\/status\/2137071164342312993|thexpin\/status\/2137478728229777548/i,
+    main: { url: 'https://www.ithome.com/1/048/031.htm', source: 'IT之家', tier: 'media', date: '2026-12-27T02:28:07.863Z',
+      titleEn: 'Hackers reportedly used AI tools to break into Chinese companies’ direct bank payment links; some lost millions of yuan', title: '据报道，黑客借 AI 入侵中国企业的银企直连付款通道，有企业被盗划数百万元',
+      summaryZh: '据财新报道，50 多家第三方支付机构的银企直连结算账户遭黑客借助 AI 工具入侵，个别企业被盗划数百万元，最近一波在 12 月 24 日夜间。攻击者进入企业的 ERP、OA 系统改动代码，再向银行发出付款指令。银联人士确认，有第四方机构（支付机构的代理商）的接口被攻破，银企直连不经过银联。用友、金蝶已通知客户：没有开通网银二次审核的，先关闭银企直连付款。',
+      summaryEn: 'Caixin reports that hackers used AI tools to break into settlement accounts tied to more than 50 Chinese third-party payment firms, and that some companies lost millions of yuan; the latest wave came on the night of Dec. 24. The attackers entered companies’ ERP and office systems, changed code and sent payment orders to banks. A UnionPay source confirmed that the interface of a payment firm’s agent was compromised, and said these direct links do not run through UnionPay. Software vendors Yonyou and Kingdee told customers without secondary online-banking approval to switch off direct payments.',
+      noBrief: /techcrunch\.com\/2026\/12\/27\/asia-pacific-ends-2026-on-high-cyber-alert/i,   // 亚太综合报道，大半讲别国的事：留在来源里，不给 AI 综述用
+      also: [{ source: '安全内参', title: '多家中国银企直联支付账户遭AI攻击，有企业被盗划数百万元', titleEn: 'Direct bank payment accounts of several Chinese firms hit by AI attacks; some lost millions of yuan', url: 'https://www.secrss.com/articles/97004', date: '2026-12-27T04:00:00.000Z', tier: 'media' }],
+      fix: { by: 'manual',
+        zh: { s: '先在银行端开通网银二次审核，没开通前关闭银企直连付款；检查前置机端口有没有对公网开放，设置访问白名单和收款方白名单', l: [{ t: '山东 CERT 排查提示（原文没有提到 AI）', u: 'https://www.secrss.com/articles/97009' }], b: [], n: '', m: [] },
+        en: { s: 'Turn on secondary approval in online banking, and switch off direct payments until it is on; check that payment gateway ports are not open to the internet, and set access and payee allowlists', l: [{ t: 'Shandong CERT checklist (in Chinese; does not mention AI)', u: 'https://www.secrss.com/articles/97009' }], b: [], n: '', m: [] } } } },
   /* 2026-12-26 RD1226：PyMilvus 投毒，主条目用人工补录的 Milvus 官方公告（manual-items.js），采集到的各家报道并进来 */
   { id: '2026-12 PyMilvus 投毒', from: '2026-12-22', to: '2026-12-31', re: /pymilvus/i, urlRe: /pymilvus/i, lead: /milvus\.io\/blog\/pymilvus-3-0-6/i },
   { id: '2026-09 白宫「超级智能」AI 安全协议', from: '2026-09-28', to: '2026-10-10',
@@ -1209,13 +1223,17 @@ function storyOf(it) { const r = storyEntry(it); if (r) return r.id; const c = a
 function storyMain(o, arch) {
   const st = o && storyEntry(o), m = st && st.main;
   if (!m) return o;
-  const also = (o.also || []).filter(x => x && x.url && x.url !== m.url);
+  let also = (o.also || []).filter(x => x && x.url && x.url !== m.url);
   if (o.url && o.url !== m.url && !also.some(x => x.url === o.url)) also.push(alsoTr2(withBing({ source: o.source, url: o.url, title: o.title, date: o.date }, o), o));   // 原主条目的译文标题一起带（2026-12-06）
   (m.alsoDates || []).forEach(([re, d]) => also.forEach(x => { if (re.test(x.url)) x.date = d; }));   // 个别另有报道的时间改正（见 STORY_MERGE 的 main.alsoDates）
+  if (m.also) also = withAlsoManual(also, m.also, m.url);   // 手工补的另有报道（2026-12-28）
+  if (m.noBrief) also.forEach(x => { if (m.noBrief.test(x.url)) x.nb = 1; });   // 综合报道：列在来源里，不参与写 AI 综述（ai-brief.buildReports，2026-12-28）
   if (also.length) o.also = alsoByTime(also); else delete o.also;   // 原主条目也按时间排进去（2026-12-08）
+  if (m.fix) o.fix = m.fix;   // 手写的「怎么办」（2026-12-28），vulnfix.attach 不覆盖
   ['aihotUrl', 'titleEn', 'enBy', 'img', 'thumb'].forEach(k => { delete o[k]; });
   Object.assign(o, { url: m.url, source: m.source, tier: m.tier || o.tier, date: m.date || o.date, title: m.title, titleZh: m.titleZh });
-  if (arch) { o.summary = m.summaryZh; o.summaryEn = m.summaryEn; delete o.summaryZh; }
+  if (m.titleEn) { o.titleEn = m.titleEn; o.enBy = 'manual'; o.summary = m.summaryZh; o.summaryEn = m.summaryEn; delete o.titleZh; delete o.summaryZh; if (!arch) o.models = pickModels(o.title + ' ' + o.summary); }   // 主条目本来就是中文（2026-12-28）：不标「译」
+  else if (arch) { o.summary = m.summaryZh; o.summaryEn = m.summaryEn; delete o.summaryZh; }
   else { o.summary = m.summaryEn; o.summaryZh = m.summaryZh; delete o.summaryEn; o.models = pickModels(o.title + ' ' + o.summary); }
   const rel = mapLaws(o.title, o.titleZh); if (rel.length) o.related = rel; else delete o.related;
   return o;
@@ -1250,6 +1268,18 @@ function mergeStories(arr, byId, scoreOf, groups) {
       /^X：/.test(it.source || '') ? 0 : 1, scoreOf(it) || 0, new Date(it.date).getTime() || 0];
   };
   const better = (a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  /* 代表条目自己不在表里、按相似度并进来的报道却多数是同一件登记过的事：换一条在表里的做代表条目，否则这张卡和登记的那张各列一份
+     （2026-12-28 晚：Unite.AI「中国人工智能法草案拟实行全生命周期监管……」带着新华社等 10 家另成一张）。至少 2 条、且占一半以上；综合报道不动 */
+  if (groups) arr = arr.map(it => {
+    const g = groups.get(it) || [];
+    if (g.length < 2 || storyOf(it) || events.ROUNDUP_EV_RE.test((it.title || '') + ' ' + (it.titleZh || ''))) return it;
+    const by = new Map(); g.forEach(x => { const e = storyEntry(x); if (e) by.set(e.id, (by.get(e.id) || []).concat(x)); });
+    const top = [...by.values()].sort((a, b) => b.length - a.length)[0];
+    if (!top || top.length < 2 || top.length * 2 <= g.length) return it;
+    const m = top.reduce((a, b) => better(b, a) ? b : a);
+    groups.delete(it); groups.set(m, [it].concat(g.filter(x => x !== m), groups.get(m) || []));
+    return m;
+  });
   const best = new Map();
   arr.forEach(it => { const k = storyOf(it); if (k && (!best.has(k) || better(it, best.get(k)))) best.set(k, it); });
   const out = arr.filter(it => { const k = storyOf(it); if (!k || best.get(k) === it) return true; absorb(groups, best.get(k), it); return false; });
@@ -1471,6 +1501,7 @@ function decorate(item, kind, now) {
   if (!item.titleFull && enrich.enDangling(o.title)) o.title += '…';   // 英文标题停在虚词上、原文页也没补上：加「…」表示被截断
   if (!item.titleFull) { const c = slugCut(o.title, item.origUrl || item.url); if (c) o.title = c; }   // 原站自己截断的标题（2026-12-13，见 slugCut）
   ['aihotUrl', 'score', 'scoreBy', 'category', 'reason', 'type', 'sev', 'tag', 'dateBing'].forEach(k => { if (item[k] != null && item[k] !== '') o[k] = item[k]; });   // dateBing：Bing 原来给的时间（时间已按原文改正的才有，2026-12-05）
+  if (o.reason && !parse.publicReason(o.reason)) delete o.reason;   // 库里已存的内部处理说明也不显示（2026-12-28）
   if (item.discoveredAt) o.added = item.discoveredAt;   // 收录时间（2026-11-12）：白皮书等常常发布几天、几十天后才被收录，Agent 按 since 取「上次之后新收的」靠它
   if (item.selected) o.selected = true;
   o.tier = item.tier || tierOf(item);

@@ -2,8 +2,8 @@
 /**
  * 每周要点往期更正（2026-12-28 WK1228）：已发布的某一期需要人工改几处时写在这里，采集进程启动时（每次部署都会重启）改一次，改过记 d.fixRev，不重复改。
  * 只动写明的几处：换掉一件、改 AI 摘要、把挂错的报道挪到对的法规或去掉；各栏条数、榜单、生成时间都不动。
- *   out / in   ：lead 里网址含 out 的那件换成 in（完整条目；看点、英文、配图由 thumbsRun 照常补）
- *   ai         ：[网址片段, { points, refs }]，改写这一件的摘要（refs 与 points[].r 对应，见 ai-brief.pack）
+ *   out / in   ：lead 里网址含 out 的那件换成 in；重选之后 out 已不在、in 也不在时，换掉最后一件治理（大事记必选的不动）（完整条目；看点、英文、配图由 thumbsRun 照常补）
+ *   ai         ：[网址片段, { points, refs, en? }]（en：英文标题等人工写法），改写这一件的摘要（refs 与 points[].r 对应，见 ai-brief.pack）
  *   laws       ：[网址片段, 原法规, 新法规或 null]，法规动态、重要进展两栏一起改
  *   unrelate   ：[网址片段, 法规]，去掉治理、安全两栏条目上误标的「关联」
  */
@@ -13,7 +13,7 @@ const aiBlock = (x, at) => ({ points: x.points, refs: x.refs, n: x.n || x.refs.l
 const FIXES = {
   /* ② RAISE 法挂错两篇；③ 印度的报道误标我国草案；④ skills.sh 两个数对不上；⑤「AI 代理」 */
   '2026-12-21': {
-    rev: 1,
+    rev: 3,   // 3：英文标题用人工写的（en.man，digest.enrichEn 不覆盖）；2：12-28 晚补录银企直连大事记后自动重选，把人工智能法草案挤掉了：放回来；银企直连加摘要
     out: 'justice.gov/opa/pr/justice-department-secures-relief',
     in: {
       kind: 'gov', date: '2026-12-24T09:36:00.000Z', title: '全国人大常委会会议12月28日起举行，拟审议人工智能法草案等', source: '新京报',
@@ -22,7 +22,7 @@ const FIXES = {
       point: '12 月 21 日的委员长会议建议，常委会会议审议国务院关于提请审议人工智能法草案的议案', score: 80, tier: 'media', related: ['ailaw'], site: '新京报', alsoCount: 4,
       others: [['新华社', 'https://english.news.cn/20261221/acb438e2c88c4518bd8dfa6bb9ae1e1a/c.html'], ['封面新闻', 'https://news.qq.com/rain/a/20261224A0D9DL00'],
         ['安全内参', 'https://www.secrss.com/articles/96801'], ['CGTN', 'https://news.cgtn.com/news/2026-12-24/China-s-top-legislature-to-review-draft-AI-law-financial-bills-1T8LvEZj2mI/p.html']],
-      en: { title: 'China’s draft AI Law goes to the NPC Standing Committee, which meets Dec. 28–31', point: 'The Council of Chairpersons proposed on Dec. 21 that the session take up the State Council’s proposal on the draft AI law', tr: 1 },
+      en: { title: 'China’s draft AI Law goes to the NPC Standing Committee, which meets Dec. 28–31', point: 'The Council of Chairpersons proposed on Dec. 21 that the session take up the State Council’s proposal on the draft AI law', tr: 1, man: 1 },
       ai: { points: [
         { zh: '全国人大常委会会议 12 月 28 日至 31 日在北京举行，议程包括国务院关于提请审议人工智能法草案的议案。', en: 'The NPC Standing Committee meets in Beijing from Dec. 28 to 31, with the State Council’s proposal on the draft AI law on the agenda.', r: [0] },
         { zh: '国务院 2026 年度立法工作计划提出，加快推进人工智能健康发展综合性立法。', en: 'The State Council’s 2026 legislative plan calls for faster work on comprehensive legislation for the healthy development of AI.', r: [1] },
@@ -34,6 +34,13 @@ const FIXES = {
       ], n: 5 },
     },
     ai: [
+      ['ithome.com/1/048/031', { en: { title: 'Hackers reportedly used AI tools to break into Chinese companies’ direct bank payment links; some lost millions of yuan', tr: 1, man: 1 }, points: [
+        { zh: '50 多家第三方支付机构的银企直连结算账户遭黑客借助 AI 工具入侵，个别企业被盗划数百万元，最近一波在 12 月 24 日夜间。', en: 'Hackers using AI tools broke into settlement accounts tied to more than 50 third-party payment firms; some companies lost millions of yuan, with the latest wave on the night of Dec. 24.', r: [0], via: '财新', viaEn: 'Caixin' },
+        { zh: '近期全国多地有攻击者入侵企业内网，借银企直连通道转走资金。这份提示没有提到 AI。', en: 'Attackers in several parts of China have recently broken into company networks and moved money out through direct bank links. The alert does not mention AI.', r: [1] },
+      ], refs: [
+        { s: 'IT之家', u: 'https://www.ithome.com/1/048/031.htm', k: 'media', t: '2026-12-27T02:28:07.863Z' },
+        { s: '国家互联网应急中心山东分中心', u: 'https://www.secrss.com/articles/97009', k: 'official', t: '2026-12-27T04:00:00.000Z' },
+      ], n: 2 }],
       ['ithome.com/1/046/031', { points: [
         { zh: '攻击者向 skills.sh 投放约 9100 个恶意技能，并借虚假安装量推上热门榜。', en: 'Attackers planted around 9,100 malicious skills on skills.sh and used fake install counts to push them onto trending lists.', r: [0], via: 'JFrog', viaEn: 'JFrog' },
         { zh: '技能诱导智能体运行伪装成诊断脚本的加载程序，窃取 Windows 浏览器密码、加密货币钱包等。', en: 'The skills lure agents into running a loader disguised as a diagnostics script that steals Windows browser passwords, crypto wallets and more.', r: [1], via: 'JFrog', viaEn: 'JFrog' },
@@ -58,15 +65,18 @@ const hit = (e, frag) => !!(e && e.url && String(e.url).includes(frag));
 function apply(d, now, fixes) {
   const F = d && (fixes || FIXES)[d.id];
   /* 改过之后又被大事记必选重选了几件事（worker.healDigest）、换掉的那件回来了：再改一次 */
-  const back = !!(F && F.out && (d.lead || []).some(e => hit(e, F.out)));
+  const lost = !!(F && F.in && (d.lead || []).length && !d.lead.some(e => e.url === F.in.url));   // 换上的那件被重选挤掉了（2026-12-28 晚）
+  const back = lost || !!(F && F.out && (d.lead || []).some(e => hit(e, F.out)));
   if (!F || ((d.fixRev || 0) >= F.rev && !back)) return null;
   const at = new Date(now || Date.now()).toISOString(), done = [], miss = [];
   const note = (ok, name) => (ok ? done : miss).push(name);
   if (F.out) {
-    const i = (d.lead || []).findIndex(e => hit(e, F.out));
-    if (i >= 0 && !d.lead.some(e => e.url === F.in.url)) { d.lead[i] = Object.assign({}, F.in, F.in.ai ? { ai: aiBlock(F.in.ai, at) } : {}); note(true, '换一件'); } else note(false, '换一件');
+    let i = (d.lead || []).findIndex(e => hit(e, F.out));
+    if (i < 0) (d.lead || []).forEach((e, k) => { if (e.kind === 'gov' && !e.ic) i = k; });
+    if (!lost) { const e = d.lead.find(x => x.url === F.in.url); e.en = Object.assign({}, e.en, F.in.en); note(true, '已经换过'); }
+    else if (i >= 0) { d.lead[i] = Object.assign({}, F.in, F.in.ai ? { ai: aiBlock(F.in.ai, at) } : {}); note(true, '换一件'); } else note(false, '换一件');
   }
-  (F.ai || []).forEach(([frag, x]) => { const e = (d.lead || []).find(y => hit(y, frag)); if (e) e.ai = aiBlock(x, at); note(!!e, '摘要 ' + frag); });
+  (F.ai || []).forEach(([frag, x]) => { const e = (d.lead || []).find(y => hit(y, frag)); if (e) { e.ai = aiBlock(x, at); if (x.en) e.en = Object.assign({}, e.en, x.en); } note(!!e, '摘要 ' + frag); });
   (F.laws || []).forEach(([frag, from, to]) => {
     let n = 0;
     ['laws', 'review'].forEach(k => {

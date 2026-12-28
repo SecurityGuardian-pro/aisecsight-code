@@ -130,7 +130,7 @@ const withAbbr = s => ABBR.reduce((t, [a, zh]) => (t.includes(zh) ? t : t.replac
 /** 一句话看点。opts.summaryFirst：先用摘要的第一句（每周要点，2026-11-13 A5「写事实：谁、做了什么、结果」）；默认先用编辑推荐语（首页今日看点） */
 function pointOf(it, max, opts) {
   max = max || POINT_MAX;
-  const fromReason = () => { const f = factOf(it.reason); return f ? cut(f, max) : ''; };
+  const fromReason = () => { const f = factOf(require('./parse').publicReason(it.reason)); return f ? cut(f, max) : ''; };
   if (!(opts && opts.summaryFirst) && it.reason) { const r = fromReason(); if (r) return r; }
   const s = pointFromSummary(it, max) || (opts && opts.summaryFirst && it.reason ? fromReason() : '');
   return s && opts && opts.summaryFirst ? withAbbr(s) : s;

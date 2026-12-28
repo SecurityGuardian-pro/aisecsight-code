@@ -103,7 +103,7 @@ function isParty(r, main) {
  */
 function buildReports(card, more, max) {
   max = max || 10;
-  const raw = [Object.assign({ main: true }, card)].concat((card.also || []).filter(a => a && a.url));
+  const raw = [Object.assign({ main: true }, card)].concat((card.also || []).filter(a => a && a.url && !a.nb));   // nb：综合报道，不用来写综述（publish.storyMain 的 noBrief）
   const seenU = new Set();
   let all = [];
   for (const a of raw) {

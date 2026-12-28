@@ -405,6 +405,7 @@ async function enrichEn(id, items) {
   let n = 0;
   const put = (obj, en) => {
     const old = obj.en || {}, nu = Object.assign({}, old);
+    if (old.man) en = Object.assign({}, en, { title: '' });   // 人工写的英文标题（weekly-fix）不覆盖（2026-12-28）
     Object.entries(en).forEach(([k, v]) => { if (v) nu[k] = v; });   // 译不出的保留原有的，不清空
     if (en.title) { if (en.tr) nu.tr = 1; else delete nu.tr; }   // 标题这次有着落时，「译自中文」按这次的判断
     if (JSON.stringify(nu) !== JSON.stringify(old) && Object.keys(nu).length) { obj.en = nu; n++; }

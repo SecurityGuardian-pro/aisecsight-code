@@ -176,7 +176,7 @@ function srcEn(name) {
  */
 function briefFits(card, b) {
   if (!card || !B.packOk(b) || B.distinctSources(card) < MIN_SOURCES) return false;
-  const urls = new Set([card.url, card.origUrl].concat((card.also || []).map(a => a && a.url)).filter(Boolean));
+  const urls = new Set([card.url, card.origUrl].concat((card.also || []).filter(a => a && !a.nb).map(a => a.url)).filter(Boolean));   // nb：后来定为不参与综述的综合报道，引用了它的旧综述撤下、马上重做（2026-12-28）
   return b.refs.every(r => urls.has(r.u));
 }
 

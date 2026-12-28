@@ -240,7 +240,7 @@ function parseAihot(text) {
     score: typeof it.score === 'number' ? it.score : null,
     scoreBy: typeof it.score === 'number' ? 'aihot' : undefined,
     category: it.category || '', selected: !!it.selected,
-    reason: stripTags(it.reason || ''),
+    reason: publicReason(stripTags(it.reason || '')),
   })).filter(i => i.title);
 }
 function parseFedReg(text) {
@@ -506,7 +506,12 @@ function parse(src, text) {
   return parseFeed(text, src);
 }
 
+/* AIHOT 有时把内部处理说明写进推荐理由：讲怎么展示、隐藏的整条不要 */
+const HANDLING_NOTE_RE = /降级(为|至|成)?[^。；]{0,6}(展示|显示|处理)|(仅|只|不予|不宜)(公开)?(展示|显示|保留)[^。；]{0,12}(标题|摘要|原文|全文)|(隐藏|屏蔽)[^。；]{0,8}(原文|全文|正文)|合规(的)?(中文)?(标题|摘要)/;
+const publicReason = s => { const t = String(s || '').trim(); return HANDLING_NOTE_RE.test(t) ? '' : t; };
+
 module.exports = {
+  publicReason,
   parse, parseBsky, parseFeed, parseHtmlList, parsePageList, parseGhsa, articleMeta, pageTime, pageDates, PAGE_DATE_AGREE_MS, parseEnDate, GHSA_PKG_RE, GHSA_TEXT_RE, clean, isJunk, isRumorRoundup, identityOf, normalizeUrl, displayUrl, normTitleKey, stripTags, cleanSummary, truncate, parseDate, decodeText, dropReadMore, hasReadMore,
   AI_RE, AI_STRICT_RE, AI_TITLE_RE, SOURCE_ALIAS,
 };

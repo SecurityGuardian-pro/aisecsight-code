@@ -448,6 +448,7 @@ function attach(cards, opts) {
   for (const c of cards || []) {
     if (!c) continue;
     if (opts.since && !(Date.parse(c.date) >= opts.since)) continue;
+    if (c.fix && c.fix.by === 'manual') { n++; continue; }   // 手写的「怎么办」不覆盖（2026-12-28，见 publish.js STORY_MERGE 的 main.fix）
     let fx = null;
     try { if (eligible(c)) fx = pubOf(forCard(c, '', cache)); } catch (e) { fx = null; }
     if (fx) { c.fix = fx; n++; } else delete c.fix;
