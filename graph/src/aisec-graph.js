@@ -118,6 +118,7 @@ const DEFAULTS = {
   onStats: null,
   onSelect: null,
   onFullscreen: null,
+  calmInline: false,          // QP1228：没打开全图时，点星球只高亮连线——不开说明栏、不移动画面；打开全图后照常飞过去并显示说明栏
   autoDegrade: true,          // 帧率掉下来时自动降级
 };
 
@@ -1056,6 +1057,7 @@ export function mount(host, data, options = {}) {
   const eEmph = new Float32Array(EC).fill(1);
   const eEmphT = new Float32Array(EC).fill(1);
   const eDraw = new Float32Array(EC).fill(1);
+  let away = false;                  // QP1228：镜头因为选中飞离了全景（calmInline 时，没飞过就不用飞回）
   let blkAt = -1e9, blkCache = [];   // 挡住名字的界面元素的位置（见 blockers()）
 
   /* ---------------- 4.3 DOM ---------------- */
@@ -1732,7 +1734,7 @@ export function mount(host, data, options = {}) {
       ptr.x = ev.clientX - r.left; ptr.y = ev.clientY - r.top;
       if (polarisHit(ptr.x, ptr.y)) { openAbout(); return; }
       const hit = hitTest(ptr.x, ptr.y);
-      if (hit >= 0) select(hit); else if (S.selected >= 0) deselect(true);
+      if (hit >= 0) select(hit, { noFly: calm() }); else if (S.selected >= 0) deselect(true);
     }
   }
   canvas.addEventListener('pointerup', endDrag);
@@ -1878,6 +1880,7 @@ export function mount(host, data, options = {}) {
     // 悬停与选中同时存在时，选中点保持可见
     if (S.selected >= 0 && S.hover >= 0 && S.selected !== S.hover) emphT[S.selected] = Math.max(emphT[S.selected], 0.6);
   }
+  const calm = () => opt.calmInline && !S.full;
   function select(i, opts = {}) {
     if (i < 0 || i >= NC) return;
     const n = N[i];
@@ -1894,16 +1897,21 @@ export function mount(host, data, options = {}) {
     updateEmphTargets();
     renderPanel(i);
     openPanel(true);
-    const tgt = opts.noFly ? null : [posTo[i * 3], posTo[i * 3 + 1], posTo[i * 3 + 2]];
+    if (!opts.noFly) flySelected();
+    else if (calm()) { if (flight) away = true; flight = null; cam.distGoal = cam.dist; cam.vyaw = cam.vpitch = 0; }   // 停在点击时的画面
+    interact(); markDirty(true);
+    if (opt.onSelect) opt.onSelect(n, !away);
+  }
+  function flySelected() {
+    const i = S.selected;
     // 镜头距离：让它的大部分邻居也在画面里
     const ds = [];
     for (const j of adj[i]) { const o = other(E[j], i); if (!visT[o]) continue; ds.push(Math.hypot(posTo[o * 3] - posTo[i * 3], posTo[o * 3 + 1] - posTo[i * 3 + 1], posTo[o * 3 + 2] - posTo[i * 3 + 2])); }
     ds.sort((a, b) => a - b);
     const rr = ds.length ? ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.85))] : 30;
     const d = clamp(rr / FOV_T * 1.1 + size[i] * 6, 160, Math.max(200, homeDist * 0.95));
-    if (tgt) flyTo(tgt, d);
-    interact(); markDirty(true);
-    if (opt.onSelect) opt.onSelect(n);
+    away = true;
+    flyTo([posTo[i * 3], posTo[i * 3 + 1], posTo[i * 3 + 2]], d);
   }
   function deselect(fly = true) {
     if (S.selected < 0) return;
@@ -1912,12 +1920,14 @@ export function mount(host, data, options = {}) {
     updateEmphTargets();
     openPanel(false);
     tip.classList.remove('on');
-    if (fly) { if (S.regFly || S.region) flyRegion(S.regFly || S.region, true); else flyTo(homeT, homeDist, 1100); }   // 飞入法域时取消选中：回到法域视图
+    if (fly && (away || !calm())) { if (S.regFly || S.region) flyRegion(S.regFly || S.region, true); else flyTo(homeT, homeDist, 1100); }   // 飞入法域时取消选中：回到法域视图
+    away = false;
     markDirty(true);
     if (opt.onSelect) opt.onSelect(null);
   }
   function panelOpen() { return panel.classList.contains('on'); }
   function openPanel(on) {
+    if (calm()) on = false;
     panel.classList.toggle('on', on);
     panel.setAttribute('aria-hidden', on ? 'false' : 'true');
     cam.shiftGoal = on ? Math.min(182, stage.clientWidth * 0.16) : 0;
@@ -2213,7 +2223,7 @@ export function mount(host, data, options = {}) {
     else if (a === 'rskip') seekReplay(2027.7, true);
     else if (a === 'rclose') stopReplay(false);
     else if (a === 'legend') setLegend(!S.legendOpen);
-    else if (a === 'reg') flyRegion(b.dataset.r);
+    else if (a === 'reg') { if (calm()) select(regHub[b.dataset.r], { noFly: true }); else flyRegion(b.dataset.r); }   // QP1228：首页点法域名字也只在原地高亮
     else if (a === 'back') backFull();
   });
   function setLegend(on) { S.legendOpen = !!on; updateLegend(); }
@@ -2507,6 +2517,7 @@ export function mount(host, data, options = {}) {
   function exitFull(fromPop) {
     if (!S.full) return;
     S.full = false;
+    if (opt.calmInline) openPanel(false);
     document.documentElement.style.overflow = fullSaved.overflow;
     window.scrollTo(0, fullSaved.scrollY);
     const r = host.getBoundingClientRect();
@@ -2526,6 +2537,11 @@ export function mount(host, data, options = {}) {
   // 全屏进出后重新取景；飞到法域时按新尺寸重新飞一次
   function rehome(dur) {
     homeDist = fitDist();
+    if (opt.calmInline && S.selected >= 0 && !S.replay.active) {   // 带着选中的点进出全图：进去飞到它并打开说明栏，出来回到全景、连线留着
+      if (S.full) { openPanel(true); flySelected(); }
+      else { away = false; if (S.regFly || S.region) flyRegion(S.regFly || S.region, true); else flyTo(homeT, homeDist, dur); if (opt.onSelect) opt.onSelect(N[S.selected], true); }
+      return;
+    }
     if (S.selected >= 0 || S.replay.active) return;
     if (S.regFly || S.region) flyRegion(S.regFly || S.region, true); else flyTo(homeT, homeDist, dur);
   }
