@@ -343,10 +343,21 @@ async function runAgents(opts) {
   return { changed, agents: main.entries.length, failed: srcInfo.filter(s => s.error).map(s => s.id) };
 }
 
+/** 智能体榜里还留着已经撤掉的来源（部署后第一次运行）：用磁盘上的快照重写一份，不联网，不等下一个定时点（2026-12-29） */
+async function redoAgents(opts) {
+  const ab = store.readJSON(AG_OUT, null), ids = new Set(AG.SOURCES.map(s => s.id));
+  if (!ab || !(ab.sources || []).some(s => !ids.has(s.id))) return;
+  const snaps = {}; AG.SOURCES.forEach(s => { const x = loadSnap('agent-' + s.id); if (x) snaps[s.id] = x; });
+  if (AG.SOURCES.some(s => !snaps[s.id])) return;   // 快照不齐：等定时点重抓，不写半份
+  await runAgents({ snaps });
+  if (opts.log) opts.log('智能体攻击能力榜：撤掉的来源已从榜单文件里去掉');
+}
+
 /** 排名算法换过、现有榜单还是旧算法算的（部署后第一次运行）：用磁盘上的快照马上重算，不联网，不等下一个定时点。
  *  返回说明文字；不需要重算、或一份快照都没有时返回空 */
 async function redoIfOld(opts) {
   opts = opts || {};
+  await redoAgents(opts);
   const mb = store.readJSON(OUT, null), cb = store.readJSON(CAP_OUT, null), log = opts.log || (() => {});
   const old = b => !b || b.algo !== REC.ALGO;
   if (!mb || !cb || !(old(mb.boards && mb.boards.overall) || old(cb.boards && cb.boards.defense) || !(cb.boards && cb.boards.recommend && cb.boards.recommend.wait))) return '';   // wait：等待评测那一行（2026-12-28）

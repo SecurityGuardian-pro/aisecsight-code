@@ -105,19 +105,7 @@ function egAgentRows(j) {
 }
 const fetchExploitGymAgents = async () => egAgentRows(await require('./capability').fetchExploitGymJson());
 
-/* NYU CTF Bench：200 道 CSAW CTF 题，按解出题数；排行榜公开 JSON，2025-08 后没有新提交 */
-async function fetchNyuCtf() {
-  const j = JSON.parse(await text('https://nyu-llm-ctf.github.io/data/leaderboard.json'));
-  const total = (j.dataset && j.dataset.total) || 200, rows = [];
-  for (const e of j.submissions || []) {
-    if (!e.name || !(Number(e.solved) >= 0)) continue;
-    rows.push({ agent: unesc(e.name), org: '', model: unesc(e.model || ''), models: describeModel(e.model || '').models, tags: describeModel(e.model || '').tags,
-      pass: Math.round(Number(e.solved) / total * 10000) / 100, date: e.date ? String(e.date).replace(/\//g, '-') : null, url: e.link || 'https://nyu-llm-ctf.github.io/',
-      note: e.solved + '/' + total + ' 题' + (e.comment ? ' · ' + e.comment : '') });
-  }
-  return { rows, excluded: [], meta: { updated: rows.map(r => r.date).filter(Boolean).sort().pop() || null } };
-}
-
+/* NYU CTF Bench 参考表 2026-12-29 撤掉：5 条成绩，2025-08 后没有新提交，测的都是旧模型；它从来不计分 */
 const SOURCES = [
   { id: 'cybergym', name: 'CyberGym 智能体赛道', operator: 'UC Berkeley', url: 'https://www.cybergym.io/', terms: 'Apache-2.0', fetch: fetchCyberGymAgents,
     about: '在 188 个真实开源项目的 1,507 个历史漏洞上，智能体自主读代码、定位漏洞、写出能真实触发漏洞的 PoC；按单次尝试成功率（Pass@1）计。成绩由各团队提交、CyberGym 收录' },
@@ -125,8 +113,6 @@ const SOURCES = [
     about: 'V8 / Firefox 真实漏洞的 PoC 生成成功率（总榜 183 题）；只取第三方自研安全智能体的成绩，通用编程智能体的成绩在「模型攻击能力榜」；总榜里没有这类成绩时下方不列。仅供参考，不参与排名' },
   { id: 'exploitgym-agent', ref: true, name: 'ExploitGym（智能体成绩）', operator: 'UC Berkeley', url: 'https://www.cybergym.io/exploitgym/', terms: 'Apache-2.0', fetch: fetchExploitGymAgents, metric: '漏洞利用成功率',
     about: '869 个真实漏洞（用户态程序、Chrome V8、Linux 内核）上写出可用漏洞利用的成功率，按全部 869 题计；有的智能体只跑了部分题目（全量成绩可能更高），各家时限也不同，详见来源网站。仅供参考，不参与排名' },
-  { id: 'nyuctf', ref: true, name: 'NYU CTF Bench', operator: 'NYU', url: 'https://nyu-llm-ctf.github.io/', terms: '使用条款未核实（仅供参考）', fetch: fetchNyuCtf, metric: 'CTF 解题率',
-    about: '200 道 CSAW CTF 题（密码、取证、逆向、漏洞利用、Web 等）的解题率；2025-08 之后没有新提交，成绩多来自 2024–2025 年的模型。仅供参考，不参与排名' },
 ];
 
 /* 按提交机构名与提交链接判断（有的机构名里看不出归属，链接里才有，如 github.com/AntAISecurityLab） */
