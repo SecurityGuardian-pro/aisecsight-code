@@ -427,6 +427,7 @@ function pageVer() {
 function lawCount() { try { return api.activeLawCount(api.loadLaws(PAGE_FILE).laws); } catch (e) { return 0; } }   // 只数现行的，与页面正文「83 部法规与标准」一致（已失效或搁置的默认不显示）
 
 /* 页面拆分（页面数据分份、程序代码、内嵌图片）的规则与函数在 _dev/collector/pagesplit.js */
+const firstFrame = require('./_dev/collector/firstframe'), firstContent = require('./_dev/collector/firstcontent');
 const { PD_PARTS, PD_TAB, PD_ITEM, PD_ALIAS, splitPageData, splitPageApp, splitPageImgs, appStale } = require('./_dev/collector/pagesplit');
 let PAGE_DATA = { ver: '', body: null, parts: {} };
 let PAGE_APP = { ver: '', body: null };
@@ -450,7 +451,8 @@ const HOME_PRE = ['data/daily.json', 'data/law-review.json', '/calendar.json'];
 const PRE_DATA = { recboard: ['data/capability-board.json'], board: ['data/model-board.json'], capboard: ['data/capability-board.json'], offboard: ['data/capability-board.json'], agentboard: ['data/agent-board.json'],
   home: ['/pg/home.json'], list: HOME_PRE, top10: HOME_PRE,
   /* 安全动态、白皮书、海外观点（2026-12-26 PF1226）：列表数据与程序同时下载，不等程序跑起来才请求 */
-  safety: ['data/model-safety-data.json', 'data/ai-news-data.json', 'data/daily.json', 'data/arch-week.json'], wp: ['data/white-paper-data.json'], experts: ['data/experts-data.json'] };
+  safety: ['data/model-safety-data.json', 'data/ai-news-data.json', 'data/daily.json', 'data/arch-week.json', 'data/safety-thumbs.json'], wp: ['data/white-paper-data.json'], experts: ['data/experts-data.json'],
+  mine: ['/pg/mine.json'], attacks: ['/pg/attacks.json'], oversea: ['/pg/oversea.json'], weekly: ['data/digest/index.json'], calendar: ['/calendar.json'], penalty: ['data/penalties.json'] };
 const preData = tab => {
   const fs_ = PRE_DATA[tab || 'home'];
   return fs_ ? '<script>window.AISS_PRE={' + fs_.map(f => JSON.stringify(f) + ':fetch(' + JSON.stringify(f.startsWith('/') ? f : '/' + f) + ',{cache:"no-cache"})').join(',') + '};</script>\n' : '';
@@ -481,8 +483,9 @@ function pageCache(st) {
   } else PAGE_DATA = { ver: '', body: null, parts: {} };
   const ap = SPLIT_APP ? splitPageApp(html, log) : null;
   PAGE_APP = ap ? { ver, body: Buffer.from('/* AISecSight 页面程序 ' + ver + '（由 server.js 从页面拆出） */\n' + minify.of(ap.code), 'utf8') } : { ver: '', body: null };
+  FC = { src: ap && sp ? { code: ap.code, parts: sp.parts } : null, lib: null, c: new Map() };
   const cfg = '<script>window.AISS_CFG=' + JSON.stringify(Object.assign({ public: PUBLIC_MODE, hideTabs: HIDE_TABS, routes: true, titles: seo.titles(n, HIDE_TABS), lawTitle: seo.LAW_TITLE, ver, lazyData: !!sp, github: GITHUB_URL || undefined, pdf: weeklyPdf.ready() || undefined },
-    sp ? { pdParts: Object.keys(PD_PARTS), pdTab: PD_TAB, pdItem: PD_ITEM, qaN: sp.qaN || undefined } : {})) + ';</script>\n';
+    sp ? { pre: PRE_DATA, pdParts: Object.keys(PD_PARTS), pdTab: PD_TAB, pdItem: PD_ITEM, qaN: sp.qaN || undefined } : {})) + ';</script>\n';
   if (ap) html = minify.ofHtml(ap.before) + cfg + '<script src="/page-app.js?v=' + encodeURIComponent(ver) + '"></script>' + ap.after;   // 位置与原来的内嵌脚本相同，执行顺序不变
   else { const i = html.indexOf('<script>'); if (i >= 0) html = html.slice(0, i) + cfg + html.slice(i); }
   const pim = splitPageImgs(html);
@@ -587,23 +590,48 @@ function oneH1Tail(P, tab) {
   if (!H1_TAIL.has(k)) { if (H1_TAIL.size > 64) H1_TAIL.clear(); H1_TAIL.set(k, seo.oneH1(P.tail, tab || 'home')); }
   return H1_TAIL.get(k);
 }
+/* 电脑版第一屏的内容（2026-12-30 FF1230，见 firstcontent.js）：标题栏各页都写；安全动态的便当格、合规问答的三栏也写好，不等程序跑完才有字。
+   页面文件换了重新取函数，数据换了重新算；最多记 60 秒（「今天新发生」跨天、上升标记会随时间变） */
+let FC = { src: null, lib: null, c: new Map() };
+function firstLib() { if (FC.src) { const s = FC.src; FC.src = null; try { FC.lib = firstContent.create(s.code, s.parts, log); } catch (e) { log('首屏内容暂不直出：' + e.message); } } return FC.lib; }
+/* 只留现在还给看的图 */
+const okThumbs = j => ({ items: Object.fromEntries(Object.entries((j && j.items) || {}).filter(([, v]) => { const n = String((v && v.src) || '').split('/').pop(); return n && require('./_dev/collector/thumbs').fileAllowed(n) && fs.existsSync(path.join(ROOT, 'data', 'thumbs', n)); })) });
+function firstFill(tail, tab, en, plain, slug) {
+  const lib = firstLib(); if (!lib || tab === 'home') return { tail, ok: false };
+  const memo = (k, key, f) => { const h = FC.c.get(k); if (h && h.key === key) return h.v; const v = f(); FC.c.set(k, { key, v }); return v; };
+  const T = memo('t|' + tab + '|' + en, '', () => lib.title(tab, en)); if (!T) return { tail, ok: false };
+  const r = { title: Object.assign({}, T, { crumb: en || !!slug, name: T.name || (new RegExp('data-tab="' + tab + '"[^>]* title="([^"]+)"').exec(tail) || [])[1] || '' }) };
+  if (plain && tab === 'safety') {
+    const fl = ['model-safety-data.json', 'ai-news-data.json', 'daily.json', 'safety-thumbs.json'], rd = f => store.readJSON(path.join(ROOT, 'data', f), null);
+    r.safety = memo('safety|' + en, fl.concat('model-safety-archive.json', 'ai-news-archive.json').map(f => statMs('data/' + f)).join('|') + '|' + Math.floor(Date.now() / 6e4), () =>
+      lib.safety({ safety: rd(fl[0]), news: rd(fl[1]), daily: rd(fl[2]), thumbs: okThumbs(rd(fl[3])), week: JSON.parse(slimBody('arch-week') || 'null') }, en));
+  }
+  if (plain && tab === 'qa' && !en) r.qa = memo('qa|' + (slug || ''), '', () => lib.qa(slug));
+  return Object.assign(firstContent.into(tail, tab, r), { img: r.safety && r.safety.img });
+}
 const markVary = res => { if (mobile && mobile.MODE !== 'off') { res.aissVary = 'User-Agent, Cookie'; res.setHeader('Vary', res.aissVary); } };   // 见 varyOf
 function servePage(req, res, tab, item) {
   markVary(res);
   fs.stat(PAGE_FILE, (err, st) => {
     if (err) return send(res, 404, 'Not Found');
     pageCache(st);
-    const P = PAGE_CACHE, base = siteBase(req);
+    const P0 = PAGE_CACHE, base = siteBase(req);
+    const P = P0.mid == null ? P0 : Object.assign({}, P0, firstFrame.apply(P0.head, P0.mid, item ? (item.kind === 'weekly' ? 'weekly' : seo.ITEM_TAB[item.kind]) : tab));   // 第一帧就是这一页的框架（FF1230）
     let body = P.head;
     if (P.mid != null) {
       const pre = preLinks(tab, item);   // 放在 <title> 之前（样式表前面），尽早开始下载
-      if (item && item.kind === 'weekly') { const h = seo.weeklyHead(item.it, base, item.no, id => (items().law.get(id) || {}).name); body = P.head + pre + h.head + P.mid + '\n' + h.noscript + P.tail; }
-      else if (item) { const h = seo.itemHead(item.kind, item.it, base, { sources: items().sources, index: items() }); body = P.head + pre + h.head + (item.kind === 'incidents' ? '<script>window.AISS_AC=' + JSON.stringify(incChain(item.it._id)).replace(/</g, '\\u003c') + '</script>' : '') + P.mid + '\n' + h.noscript + P.tail; }
+      if (item && item.kind === 'weekly') { const h = seo.weeklyHead(item.it, base, item.no, id => (items().law.get(id) || {}).name); body = P.head + pre + h.head + P.mid + '\n' + h.noscript + firstFrame.side(P.tail, 'weekly'); }
+      else if (item) { const IT = firstFrame.side(P.tail, seo.ITEM_TAB[item.kind]), QS = (/^\/qa\/([A-Za-z0-9_.-]+)$/.exec(req.url || '') || [])[1], F = QS ? firstFill(IT, "qa", false, true, QS) : { tail: IT };   // 单题页：题目与答案也先写好
+        const h = seo.itemHead(item.kind, item.it, base, { sources: items().sources, index: items() }); body = (F.ok ? P.head.replace(' data-ff="', ' data-fft="zh" data-ff="') : P.head) + pre + h.head + (item.kind === 'incidents' ? '<script>window.AISS_AC=' + JSON.stringify(incChain(item.it._id)).replace(/</g, '\\u003c') + '</script>' : '') + P.mid + '\n' + h.noscript + F.tail; }
       else {
         /* ?lang=en 打开有英文版的页签（2026-11-27）：英文标题 / 描述 / canonical，<html lang="en">；中英互标 hreflang（seo.headTags）。
            首页 2026-12-25 起中英文是同一页（英文法规库搬到 /laws?lang=en） */
         const t = tab || 'home', en = /[?&]lang=en(?:&|$)/i.test(req.url || '') && seo.isEnTab(t);
-        body = (en ? P.head.replace('<html lang="zh-CN"', '<html lang="en"') : P.head) + pre + preData(t) + seo.headTags(t, base, siteCounts(), en ? 'en' : 'zh') + P.mid + tabNoscript(t, en) + (t === 'home' ? pgHomeInto(P.tail, en) : oneH1Tail(P, t));   // <noscript> 紧跟 <body>（2026-12-07：页面 h1 在 35 万字节之后，只读前一段的爬虫也能看到）
+        /* 网址带筛选（?tag= ?item= ?region= …）时内容因人而异，第一屏只写标题，其余照旧等程序 */
+        const plain = [...new URL(req.url || '/', 'http://x').searchParams.keys()].every(k => k === 'lang' || /^utm_/.test(k));
+        const F = t === 'home' ? { tail: pgHomeInto(P.tail, en) } : firstFill(firstFrame.side(oneH1Tail(P, t), t), t, en, plain);
+        const head = F.ok ? P.head.replace(' data-ff="', ' data-fft="' + (en ? 'en' : 'zh') + '" data-ff="') : P.head;
+        body = (en ? head.replace('<html lang="zh-CN"', '<html lang="en"') : head) + (F.img ? '<link rel="preload" as="image" href="' + F.img + '" fetchpriority="high">\n' : '') + pre + preData(t) + seo.headTags(t, base, siteCounts(), en ? 'en' : 'zh') + P.mid + tabNoscript(t, en) + F.tail;   // <noscript> 紧跟 <body>（2026-12-07：页面 h1 在 35 万字节之后，只读前一段的爬虫也能看到）
       }   // 每页一个 h1（2026-11-20）
     }
     body = deskPill(req, body);   // 手机打开电脑版页面时的「回到手机版」（只有手机版开着、且是那几种情况才加）
@@ -707,16 +735,20 @@ function servePgJson(req, res, tab) {
 }
 /* 安全动态页近 7 天统计、海外专家评论人数用的小数据（2026-12-26 PF1226，_dev/collector/slim.js）：源文件变了或过了 10 分钟才重算 */
 const SLIM_C = {};
-function serveSlim(req, res, name) {
+function slimBody(name) {
   const week = name === 'arch-week', fl = week ? ['data/model-safety-archive.json', 'data/ai-news-archive.json'] : ['data/experts-data.json'];
-  if (HIDE_TABS.includes(week ? 'safety' : 'experts')) return send(res, 404, 'Not Found');
   const key = fl.map(statMs).join('|') + '|' + Math.floor(Date.now() / 6e5);
   if (!SLIM_C[name] || SLIM_C[name].key !== key) {
     const js = fl.map(f => store.readJSON(path.join(ROOT, f), null));
-    if (!js[0]) return send(res, 404, 'Not Found');
+    if (!js[0]) return null;
     SLIM_C[name] = { key, body: JSON.stringify(week ? slim.archWeek(js[0], js[1]) : slim.expertsRef(js[0])) };
   }
-  sendGenerated(req, res, SLIM_C[name].body, MIME['.json'], 'slim-' + name, { br: 'item' });
+  return SLIM_C[name].body;
+}
+function serveSlim(req, res, name) {
+  const b = HIDE_TABS.includes(name === 'arch-week' ? 'safety' : 'experts') ? null : slimBody(name);
+  if (!b) return send(res, 404, 'Not Found');
+  sendGenerated(req, res, b, MIME['.json'], 'slim-' + name, { br: 'item' });
 }
 function serveGuideJson(req, res, sp) {
   if (HIDE_TABS.includes('guide')) return send(res, 404, 'Not Found');
@@ -898,6 +930,8 @@ function serveDesk(req, res, kind, it) {
   return servePage(req, res, kind);   // safety、incidents、wp、qa、calendar、experts、about、wish
 }
 function serveMobile(req, res, kind, it) {
+  /* 手机版按下链接时的预取（m.js，FF1230）：给 30 秒有效期，点开时浏览器直接用这一份 */
+  if (req.headers['x-aiss-pre'] === '1') { const wh = res.writeHead; res.writeHead = (s, h) => wh.call(res, s, h && h['Cache-Control'] === 'no-cache' ? Object.assign({}, h, { 'Cache-Control': 'private, max-age=30' }) : h); }
   markVary(res);
   let html;
   try { const c = mobileCtx(req, kind); if (kind === 'safety') c.tag = it || ''; html = mobile.render(kind, c, seo, kind === 'safety' ? undefined : it); }
@@ -1201,6 +1235,7 @@ server.listen(PORT, HOST, () => {
     (PUBLIC_MODE ? '，公网模式' + (PUBLIC_URL ? ' ' + PUBLIC_URL : '') + '，手动刷新' + (REFRESH_ENABLED ? '需口令' : '关闭') : '') +
     (HIDE_TABS.length ? '，隐藏页签 ' + HIDE_TABS.join(',') : ''));
   startWorker();
+  setTimeout(() => fs.stat(PAGE_FILE, (e, st) => { if (!e) try { pageCache(st); firstLib(); } catch (x) { log('首屏内容预热没做成：' + x.message); } }), 1500).unref();   // 重启后第一位读者不用等（约 0.3 秒，FF1230）
   if (COLLECT) setInterval(() => { try { watchdogCheck(); } catch (e) { log('看门狗检查出错：' + e.message); } }, WD_CFG.checkMs).unref();   // 采集进程看门狗（2026-12-15 WD1215）
   if (!HIDE_TABS.includes('wish')) { try { wishes.init({ log }); } catch (e) { log('许愿池初始化失败：' + e.message); } }
   if (PUBLIC_MODE && PUBLIC_URL) { setTimeout(weekPdfWarm, 60e3).unref(); setInterval(weekPdfWarm, 10 * 60e3).unref(); }

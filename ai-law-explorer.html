@@ -1795,6 +1795,9 @@
   .pf-cv{content-visibility:auto;contain-intrinsic-size:auto var(--pfh,200px)}   /* 长列表首屏以外的部分，空闲时再排版（pfLazy） */
   /* 打开页面时先不画页脚和页底说明（2026-12-26 PF1226）：内容没到时它们停在第一屏，内容一到又被推下去，看着像页面在跳。内容把它们推出第一屏后再显示（脚本 pfReady） */
   html.pf-wait .footer,html.pf-wait .pg-foot,html.pf-wait #scBento:empty~*,html.pf-wait #wpxPickH:empty~.wpx-layout,html.pf-wait #wpxPickH:empty~.dyn-how,html.pf-wait #wkBody:empty~*{visibility:hidden}
+  html.pf-wait .mb-box:has(.mb-table.fz2:empty)~*,html.pf-wait .hl-tablewrap:has(>.mb-table.fz2:empty)~*{visibility:hidden} html.pf-wait .hl-tablewrap:has(>.mb-table.fz2:empty){min-height:70vh} html.pf-wait #pnChart:empty{min-height:70vh} html.pf-wait .mb-box:has(#pnChart:empty)~*{visibility:hidden} @media(min-width:901px){html.pf-wait .mb-seg:empty{min-height:48px} html.pf-wait #calStrip[hidden]{display:flex;box-sizing:border-box;min-height:38px;visibility:hidden}}   /* 榜单：主表没出来前先留出位置，下面几块先不露面（FF1230） */
+  /* 第一帧（FF1230，_dev/collector/firstframe.js）：<html class="ff" data-ff="页签"> 由服务器写，第一次路由完成后去掉。英文界面的字要等脚本换，先不显示中文 */
+  html.ff #panel-home{display:none} html.ff .tab.active:not(.ffa){background:none;color:#5a6470;font-weight:500} html.ff .tab.active:not(.ffa) svg{color:inherit} html.ff .tab.ffa{background:rgba(31,138,76,.1);color:#1f2328;font-weight:600} html.ff .tab.ffa svg{color:#1f8a4c} html.ff:not([data-fft]) .sec-head,html.ff.ff-en:not([data-fft="en"]) .sec-head,html.ff.ff-en:not([data-fft="en"]) [data-ff],html.ff.ff-en [data-i18n],html.ff.ff-en [data-i18n-html],html.ff.ff-en .tabs,html.ff.ff-en .collapse-btn,#scBento[data-ff]~*,html.ff.ff-en:not([data-fft="en"]) .crumb #crumbCur,html.ff.ff-en .crumb .c-root{visibility:hidden}
   @media(max-width:560px){.kv{grid-template-columns:90px 1fr}}
   /* ---------- 源健康 ---------- */
   /* ---------- 模型安全榜 ---------- */
@@ -3695,6 +3698,7 @@
     box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 60px -36px rgba(0,0,0,.3);animation:qrIn 1s var(--qe) both}
   @keyframes qrIn{from{opacity:0;transform:translateY(14px) scale(.995)}}
   .wk-follow .qr,.ab-qr .qr{min-height:0;grid-template-columns:none;animation:none;box-shadow:none}   /* 公众号二维码小方图与合规问答阅读器同名 .qr：阅读器样式只限 #panel-qa，这里再兜底（2026-11-30） */
+  :where(#panel-qa) .qr.ff0{animation:none} :where(#panel-qa) .qr[data-ff]{height:calc(100vh - 152px)} .qr[data-ff] .qr-it[aria-selected="true"]{background:var(--qat2);box-shadow:inset 0 0 0 1px rgba(31,138,76,.16)}   /* 服务器写好的第一屏（FF1230）：不放入场动画；152 = 顶栏 + 标题 + 底边，与 qaFit 算出的一致；选中的那条先用底色 */
   :where(#panel-qa) .qr :focus-visible{outline:3px solid rgba(31,138,76,.45);outline-offset:2px}
   :where(#panel-qa) .qr button{font:inherit}
   .qr-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -4865,7 +4869,9 @@ AISS_CFG.hideTabs.forEach(t => document.querySelectorAll('.tab[data-tab="'+t+'"]
    用到这些数据的入口（切页签、法规详情、单条页、首页地图）经 pdGate 等它加载完再执行。直接打开本地文件时数据内嵌，PD_READY 一开始就是 true */
 /* 取数据文件（2026-11-06，扫码打开慢）：原来每次加 ?_=时间戳、cache:'no-store' 整份重下；改成 cache:'no-cache'——每次都向服务器确认，
    文件没变就回 304、不重新下载，数据照样是最新的。榜单页 <head> 里已经提前发出的请求（AISS_PRE，server.js preData）先用掉 */
+const PRE_USED = {};   // 已经取过的数据文件：悬停预取不再重复取
 function getData(file){
+  PRE_USED[file] = 1;
   const pre = window.AISS_PRE && window.AISS_PRE[file];
   if(pre){ delete window.AISS_PRE[file]; return pre; }
   return fetch(file, {cache:'no-cache'});
@@ -4932,14 +4938,20 @@ function pfReady(){
   const chk = ()=>{
     const now = performance.now(), ys = [...document.querySelectorAll('.footer,.pg-foot')].map(e=>e.getBoundingClientRect()).filter(r=>r.height).map(r=>r.top);
     if(document.readyState==='complete' && !done) done = now;
-    const late = ['scBento', 'wpxPickH', 'wkBody'].some(id=>{ const e = document.getElementById(id); return e && !e.firstChild && e.parentElement.offsetParent; });   // 上面这块还空着，下面的先不显示
+    const late = H.classList.contains('ff') || ['scBento', 'wpxPickH', 'wkBody', 'mbTable', 'cbTable', 'agTable', 'pnChart'].some(id=>{ const e = document.getElementById(id); return e && !e.firstChild && e.parentElement.offsetParent; });   // 上面这块还空着，下面的先不显示
     if((!late && ys.length && Math.min(...ys) >= innerHeight) || (done && now - done > 1200) || now - t0 > 6000) H.classList.remove('pf-wait'); else setTimeout(chk, 100);
   };
   chk();
 }
 function pdHover(){
   if(!PD_ALL) return;
-  const f = e=>{ const t = e.target.closest && e.target.closest('.tab[data-tab]'), n = t && pdNeedTab(t.dataset.tab); if(n && n.length && !pdHas(n)) pageData(n).catch(()=>{}); };
+  /* 那一页要的数据也先取（2026-12-30 FF1230）：每个页签只取一次；20 秒内没点开就作废，免得用到旧数据 */
+  const got = {}, cfg = AISS_CFG.pre || {}, pre = tab=>{
+    if(got[tab] || !cfg[tab] || (navigator.connection||{}).saveData || document.querySelector('.tabs .tab.active[data-tab="'+tab+'"]')) return; got[tab] = 1;
+    const P = window.AISS_PRE = window.AISS_PRE || {};
+    cfg[tab].forEach(file=>{ if(P[file] || PRE_USED[file]) return; const p = P[file] = fetch(file, {cache:'no-cache'}); p.catch(()=>{ if(P[file]===p) delete P[file]; }); setTimeout(()=>{ if(P[file]===p){ delete P[file]; got[tab] = 0; } }, 20e3); });
+  };
+  const f = e=>{ const t = e.target.closest && e.target.closest('.tab[data-tab]'), n = t && pdNeedTab(t.dataset.tab); if(n && n.length && !pdHas(n)) pageData(n).catch(()=>{}); clearTimeout(f.t); if(t) f.t = setTimeout(pre, 60, t.dataset.tab); };
   document.addEventListener('pointerover', f, {passive:true}); document.addEventListener('focusin', f);
 }
 function pdIdle(){
@@ -9255,6 +9267,11 @@ function qaHead(){
   document.querySelectorAll('#qrLv button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.lv===QS.lv ? 'true' : 'false'));
   const q=document.getElementById('qrQ'); if(q && q.value!==QS.kw && document.activeElement!==q) q.value=QS.kw;
 }
+/* 列表的 HTML（服务器直出首屏也用这一份，见 firstcontent.js） */
+function qaListHtml(rows, kw){
+  return rows.map((x, i)=>'<li class="qr-it '+(QA_LVC[x.lv]||'lv-2')+'" role="option" id="qro-'+qe(x.slug)+'" data-id="'+qe(x.id)+'" aria-selected="'+(x.id===QS.id ? 'true' : 'false')+'" tabindex="'+(x.id===QS.id ? '0' : '-1')+'" style="--i:'+i+'">'+
+    '<div class="t">'+qaHi(x.title, kw)+'</div><div class="m"><i class="qr-dot" aria-hidden="true"></i>'+qe(x.lv)+' · '+qe(x.reg)+' · '+qe(qaShort(x.law))+'</div></li>').join('');
+}
 function qaList(anim){
   const ul=document.getElementById('qrList'), none=document.getElementById('qrNone'); if(!ul) return;
   const kw=QS.kw.trim();
@@ -9268,8 +9285,7 @@ function qaList(anim){
     qaHl(); return;
   }
   none.hidden=true;
-  ul.innerHTML=QS.rows.map((x, i)=>'<li class="qr-it '+(QA_LVC[x.lv]||'lv-2')+'" role="option" id="qro-'+qe(x.slug)+'" data-id="'+qe(x.id)+'" aria-selected="'+(x.id===QS.id ? 'true' : 'false')+'" tabindex="'+(x.id===QS.id ? '0' : '-1')+'" style="--i:'+i+'">'+
-    '<div class="t">'+qaHi(x.title, kw)+'</div><div class="m"><i class="qr-dot" aria-hidden="true"></i>'+qe(x.lv)+' · '+qe(x.reg)+' · '+qe(qaShort(x.law))+'</div></li>').join('');
+  ul.innerHTML=qaListHtml(QS.rows, kw);
   if(anim && !qaStill()){ ul.classList.remove('re'); void ul.offsetWidth; ul.classList.add('re'); clearTimeout(QS.reT); QS.reT=setTimeout(()=>ul.classList.remove('re'), 1400); }
   qaHl(true);
 }
@@ -9324,10 +9340,11 @@ function qaRead(anim){
   if(anim && !qaStill() && art.firstChild && x){ art.classList.remove('in'); art.classList.add('out'); QS.swapT=setTimeout(put, 200); } else put();
   qaBar();
 }
+function qaCrumbHtml(x){ return '<button type="button" data-k="reg" data-v="'+qe(x.reg)+'">'+qe(x.reg)+'</button><span aria-hidden="true"> › </span><button type="button" data-k="law" data-v="'+qe(x.law)+'" title="'+qe(qaLawName(x.law))+'">'+qe(qaShort(x.law))+'</button>'; }
 function qaBar(){
   const x=qaCur(), i=x ? QS.rows.indexOf(x) : -1, n=QS.rows.length, on=!!x && QS.st==='';
   const cr=document.getElementById('qrCrumb');
-  if(cr) cr.innerHTML=on ? '<button type="button" data-k="reg" data-v="'+qe(x.reg)+'">'+qe(x.reg)+'</button><span aria-hidden="true"> › </span><button type="button" data-k="law" data-v="'+qe(x.law)+'" title="'+qe(qaLawName(x.law))+'">'+qe(qaShort(x.law))+'</button>' : '';
+  if(cr) cr.innerHTML=on ? qaCrumbHtml(x) : '';
   const set=(id, dis)=>{ const b=document.getElementById(id); if(b) b.disabled=dis; };
   set('qrCopy', !on); set('qrPoster', !on); set('qrPrev', !on || i<=0); set('qrNext', !on || i>=n-1);
   const p=document.getElementById('qrPos'); if(p) p.textContent=on ? (i+1)+' / '+n : '';
@@ -9544,7 +9561,8 @@ function renderQA(){
   if(!qaDrawn){ const o=qaOpenSet(); o.clear(); const r=QS.sel.k==='reg' ? QS.sel.v : QS.sel.k==='law' ? ((qaN().find(x=>x.law===QS.sel.v)||{}).reg||'') : ''; if(r) o.add(r); qaOpenSave(); }
   QS.rows=qaRowsNow();
   if(!QS.rows.some(x=>x.id===QS.id)){ QS.id=QS.rows[0] ? QS.rows[0].id : ''; QS.explicit=false; }
-  qaTree(); qaHead(); qaList(!qaDrawn); qaRead(false); qaFit();
+  { const r=qaRoot(); QS.ff=!!(r && r.hasAttribute('data-ff')); if(QS.ff) r.removeAttribute('data-ff'); }   // 服务器已写好第一屏（FF1230）：照样重画成完整的，但不放入场动画
+  qaTree(); qaHead(); qaList(!qaDrawn && !QS.ff); qaRead(false); qaFit();
   qaDrawn=true;
   if(qaActive()) try{ secSubSet(SEC_META.qa.sub()); }catch(e){}
 }
@@ -9781,7 +9799,7 @@ const SEC_META = {
   incidents:{sub:()=>'· 2023 年以来已发生的重大 AI 安全事件', hint:'人工确认 · 附一手来源'},
   timeline:{sub:()=>CAL.view==='cal' ? '· 接下来的生效、适用、截止与报告日期' : '· 2017 年以来的 AI 法规、标准与政策', hint:()=>CAL.view==='cal' ? '按日期排 · 可订阅到日历' : '图解 · 悬停看详情，点击固定'},
   penalty:{sub:()=>'· 主要 AI 相关法规的处罚条款', hint:'逐条核对官方原文 · 不构成法律意见'},
-  qa:{sub:()=>QA.length ? '· '+QA.length+' 道题 · 覆盖 '+new Set(QA.map(q=>q.law)).size+' 部法规与标准' : '· 国家/地区 → 具体法规', hint:''},
+  qa:{sub:()=>QA.length ? '· '+QA.length+' 道题 · 覆盖 '+new Set(QA.map(q=>q.law)).size+' 部法规与标准' : (x=>/道题/.test(x) ? '· '+x : '· 国家/地区 → 具体法规')(($('#secSub')||{}).textContent||''), hint:''},   // 题库还没到：服务器写好的副标题先留着（FF1230）
   news:{sub:()=>'· 政策 / 监管 / 立法 / 标准', hint:''},
   safety:{sub:()=>'· 近 7 天 · 含 AI 治理、政策与监管动态', hint:'多源聚合 · 同一事件合并'},
   agent:{sub:()=>'· 模型安全子视图', hint:''},
@@ -9801,8 +9819,18 @@ const SEC_META = {
 SEC_META.calendar = SEC_META.timeline;   // 合规日历与法规演进共用一页（说明文字按 CAL.view 换）
 /* 页头副标题：文案开头的「· 」是与标题之间的分隔；显示时去掉、加 .dot，由 CSS 只在标题可见时画（手机上标题隐藏，原来副标题前多一个「·」，2026-11-28） */
 function secSubSet(s){ s = String(s || ''); const el = $('#secSub'), dot = /^·\s*/.test(s); el.textContent = dot ? s.replace(/^·\s*/, '') : s; el.classList.toggle('dot', dot); }
+const QA_KBD='<span class="qr-kbd" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd><span>切换题目</span><kbd>/</kbd><span>搜索</span><kbd>C</kbd><span>复制链接</span></span>';
+/* 标题右边的说明与提示（服务器写第一帧也用，见 firstcontent.js） */
+function secText(tab, onI18n){
+  const m=SEC_META[tab]||{}, onBoard=/^(recboard|board|capboard|offboard|agentboard)$/.test(tab);
+  let sub=m.sub?m.sub():'', hint=(typeof m.hint==='function' ? m.hint() : m.hint)||'';
+  if(onI18n && typeof t==='function'){ try{ if(typeof boardLang!=='undefined'){ sub=t('sub.'+tab, typeof lawSubVars==='function' ? lawSubVars(tab) : undefined); const hk='hint.'+tab, hv=t(hk); hint=onBoard?t('hint.check'):(hv!==hk?hv:''); } }catch(e){} }   // 非榜单页的页头提示用 hint.<页签>（2026-11-27；没定义的不显示键名）
+  return {sub, hint};
+}
 function syncSection(tabEl){
-  const tab=tabEl.dataset.tab, m=SEC_META[tab]||{};   // 侧栏写短名，页头与面包屑用 title 里的完整名称
+  /* 第一帧（FF1230）：服务器已按要看的那一页画好框架，第一次路由之前侧栏的当前页还是首页，这时一律按服务器写的那一页算，不切回首页。点了任何页签（路由也是点页签）就去掉 ff */
+  { const H = document.documentElement, f = H.classList.contains('ff') && document.querySelector('.tabs .tab[data-tab="'+H.dataset.ff+'"]'); if(f) tabEl = f; }
+  const tab=tabEl.dataset.tab;   // 侧栏写短名，页头与面包屑用 title 里的完整名称
   const onBoard=/^(recboard|board|capboard|offboard|agentboard)$/.test(tab);
   const onExperts=tab==='experts';
   const onI18n=typeof isI18nTab==='function' ? isI18nTab(tab) : (onBoard||onExperts);
@@ -9822,11 +9850,10 @@ function syncSection(tabEl){
   { const was = document.body.classList.contains('on-qa'); document.body.classList.toggle('on-qa', tab==='qa'); if(was!==(tab==='qa') && typeof qaSideSync==='function') qaSideSync(tab==='qa'); }   // 合规问答：侧栏自动收起成图标栏（2026-11-30）   // 首页：页脚那行媒体报道小字只在首页显示
   crumbTag(isHomeTab(tab) || /^(about|connect|wish|health|attacks|mine|oversea)$/.test(tab) ? 'b' : 'h1'); h1Sync();   // 中文法规库（/laws）不是首页：h1 是面包屑里的页名   // 首页、关于、Agent 接入、许愿池、源健康另有大标题
   $('#crumbCur').textContent=name; $('#secTitle').textContent=name; crumbListSync(tab);
-  let sub=m.sub?m.sub():'', hint=(typeof m.hint==='function' ? m.hint() : m.hint)||'';
-  if(onI18n && typeof t==='function'){ try{ if(typeof boardLang!=='undefined'){ sub=t('sub.'+tab, typeof lawSubVars==='function' ? lawSubVars(tab) : undefined); const hk='hint.'+tab, hv=t(hk); hint=onBoard?t('hint.check'):(hv!==hk?hv:''); } }catch(e){} }   // 非榜单页的页头提示用 hint.<页签>（2026-11-27；没定义的不显示键名）
+  let {sub, hint}=secText(tab, onI18n);
   try{ document.documentElement.lang = (onI18n && typeof boardLang!=='undefined' && boardLang==='en') ? 'en' : 'zh-CN'; }catch(e){}
   secSubSet(sub); $('#secHint').textContent=hint;
-  if(tab==='qa') $('#secHint').innerHTML='<span class="qr-kbd" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd><span>切换题目</span><kbd>/</kbd><span>搜索</span><kbd>C</kbd><span>复制链接</span></span>';   // 快捷键提示（手机不显示）
+  if(tab==='qa') $('#secHint').innerHTML=QA_KBD;   // 快捷键提示（手机不显示）
 }
 /* 面包屑当前页名换标签（<b> ↔ <h1>），保留 id 与文字：每页恰好一个 h1 */
 function crumbTag(tag){
@@ -9860,7 +9887,8 @@ function h1Sync(){
   const main = iv ? $('#ivTitle') : document.querySelector('.h1x[data-h1="'+(isHomeTab(tab) ? 'home' : tab)+'"]');
   document.querySelectorAll('.h1x').forEach(el=>retag(el, el===main ? 'h1' : 'h2'));
 }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>syncSection(t)));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ document.documentElement.classList.remove('ff'); syncSection(t); }));
+if(PD_READY) document.documentElement.classList.remove('ff');
 syncSection(document.querySelector('.tab.active'));
 // 收起 / 展开侧栏（偏好仅存本机浏览器）；按钮文字随语言（英文模式 Collapse / Expand，2026-11-28）
 function sideToggleText(){
@@ -9874,7 +9902,7 @@ function sideToggleText(){
 (function(){
   const b=$('#sideToggle'), lbl=b.querySelector('span');
   const apply=c=>{ document.body.classList.toggle('side-collapsed',c); sideToggleText(); };
-  try{ apply(localStorage.getItem('sideCollapsed')==='1'); }catch(e){}
+  if(document.body.classList.contains('on-qa')) qaSideSync(true); else try{ apply(localStorage.getItem('sideCollapsed')==='1'); }catch(e){}   // 直接打开合规问答：侧栏按问答页自己的记录
   b.onclick=()=>{
     if(document.body.classList.contains('side-out')) return;   // 正在收起，别重复
     const c=!document.body.classList.contains('side-collapsed'); moSide(()=>apply(c));
@@ -13389,6 +13417,7 @@ const govAction = i => { const t = (i.title||'')+' '+(i.titleZh||''); return GOV
 const govShown = i => i.tier==='gov' || !!i.selected || (typeof i.score==='number' && (i.score >= GOV_MIN_SCORE || (i.score >= GOV_ACTION_MIN && govAction(i))));
 /* 今日看点里出现的治理条目，安全动态页必须显示，不受分数门槛限制（2026-11-20）：按网址匹配今日看点（daily.json 的 hot，含其 AIHOT 链接），条目自己的另有报道网址也算 */
 let DYN_HOT = new Set();
+function dynHotTake(d){ DYN_HOT = new Set((d.hot||[]).flatMap(x=>[x.url, x.link && x.link.url]).filter(Boolean)); DYN_HOT_LIST = (d.hot||[]).map(x=>[x.url, x.link && x.link.url].concat((x.others||[]).map(o=>o && o[1])).filter(Boolean)); }
 let DYN_HOT_LIST = [];   // 今日看点的顺序（每项是这条的网址 + 其他报道网址），安全动态「今日头条」用（2026-11-27）
 const govHot = i => DYN_HOT.has(i.url) || (i.also||[]).some(a=>a && DYN_HOT.has(a.url));
 
@@ -13403,7 +13432,7 @@ async function dynLoadGov(){
   DYN_GOV_AT = Date.now();
   try{ const r = await getData(DYN_VIEW.news.file); if(!r.ok) throw new Error('HTTP '+r.status); const j = await r.json(); DYN_GOV = j.items || []; DYN_UPDATED.news = j.updated || ''; }
   catch(e){ DYN_GOV = (NEWS_SEED && NEWS_SEED.items) || []; }
-  try{ const r = await getData('data/daily.json'); if(r.ok){ const d = await r.json(); DYN_HOT = new Set((d.hot||[]).flatMap(x=>[x.url, x.link && x.link.url]).filter(Boolean)); DYN_HOT_LIST = (d.hot||[]).map(x=>[x.url, x.link && x.link.url].concat((x.others||[]).map(o=>o && o[1])).filter(Boolean)); } }catch(e){ /* 取不到今日看点：只按分数门槛 */ }
+  try{ const r = await getData('data/daily.json'); if(r.ok){ const d = await r.json(); dynHotTake(d); } }catch(e){ /* 取不到今日看点：只按分数门槛 */ }
 }
 function safetyMerged(){
   const cut = Date.now() - GOV_DAYS*864e5, seen = new Set();
@@ -13500,7 +13529,8 @@ async function loadDynamic(kind){
       DYN_FALLBACK[srcKey] = true;
     }
   }
-  if(kind==='safety') await dynLoadGov();   // 安全动态页另读治理条目（「治理与监管」标签，2026-11-20）
+  if(kind==='safety') await Promise.all([dynLoadGov(), scxLeadThumbs()]);   // 配图表与数据同时取（FF1230）：头条第一次画出来就带图，不再过一会儿插进来把下面推下去
+  // 安全动态页另读治理条目（「治理与监管」标签，2026-11-20）
   // 子视图共享 safety 数据（只用安全条目）；安全动态页本身 = 安全条目 + 近 7 天治理条目
   DYN_DATA[srcKey] = DYN_RAW[srcKey] || [];
   DYN_DATA[kind] = kind==='safety' ? safetyMerged() : DYN_RAW[srcKey] || [];
@@ -13682,13 +13712,13 @@ function scxHeadline(data){
    有原图：电脑上放卡片右侧（240×136，与新闻缩略图同尺寸），卡片窄时放标题上方，图下写「图：来源」，点图打开那篇报道；没有原图：照旧纯文字头条 */
 function scxLeadThumbs(){
   if(SCX.lth instanceof Map && Date.now() - SCX.lthAt < DYN_TTL) return;
-  if(SCX.lthBusy) return;
-  SCX.lthBusy = true;
-  getData('data/safety-thumbs.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+  if(SCX.lthBusy) return SCX.lthBusy;
+  const got = getData('data/safety-thumbs.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
     const m = new Map(); Object.entries((j && j.items) || {}).forEach(([u, v]) => { if(v && v.src) m.set(dynUrlKey(u), v); });
-    SCX.lth = m; SCX.lthAt = Date.now(); SCX.lthBusy = false;
+    SCX.lth = m; SCX.lthAt = Date.now(); SCX.lthBusy = null;
     scxLeadPaint();
   });
+  return SCX.lthBusy = Promise.race([got, new Promise(r => setTimeout(r, 600))]);   // 最多等 0.6 秒，慢了就先出文字
 }
 function scxLeadVis(it){
   const img = SCX.lth instanceof Map && dynUrlsOf(it).map(u => SCX.lth.get(dynUrlKey(u))).find(Boolean);
@@ -13756,16 +13786,13 @@ function scxBigTo(el, to){
   const f = t => { const q = Math.min(1, (t - t0) / dur); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - q, 4))); if(q < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-function scxBento(){
-  const box = $('#scBento'); if(!box) return;
-  scxWkLoad();
+/* 便当格分三步（2026-12-30 FF1230）：scxBentoModel 算、scxBentoHtml 写成 HTML、scxBento 放进页面并接手交互。
+   前两步不碰页面元素：服务器用同一份代码（_dev/collector/firstcontent.js 从这里按名字取）把第一屏直接写进 HTML，两边一致，接手时不重画 */
+function scxBentoModel(){
   const pend = k => !scxArch(k) && (SCX.wk === 'loading' || DYN_ARCH_DATA[k] === 'loading');
   const archSt = pend('safety') || pend('news') ? 'wait' : (scxArch('safety') ? 'ok' : 'fail');
   const today = bjDay(Date.now());
-  const sig = [DYN_UPDATED.safety, (DYN_DATA.safety||[]).length, archSt, today, DYN_HOT_LIST.length].join('|');
-  if(sig === SCX.bentoSig) return;
-  const first = !SCX.bentoSig;
-  SCX.bentoSig = sig;
+  const sig = [DYN_UPDATED.safety, (DYN_DATA.safety||[]).length, archSt, today, DYN_HOT_LIST.length, uiEn() ? 'en' : 'zh'].join('|');
   const data = (DYN_DATA.safety||[]).map(normDyn);
   const pool = archSt === 'wait' ? data : scxPool();
   const days = scxDayKeys(7), prev = scxDayKeys(7, 7);
@@ -13774,6 +13801,10 @@ function scxBento(){
   const tn = tc.length, tg = {}; SCX_KEYS.forEach(k => tg[k] = 0); tc.forEach(i => tg[scxTone(i)]++);
   const yn = c[days[5]].n, delta = tn - yn;
   const head = scxHeadline(data);
+  return {archSt, sig, data, days, prev, c, tn, tg, delta, head};
+}
+function scxBentoHtml(m, first){
+  const {archSt, days, prev, c, tn, tg, delta, head} = m;
   /* 近 7 天 */
   const tot = days.map(d => c[d].n), sum = tot.reduce((a,b) => a+b, 0), avg = sum / 7;
   const psum = prev.reduce((a,d) => a + c[d].n, 0);
@@ -13797,19 +13828,31 @@ function scxBento(){
       '<div class="scx-cols">'+days.map((d, i) => '<div class="scx-col" data-i="'+i+'"><div class="scx-bar" style="height:'+(c[d].n/MAX*100)+'%;--d:'+(.55 + i*.07)+'s">'+
         SCX_KEYS.map(k => c[d][k] ? '<i class="scx-c-'+k+'" style="flex:'+c[d][k]+'"></i>' : '').join('')+'</div><span class="scx-tot'+(c[d].n ? '' : ' z')+'" style="bottom:calc('+(c[d].n/MAX*100)+'% + 3px);--d:'+(.55 + i*.07)+'s">'+c[d].n+'</span></div>').join('')+'</div></div>'+
     '<div class="scx-dl">'+days.map((d, i) => '<span'+(i===6 ? ' class="t"' : '')+'>'+(i===6 ? L('今天','Today') : (en ? WD_EN[new Date(d+'T00:00:00Z').getUTCDay()] : SCX_WD[new Date(d+'T00:00:00Z').getUTCDay()]))+'</span>').join('')+'</div></div>';
-  scxLeadThumbs();
   const lead = head ? '<article class="scx-tile scx-ev scx-lead scx-c-'+scxTone(head.it)+(head.it.gov ? ' is-gov' : '')+(first ? ' scx-rise' : '')+'" style="transition-delay:.08s" data-k="'+escH(scxKey(head.it))+'">'+
       SCX_ARCS+'<div class="scx-lw'+(scxLeadVis(head.it) ? ' has-img' : '')+'"><div class="scx-lt">'+scxCardHtml(head.it, {lead:true, badge:head.badge})+'</div>'+scxLeadVis(head.it)+'</div></article>'
     : '<div class="scx-tile scx-lead scx-lead-empty">'+L('暂时没有条目','No items yet')+'</div>';
-  if(head) SCX.items.set(scxKey(head.it), head.it);
-  setTimeout(scxLeadImgOk, 0);
-  box.innerHTML = '<div class="scx-grid">'+lead+
+  return '<div class="scx-grid">'+lead+
     '<div class="scx-tile'+(first ? ' scx-rise' : '')+'" style="transition-delay:.16s"><div class="scx-lab">'+L('今日新增','New today')+'</div><div class="scx-big" id="scBig">'+(first ? 0 : SCX.bigVal)+'</div>'+
       '<div class="scx-delta'+(delta < 0 ? ' dn' : '')+'">'+(archSt === 'wait' ? '' : delta > 0 ? (en ? '↑ '+delta+' vs yesterday' : '↑ '+delta+' 条 · 较昨日') : delta < 0 ? (en ? '↓ '+(-delta)+' vs yesterday' : '↓ '+(-delta)+' 条 · 较昨日') : L('与昨日持平','Same as yesterday'))+'</div></div>'+
     '<div class="scx-tile'+(first ? ' scx-rise' : '')+'" style="transition-delay:.22s"><div class="scx-lab">'+(en ? 'Today: '+tn+' · by category' : '今日 '+tn+' 条 · 按类别')+'</div>'+
       '<div class="scx-segbar">'+SCX_KEYS.map((k, i) => tg[k] ? '<i class="scx-c-'+k+'" style="flex:'+tg[k]+';transition-delay:'+(.5 + i*.11)+'s"></i>' : '').join('')+'</div>'+
       '<div class="scx-leg">'+SCX_KEYS.map(k => '<button type="button" class="scx-lg scx-c-'+k+'" data-t="'+escH(SCX_NAME[k])+'" title="'+escH(en ? 'Show only '+typeName(SCX_NAME[k]) : '只看「'+SCX_NAME[k]+'」')+'"><i></i>'+escH(typeName(SCX_NAME[k]))+'<b>'+tg[k]+'</b></button>').join('')+'</div></div>'+
     week+'</div>';
+}
+function scxBento(){
+  const box = $('#scBento'); if(!box) return;
+  scxWkLoad();
+  const m = scxBentoModel(), {archSt, sig, days, c, tn, head} = m;
+  if(sig === SCX.bentoSig) return;
+  if(head) SCX.items.set(scxKey(head.it), head.it);
+  /* 服务器已写好第一屏：统计还在路上时先不动；数据与服务器用的是同一份就直接接手，不重画、不放入场动画 */
+  if(box.dataset.ff){ SCX.ff = box.dataset.ff; box.removeAttribute('data-ff'); }
+  if(SCX.ff && archSt === 'wait') return;
+  const same = SCX.ff === sig, first = !SCX.bentoSig && !SCX.ff;
+  SCX.ff = ''; SCX.bentoSig = sig;
+  scxLeadThumbs();
+  setTimeout(scxLeadImgOk, 0);
+  if(same) SCX.bigVal = tn; else box.innerHTML = scxBentoHtml(m, first);
   /* 入场：首屏卡片上浮、弧线描边、分段条逐段展开、大数字缓动计数、柱子逐根长出、均值线随后画出 */
   const go = () => {
     box.classList.add('ready');
@@ -13824,7 +13867,7 @@ function scxBento(){
     cols.classList.add('hov');
     cols.querySelectorAll('.scx-col').forEach(x => x.classList.toggle('h', x === col));
     dls.forEach((s, j) => s.classList.toggle('h', j === i));
-    dd.innerHTML = (+d.slice(5,7))+'/'+(+d.slice(8))+' '+(i===6 ? L('今天','Today') : wd(d))+' · <b>'+c[d].n+'</b>'+L(' 条','')+SCX_KEYS.map(k => '<span class="scx-c-'+k+'"><i></i>'+c[d][k]+'</span>').join('');
+    dd.innerHTML = (+d.slice(5,7))+'/'+(+d.slice(8))+' '+(i===6 ? L('今天','Today') : scxWd(d))+' · <b>'+c[d].n+'</b>'+L(' 条','')+SCX_KEYS.map(k => '<span class="scx-c-'+k+'"><i></i>'+c[d][k]+'</span>').join('');
     ws.classList.add('hov');
   }));
   cols.addEventListener('mouseleave', () => { cols.classList.remove('hov'); ws.classList.remove('hov'); dls.forEach(s => s.classList.remove('h')); });
@@ -14127,12 +14170,15 @@ function scxBind(){
   addEventListener('scroll', () => { if(SCX.tq) return; SCX.tq = requestAnimationFrame(() => { SCX.tq = 0; scxOnScroll(); }); }, {passive:true});
   addEventListener('resize', () => { if(!panel.offsetParent) return; scxTopSet(); scxSegSync(); scxOnScroll(); }, {passive:true});
 }
-function scxStat(){
-  const el = $('#safetyTs'); if(!el) return;
+function scxStatText(){
   const today = bjDay(Date.now()), n = (DYN_DATA.safety||[]).filter(i => i.date && bjDay(i.date) === today).length;
   const u = DYN_UPDATED.safety, ud = u && bjDay(u);
   const uw = u ? (ud === today ? fmtTime(u) : (bjDateTime(u)||'').slice(5)) : '—';
-  el.textContent = uiEn() ? 'Today: '+n+' · updated '+uw : '今日 '+n+' 条 · 最近更新 '+uw;
+  return uiEn() ? 'Today: '+n+' · updated '+uw : '今日 '+n+' 条 · 最近更新 '+uw;
+}
+function scxStat(){
+  const el = $('#safetyTs'), u = DYN_UPDATED.safety; if(!el) return;
+  el.textContent = scxStatText();
   el.title = u ? L('最后更新：'+(bjDateTime(u)||u)+'（北京时间）', 'Last updated: '+(bjDateTime(u)||u)+' (Beijing time)') : '';
 }
 function scxRender(){
@@ -16121,7 +16167,7 @@ if(!PD_READY){
   openModal = pdGate(openModal, null, PD_ITEM.law, true); ivLaw = pdGate(ivLaw, null, PD_ITEM.law, true); ivQa = pdGate(ivQa, null, PD_ITEM.qa, true); ivIncident = pdGate(ivIncident, null, PD_ITEM.incidents, true);
   itemApplyWant = pdGate(itemApplyWant, null, ()=>ITEM_WANT ? PD_ITEM[ITEM_WANT.kind] : []);
   drawLawMap = pdGate(drawLawMap, null, ()=>lmGlobeOn() || PD_ALL && (document.documentElement.classList.contains('pd-wait') || (LM_INIT ? $('#lawMap').classList.contains('closed') : lmWantClosed())) ? [] : ['map']);   // 地图收起、或进站的不是首页时只做摘要，不等地图数据
-  openTabFromHash = pdGate(openTabFromHash, ()=>document.documentElement.classList.remove('pd-wait'), pdNeedRoute);
+  openTabFromHash = pdGate(openTabFromHash, ()=>document.documentElement.classList.remove('pd-wait', 'ff'), pdNeedRoute);
   pageData(PD_ALL ? (pdNeedRoute() || PD_ALL) : undefined).catch(()=>{});   // 进入的页面要的几份马上取（<head> 里已预加载，这里直接用上）
   pdIdle(); pdHover(); pfReady();
 }

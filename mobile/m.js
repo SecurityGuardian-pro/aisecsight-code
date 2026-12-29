@@ -256,6 +256,31 @@ const MO = (() => {
   });
   /* 按下反馈（MO1223 第 2 条）：iOS Safari 要有 touchstart 监听，:active 才会生效 */
   document.addEventListener('touchstart', function () {}, { passive: true });
+  /* 预取下一页（2026-12-30 FF1230）：手指按在站内链接上 50 毫秒没有滑动，就先把那一页取回来（服务器给 30 秒有效期，点开时直接用，不再请求一次）；
+     松手时还在路上就等它到了再打开，最多等 1.2 秒。开了省流量、已经取过的不取。
+     只在 Chrome 内核里开（安卓、安卓微信）：iPhone 的浏览器会不会用上这一份还没在真机上确认，用不上就白取一次、访问量也多记一次 */
+  const PRE = new Map(); let preT = 0, preX = 0, preY = 0;
+  const preUrl = a => {
+    if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin || !/ Chrome\//.test(navigator.userAgent) || (navigator.connection || {}).saveData) return '';
+    return /^\/(?:[a-z0-9]+(?:\/[A-Za-z0-9_-]+)?)?$/.test(a.pathname) && !/^\/(?:api|data|rss|pg)\b/.test(a.pathname) && a.pathname + a.search !== location.pathname + location.search ? a.pathname + a.search : '';
+  };
+  const preStop = () => { clearTimeout(preT); preT = 0; };
+  document.addEventListener('touchstart', e => {
+    preStop(); const u = e.touches.length === 1 && e.target.closest ? preUrl(e.target.closest('a[href]')) : ''; if (!u) return;
+    preX = e.touches[0].clientX; preY = e.touches[0].clientY;
+    preT = setTimeout(() => {
+      const h = PRE.get(u); if (h && Date.now() - h.at < 25e3) return;
+      const x = { at: Date.now(), done: false }; PRE.set(u, x);
+      x.p = fetch(u, { headers: { 'X-Aiss-Pre': '1' }, credentials: 'same-origin' }).then(r => r.text()).catch(() => { PRE.delete(u); }).then(() => { x.done = true; });
+    }, 50);
+  }, { passive: true });
+  document.addEventListener('touchmove', e => { const t = e.touches[0]; if (preT && (Math.abs(t.clientX - preX) > 8 || Math.abs(t.clientY - preY) > 8)) preStop(); }, { passive: true });
+  document.addEventListener('touchend', preStop, { passive: true }); document.addEventListener('touchcancel', preStop, { passive: true });
+  window.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]'), x = a && PRE.get(preUrl(a)); if (!x || x.done || a.hash) return;
+    e.preventDefault(); let go = () => { go = () => {}; location.href = a.href; }; x.p.then(() => go()); setTimeout(() => go(), 1200);
+  });
 
   /* 往期钉在上方的那一条：「收起」 */
   document.addEventListener('click', e => { if (e.target.closest('.pin-x')) { const p = $('#dynPin'); if (p) p.remove(); } });
