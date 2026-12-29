@@ -8,6 +8,20 @@ AI security news, governance and regulation in one place. This repository contai
 
 <p align="center"><a href="https://aisecsight.com/laws"><img src="docs/globe.webp" width="100%" alt="3D globe of AI laws"></a><br><sub>3D globe of the law library</sub></p>
 
+## What's inside
+
+| Part | Contents |
+|---|---|
+| Laws and standards | 100+ AI-related laws and standards: status, obligations, penalties and official texts, with a map, timeline, compliance calendar and relation graph |
+| Compliance Q&A, incidents | Every entry cites its sources. Figures come from first-hand sources; anything we could not confirm is marked "unverified" |
+| Attack technique map | Incidents mapped to MITRE ATLAS techniques and laid out by attack step |
+| Security news | Sources are checked on a schedule and filtered by rules; reports of the same event are merged into one card |
+| My Stack | Pick the AI tools you use to see only the vulnerabilities, incidents and law dates that concern you. Your choices stay in the browser |
+| Weekly digest, white papers, leaderboards | A new digest every Monday; white papers link only to official PDFs; leaderboards are recalculated from public benchmarks |
+| For agents | `/llms.txt`, `/api/v1/`, RSS |
+
+Desktop and mobile pages are laid out separately, and mobile pages are rendered on the server. The website has no third-party dependencies; it uses only Node.js built-in modules.
+
 ## Run it
 
 Node.js 22 or later. There is nothing to install.
@@ -20,7 +34,20 @@ npm test
 
 Open <http://localhost:8084>. No news data ships with the repository, so news pages stay empty until the first collection finishes, usually within a couple of minutes.
 
-`npm start` listens on all network interfaces; set `HOST=127.0.0.1` to keep it local. Translation and AI summaries need a model key, see `.env.example`.
+`npm start` listens on all network interfaces; set `HOST=127.0.0.1` to keep it local. Translation and AI summaries need a model key, see `.env.example`. To put it online, see [docs/deploy.md](docs/deploy.md#english).
+
+## How news is selected
+
+All the rules are in the code; nothing is hidden:
+
+| File (`_dev/collector/`) | What it does |
+|---|---|
+| `sources.js` | List of sources |
+| `collect.js`, `parse.js`, `enrich.js` | Fetch, parse and fill in summaries |
+| `publish.js` | Decides what is included, its category, score and order |
+| `events.js`, `llm-merge.js` | Decide whether several reports cover the same event |
+| `lead-rule.js` | Decides what does not count as a vulnerability or incident and stays off the top of the news page (papers, acquisitions, commentary and so on) |
+| `daily.js`, `digest.js` | Home page highlights and the weekly digest |
 
 ## How it differs from the live site
 
@@ -36,3 +63,7 @@ Open <http://localhost:8084>. No news data ships with the repository, so news pa
 - Third-party components: [NOTICE](NOTICE)
 
 For research only; not legal advice.
+
+## Contributing
+
+Found a mistake in the legal content? Open an issue with a link to the official text. For code changes, see [CONTRIBUTING.md](CONTRIBUTING.md#english). For security vulnerabilities, see [SECURITY.md](SECURITY.md#english).
