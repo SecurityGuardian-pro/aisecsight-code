@@ -4,7 +4,7 @@
 const N='target="_blank" rel="noopener"';
 const T={
  brand:['全球 AI 安全洞察','Global AI Security Insight'],h1:['近 {n} 小时最受关注','Most covered in the past {n} hours'],by:['图：','Image: '],outlets:['{n} 家报道','{n} outlets'],detail:['看详情','Details'],
- hint:['点一条新闻，图谱飞过去','Pick a story, the map flies to it'],toAll:['回到全景','Whole map'],unpick:['取消选中','Clear selection'],exk:['海外关注','Expert views'],exT:['{x} 评论了这件事，点开看','{x} commented on this. Open'],etc:[' 等',' and others'],hintLoad:['图谱加载中','Loading the map'],hintFail:['图谱没有加载出来，其他内容不受影响','The map did not load. Everything else still works'],hintNo:['这台设备没有启用 3D，显示静态图','3D is off here, showing a still image'],openMap:['打开全图','Open full map'],mapAlt:['安全洞察图谱：法规、事件和观点之间的关系','Security insight map: how laws, incidents and views connect'],
+ hint:['点一条新闻，图谱亮出相关内容','Pick a story to light up what it links to'],toAll:['回到全景','Whole map'],unpick:['取消选中','Clear selection'],exk:['海外关注','Expert views'],exT:['{x} 评论了这件事，点开看','{x} commented on this. Open'],etc:[' 等',' and others'],hintLoad:['图谱加载中','Loading the map'],hintFail:['图谱没有加载出来，其他内容不受影响','The map did not load. Everything else still works'],hintNo:['这台设备没有启用 3D，显示静态图','3D is off here, showing a still image'],openMap:['打开全图','Open full map'],mapAlt:['安全洞察图谱：法规、事件和观点之间的关系','Security insight map: how laws, incidents and views connect'],
  days:['天后','days'],lawsMany:['{x}法规到期或生效','{k} laws due or in force: {x}'],lawK:['{r} {k} 部','{r} {k}'],more:[' 等 {k} 部',' and {k} more'],
  exp:['海外专家在说什么','What experts abroad are saying'],all:['看全部','See all'],exP:['上一位','Previous expert'],exN:['下一位','Next expert'],on:['{c}','on {c}'],
  week:['安全动态','Security news'],weekS:['近 7 天 {n} 条','{n} in 7 days'],cal:['合规日历','Law calendar'],calS:['最近还有 {n} 天','next in {n} days'],calS1:['最近就在明天','next is tomorrow'],calS0:['今天有 {k} 部','{k} today'],calDot:['一点一部','1 dot = 1 law'],inDays:['还有 {n} 天','in {n} days'],calNone:['近期没有日期','None upcoming'],lib:['法规与标准库','Laws & standards'],libS:['{n} 部','{n} in total'],mine:['和我有关','Relevant to me'],mineS:['{n} 类工具有高风险','{n} tools with high risk'],inc:['安全大事记','Incident log'],incS:['{y} 年以来 {n} 起','{n} since {y}'],att:['攻击手法地图','Attack map'],attS:['{n} 起事件走过哪几步','{n} incidents by step'],
@@ -133,7 +133,7 @@ function tiles(d,laws,t,L,CAL,Q){const W=320,X=d.tiles,tx=(x,y,s,c,a,w)=>`<text 
  [0,1,2].forEach(z=>{const lo=i=>80-k*S[i].slice(0,z).reduce((p,q)=>p+q,0),hi=i=>lo(i)-k*S[i][z],f=(g,p,q)=>{const m=((sx(p)+sx(q))/2).toFixed(1);return`C${m} ${g(p).toFixed(1)} ${m} ${g(q).toFixed(1)} ${sx(q).toFixed(1)} ${g(q).toFixed(1)}`};let p=`M0 ${lo(0)}V${hi(0).toFixed(1)}H${sx(0).toFixed(1)}`;for(let i=1;i<6;i++)p+=f(hi,i-1,i);p+=`H${W}V${lo(5).toFixed(1)}H${sx(5).toFixed(1)}`;for(let i=5;i>0;i--)p+=f(lo,i,i-1);r+=`<path d="${p}Z" fill="${C.yr[z]}"/>`});
  S.forEach((s,i)=>r+=tx(sx(i),96,tt[i],C.ink,'middle',700)+tx(sx(i),113,STEP[i][L]));
  const at=tile('attacks',t('att'),t('attS',{n:X.attacks.mapped}),r,[[C.yr[2],t('before',{y:top-2})],[C.yr[1],top-1],[C.yr[0],top]]);
- return[X.week.length?wk:'',cal,lib,X.mine.length?mi:'',ys.length?inc:'',ys.length?at:''].join('')}
+ return[X.week.length?wk:'',ys.length?inc:'',ys.length?at:'',X.mine.length?mi:'',cal,lib].join('')}
 /* 四个榜，上面一行是推荐榜前三名（HR1228） */
 const mk=m=>m?m.u?`<i class="hm-vl${m.k?' hm-vk':''}"><img src="${esc(m.u)}" alt="" width="18" height="18" loading="lazy" decoding="async"></i>`:`<i class="hm-vl" style="background:${esc(m.c)}">${esc(m.t)}</i>`:'';
 const mag=x=>Math.abs((x.prev||0)-(x.rank||0)),mv=b=>b.changes.filter(x=>x.kind==='up'||x.kind==='down').sort((p,q)=>mag(q)-mag(p)),big=b=>b.changes.length?1+(mv(b)[0]?mag(mv(b)[0]):0):0;
@@ -205,7 +205,7 @@ const obs=[];
  let offStrip=LS.mountStrip(el);
  exFit();
  el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
-  if(n){const i=+n.dataset.news;el.querySelectorAll('.hm-it').forEach((li,j)=>{li.classList.toggle('hm-on',i===j);li.firstElementChild.setAttribute('aria-expanded',i===j)});const id=data.hot[i].g;if(small.matches)return;if(want&&((want===id&&!still)||!id))home();else if(id){want=id;loadMap().then(g=>{if(g&&want===id&&(!g.nodeById||g.nodeById(id)))g.select(id);else if(want===id){if(g&&g.state.selected>=0)home();else aim('')}})}}
+  if(n){const i=+n.dataset.news,was=n.closest('.hm-it').classList.contains('hm-on');el.querySelectorAll('.hm-it').forEach((li,j)=>{li.classList.toggle('hm-on',i===j);li.firstElementChild.setAttribute('aria-expanded',i===j)});const id=data.hot[i].g;if(small.matches)return;if(want&&(!id||(want===id&&was)))home();else if(id){want=id;loadMap().then(g=>{if(g&&want===id&&(!g.nodeById||g.nodeById(id)))g.select(id,{noFly:true,show:true});else if(want===id){if(g&&g.state.selected>=0)home();else aim('')}})}}
   else if(e.target.closest('[data-all]')||(want&&e.target.closest('.hm-news')&&!e.target.closest('a,button')&&!String(getSelection())))home();
   else if(b){const c=document.getElementById(b.getAttribute('aria-controls')),op=c.hidden;c.hidden=!op;b.setAttribute('aria-expanded',op);b.textContent=op?b.dataset.hide:b.dataset.show}
   else if(e.target.closest('[data-open]'))full()},sg);

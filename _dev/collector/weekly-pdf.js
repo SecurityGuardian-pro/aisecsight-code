@@ -108,7 +108,7 @@ function html(d, o) {
   const sa = list(d.safety), nw = list(d.news), none = '<p class="nt">' + X('本周没有更多条目。', 'Nothing more this week.') + '</p>';
   /* 榜单：推荐榜单独一行放最前，其余四个一排；厂商图标与网页同一套（没有图标的用首字母，智能体榜取括号里的机构，同首页） */
   const bd = (d.boards || []).filter(b => (b.top3 || []).length), bn = b => esc(en && o.bt && b.tab && o.bt.en['page.' + b.tab] || b.name), rec = bd.find(b => b.tab === 'recboard');
-  const logoTag = e => { const bt = o.bt, v = e.vendor || (/（([^（）]*)）$/.exec(e.name) || [])[1] || e.name; if (!bt) return ''; const k = bt.logoOf[v], lg = k && bt.logos[k];
+  const logoTag = e => { const bt = o.bt, v = bt && bt.wkVendor ? bt.wkVendor(e) : e.vendor || (/（([^（）]*)）$/.exec(e.name) || [])[1] || e.name; if (!bt) return ''; const k = bt.logoOf[v], lg = k && bt.logos[k];
     return lg ? '<span class="lg"' + (bt.logoDark.has(k) ? ' style="background:#14201a"' : '') + '><img src="data:image/svg+xml;base64,' + lg.buf.toString('base64') + '" alt=""></span>' : '<span class="lg" style="background:' + esc(bt.colors[v] || '#64748b') + '">' + esc(M.vendorMark(bt, v).t) + '</span>'; };
   const one = e => '<p><i>' + e.rank + '</i>' + logoTag(e) + esc(e.name.replace(/（[^（）]*）$/, '')) + '</p>';
   const recRow = rec ? '<div class="rec"><div class="t"><div><h4>' + bn(rec) + '</h4><small>' + X('安全 60% + 防御 40%', '60% safety + 40% defense') + '</small></div>' + rec.top3.slice(0, 3).map(e => '<div>' + one(e) + '</div>').join('') + '</div></div>' : '';

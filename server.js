@@ -877,7 +877,7 @@ function mobileCtx(req, kind) {
   if (kind === 'calendar') c.cal = calData();
   if (kind === 'analysis') c.an = ogcard.analysisCards(PAGE_FILE);   // 法规关系四大板块（页面里的 clusters，2026-12-24）
   if (kind === 'guide') c.guide = guideModel(c.sp, c.en ? 'en' : 'zh');   // 法规向导（2026-12-09）；英文 2026-12-27 EN1227
-  if (kind === 'weekly') { c.pdf = weeklyPdf.ready(); c.issues = weeklyIssues(); if (c.en) c.bt = mobile.boardText(PAGE_FILE); }   // 英文的榜单名取词典
+  if (kind === 'weekly') { c.pdf = weeklyPdf.ready(); c.issues = weeklyIssues(); c.bt = mobile.boardText(PAGE_FILE); }   // 榜单前三名的厂商 logo（WL1229）；英文的榜单名也取这里的词典
   if (kind === 'experts' || kind === 'xp') c.ex = mobile.jsonCached(path.join(ROOT, 'data', 'experts-data.json'));
   if (kind === 'about') { c.pageFile = PAGE_FILE; c.pen = penalties(); }
   if (kind === 'connect') { c.pageFile = PAGE_FILE; c.apiVer = api.VERSION; }   // Agent 接入：文字与列表取页面里的（mobile.connectBits），版本号同 /api/v1

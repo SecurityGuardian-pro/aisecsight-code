@@ -551,9 +551,9 @@ html .gl-dot:active::after{transform:scale(1.3);transition-duration:0s}
 .wrows .m a{color:var(--g2)}
 .wbc{margin:8px 12px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
 .wbc h4{font-size:15px;font-weight:750}
-.wpod{list-style:none;display:grid;gap:4px;margin-top:8px}
-.wpod li{font-size:13.5px;font-weight:600}
-.wpod i{display:inline-block;width:20px;font-style:normal;font-family:var(--num);color:var(--g2)}
+.wpod{list-style:none;display:grid;gap:7px;margin-top:8px}
+.wpod li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.wpod i{flex:none;width:14px;font-style:normal;font-family:var(--num);color:var(--g2)}
 .wchg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .wchg span{padding:3px 8px;border-radius:8px;font-size:12px;background:var(--line2);color:var(--ink2)}
 .wchg .up,.wchg .enter,.wchg .new{background:var(--gl);color:var(--g)}.wchg .down,.wchg .out{background:var(--redl);color:var(--red)}
@@ -753,13 +753,16 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .pic img{display:block;width:144px;height:82px;object-fit:cover;border-radius:12px;background:var(--line2)}
 .pic figcaption{font-size:12.5px;line-height:1.6;color:var(--ink2)}
 
-/*@board*/
-.bc-h.with-av{grid-template-columns:28px 26px 1fr auto;gap:8px}   /* 不能叫 .av：.av 是今日页的圆头像 */
+/*@board weekly*/
 /* 厂商头像（同电脑版 .mb-av：有 logo 白底，Kimi 深底；没有 logo 是厂商颜色的首字母） */
+/* 厂商图标：榜单页与每周要点（WL1229）共用 */
 .bav{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;color:#fff;font-size:12px;font-weight:800;line-height:1}
 .bav-lg{background:#fff;border:1px solid #e3ebe6}
 .bav-dk{background:#111;border-color:#111}
 .bav img{display:block;width:62%;height:62%}
+.wpod .bav{width:22px;height:22px;border-radius:7px;font-size:11px}
+/*@board*/
+.bc-h.with-av{grid-template-columns:28px 26px 1fr auto;gap:8px}   /* 不能叫 .av：.av 是今日页的圆头像 */
 .ref b .bav{width:20px;height:20px;border-radius:6px;font-size:10px;vertical-align:-5px;margin-right:6px}
 .fli{margin:8px 12px 0;border-radius:var(--r);border:1px solid var(--line);background:#fff;overflow:hidden}
 .fli-r{padding:11px 14px}

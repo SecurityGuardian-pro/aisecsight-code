@@ -577,6 +577,8 @@
   .wkx-pod div{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--wkx-ink)}
   .wkx-pod i{font-style:normal;font-weight:800;width:16px;color:var(--wkx-f)}
   .wkx-pod div:first-child i{color:#b45309}
+  /* 前三名的厂商 logo（WL1229）：先占好位置，图标数据到了再填，不会跳动 */
+  .wkx-pod div{align-items:center} .wkx-lg{flex:0 0 24px;width:24px;height:24px} .wkx-lg .mb-av{flex-basis:auto;width:100%;height:100%;border-radius:7px;font-size:11px} .wkx-rec .wkx-lg{flex-basis:30px;width:30px;height:30px} .wkx-rec .wkx-lg .mb-av{border-radius:9px;font-size:13px}
   .wkx-chg{display:flex;flex-wrap:wrap;gap:6px}
   .wkx-chg span{font-size:12px;padding:3px 9px;border-radius:980px;background:#f4f7f5;color:#3a4a41}
   .wkx-chg .up,.wkx-chg .enter{background:#ecf6ef;color:#166534} .wkx-chg .down,.wkx-chg .out{background:#fef2f2;color:#b42318} .wkx-chg .new{background:#fff7e6;color:#9a3412}
@@ -3282,7 +3284,15 @@
   .wpx-sb .wpx-cover{padding:16px}
   .wpx-sb .wpx-cv-t{font-size:18px}
   .wpx-sb h2{margin:6px 0 4px;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-.02em;padding-right:30px}
-  @media (min-width:701px){ @supports (backdrop-filter:blur(1px)){ .wpx-mask{backdrop-filter:blur(6px)} .wpx-sheet{background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(30px)} } }
+  /* 电脑：居中的完整卡片，从被点的封面处放大出来；窄屏仍是底部面板 */
+  @media (min-width:701px){ @supports (backdrop-filter:blur(1px)){ .wpx-mask{backdrop-filter:blur(6px)} }
+    .wpx-sheet{inset:0;margin:auto;width:min(860px,calc(100% - 64px));height:fit-content;max-height:calc(100vh - 64px);border-radius:28px;padding:36px 36px 34px;box-shadow:0 24px 60px -20px rgba(20,32,26,.4);
+      transform:scale(.9);opacity:0;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .22s ease-out}
+    .wpx-sheet.on{transform:none;opacity:1} .wpx-mask{transition-duration:.25s} .wpx-grab{display:none}
+    /* 内容比窗口高时：关闭钮留在右上角，按钮条停在卡片底边，上面一段渐隐表示还能往下滚 */
+    .wpx-sheet .wpx-x{display:block;position:sticky;top:-20px;right:auto;z-index:2;margin:-20px -18px -12px auto}
+    .wpx-sheet .wpx-btns{position:sticky;bottom:-34px;z-index:1;background:#fff;padding:12px 0 16px;margin-bottom:-12px}
+    .wpx-sheet .wpx-btns::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none} }
   /* 详情：像书一样翻开。
      书从被点的封面处飞到屏幕中间，封面沿书脊（左边）翻开：左页是封面背面（发布机构、类别、地区、日期、许可、法规库），右页是内容；
      手机放不下两页：封面翻走后只看内容页，机构等信息并进内容页。动画不看系统「减少动态效果」 */
@@ -8784,7 +8794,7 @@ async function showWeek(id){
     .concat(reviewOnly.map(x=>wkxLaw(x, x.items, true)));
   const wkxBoards = (d.boards||[]).map(b=>{
       const ch = b.changes || [], big = ch.filter(c=>c.kind==='new' || c.kind==='enter' || c.kind==='out' || Math.abs(c.rank-c.prev)>=2), small = ch.length - big.length;
-      return '<div class="wkx-bc'+(b.tab==='recboard' ? ' wkx-rec' : '')+'"><h5>'+escH(E && b.tab ? t('page.'+b.tab) : b.name)+'</h5><div class="wkx-pod">'+(b.top3||[]).map(e=>'<div><i>'+e.rank+'</i>'+escH(e.name)+'</div>').join('')+'</div>'+
+      return '<div class="wkx-bc'+(b.tab==='recboard' ? ' wkx-rec' : '')+'"><h5>'+escH(E && b.tab ? t('page.'+b.tab) : b.name)+'</h5><div class="wkx-pod">'+(b.top3||[]).map(e=>'<div><i>'+e.rank+'</i><span class="wkx-lg" data-v="'+escH(wkVendor(e))+'"></span>'+escH(e.name)+'</div>').join('')+'</div>'+
         (b.changes==null ? '<div class="wkx-no">'+(E ? 'First issue. Rank changes start with the next issue.' : '首期，从下一期起显示名次变化。')+'</div>'
           : ch.length ? '<div class="wkx-chg">'+big.map(c=>'<span class="'+c.kind+'">'+escH(c.name)+' '+chgTxt(c)+'</span>').join('')+(small ? '<span class="rest">'+(E ? small+(big.length ? ' more' : '')+' moved by one place' : (big.length ? '另有 ' : '')+small+' 个名次变动 1 位')+'</span>' : '')+'</div>'
           : '<div class="wkx-no">'+(E ? 'Top 10 unchanged.' : '前 10 名与上一期相同。')+'</div>')+
@@ -8807,7 +8817,24 @@ async function showWeek(id){
     (updRows.length ? wkxSec(E ? 'New on AISecSight' : '本站本周更新', E ? 'What the site added this week.' : '这一周网站新增了什么。', '', '<div class="wkx-panel wkx-upd"><ul class="wk-list wk-upd">'+updRows.join('')+'</ul></div>') : '');
   $('#wkBody').querySelectorAll('.wk-law').forEach(e=>e.onclick=ev=>{ if(!plainClick(ev)) return; ev.preventDefault(); openModal(e.dataset.id); });   // 带真实网址，按住 Ctrl / ⌘ 可在新标签打开
   $('#wkBody').querySelectorAll('.ln-more[data-tab]').forEach(e=>e.onclick=()=>switchTab(e.dataset.tab));
+  wkLogos();
   wkxInit();
+}
+/* 榜单变化前三名的厂商 logo（WL1229）：厂商以数据为准；智能体取括号里的机构；早期几期没存厂商，按模型名认。手机版与 PDF 也用 wkVendor（mobile.js 从这里取） */
+function wkVendor(e){
+  const n = String(e.name || ''), m = /（([^（）]*)）$/.exec(n);
+  if(e.vendor || m) return e.vendor || m[1];
+  const r = [[/^claude/i,'Anthropic'],[/^(gpt|o\d)/i,'OpenAI'],[/^gem(ini|ma)/i,'Google'],[/^grok/i,'xAI'],[/^deepseek/i,'DeepSeek'],[/^glm/i,'Z.ai'],[/^kimi/i,'Moonshot AI'],[/^qwen/i,'Alibaba'],[/^(muse|llama)/i,'Meta'],[/^mimo/i,'Xiaomi'],[/^minimax/i,'MiniMax'],[/^mi(ni|x)?stral/i,'Mistral']].find(x=>x[0].test(n));
+  return r ? r[1] : n;
+}
+/* 图标数据（约 55 KB）等这一栏快滚到时再取，不和首屏抢；取不到就用首字母 */
+function wkLogos(){
+  const box = $('#wkBody .wkx-boards'); if(!box) return;
+  const fill = ()=>box.querySelectorAll('.wkx-lg').forEach(e=>{ e.innerHTML = mbAvatar(e.dataset.v); });
+  const go = ()=>pageData(['logo']).then(fill, fill);
+  if(!window.IntersectionObserver) return go();
+  const io = new IntersectionObserver(a=>{ if(a.some(x=>x.isIntersecting)){ io.disconnect(); go(); } }, {rootMargin:'900px'});
+  io.observe(box);
 }
 /* ---------- 每周要点首屏卡片的控制（2026-11-28 新版页面）----------
    自动播放（每张的进度条 CSS 动画走完翻下一张，到结束卡停住）；轻点卡片左 30% 上一张、其余下一张，点露出的邻近卡跳过去；横向拖动翻页（超过 80px 或够快），
@@ -13261,6 +13288,8 @@ function wpxSheetOpen(it, from){
   if(!WPX.open) WPX.back = from || document.activeElement;
   WPX.open = it;
   m.hidden = false; sh.hidden = false; document.documentElement.classList.add('wpx-lock');
+  const cb = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;   // 从被点的那本处放大（窄屏的底部面板不用）
+  sh.style.transformOrigin = cb && cb.width ? Math.round(cb.left + cb.width/2 - sh.offsetLeft)+'px '+Math.round(cb.top + cb.height/2 - sh.offsetTop)+'px' : '';
   void sh.offsetWidth; m.classList.add('on'); sh.classList.add('on');
   sh.scrollTop = 0; sh.focus({preventScroll:true});
   if(ROUTES) try{ history.replaceState(null, '', wpxItemUrl(it)); }catch(e){}
@@ -13273,7 +13302,7 @@ function wpxSheetClose(keepUrl){
   if(ROUTES && !keepUrl && document.querySelector('.tabs .tab.active[data-tab="wp"]')) try{ history.replaceState(null, '', wpxItemUrl(null)); }catch(e){}
   DYN_FOCUS_DONE = ''; const b = WPX.back; WPX.back = null; if(b && document.contains(b) && b.focus) b.focus({preventScroll:true});
 }
-/* 打开详情：书架上的精选 10 份用翻书，「全部报告」（网格、列表）用底部面板 */
+/* 打开详情：书架上的精选 10 份用翻书，「全部报告」（网格、列表）电脑用居中卡片、窄屏用底部面板 */
 function wpxOpen(it, from){
   if(!it) return;
   const mode = from && from.closest && from.closest('#wpxFlow') ? 'book' : 'sheet'; if(it.url) ev('item', 'wp', null, 'wp|'+it.url, lawFnv(String(it.url)));   // 站内打开白皮书详情（2026-12-04）

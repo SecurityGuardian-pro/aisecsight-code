@@ -45,6 +45,11 @@ function mount(el,d,o){if(el._pg)el._pg.off();const ac=new AbortController(),sg=
  function arcs(){const b=$('.os-bd'),s=$('.os-arc');if(!b||!b.offsetWidth||getComputedStyle(s).display==='none')return;const t=b.getBoundingClientRect().top,mid=e=>{const k=e.getBoundingClientRect();return k.top+k.height/2-t},y0=mid($('.os-hd span')),R=$$('.os-r').map(e=>[mid(e.querySelector('.os-nm b')),e.style.getPropertyValue('--c')]);
   s.innerHTML=`<path d="M20 ${y0}V${R[R.length-1][0]-16}" stroke="#c9d6ce" stroke-width="2"/>`+R.map(([y,c])=>`<path d="M20 ${y-16}Q20 ${y} 36 ${y}H56" fill="none" stroke="${c}" stroke-width="2"/><circle cx="57" cy="${y}" r="3.5" fill="${c}"/>`).join('')+`<circle cx="20" cy="${y0}" r="7" fill="#dc2626"/><text x="31" y="${y0+4.5}">中国</text>`}
  const url=h=>{if(location.pathname==='/oversea')history.replaceState(history.state,'',location.pathname+location.search+(h?'#'+h:''))};
+ /* 日期轴（OD1229）：同一地方两个日期挨得近时文字会叠住，后面那个的字往下挪一行，这一行跟着加高；手机上是列表，不用挪 */
+ function dates(){$$('.os-ln').forEach(l=>{const P=[...l.querySelectorAll('.os-pt')],end=[];l.style.height='';P.forEach(p=>{p.querySelector('i').style.marginBottom=''});if(P.length<2||getComputedStyle(P[0]).position==='static')return;
+  P.forEach(p=>{const r=p.getBoundingClientRect();if(!r.width)return;let k=0;while(end[k]>r.left-10)k++;end[k]=r.right;p.dataset.k=k});
+  P.forEach(p=>{const k=+p.dataset.k||0;if(k)p.querySelector('i').style.marginBottom=3+k*17+'px'});if(end.length>1)l.style.height=46+(end.length-1)*17+'px'})}
+ const lay=()=>{arcs();requestAnimationFrame(dates)};
  function view(v){$$('.os-sw button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$('#os-v-place').hidden=v!=='place';$('#os-v-biz').hidden=v!=='biz';if(v==='place')arcs()}
  function biz(id){$$('.os-bt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===id));$$('[data-biz]').forEach(s=>{s.hidden=s.dataset.biz!==id})}
  const curBiz=()=>$('.os-bt [aria-pressed=true]').dataset.b;
@@ -61,9 +66,9 @@ function mount(el,d,o){if(el._pg)el._pg.off();const ac=new AbortController(),sg=
   else if(d.qa.some(g=>g.items.some(x=>x.id===h))){to=$('#'+h);to.open=true}
   if(to)requestAnimationFrame(()=>to.scrollIntoView({block:'center'}))}
  addEventListener('hashchange',go,sg);
- let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(()=>arcs());ro.observe($('.os-bd'))}else addEventListener('resize',arcs,sg);
- arcs();go();
- return el._pg={off(){ac.abort();if(ro)ro.disconnect();el._pg=null},auto:arcs}}
+ let ro=null;if(window.ResizeObserver){ro=new ResizeObserver(lay);ro.observe($('.os-bd'));if($('.os-tl'))ro.observe($('.os-tl'))}else addEventListener('resize',lay,sg);
+ lay();go();
+ return el._pg={off(){ac.abort();if(ro)ro.disconnect();el._pg=null},auto:lay}}
 const api={render,mount,upcoming};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.AISS_PG=Object.assign(window.AISS_PG||{},{oversea:api});
 })();

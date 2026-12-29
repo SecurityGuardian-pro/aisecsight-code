@@ -1877,6 +1877,8 @@ export function mount(host, data, options = {}) {
       const e = E[j], o = e.si === f ? e.ti : e.si;
       emphT[o] = 1; eEmphT[j] = 1;
     }
+    // NQ1229：首页画面不动，只连着自己星系的新闻几乎没有东西可亮——同一星系的新闻一起半亮，看得出它在哪
+    if (calm() && N[f].type === 'news' && adj[f].every((j) => N[other(E[j], f)].type === 'hub')) for (const j of adj[f]) { const hub = other(E[j], f); for (const q of adj[hub]) { const o = other(E[q], hub); if (o !== f && N[o].type === 'news') emphT[o] = 0.55; } }
     // 悬停与选中同时存在时，选中点保持可见
     if (S.selected >= 0 && S.hover >= 0 && S.selected !== S.hover) emphT[S.selected] = Math.max(emphT[S.selected], 0.6);
   }
@@ -1898,7 +1900,9 @@ export function mount(host, data, options = {}) {
     renderPanel(i);
     openPanel(true);
     if (!opts.noFly) flySelected();
-    else if (calm()) { if (flight) away = true; flight = null; cam.distGoal = cam.dist; cam.vyaw = cam.vpitch = 0; }   // 停在点击时的画面
+    else if (calm()) { if (flight) away = true; flight = null; cam.distGoal = cam.dist; cam.vyaw = cam.vpitch = 0;   // 停在点击时的画面
+      if (opts.show) project();
+      if (opts.show && !(proj[i * 3 + 2] > 0 && proj[i * 3] > 0 && proj[i * 3] < stage.clientWidth && proj[i * 3 + 1] > 0 && proj[i * 3 + 1] < stage.clientHeight)) { away = false; flyTo(homeT, homeDist, 1100); } }   // NQ1229：放大、拖动后这个点不在画面里，才回到全景
     interact(); markDirty(true);
     if (opt.onSelect) opt.onSelect(n, !away);
   }
