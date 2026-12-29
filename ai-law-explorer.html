@@ -421,7 +421,7 @@
   #panel-weekly .wk-head{gap:10px;margin:0}
   #panel-weekly .wk-no{font-size:20px;font-weight:800;letter-spacing:-.01em}
   #panel-weekly .wk-head select{padding:7px 14px;border-radius:980px;border:1px solid var(--wkx-line);font-size:13px;background:#fff;color:var(--wkx-ink);cursor:pointer}
-  #panel-weekly .wk-head .rss-link,#panel-weekly .wk-head .cp-link{margin:0;padding:6px 14px;border-radius:980px;font-size:13px}
+  #panel-weekly .wk-head .rss-link,#panel-weekly .wk-head .cp-link{margin:0;padding:6px 14px;border-radius:980px;font-size:13px} .wk-head a.cp-link{text-decoration:none} .wk-head .cp-link[hidden]{display:none}
   .wkx-hero{position:relative;height:calc(var(--H) + 74px);overflow:hidden;margin:0 -8px;--W:380px;--H:max(520px,min(640px,calc(100vh - 290px)))}
   .wkx-bd{position:absolute;inset:-10%;opacity:0;pointer-events:none}
   .wkx-bd.on{opacity:.16}
@@ -570,6 +570,7 @@
   .wkx-law .wk-src a{color:var(--wkx-ink);text-decoration:none;font-weight:600} .wkx-law .wk-src a:hover{text-decoration:underline;text-underline-offset:3px}
   .wkx-boards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
   .wkx-bc{padding:18px 20px;border-radius:22px;background:#fff;border:1px solid var(--wkx-line);display:flex;flex-direction:column;gap:12px}
+  .wkx-bc.wkx-rec{grid-column:1/-1;background:linear-gradient(135deg,#ecf6ef,#fff 65%)} .wkx-bc.wkx-rec .wkx-pod{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 48px} .wkx-bc.wkx-rec .wkx-pod div{width:auto;font-size:16px;font-weight:700}
   .wkx-bc h5{margin:0;font-size:15px;font-weight:800;color:var(--wkx-ink)}
   .wkx-bc .ln-more{margin:0;font-size:12px}
   .wkx-pod{display:flex;flex-direction:column;gap:6px}
@@ -1514,9 +1515,9 @@
   .scx-mi .scx-po{margin-top:4px;color:#66756c}
   .ai-cite{position:relative}
   .ai-cite.multi{border-bottom:1px dotted #8a968f;cursor:help}
-  .ai-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:30;width:max-content;max-width:320px;padding:8px 11px;border-radius:10px;background:#14201a;color:#fff;font-size:12px;font-weight:400;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .12s}
-  .ai-cite.multi:hover .ai-tip,.ai-cite.multi:focus .ai-tip{opacity:1}
-  @media(hover:none){ .ai-cite.multi{border-bottom:0;cursor:inherit} .ai-tip{display:none} }
+  .ai-tip{display:none;position:absolute;left:0;bottom:calc(100% + 8px);z-index:30;width:max-content;max-width:320px;padding:8px 11px;border-radius:10px;background:#14201a;color:#fff;font-size:12px;font-weight:400;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none}   /* 平时 display:none：透明的提示框照样占位置，会把页面撑宽（2026-12-29 巡检） */
+  .ai-cite.multi:hover .ai-tip,.ai-cite.multi:focus .ai-tip{display:block}
+  @media(hover:none){ .ai-cite.multi{border-bottom:0;cursor:inherit} .ai-cite.multi .ai-tip{display:none!important} }
   .scx-tag{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:980px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--c);white-space:nowrap;
     background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 26%,#fff)}
   .scx-tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -1706,6 +1707,24 @@
   .iv-sub{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.6}
   #ivBody{margin-top:14px}
   /* 大事记详情：主要来源报道的小图（服务器取回缩小存本站，按来源顺序第一条有可用图的），注明「图：网站名」，点图跳原文；没有可用的图时不放 */
+  /*ac：与 mobile/m.css 同一份*/
+.ac{--mut:#5b6a62;margin:18px 0 6px;color:#1f2933;font-size:14px;line-height:1.6}
+.ac-g0{--sc:#0078a3;--sb:#d9e9e9}.ac-g1{--sc:#17803f;--sb:#dbeae0}.ac-g2{--sc:#7c3aed;--sb:#e4e3f0}.ac-g3{--sc:#6b7a10;--sb:#e2e9dc}.ac-g4{--sc:#1f5fd0;--sb:#dbe7ed}.ac-g5{--sc:#b0308f;--sb:#e8e2e7}
+.ac-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 9px}.ac-h b{font-size:16px;font-weight:800;color:#0f172a}.ac-h span{font-size:13px;color:var(--mut)}
+.ac-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:0 0 8px;padding:0;list-style:none}
+.ac-bar li{padding:5px 2px 5px 9px;text-align:center;font-size:13px;font-weight:600;color:#7b8781;background:#eef2ef;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%,9px 50%)}
+.ac-bar li:first-child{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}.ac-bar .on{background:var(--sc);color:#fff;font-weight:700}
+.ac-l{border-top:1px solid #e3eae5}.ac-l details{border-bottom:1px solid #e3eae5}
+.ac-l summary{display:grid;grid-template-columns:72px minmax(0,1fr) 16px;gap:10px;align-items:start;padding:9px 2px;cursor:pointer;list-style:none}.ac-l summary::-webkit-details-marker{display:none}
+.ac-st{justify-self:start;margin-top:1px;padding:0 8px;border-radius:6px;background:var(--sb);color:var(--sc);font-size:12.5px;font-weight:700;line-height:21px;white-space:nowrap}
+.ac-l summary b{display:block;font-weight:700;color:#14201a}.ac-l summary b+span{display:block;color:#46544c}
+.ac-l summary i{width:8px;height:8px;margin:7px 0 0 2px;border:solid #8a968f;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.ac-l details[open] summary i{transform:rotate(225deg);margin-top:11px}
+.ac-d{margin:0 26px 12px 84px;padding:10px 13px;border-radius:9px;background:var(--sb);color:#1f2933}.ac-d p{margin:0 0 5px}.ac-d a{color:var(--sc);font-weight:700;margin-right:14px;text-decoration:underline;text-underline-offset:3px;display:inline-block}
+.ac-f{margin:7px 0 0;font-size:12.5px;color:var(--mut)}
+@media(min-width:901px){.ac-l{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.ac-l summary{grid-template-columns:58px minmax(0,1fr) 16px}.ac-d{margin:0 0 12px}.ac-l details:only-child{grid-column:1/-1}}
+@media(max-width:640px){.ac-bar{gap:1px}.ac-bar li,.ac-bar li:first-child{font-size:11.5px;letter-spacing:-.01em;padding:5px 0 5px 5px;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%,5px 50%)}.ac-l summary{grid-template-columns:58px minmax(0,1fr) 16px}.ac-st{padding:0 6px;font-size:12px}.ac-d{margin:0 0 12px}.ac-d a{padding:6px 0}}
+@media print{.ac-bar li{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  /*ac-end*/
   .iv-x{margin:18px 2px 0;max-width:46em;color:#1f2933;font-size:15px;line-height:1.85;overflow-wrap:anywhere}
   .iv-x h3{margin:20px 0 6px;font-size:16px;font-weight:800;color:#0f172a;padding-left:9px;border-left:3px solid #1f8a4c;line-height:1.3}
   .iv-x h3:first-child{margin-top:0}
@@ -4149,7 +4168,7 @@
 
   <!-- 每周要点（data/digest/：每周一 06:00 生成上一自然周，2026-11-15 起；此前 08:30） -->
   <div id="panel-weekly" style="display:none">
-    <div class="wk-head"><b class="wk-no" id="wkStat"></b><select id="wkSel" aria-label="选择期数" data-i18n-aria="wk.selAria"></select><a class="rss-link" href="/rss/weekly.xml" target="_blank" rel="noopener" data-i18n="wk.rss">RSS 订阅每周要点</a><button type="button" class="cp-link" id="wkCopy" hidden data-i18n="wk.copy">🔗 复制本期链接</button></div>
+    <div class="wk-head"><b class="wk-no" id="wkStat"></b><select id="wkSel" aria-label="选择期数" data-i18n-aria="wk.selAria"></select><a class="rss-link" href="/rss/weekly.xml" target="_blank" rel="noopener" data-i18n="wk.rss">RSS 订阅每周要点</a><a class="cp-link" id="wkPdf" hidden rel="nofollow" data-i18n="wk.pdf">⬇ 下载 PDF</a><button type="button" class="cp-link" id="wkCopy" hidden data-i18n="wk.copy">🔗 复制本期链接</button></div>
     <div id="wkAlert"></div>
     <div id="wkBody"></div>
     <div class="mb-box" id="wkRssBox"><div class="mb-box-h"><h3 data-i18n="wk.sub.h">订阅</h3><small data-i18n="wk.sub.s">关注公众号，或用 RSS 阅读器订阅每周要点</small></div>
@@ -4451,7 +4470,7 @@
     </div>
     <div class="wish-list" id="wishList"><div class="wish-empty" data-i18n="wi.loading">加载中…</div></div>
 
-    <div class="hl-h3 wish-log-h">网站更新记录 <span>最近更新 2026-12-28 · 许愿池里实现的愿望也会写在这里</span></div>
+    <div class="hl-h3 wish-log-h">网站更新记录 <span>最近更新 2026-12-29 · 许愿池里实现的愿望也会写在这里</span></div>
     <ul class="hl-log">
       <li><span class="add">新增</span> <b>2026-12-22</b> 开源版第一版</li>
     </ul>
@@ -8622,6 +8641,7 @@ async function showWeek(id){
   $('#wkStat').innerHTML = E ? (hasNo ? 'Issue '+no+' · ' : '')+md(d.from)+'–'+md(d.to)+'<small>Generated '+escH(hlFmt(d.generated))+' (UTC+8)</small>'
     : (hasNo ? '第 '+no+' 期 · ' : '')+md(d.from)+'–'+md(d.to)+'<small>'+escH(hlFmt(d.generated))+' 生成</small>';
   WK.cur = id; $('#wkCopy').hidden = !ROUTES;
+  $('#wkPdf').hidden = !ROUTES || !AISS_CFG.pdf; $('#wkPdf').href = '/weekly/'+id+'.pdf'+(E ? '?lang=en' : '');   // PDF1229：服务器装了排版工具才显示
   if(WK.issue===id) document.title = E ? 'AI Security Weekly Brief'+(hasNo ? ' · Issue '+no : '')+' ('+String(d.from).slice(0, 4)+'.'+md(d.from)+'–'+md(d.to)+') · AISecSight'
     : 'AI 安全每周要点'+(hasNo ? ' 第 '+no+' 期' : '')+'（'+String(d.from).slice(0, 4)+'.'+md(d.from)+'–'+md(d.to)+'） · AISecSight';   // 与 server.js 给往期的标题一致
   const lawName = id => E && byId[id].en ? byId[id].en : byId[id].name;
@@ -8747,7 +8767,7 @@ async function showWeek(id){
     .concat(reviewOnly.map(x=>wkxLaw(x, x.items, true)));
   const wkxBoards = (d.boards||[]).map(b=>{
       const ch = b.changes || [], big = ch.filter(c=>c.kind==='new' || c.kind==='enter' || c.kind==='out' || Math.abs(c.rank-c.prev)>=2), small = ch.length - big.length;
-      return '<div class="wkx-bc"><h5>'+escH(E && b.tab ? t('page.'+b.tab) : b.name)+'</h5><div class="wkx-pod">'+(b.top3||[]).map(e=>'<div><i>'+e.rank+'</i>'+escH(e.name)+'</div>').join('')+'</div>'+
+      return '<div class="wkx-bc'+(b.tab==='recboard' ? ' wkx-rec' : '')+'"><h5>'+escH(E && b.tab ? t('page.'+b.tab) : b.name)+'</h5><div class="wkx-pod">'+(b.top3||[]).map(e=>'<div><i>'+e.rank+'</i>'+escH(e.name)+'</div>').join('')+'</div>'+
         (b.changes==null ? '<div class="wkx-no">'+(E ? 'First issue. Rank changes start with the next issue.' : '首期，从下一期起显示名次变化。')+'</div>'
           : ch.length ? '<div class="wkx-chg">'+big.map(c=>'<span class="'+c.kind+'">'+escH(c.name)+' '+chgTxt(c)+'</span>').join('')+(small ? '<span class="rest">'+(E ? small+(big.length ? ' more' : '')+' moved by one place' : (big.length ? '另有 ' : '')+small+' 个名次变动 1 位')+'</span>' : '')+'</div>'
           : '<div class="wkx-no">'+(E ? 'Top 10 unchanged.' : '前 10 名与上一期相同。')+'</div>')+
@@ -10257,7 +10277,7 @@ zh: {
 'sub.about':'','sub.connect':'',
 'page.weekly':'每周要点','short.weekly':'每周要点','sub.weekly':'· 每周一 06:00 汇总上一周的重要动态、法规与榜单变化',
 'side.enTip':'这一页有英文版（侧栏顶部切换中文 / English）',
-'wk.selAria':'选择期数','wk.rss':'RSS 订阅每周要点','wk.copy':'🔗 复制本期链接',
+'wk.selAria':'选择期数','wk.rss':'RSS 订阅每周要点','wk.copy':'🔗 复制本期链接','wk.pdf':'⬇ 下载 PDF',
 'wk.sub.h':'订阅','wk.sub.s':'关注公众号，或用 RSS 阅读器订阅每周要点','wk.wx.k':'微信公众号','wk.wx.d':'关注公众号，获取网站更新与 AI 安全解读。',
 'wk.rssNote':'AI 安全动态、AI 治理动态与法规复核提醒也有 RSS，地址见「<a class="ln-more" data-tab="connect" href="/connect">Agent 接入</a>」页；单部法规的相关动态：在法规详情里点「RSS」。',
 'ab.eyebrow':'<span>关于 <span class="ab-brand">AISecSight</span></span>','ab.h1':'全球 AI 安全的动态、治理、法规与标准，<br><em>一处看全。</em>',
@@ -10540,7 +10560,7 @@ en: {
 'page.weekly':'Weekly Brief','short.weekly':'Weekly','sub.weekly':'· Every Monday 06:00 (UTC+8): last week’s key news, laws, and leaderboard changes',
 'nav.experts':'Overseas Views','nav.weekly':'Weekly Brief','nav.recboard':'Leaderboards','nav.board':'Model Safety','nav.connect':'Agent Access','nav.about':'About & Ideas','card.title.about':'About','card.sub.about':'What we cover and how we check it','card.title.wish':'Wish List','card.sub.wish':'Ideas, errors, sources',
 'side.enTip':'English version available (switch 中文 / English at the top of the sidebar)',
-'wk.selAria':'Choose an issue','wk.rss':'RSS feed (Chinese)','wk.copy':'🔗 Copy link to this issue',
+'wk.selAria':'Choose an issue','wk.rss':'RSS feed (Chinese)','wk.copy':'🔗 Copy link to this issue','wk.pdf':'⬇ Download PDF',
 'wk.sub.h':'Subscribe','wk.sub.s':'Follow our WeChat account, or subscribe in an RSS reader','wk.wx.k':'WeChat official account','wk.wx.d':'Site updates and AI security commentary, in Chinese.',
 'wk.rssNote':'AI security news, AI governance news, and law review alerts also have RSS feeds (in Chinese); see the <a class="ln-more" data-tab="connect" href="/connect">Agent access</a> page. For news about a single law, click “RSS” in its details.',
 'ab.eyebrow':'<span>ABOUT <span class="ab-brand">AISecSight</span></span>','ab.h1':'Global AI security: news, governance, laws and standards —<br><em>all in one place.</em>',
@@ -16487,9 +16507,9 @@ function ivIncident(id, keep){   // keep：换语言重画，不回到顶部
     (rel.length ? '<div class="iv-sbox iv-wide"><h4>'+L('相关法规', 'Related laws')+'</h4><ul>'+rel.map(r=>{ const k = qaCountOf(r);
       return '<li><a href="/law/'+r+'" data-id="'+r+'">'+escH(lawNameUi(r))+' ›</a>'+(k ? '<br><a class="sub" href="/qa" data-qalaw="'+r+'">'+L('相关合规问答 '+k+' 道', 'Compliance Q&A in Chinese ('+k+')')+' ›</a>' : '')+'</li>'; }).join('')+'</ul></div>' : '');
   $('#ivBody').innerHTML = '<div class="iv-grid"><div class="iv-pic" id="ivPic" hidden></div>'+
-    '<div class="iv-main"><div class="ts-card" style="'+icSty(c)+'">'+icCardInner(v)+'</div>'+icDetail(v)+'</div>'+
+    '<div class="iv-main"><div class="ts-card" style="'+icSty(c)+'">'+icCardInner(v)+'</div><div id="ivAc"></div>'+icDetail(v)+'</div>'+
     '<aside class="iv-side">'+side+sibHtml+'</aside></div>';
-  icThumb(id);
+  icThumb(id); icChain(id);
   exRefFill();
 }
 /* 大事记详情正文（x 字段，按来源原文整理）：事件经过 / 影响 / 处置与后续 / 防范要点；只在单条独立页显示，时间线卡片仍是短摘要。没写 x 的事件不显示 */
@@ -16501,6 +16521,18 @@ function icDetail(v){
     (k==='tips' ? '<ul>'+[].concat(x.tips).map(p=>'<li>'+escH(p)+'</li>').join('')+'</ul>' : paras(x[k]))).join('')+
     '<p class="iv-x-src">'+L('据上方列出的来源整理；各家报道的数字略有出入时取约数，以原文为准。', 'Compiled from the sources listed above and translated by hand from the Chinese edition; where reports give slightly different figures, approximate values are used, and the original sources prevail.')+'</p></div>';
 }
+/* 这起事件的攻击手法（2026-12-29）：HTML 由服务器 atlas.chain 写好；从网址直接打开的随页面给（AISS_AC），站内点开的现取，取过的留着 */
+const IC_CHAIN = {}; if(window.AISS_AC && window.AISS_AC.id) IC_CHAIN[window.AISS_AC.id] = window.AISS_AC;
+async function icChain(id){
+  if(!ROUTES) return;
+  if(!IC_CHAIN[id]){ try{ const r = await fetch('/pg/chain/'+encodeURIComponent(id)+'.json'); if(r.ok) IC_CHAIN[id] = await r.json(); }catch(e){} }
+  const x = IC_CHAIN[id], box = $('#ivAc'); if(x && box && IV && IV.kind==='incidents' && IV.id===id) box.innerHTML = uiEn() ? x.en : x.zh;
+}
+/* AI 综述来源提示框：靠近屏幕右边放不下时往左挪（2026-12-29） */
+['pointerover', 'focusin'].forEach(t=>document.addEventListener(t, e=>{
+  const c = e.target.closest && e.target.closest('.ai-cite.multi'), tip = c && c.querySelector('.ai-tip'); if(!tip) return;
+  tip.style.left = '0px'; const over = tip.getBoundingClientRect().right-(document.documentElement.clientWidth-12); if(over>0) tip.style.left = -Math.ceil(over)+'px';
+}, {passive:true}));
 /* 大事记详情的新闻小图：读服务器生成的 data/incident-thumbs.json（读一次缓存起来）；没有这起事件的图就不放 */
 let IC_THUMBS = null;
 async function icThumb(id){

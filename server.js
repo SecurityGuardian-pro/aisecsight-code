@@ -35,6 +35,7 @@ const api = require('./_dev/collector/api');
 const seo = require('./_dev/collector/seo');
 let mobile = null;   // 手机版：环境变量 MOBILE=off|preview|on；模块加载不了时只给电脑版，网站照常
 try { mobile = require('./_dev/collector/mobile'); } catch (e) { console.error('手机版模块加载失败，只给电脑版：' + e.message); }
+const weeklyPdf = require('./_dev/collector/weekly-pdf');   // 每周要点的 PDF（/weekly/<编号>.pdf，2026-12-29）
 const ogcard = require('./_dev/collector/ogcard');   // 单条内容的分享卡片（/og/law/<id>.png 等）
 const indexnow = require('./_dev/collector/indexnow');
 const lastmod = require('./_dev/collector/lastmod');   // sitemap 里单条内容的 lastmod（2026-12-07）
@@ -42,7 +43,7 @@ const tabNs = require('./_dev/collector/tabnoscript');   // 电脑版页签页�
 const wishes = require('./_dev/collector/wishes');
 const evParse = require('./_dev/collector/ev').parse;   // 站内浏览统计 /api/ev
 const calendar = require('./_dev/collector/calendar');   // 合规日历 /calendar.json、/calendar.ics
-const pages = require('./_dev/collector/pages'), mine = require('./_dev/collector/mine');   // 首页、和我有关 /mine、攻击手法地图 /attacks（2026-12-25）
+const pages = require('./_dev/collector/pages'), mine = require('./_dev/collector/mine'), atlas = require('./_dev/collector/atlas');   // 首页、和我有关 /mine、攻击手法地图 /attacks（2026-12-25）
 const slim = require('./_dev/collector/slim');
 const guide = require('./_dev/collector/guide');   // 法规向导 /guide、/guide.json（2026-12-09）
 
@@ -480,7 +481,7 @@ function pageCache(st) {
   } else PAGE_DATA = { ver: '', body: null, parts: {} };
   const ap = SPLIT_APP ? splitPageApp(html, log) : null;
   PAGE_APP = ap ? { ver, body: Buffer.from('/* AISecSight 页面程序 ' + ver + '（由 server.js 从页面拆出） */\n' + minify.of(ap.code), 'utf8') } : { ver: '', body: null };
-  const cfg = '<script>window.AISS_CFG=' + JSON.stringify(Object.assign({ public: PUBLIC_MODE, hideTabs: HIDE_TABS, routes: true, titles: seo.titles(n, HIDE_TABS), lawTitle: seo.LAW_TITLE, ver, lazyData: !!sp, github: GITHUB_URL || undefined },
+  const cfg = '<script>window.AISS_CFG=' + JSON.stringify(Object.assign({ public: PUBLIC_MODE, hideTabs: HIDE_TABS, routes: true, titles: seo.titles(n, HIDE_TABS), lawTitle: seo.LAW_TITLE, ver, lazyData: !!sp, github: GITHUB_URL || undefined, pdf: weeklyPdf.ready() || undefined },
     sp ? { pdParts: Object.keys(PD_PARTS), pdTab: PD_TAB, pdItem: PD_ITEM, qaN: sp.qaN || undefined } : {})) + ';</script>\n';
   if (ap) html = minify.ofHtml(ap.before) + cfg + '<script src="/page-app.js?v=' + encodeURIComponent(ver) + '"></script>' + ap.after;   // 位置与原来的内嵌脚本相同，执行顺序不变
   else { const i = html.indexOf('<script>'); if (i >= 0) html = html.slice(0, i) + cfg + html.slice(i); }
@@ -597,7 +598,7 @@ function servePage(req, res, tab, item) {
     if (P.mid != null) {
       const pre = preLinks(tab, item);   // 放在 <title> 之前（样式表前面），尽早开始下载
       if (item && item.kind === 'weekly') { const h = seo.weeklyHead(item.it, base, item.no, id => (items().law.get(id) || {}).name); body = P.head + pre + h.head + P.mid + '\n' + h.noscript + P.tail; }
-      else if (item) { const h = seo.itemHead(item.kind, item.it, base, { sources: items().sources, index: items() }); body = P.head + pre + h.head + P.mid + '\n' + h.noscript + P.tail; }
+      else if (item) { const h = seo.itemHead(item.kind, item.it, base, { sources: items().sources, index: items() }); body = P.head + pre + h.head + (item.kind === 'incidents' ? '<script>window.AISS_AC=' + JSON.stringify(incChain(item.it._id)).replace(/</g, '\\u003c') + '</script>' : '') + P.mid + '\n' + h.noscript + P.tail; }
       else {
         /* ?lang=en 打开有英文版的页签（2026-11-27）：英文标题 / 描述 / canonical，<html lang="en">；中英互标 hreflang（seo.headTags）。
            首页 2026-12-25 起中英文是同一页（英文法规库搬到 /laws?lang=en） */
@@ -644,6 +645,8 @@ function guideModel(sp, lang) {
    首页电脑版、手机版都由服务器直出，另两页手机版直出、电脑版切到时再取 /pg/<页>.json。人人一样，读者在「和我有关」选了什么只在浏览器里 */
 const incEnItems = () => (mobile.jsonCached(path.join(ROOT, 'data', 'incidents-en.json')) || {}).items || {};
 const pgHidden = tab => tab !== 'home' && (tab === 'oversea' ? HIDE_TABS.includes(tab) : HIDE_TABS.includes(tab) || HIDE_TABS.includes(tab === 'attacks' ? 'incidents' : 'safety'));
+/* 单起事件的攻击手法（大事记详情页，2026-12-29）：单条页随页面给，站内点开时取 /pg/chain/<编号>.json */
+const incChain = id => { const ids = [...items().incidents.keys()]; return { id, zh: atlas.chain(id, false, ids), en: atlas.chain(id, true, ids) }; };
 const statMs = f => { try { return fs.statSync(path.join(ROOT, f)).mtimeMs; } catch (e) { return 0; } };
 const GRAPH_C = { key: '', v: null };
 function graphFiles() {   // 图谱模块与静态图的网址（带内容版本号，长期缓存）
@@ -826,6 +829,17 @@ function penalties() {   // 法规详情的处罚条款（与电脑版同一份 
   return PEN_CACHE.v;
 }
 const weekBoards = d => Object.assign({}, d, { boards: Array.isArray(d.boards) ? d.boards.filter(b => !HIDE_TABS.includes(b.tab)) : d.boards });   // 同 serveDigest：去掉隐藏页签的榜单变化
+/* 每周要点的 PDF（PDF1229）：w = weeklyIssues() 的一项；返回 { d, o, file }，没有这一期或做不出时 file 为 null */
+function weekPdf(w, en, base) {
+  const d = w && store.readJSON(path.join(ROOT, 'data', 'digest', w.id + '.json'), null);
+  if (!d) return Promise.resolve(null);
+  const o = { no: w.no, en, base, law: items().law, bt: mobile.boardText(PAGE_FILE) }, v = weekBoards(d);
+  return weeklyPdf.render(v, o).then(file => ({ d: v, o, file }));
+}
+function weekPdfWarm() {   // 最新一期先做好（中英文），读者点了就能下载；内容没变时只算一次哈希
+  if (!weeklyPdf.ready()) return;
+  try { const w = weeklyIssues()[0]; if (w) weekPdf(w, false, PUBLIC_URL).then(() => weekPdf(w, true, PUBLIC_URL)).catch(e => log('每周要点 PDF：' + e.message)); } catch (e) { log('每周要点 PDF：' + e.message); }
+}
 function latestWeek() {   // 最新一期每周要点（期号同页面）
   const w = weeklyIssues()[0], d = w && store.readJSON(path.join(ROOT, 'data', 'digest', w.id + '.json'), null);
   return d ? { no: w.no, from: d.from || w.from, to: d.to || w.to, d } : null;
@@ -863,7 +877,7 @@ function mobileCtx(req, kind) {
   if (kind === 'calendar') c.cal = calData();
   if (kind === 'analysis') c.an = ogcard.analysisCards(PAGE_FILE);   // 法规关系四大板块（页面里的 clusters，2026-12-24）
   if (kind === 'guide') c.guide = guideModel(c.sp, c.en ? 'en' : 'zh');   // 法规向导（2026-12-09）；英文 2026-12-27 EN1227
-  if (kind === 'weekly') { c.issues = weeklyIssues(); if (c.en) c.bt = mobile.boardText(PAGE_FILE); }   // 英文的榜单名取词典
+  if (kind === 'weekly') { c.pdf = weeklyPdf.ready(); c.issues = weeklyIssues(); if (c.en) c.bt = mobile.boardText(PAGE_FILE); }   // 英文的榜单名取词典
   if (kind === 'experts' || kind === 'xp') c.ex = mobile.jsonCached(path.join(ROOT, 'data', 'experts-data.json'));
   if (kind === 'about') { c.pageFile = PAGE_FILE; c.pen = penalties(); }
   if (kind === 'connect') { c.pageFile = PAGE_FILE; c.apiVer = api.VERSION; }   // Agent 接入：文字与列表取页面里的（mobile.connectBits），版本号同 /api/v1
@@ -1007,6 +1021,7 @@ const server = http.createServer((req, res) => {
   { const im = urlPath.match(/^\/page-img\/([0-9a-f]{12}\.(?:png|jpg|webp|gif))$/); if (im) return servePageImg(req, res, im[1]); }   // 页面里的内嵌图片（见 splitPageImgs）
   { const pm = urlPath.match(/^\/page-data-([a-z]+)\.js$/); if (pm && PD_PARTS[pm[1]]) return servePageData(req, res, pm[1]); }   // 分份的页面数据（见 PD_PARTS）
   if (urlPath === '/calendar.json' || urlPath === '/calendar.ics') return serveCalendar(req, res, urlPath);   // 从页面拆出的大数据（见 splitPageData）
+  { const ch = urlPath.match(/^\/pg\/chain\/([\w-]{4,40})\.json$/); if (ch) return HIDE_TABS.includes('incidents') || !items().incidents.has(ch[1]) ? send(res, 404, 'Not Found') : sendGenerated(req, res, JSON.stringify(incChain(ch[1])), MIME['.json'], 'chain', { br: 'item' }); }
   { const pj = urlPath.match(/^\/pg\/(home|mine|attacks|oversea)\.json$/); if (pj) return servePgJson(req, res, pj[1]); }   // 首页、和我有关、攻击手法地图（2026-12-25）
   { const sl = urlPath.match(/^\/data\/(arch-week|experts-ref)\.json$/); if (sl) return serveSlim(req, res, sl[1]); }   // 页面打开时用的小数据（2026-12-26）
   if (urlPath === '/guide.json') return serveGuideJson(req, res, qsp);   // 法规向导的结果（2026-12-09）
@@ -1100,6 +1115,21 @@ const server = http.createServer((req, res) => {
     if (kind === 'qa' && wantM) return serveMobile(req, res, 'qaa', it);   // 手机版的问答答案页（2026-12-01）
     return servePage(req, res, tab, { kind, it });
   }
+  /* 每周要点的 PDF：/weekly/2026-12-21.pdf，?lang=en 英文版（2026-12-29 PDF1229）；没装 WeasyPrint 时 404（页面也不显示按钮） */
+  const wkP = urlPath.match(/^\/weekly\/(\d{4}-\d{2}-\d{2})\.pdf$/);
+  if (wkP) {
+    const w = weeklyPdf.ready() ? weeklyIssues().find(x => x.id === wkP[1]) : null;
+    if (!w) return send(res, 404, 'Not Found');
+    const en = new URL(req.url || '/', 'http://x').searchParams.get('lang') === 'en';
+    return weekPdf(w, en, siteBase(req)).then(r => {
+      if (!r || !r.file) return send(res, 503, en ? 'The PDF is not available right now. Please try again later.' : 'PDF 暂时生成不了，请稍后再试', null, { 'Cache-Control': 'no-store', 'Retry-After': '600' });
+      fs.readFile(r.file, (err, buf) => {
+        if (err) return send(res, 503, 'Busy', null, { 'Cache-Control': 'no-store', 'Retry-After': '5' });
+        res.writeHead(200, Object.assign({ 'Content-Type': 'application/pdf', 'Content-Length': buf.length, 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex', 'Content-Disposition': weeklyPdf.disposition(r.d, r.o) }, SEC_HEADERS));
+        res.end(req.method === 'HEAD' ? undefined : buf);
+      });
+    }).catch(e => { log('每周要点 PDF：' + e.message); send(res, 500, 'Error'); });
+  }
   /* 每周要点往期：/weekly/2026-10-26（独立网址，可被搜索引擎收录）；旧的 /weekly?issue=2026-10-26 跳过来 */
   const wkM = urlPath.match(/^\/weekly\/(\d{4}-\d{2}-\d{2})(\/?)$/);
   if (wkM) {
@@ -1173,6 +1203,7 @@ server.listen(PORT, HOST, () => {
   startWorker();
   if (COLLECT) setInterval(() => { try { watchdogCheck(); } catch (e) { log('看门狗检查出错：' + e.message); } }, WD_CFG.checkMs).unref();   // 采集进程看门狗（2026-12-15 WD1215）
   if (!HIDE_TABS.includes('wish')) { try { wishes.init({ log }); } catch (e) { log('许愿池初始化失败：' + e.message); } }
+  if (PUBLIC_MODE && PUBLIC_URL) { setTimeout(weekPdfWarm, 60e3).unref(); setInterval(weekPdfWarm, 10 * 60e3).unref(); }
   if (INDEXNOW_KEY) { setTimeout(indexNowTick, 2 * 60e3).unref(); setInterval(indexNowTick, 60 * 60e3).unref(); }
 });
 

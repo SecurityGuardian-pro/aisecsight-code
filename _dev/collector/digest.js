@@ -276,6 +276,11 @@ function boardTops() {
   if (ag && ag.boards && ag.sources && ag.sources[0] && ag.boards[ag.sources[0].id]) out.push(mk('agent', '智能体攻击能力榜', 'agentboard', ag.boards[ag.sources[0].id].entries, e => e.agent + (e.org && e.org !== e.agent ? '（' + e.org + '）' : '')));
   return out;
 }
+/* 每周要点的榜单：推荐榜（2026-12-28 上线）排第一，后面四个同今日看点。今日看点、首页另有推荐榜那一行，所以不加进 boardTops（2026-12-29） */
+function weekTops() {
+  const cb = store.readJSON(path.join(store.DATA_DIR, 'capability-board.json'), null), r = cb && cb.boards && cb.boards.recommend, es = (r && r.entries) || [];
+  return (es.length ? [{ algo: r.algo || '', key: 'rec', name: '模型安全推荐榜', tab: 'recboard', top: es.slice(0, BOARD_TOP).map(e => Object.assign({ name: e.name, rank: e.rank }, e.vendor ? { vendor: e.vendor } : {})), all: es.map(e => e.name) }] : []).concat(boardTops());
+}
 /* 快照里记下各榜用的算法；算法不同的两份快照不比较 */
 const algoOf = tops => Object.fromEntries(tops.map(b => [b.key, b.algo || '']));
 const sameAlgo = (snap, b) => ((snap.algo || {})[b.key] || '') === (b.algo || '');
@@ -467,7 +472,7 @@ function buildDigest(now, opts) {
   const snap = store.readJSON(SNAP, null);
   /* 对比基准：上一期（早于本期）的快照；同一周重复生成时沿用当初的基准 */
   const base = snap && snap.week === ymd(w.start) ? snap.base : (snap && snap.boards ? { week: snap.week, algo: snap.algo, boards: snap.boards, all: snap.all, lawIds: snap.lawIds, icIds: snap.icIds } : null);
-  const tops = boardTops();
+  const tops = weekTops();
   const boards = tops.map(b => {
     /* 排名算法换过（2026-12-28 总榜改用推荐排名）：和上一期没法比，这一期不列名次变化 */
     const prev = base && base.boards && sameAlgo(base, b) && base.boards[b.key], prevAll = base && base.all && base.all[b.key];
@@ -508,4 +513,4 @@ function buildDigest(now, opts) {
   return d;
 }
 
-module.exports = { weekPools, leadCandidates, clsCandidates, clsRecord, withCls, leadEntry, leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, diffBoard, algoOf, sameAlgo, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };
+module.exports = { weekPools, leadCandidates, clsCandidates, clsRecord, withCls, leadEntry, leadAlt, buildDigest, polishLead, enrichEn, enrichEnAll, enPointOf, lastWeek, boardTops, weekTops, diffBoard, algoOf, sameAlgo, weeklyNews, brief, pickLead, relead, reselect, isIncident, weekIncidents, mustLead, missingIc, leadTitle, LEAD_RULE, LEAD_N, DIR, INDEX };

@@ -182,6 +182,8 @@ const MO = (() => {
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   }
+  /* 每周要点 PDF（PDF1229）：微信里下载会被拦，提示用浏览器打开 */
+  document.addEventListener('click', e => { const a = e.target.closest('[data-pdf]'); if (a && /MicroMessenger/i.test(navigator.userAgent)) { e.preventDefault(); toast(EN ? 'WeChat blocks downloads. Tap ··· and open in your browser' : '微信里不能下载，请点右上角 ··· 用浏览器打开'); } });
   /* data-copy 有值的复制那个站内地址（安全动态的单条），没有值的复制这一页（canonical）；用事件委托，「看更早的」接上来的也能用 */
   document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const v = b.getAttribute('data-copy'), c = $('link[rel="canonical"]'); if (PAGE === 'guide') ev('guide', 'share'); copy(v ? location.origin + v : PAGE === 'guide' ? location.href.split('#')[0] : EN ? location.origin + location.pathname + '?lang=en' : (c ? c.href : location.href.split('?')[0])); });   // 法规向导（2026-12-09）：顶栏的复制也带上选项（canonical 只是 /guide），记一次 share
   /* 法规向导的选项（2026-12-09）：选中一项（不含取消）时记一次 t=guide&k=r|g|s|t&s=<代码>；链接照常跳到新网址 */

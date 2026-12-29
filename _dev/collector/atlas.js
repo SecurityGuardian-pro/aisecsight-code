@@ -120,6 +120,26 @@ function data(incidents, en) {
       incidents: z.by[id].map((x, i) => ({ id: x.id, date: x.d, cat: x.cat, title: x.t, titleEn: e.by[id][i].t, why: x.why, whyEn: e.by[id][i].why, officialAtlasCase: x.off })) }; }),
     notMapped: none, totals: { incidents: z.total, mapped: z.mapped, aiActedOnItsOwn: z.auto.length, since: z.autoFrom } };
 }
+/* 步骤短名（路线条上用，与 mobile/pg-attacks.js 的 s_* 一致） */
+const SHORT = { prep: ['准备', 'Prepare'], entry: ['进入', 'Get in'], run: ['执行', 'Execute'], cred: ['凭据', 'Creds'], take: ['取数据', 'Take'], harm: ['损失', 'Harm'] };
+const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/**
+ * 单起事件的攻击手法：六步路线条 + 逐个手法（依据；点开看怎么防）。
+ * 电脑版（/pg/chain/<编号>.json 与单条页直出）、手机版同一份 HTML；样式 .ac 在 ai-law-explorer.html 和 mobile/m.css 各一份，测试比对两份一致。
+ * ids：现有事件编号（算「几起用过」）。没有攻击者的只写一句原因；还没归类的返回空
+ */
+function chain(id, en, ids) {
+  const e = en ? 1 : 0, L = (z, x) => (en ? x : z), q = en ? '?lang=en' : '', m = MAP[id], head = s => '<div class="ac-h"><b>' + L('攻击手法', 'Attack techniques') + '</b><span>' + s + '</span></div>';
+  if (!m) return NONE[id] ? '<section class="ac">' + head(L('这起没有外部攻击者，不归手法：', 'No outside attacker, so no technique applies: ') + L(NONE_NAME[NONE[id]][0], NONE_NAME[NONE[id]][1].replace(/^[A-Z]/, c => c.toLowerCase()))) + '</section>' : '';
+  const list = STAGES.flatMap((s, g) => m.filter(r => TECH[r[0]][0] === s[0]).map(r => ({ g, s: s[0], id: r[0], why: r[1 + e], x: TECH[r[0]] }))), on = new Set(list.map(r => r.s));
+  const used = k => (ids || Object.keys(MAP)).filter(i => i !== id && (MAP[i] || []).some(r => r[0] === k)).length;
+  return '<section class="ac">' + head(L('用到 ' + list.length + ' 个', list.length + ' used') + (CASE[id] ? L(' · MITRE ATLAS 收录的案例', ' · a MITRE ATLAS case study') : '')) +
+    '<ol class="ac-bar">' + STAGES.map((s, g) => '<li class="ac-g' + g + (on.has(s[0]) ? ' on' : '') + '" title="' + escH(s[1 + e]) + (on.has(s[0]) ? '' : L('：没有记录', ': not recorded')) + '">' + SHORT[s[0]][e] + '</li>').join('') + '</ol>' +
+    '<div class="ac-l">' + list.map(r => { const n = used(r.id);
+      return '<details class="ac-g' + r.g + '"><summary><span class="ac-st">' + SHORT[r.s][e] + '</span><span><b>' + escH(r.x[1 + e]) + '</b><span>' + escH(r.why) + '</span></span><i aria-hidden="true"></i></summary><div class="ac-d"><p>' + escH(r.x[3 + e]) + '</p><p><b>' + L('怎么防：', 'How to defend: ') + '</b>' + escH(r.x[5 + e]) + '</p>' +
+        '<a href="/attacks' + q + '#' + r.id + '">' + (n ? L('另有 ' + n + ' 起事件用过 ›', n + ' other incident' + (n > 1 ? 's' : '') + ' used it ›') : L('在攻击手法地图里看 ›', 'See it on the attack map ›')) + '</a><a href="https://atlas.mitre.org/techniques/AML.' + r.id + '" target="_blank" rel="noopener">MITRE ATLAS ' + r.id + '</a></div></details>'; }).join('') + '</div>' +
+    '<p class="ac-f">' + L('按步骤排列，不代表确切的先后；手法定义出自 MITRE ATLAS。', 'Grouped by step, not an exact timeline. Technique definitions: MITRE ATLAS.') + '</p></section>';
+}
 /** 没有归类的事件编号（周日内容检查用） */
 const unmapped = incidents => incidents.map(v => v._id).filter(id => !MAP[id] && !NONE[id]);
-module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, data, unmapped };
+module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, data, chain, unmapped };

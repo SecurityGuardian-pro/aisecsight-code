@@ -5,6 +5,7 @@
  *   out / in   ：lead 里网址含 out 的那件换成 in；重选之后 out 已不在、in 也不在时，换掉最后一件治理（大事记必选的不动）（完整条目；看点、英文、配图由 thumbsRun 照常补）
  *   ai         ：[网址片段, { points, refs, en? }]（en：英文标题等人工写法），改写这一件的摘要（refs 与 points[].r 对应，见 ai-brief.pack）
  *   laws       ：[网址片段, 原法规, 新法规或 null]，法规动态、重要进展两栏一起改
+ *   boards     ：补一个榜（key 已有就不补），放在最前
  *   unrelate   ：[网址片段, 法规]，去掉治理、安全两栏条目上误标的「关联」
  */
 const SUM_V = () => require('./weekly-ai').SUM_V;
@@ -13,7 +14,7 @@ const aiBlock = (x, at) => ({ points: x.points, refs: x.refs, n: x.n || x.refs.l
 const FIXES = {
   /* ② RAISE 法挂错两篇；③ 印度的报道误标我国草案；④ skills.sh 两个数对不上；⑤「AI 代理」 */
   '2026-12-21': {
-    rev: 3,   // 3：英文标题用人工写的（en.man，digest.enrichEn 不覆盖）；2：12-28 晚补录银企直连大事记后自动重选，把人工智能法草案挤掉了：放回来；银企直连加摘要
+    rev: 4,   // 4：补上 12-28 上线的推荐榜；3：英文标题用人工写的（en.man，digest.enrichEn 不覆盖）；2：12-28 晚补录银企直连大事记后自动重选，把人工智能法草案挤掉了：放回来；银企直连加摘要
     out: 'justice.gov/opa/pr/justice-department-secures-relief',
     in: {
       kind: 'gov', date: '2026-12-24T09:36:00.000Z', title: '全国人大常委会会议12月28日起举行，拟审议人工智能法草案等', source: '新京报',
@@ -56,6 +57,7 @@ const FIXES = {
       ], refs: [{ s: 'KWCH', u: 'https://www.kwch.com/2026/12/21/governor-issues-disaster-declaration-executive-order-response-cyberattack-kansas-department-labor/', k: 'media', t: '2026-12-21T18:46:08.000Z' }], n: 3 }],
     ],
     laws: [['is-your-ai-too-friendly', 'usny', 'usny_s9051'], ['guide-to-nyc', 'usny', null]],
+    boards: [{ key: 'rec', name: '模型安全推荐榜', tab: 'recboard', top3: [{ name: 'GPT-6.2 Astra', rank: 1, vendor: 'OpenAI' }, { name: 'GPT-6.2 Sol', rank: 2, vendor: 'OpenAI' }, { name: 'Grok 4.7', rank: 3, vendor: 'xAI' }], changes: null }],
     unrelate: [['does-india-need-an-ai-law', 'ailaw']],
   },
 };
@@ -90,6 +92,7 @@ function apply(d, now, fixes) {
     });
     note(n > 0, '法规 ' + frag);
   });
+  (F.boards || []).forEach(b => { if (!(d.boards || []).some(x => x.key === b.key)) d.boards = [b].concat(d.boards || []); note(true, '榜单 ' + b.name); });
   (F.unrelate || []).forEach(([frag, id]) => {
     let n = 0;
     [].concat(d.news || [], d.safety || [], d.lead || []).forEach(e => { if (hit(e, frag) && (e.related || []).includes(id)) { e.related = e.related.filter(x => x !== id); if (!e.related.length) delete e.related; n++; } });

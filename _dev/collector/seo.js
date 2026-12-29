@@ -227,7 +227,7 @@ function itemPage(kind, it, ctx) {
     path: '/incidents/' + it._id, title: it.t + ' · AI 安全大事记 · AISecSight',
     desc: cut(it.d + ' · ' + it.reg + ' · ' + (IC_CAT_NAMES[it.cat] || '') + '。' + it.s, 150),
     html: '<h1>' + escH(it.t) + '</h1><p>' + [it.d, it.reg, IC_CAT_NAMES[it.cat]].filter(Boolean).map(escH).join(' · ') + '</p><p>' + escH(it.s) + '</p>' +
-      (it.note ? '<p>' + escH(it.note) + '，待官方确认</p>' : '') + icDetail(it.x) + '<h2>来源</h2>' + links(it.src) + rel,
+      (it.note ? '<p>' + escH(it.note) + '，待官方确认</p>' : '') + ((require('./atlas').MAP[it._id] || []).length ? '<h2>攻击手法</h2><ul>' + require('./atlas').MAP[it._id].map(r => '<li>' + escH(require('./atlas').TECH[r[0]][1] + '（' + r[0] + '）：' + r[1]) + '</li>').join('') + '</ul>' : '') + icDetail(it.x) + '<h2>来源</h2>' + links(it.src) + rel,
   };
 }
 /* 单条内容页的结构化数据：法规用 Legislation，问答用 FAQPage，大事记用 Article（contentReferenceTime = 事件发生日期）；都附面包屑 */

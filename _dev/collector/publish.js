@@ -1318,9 +1318,10 @@ function shownSummary(text, title) {
     let i = 0, n = 0; while (i < s.length && n < tk.length) { if (sumKey(s[i])) n++; i++; }
     s = s.slice(i).replace(/^\s*[—–\-:：|｜]+\s*[^。.!！?？]{0,30}(文档|社区|博客|官网|首页)[。.]?\s*/, '').replace(/^[\s—–\-:：|｜，,。.]+/, '');
   }
-  s = s.replace(/\s*(本文|文章|原文)?《[^》]{1,120}》\s*(最早|首先)?(首发|发布|发表)于\s*[^。]{1,40}[。.]?\s*$/, '')
+  /* 2026-12-29：译文每次措辞不同（最先发布于、最初发表于、首次发布于、最先出现在……上），一起认 */
+  s = s.replace(/\s*(本文|文章|原文|帖子|博文)?《[^》]{1,160}》\s*(一文)?((最早|首先|最先|最初|首次)?(首发|发布|发表|刊发|刊登)(于|在)|(最早|首先|最先|最初|首次)出现(于|在))\s*[^。]{1,40}[。.]?\s*$/, '')
     .replace(/\s*The post .{1,200}? (appeared first|was first published) on .{1,80}$/i, '')
-    .replace(/\s*(本文|文章)?(首发|最早发布)于[^。]{1,40}[。.]?\s*$/, '').trim();
+    .replace(/\s*(本文|文章)?(首发|(最早|首先|最先|最初|首次)(发布|发表))于[^。]{1,40}[。.]?\s*$/, '').trim();
   if (/(…|\.\.\.)\s*$/.test(s)) {
     const cut = Math.max(s.lastIndexOf('。'), s.lastIndexOf('！'), s.lastIndexOf('？'), s.search(/[.!?]\s[^.!?]*$/) >= 0 ? s.search(/[.!?]\s[^.!?]*$/) : -1);
     if (cut >= SUM_MIN) s = s.slice(0, cut + 1);
