@@ -7305,7 +7305,7 @@ function lmGlobeData(){
       let p = null; o.region = k;
       if(k==='US'){ const t = l.name+' '+(l.en || '')+' '+(l.authority || ''), s = LM_STATES.find(x=>x[0].test(t)); if(s) p = place('us-'+s[1], {region:'US', name:en ? LM_STATE_EN[s[2]] || s[2] : s[2], at:s[3], state:s[1]}); }
       if(k==='CN'){ const c = LM_CITIES.find(x=>l.name.includes(x[0])); if(c) p = place('cn-'+c[1], {region:'CN', name:en ? LM_STATE_EN[c[0]] || c[0] : c[0], at:c[2]}); }
-      o.place = p || place(k.toLowerCase(), {region:k, name:k==='US' ? LL('联邦', 'Federal') : k==='EU' ? LL('欧盟', 'EU') : LL('全国', 'National'), at:LM_CAP[k], national:true});
+      o.place = p || place(k.toLowerCase(), {region:k, name:k==='US' ? LL('美国联邦', 'US federal') : lmNameUi(k), at:LM_CAP[k], national:true});
     }
     laws.push(o);
   });
