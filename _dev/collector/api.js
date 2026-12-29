@@ -87,11 +87,12 @@ const NEWS_FILES = {
 
 /* 页面内嵌的 LAWS、RELS（法规关系，由页面里的规则从 LAWS 推断）、TOP10 与核对日期（按修改时间缓存）。
    直接执行页面里这几段代码，结果与页面显示一致 */
-let LAWS_CACHE = { at: 0, file: '', laws: [], rels: [], top10: [], sources: {}, detail: {}, reviewedAt: null };
+let LAWS_CACHE = { at: 0, file: '', day: '', laws: [], rels: [], top10: [], sources: {}, detail: {}, reviewedAt: null };
 function loadLaws(pageFile) {
   try {
     const st = fs.statSync(pageFile);
-    if (st.mtimeMs !== LAWS_CACHE.at || pageFile !== LAWS_CACHE.file) {
+    const day = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);   // 北京时间换了一天也重读：状态文字到生效日会变（2026-12-29）
+    if (st.mtimeMs !== LAWS_CACHE.at || pageFile !== LAWS_CACHE.file || day !== LAWS_CACHE.day) {
       const s = fs.readFileSync(pageFile, 'utf8');
       const lit = (name, close) => {
         const a = s.indexOf('const ' + name + ' = '), b = s.indexOf(close, a);
@@ -99,6 +100,9 @@ function loadLaws(pageFile) {
         return s.slice(a + ('const ' + name + ' = ').length, b + close.length - 1);
       };
       const laws = new Function('return ' + lit('LAWS', '\n];'))();
+      /* 状态文字到了生效日改成「已生效」：执行页面里的 LAW_STATUS_AT（原文留在 status0，英文指纹按它算）；旧页面没有时不改 */
+      let statusAt = s => s; try { statusAt = new Function('return ' + lit('LAW_STATUS_AT', '\n})();'))(); } catch (e) { /* 旧页面 */ }
+      laws.forEach(l => { const s = statusAt(l.status, Date.now()); if (s !== l.status) { l.status0 = l.status; l.status = s; } });
       const rels = new Function('LAWS', 'return ' + lit('RELS', '\n})();'))(laws);
       const top10 = new Function('return ' + lit('TOP10', '\n];'))();
       const sources = new Function('return ' + lit('SOURCES', '\n};'))();   // 每部法规的官方原文链接
@@ -109,7 +113,7 @@ function loadLaws(pageFile) {
       const m = /const LAWS_REVIEWED_AT = '(\d{4}-\d{2}-\d{2})'/.exec(s);
       /* 最近一次核对（2026-11-19 内容体检 9）：全面复核日期（LAWS_REVIEWED_AT）之后单部法规又逐条核对过的，取其中最晚的一天；接口顶层 reviewedAt 用它，fullReviewAt 是全面复核日期 */
       const full = m ? m[1] : null, last = laws.reduce((a, l) => (l.reviewed && (!a || l.reviewed > a) ? l.reviewed : a), full);
-      LAWS_CACHE = { at: st.mtimeMs, file: pageFile, laws, rels, top10, sources, detail, incidents, search, reviewedAt: full, lastReviewedAt: last };
+      LAWS_CACHE = { at: st.mtimeMs, file: pageFile, day, statusAt, laws, rels, top10, sources, detail, incidents, search, reviewedAt: full, lastReviewedAt: last };
     }
   } catch (e) { /* 沿用上次结果 */ }
   return LAWS_CACHE;
@@ -596,4 +600,6 @@ function llmsTxt(base, nLaws, reviewedAt, avail) {
     '- [关于](' + base + '/about): 整理方法与声明\n';
 }
 
-module.exports = { handle, loadLaws, activeLawCount, VERSION, crc32, urlKey };   // urlKey：安全洞察图谱的动态 id 用同一套（graph.js，2026-12-12）
+/* 英文译文（laws-en.json 读进来的对象）里的状态同一规则换；重复执行不变 */
+function lawsEnAt(j) { const at = LAWS_CACHE.statusAt; if (j && j.items && at) Object.values(j.items).forEach(e => { if (e && e.status) e.status = at(e.status, Date.now()); }); return j; }
+module.exports = { handle, loadLaws, lawsEnAt, activeLawCount, VERSION, crc32, urlKey };   // urlKey：安全洞察图谱的动态 id 用同一套（graph.js，2026-12-12）

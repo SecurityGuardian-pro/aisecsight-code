@@ -103,7 +103,7 @@ const LX = c => c.en ? (z, e) => e : z => z;   // 这一页的语言（EN1227）
 const hasZh = s => /[\u4e00-\u9fff]/.test(String(s || ''));
 const enC = { law1: new WeakMap(), law2: new WeakMap(), inc: new WeakMap() };
 const fit = (map, e, sig) => { let r = map.get(e); if (r === undefined) { r = !!sig(); map.set(e, r); } return r ? e : null; };
-const sig1 = (c, l) => lawFnv(JSON.stringify([l.type, l.status, l.authority, l.risk, l.desc, l.points || [], (l.ms || []).map(m => [m.t, m.s || '']), l.aiNote || '', ((c.L.top10 || []).find(t => t.id === l.id) || {}).why || '']));
+const sig1 = (c, l) => lawFnv(JSON.stringify([l.type, l.status0 || l.status, l.authority, l.risk, l.desc, l.points || [], (l.ms || []).map(m => [m.t, m.s || '']), l.aiNote || '', ((c.L.top10 || []).find(t => t.id === l.id) || {}).why || '']));
 const sig2 = (c, id) => { const x = (c.L.detail || {})[id], s = (c.L.sources || {})[id]; return lawFnv(JSON.stringify([x ? [(x.dates || []).map(e => [e.d, e.e]), x.scope || '', x.duties || []] : null, s ? [(s.links || []).map(k => k.t), (s.quotes || []).map(q => [q.art, q.txt || '', q.zh || '']), s.note || ''] : null])); };
 /** 一部法规的英文：{ a 卡片字段, b 详情字段 }，没有或对不上的是 null */
 function lawE(c, l) {

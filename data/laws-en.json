@@ -2299,19 +2299,19 @@
    }
   },
   "usco": {
-   "h1": "b8dc95f9",
-   "h2": "780e1ba3",
+   "h1": "9b6761b2",
+   "h2": "a89e7c47",
    "type": "State law",
    "status": "Signed (2026-05-14) · effective 2027-01-01",
    "authority": "Colorado Attorney General",
    "risk": "Consequential decisions / ADMT",
-   "desc": "SB24-205, the first comprehensive state AI law in the US (high-risk AI + algorithmic discrimination, postponed to 2026-06-30 by SB25B-004), was repealed in its entirety and re-enacted by SB26-189, narrowing it to rules on automated decision-making technology (ADMT): developers give deployers documentation on uses, categories of training data, known limitations and instructions for human review; deployers must clearly and conspicuously notify consumers before using a covered ADMT to materially influence a consequential decision (a notice may be posted publicly at the point of interaction), and explain the role the technology played within 30 days after an adverse decision; consumers may access and correct their personal data and request meaningful human review and reconsideration. The main obligations take effect on 2027-01-01, with exclusive enforcement by the Attorney General (under consumer protection law), a 60-day cure period for curable violations until 2030 (except knowing or repeated violations), and no private right of action. Accompanied by the Chatbot Safety Act (HB26-1263); the Attorney General’s rules were adopted on 2026-11-19 after a hearing on 2026-10-26; on 2026-12-09 the Attorney General issued a rule opinion and the final rules were filed with the Secretary of State, taking effect 20 days after publication. In xAI’s suit against Colorado (X.AI v. Weiser, in which the US Justice Department moved to intervene), under a three-party stipulation (ECF 22, approved on 2026-04-27 by order ECF 24): for alleged violations of SB24-205 or replacement legislation from this session (including SB26-189) occurring up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement (including investigations); the stipulation is not limited to xAI, and xAI must file the motion within 28 days after the rules are finally adopted; xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31), and on 2026-12-23 the US Justice Department announced it had dismissed its complaint in intervention because SB24-205 had been repealed. This is an agreement between the parties, not a ruling on the law itself.",
+   "desc": "SB24-205, the first comprehensive state AI law in the US (high-risk AI + algorithmic discrimination, postponed to 2026-06-30 by SB25B-004), was repealed in its entirety and re-enacted by SB26-189, narrowing it to rules on automated decision-making technology (ADMT): developers give deployers documentation on uses, categories of training data, known limitations and instructions for human review; deployers must clearly and conspicuously notify consumers before using a covered ADMT to materially influence a consequential decision (a notice may be posted publicly at the point of interaction), and explain the role the technology played within 30 days after an adverse decision; consumers may access and correct their personal data and request meaningful human review and reconsideration. The main obligations take effect on 2027-01-01, with exclusive enforcement by the Attorney General (under consumer protection law), a 60-day cure period for curable violations until 2030 (except knowing or repeated violations), and no private right of action. Accompanied by the Chatbot Safety Act (HB26-1263); the Attorney General’s rules were adopted on 2026-11-19 after a hearing on 2026-10-26; on 2026-12-09 the Attorney General issued a rule opinion and the final rules were filed with the Secretary of State, taking effect on 2027-01-14; in a letter dated 2026-12-11 the Attorney General said the office will not take enforcement action under this law for the first three months after that (to about 2027-04-14; the letter does not extend this to the Chatbot Safety Act). In xAI’s suit against Colorado (X.AI v. Weiser, in which the US Justice Department moved to intervene), under a three-party stipulation (ECF 22, approved on 2026-04-27 by order ECF 24): for alleged violations of SB24-205 or replacement legislation from this session (including SB26-189) occurring up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement (including investigations); the stipulation is not limited to xAI, and xAI must file the motion within 28 days after the rules are finally adopted; xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31), and on 2026-12-23 the US Justice Department announced it had dismissed its complaint in intervention because SB24-205 had been repealed. This is an agreement between the parties, not a ruling on the law itself.",
    "points": [
     "SB24-205 replaced in its entirety",
     "ADMT: notice + explanation + human review + data correction",
     "Developer documentation obligations",
     "Effective 2027-01-01 · enforced by the Attorney General",
-    "Rules adopted 11-19, filed with the Secretary of State 12-09 · effective 20 days after publication"
+    "Rules effective 2027-01-14 · no enforcement for the first three months"
    ],
    "ms": [
     {
@@ -2332,10 +2332,11 @@
      "Attorney General submits draft rules on ADMT and conversational AI services to the Secretary of State (also implementing the Chatbot Safety Act HB26-1263)",
      "Public hearing on the rules; deadline for written comments",
      "Department of Law adopts the rules",
-     "Attorney General issues a rule opinion; final rules filed with the Secretary of State (effective 20 days after publication)",
+     "Attorney General issues a rule opinion; final rules filed with the Secretary of State",
      "xAI files a notice of dismissal without prejudice (ECF 31)",
      "US Justice Department announces it has dismissed its complaint in intervention because SB24-205 has been repealed",
-     "Main provisions of SB26-189 take effect, applying to consequential decisions made thereafter"
+     "Main provisions of SB26-189 take effect, applying to consequential decisions made thereafter",
+     "Attorney General’s rules take effect; no enforcement under this law for the first three months (Attorney General’s letter of 2026-12-11)"
     ],
     "scope": "Those doing business in Colorado who develop or deploy covered ADMT used to materially influence consequential decisions on employment, housing, finance, insurance, health care and more (C.R.S. 6-1-1701)",
     "duties": [
@@ -2353,6 +2354,7 @@
      "Postponement bill SB25B-004 (effective date moved to 2026-06-30)",
      "Replacement bill SB26-189 Automated Decision-Making Technology (signed 2026-05-14, effective 2027-01-01)",
      "Attorney General’s AI rulemaking page (ADMT and chatbot safety rules, adopted 2026-11-19, filed with the Secretary of State 12-09)",
+     "Attorney General’s letter: rules effective 2027-01-14, no enforcement for the first three months (2026-12-11, PDF)",
      "US Justice Department: complaint against Colorado’s old AI law dismissed (2026-12-23)",
      "X.AI LLC v. Weiser (D. Colo. 1:26-cv-01515) docket (xAI dismissed the suit on 2026-12-18, ECF 31)",
      "X.AI v. Weiser amended joint motion and stipulation not to enforce (ECF 22, filed 2026-04-24, approved 04-27 by order ECF 24)"
@@ -2382,7 +2384,7 @@
       "zh": "The duty of care, impact assessment and the set of four notice obligations above are all <b>from the original SB24-205 text, repealed in 2026 by SB 26-189</b>; the new rules switch to an ADMT disclosure regime, and the impact assessment obligation for consequential decisions no longer exists. When citing these provisions, mark them as “superseded” to avoid treating repealed obligations as current law."
      }
     ],
-    "note": "The first comprehensive state-level AI anti-discrimination law in the US, signed on 2024-05-17. Originally due to take effect on 2026-02-01, it was postponed to <b>2026-06-30</b> by SB25B-004 in the 2025 special session. In 2026-04 xAI sued (the US Justice Department moved to intervene), and a three-party stipulation (ECF 22), approved on <b>2026-04-27</b> by order ECF 24, provides that up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement under the original law or its replacement (not limited to xAI); xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31). <b>SB 26-189</b>, signed on 2026-05-14, <b>repealed it in its entirety and re-enacted it</b> as rules on automated decision-making technology (ADMT): developer documentation, deployer notice and explanation of adverse decisions, and consumer data correction and human review; the original developer duty of care and deployer impact assessments were <b>removed</b>. The new rules take effect on <b>2027-01-01</b>, and the Attorney General’s rules were adopted on 2026-11-19 and filed with the Secretary of State on 2026-12-09 (effective 20 days after publication)."
+    "note": "The first comprehensive state-level AI anti-discrimination law in the US, signed on 2024-05-17. Originally due to take effect on 2026-02-01, it was postponed to <b>2026-06-30</b> by SB25B-004 in the 2025 special session. In 2026-04 xAI sued (the US Justice Department moved to intervene), and a three-party stipulation (ECF 22), approved on <b>2026-04-27</b> by order ECF 24, provides that up to 14 days after the court rules on xAI’s motion for a preliminary injunction, the Attorney General will not bring enforcement under the original law or its replacement (not limited to xAI); xAI filed a notice of dismissal without prejudice on 2026-12-18 (ECF 31). <b>SB 26-189</b>, signed on 2026-05-14, <b>repealed it in its entirety and re-enacted it</b> as rules on automated decision-making technology (ADMT): developer documentation, deployer notice and explanation of adverse decisions, and consumer data correction and human review; the original developer duty of care and deployer impact assessments were <b>removed</b>. The new rules take effect on <b>2027-01-01</b>, and the Attorney General’s rules were adopted on 2026-11-19 and filed with the Secretary of State on 2026-12-09, taking effect on 2027-01-14; the Attorney General has said there will be no enforcement under this law for the first three months after that."
    }
   },
   "usca_tfaia": {
@@ -2508,7 +2510,7 @@
    }
   },
   "usca_sb243": {
-   "h1": "8000ea7d",
+   "h1": "af2ced6a",
    "h2": "742352a0",
    "type": "State law",
    "status": "In force (2026-01-01) · SB1119 child protection chapter operative 2027-07-01",
@@ -2517,7 +2519,7 @@
    "desc": "Operators must disclose that the chatbot is AI where a person could reasonably be misled into thinking they are talking to a human, establish and publish on their website a protocol for preventing suicide and self-harm (including crisis referrals), and warn that companion chatbots may not be suitable for some minors; for known minors, they must disclose that the chatbot is AI, remind them to take a break at least every 3 hours by default, and prevent sexual content (SB 1119 deletes these three obligations for known minors effective 2027-01-01, before the new chapter becomes operative on 2027-07-01); from 2027-07-01 they must report annually to the Office of Suicide Prevention. Anyone who suffers actual injury from a violation may sue for injunctive relief, actual damages or $1,000 per violation (whichever is greater), and attorney’s fees. SB 1119 (Ch. 190 of 2026, Adam’s Law), signed on 2026-09-10, adds a child safety chapter: from 2027-07-01, a child risk assessment is required before launching a new or substantially modified chatbot; where children are allowed to use it, persistent memory and push notifications must be off by default for children, with limits of 1 hour per session and 2 hours per day (adjustable only by parents); operators must determine users’ ages or apply child protections to all users; and the first independent child safety audit must be completed by 2029-01-01 or before first launch (whichever is later), and every two years thereafter (operators with less than $500 million in revenue in the prior year are exempt until 2032). Violations of the chapter are prosecuted by the prosecutors listed in Sec. 17204, with penalties of up to $5,000 (negligent) or $15,000 (intentional) per violation for each affected child; a child or parent who suffers actual injury from a violation of Sec. 21812(d)(1)–(5) may sue for actual damages and attorney’s fees. SB 867 (Ch. 189 of 2026), signed the same day, bans making or selling toys with built-in companion chatbots (for children under 16), operative from 2027-01-01 until 2031-01-01.",
    "points": [
     "AI identity disclosure + self-harm prevention protocol",
-    "Known minors: identity disclosure / 3-hour reminders / content limits (deleted by SB1119 from 2027-01-01)",
+    "Known minors: identity disclosure / 3-hour reminders / content limits, all three only until 2026-12-31 (deleted by SB1119)",
     "Private right of action: actual damages or $1,000 per violation (whichever is greater)",
     "SB1119: default limits for children from 2027-07; prosecutors sue, up to $5,000/$15,000 per child per violation",
     "SB867: toys with built-in companion chatbots banned from 2027-01-01 (until 2031)"
@@ -2781,7 +2783,7 @@
   },
   "usil_sb315": {
    "h1": "d2a109bb",
-   "h2": "615d551c",
+   "h2": "125f6c6b",
    "type": "State law",
    "status": "Signed (2026-07-06) · effective 2027-01-01",
    "authority": "Illinois Attorney General / Emergency Management Agency",
@@ -2814,7 +2816,8 @@
    "src": {
     "links": [
      "Text of Illinois Public Act 104-0538 (SB315), PDF",
-     "Illinois General Assembly bill status page"
+     "Illinois General Assembly bill status page",
+     "IEMA-OHS page on SB315 (download the disclosure statement form and submit it by email)"
     ]
    }
   },

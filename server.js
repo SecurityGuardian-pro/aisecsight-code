@@ -532,7 +532,7 @@ let TAB_NS = { key: '', at: 0, D: null, html: new Map() };
 function tabNsData() {
   const L = api.loadLaws(PAGE_FILE), I = items(), rd = f => store.readJSON(path.join(ROOT, 'data', f), null), laws = L.laws || [];
   const D = { today: calendar.bjDay(Date.now()), laws, lawIds: new Set(laws.map(l => l.id)), top10: L.top10 || [], rels: L.rels || [],
-    lawEn: rd('laws-en.json'), pen: (penalties() || {}).laws || [], inc: [...I.incidents.values()].map(v => ({ id: v._id, d: v.d, t: v.t })), incEn: rd('incidents-en.json'),
+    lawEn: api.lawsEnAt(rd('laws-en.json')), pen: (penalties() || {}).laws || [], inc: [...I.incidents.values()].map(v => ({ id: v._id, d: v.d, t: v.t })), incEn: rd('incidents-en.json'),
     weekly: weeklyIssues(), experts: HIDE_TABS.includes('experts') ? {} : ((rd('experts-data.json') || {}).people || {}), wp: (rd('white-paper-data.json') || {}).items || [], cal: [], safety: [] };
   if (!HIDE_TABS.includes('timeline')) { try { D.cal = calData().events || []; } catch (e) { D.cal = []; } }
   if (!HIDE_TABS.includes('safety')) {   // 安全动态：同手机版 / 电脑版的列表（含并入的治理动态，同样的门槛），取原文标题给英文版
@@ -639,7 +639,7 @@ function guideModel(sp, lang) {
   let cal = null;
   if (!HIDE_TABS.includes('timeline')) { try { cal = calData(); } catch (e) { cal = null; } }
   return guide.compute(guide.parse(sp, (tags.enum || {}).states), { laws: L.laws || [], detail: L.detail || {}, top10: L.top10 || [], tags,
-    en: lang === 'en' ? guide.loadJSON(path.join(ROOT, 'data', 'laws-en.json')) : null, cal, today: calendar.bjDay(Date.now()), lang });
+    en: lang === 'en' ? api.lawsEnAt(guide.loadJSON(path.join(ROOT, 'data', 'laws-en.json'))) : null, cal, today: calendar.bjDay(Date.now()), lang });
 }
 /* 首页「夜空一体」、和我有关「时间泳道」、攻击手法地图「逐案对照」（2026-12-25 P31225）：数据由 _dev/collector/pages.js 整理，页面由 mobile/pg-<页>.js 的 render() 画；
    首页电脑版、手机版都由服务器直出，另两页手机版直出、电脑版切到时再取 /pg/<页>.json。人人一样，读者在「和我有关」选了什么只在浏览器里 */
@@ -848,7 +848,7 @@ function mobileCtx(req, kind) {
   const c = { L: api.loadLaws(PAGE_FILE), I: items(), base: siteBase(req), lawsN: lawCount(), cnt: siteCounts(), hideTabs: HIDE_TABS, github: GITHUB_URL, sp: new URL(req.url || '/', 'http://x').searchParams, path: String(req.url || '/').split(/[?#]/)[0] };   // cnt：页签描述里的数字（同电脑版）
   if (c.sp.get('lang') === 'en' && mobile.EN_KINDS.includes(kind)) {   // 英文手机版（2026-12-26 EN1226b）
     c.en = true; const rd = f => mobile.jsonCached(path.join(ROOT, 'data', f));
-    c.lawsEn = rd('laws-en.json'); c.incEn = rd('incidents-en.json');
+    c.lawsEn = api.lawsEnAt(rd('laws-en.json')); c.incEn = rd('incidents-en.json');
   }
   if (kind === 'more') c.week = latestWeek();
   if (kind === 'today' || kind === 'mine' || kind === 'attacks' || kind === 'oversea') { const t = kind === 'today' ? 'home' : kind; c.pg = pgHtml(t, c.en); c.pgv = pgData(t).v; }   // 2026-12-25 P31225
@@ -1094,7 +1094,7 @@ const server = http.createServer((req, res) => {
     const reviewedAt = posterM[1] === 'law' ? api.loadLaws(PAGE_FILE).reviewedAt : null;   // 法规长图写「核对日期」（同详情页）
     /* ?lang=en：法规、大事记画英文版（2026-12-27）；没有对得上的英译、或是问答，仍给中文版 */
     let E = null;
-    try { if (posterM[1] !== 'qa' && new URL(req.url, 'http://127.0.0.1').searchParams.get('lang') === 'en') E = mobile.posterEn(posterM[1], it, { en: true, L: api.loadLaws(PAGE_FILE), lawsEn: mobile.jsonCached(path.join(ROOT, 'data', 'laws-en.json')), incEn: mobile.jsonCached(path.join(ROOT, 'data', 'incidents-en.json')) }); } catch (e) { E = null; }
+    try { if (posterM[1] !== 'qa' && new URL(req.url, 'http://127.0.0.1').searchParams.get('lang') === 'en') E = mobile.posterEn(posterM[1], it, { en: true, L: api.loadLaws(PAGE_FILE), lawsEn: api.lawsEnAt(mobile.jsonCached(path.join(ROOT, 'data', 'laws-en.json'))), incEn: mobile.jsonCached(path.join(ROOT, 'data', 'incidents-en.json')) }); } catch (e) { E = null; }
     return ogcard.renderPoster(posterM[1], it, siteBase(req), reviewedAt, E).then(file => {
       if (!file) return send(res, 503, '分享图暂时生成不了', null, { 'Cache-Control': 'no-store', 'Retry-After': '600' });
       fs.readFile(file, (err, buf) => {

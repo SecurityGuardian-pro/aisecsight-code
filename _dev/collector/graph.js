@@ -114,7 +114,7 @@ function build(o) {
   const lawNews = J('law-news.json', { laws: {} }), pen = J('penalties.json', { laws: [] }), tags = J('law-tags.json', { enum: { topics: {} }, items: {} });
   const daily = J('daily.json', { hot: [] });
   /* 英文首页的图谱（2026-12-25）：en 是英文名，没有就不给，英文图谱里不放这个点；法规另给英文状态 */
-  const lawEn = J('laws-en.json', { items: {} }).items || {}, incEn = J('incidents-en.json', { items: {} }).items || {};
+  const lawEn = api.lawsEnAt(J('laws-en.json', { items: {} })).items || {}, incEn = J('incidents-en.json', { items: {} }).items || {};
   const enOf = (...it) => { for (const x of it) { const t = x && (x.titleEn || (x.title && !zh(x.title) ? x.title : '')); if (t) return String(t).slice(0, 160); } return undefined; };
   let week = null, dg = null;
   try {
