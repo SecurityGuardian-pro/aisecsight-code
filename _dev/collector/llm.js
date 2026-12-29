@@ -224,8 +224,27 @@ function numbersOf(text) {
 }
 const numSet = text => { const s = new Set(); for (const n of numbersOf(text)) n.v.forEach(v => s.add(v)); return s; };
 /** 输出里不在 allowedText 里的数字（按数值比）；返回不合格的写法列表 */
+/* 报道里写成文字的数字也算有依据（2026-12-29 BN1229：草案那张综述写「第26次」「14届」，报道写的是「第二十六次」「十四届」，被当成编的数字）：
+   中文数字：两个字以上的（二十六、八十一），或单个字后面跟「章、条、家……」这类量词的；「一」到处都是，不带量词的单个字不算。
+   英文月份名：December → 12。只放宽「报道里有哪些数字」这一侧，输出里的数字照样逐个核 */
+const CN_D = { 〇: 0, 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, CN_U = { 十: 10, 百: 100, 千: 1000 };
+const CN_RE = /[〇零一二两三四五六七八九十百千]{2,}|[二两三四五六七八九十](?=[章条款项编节届次家名个人起类种国州省市天日月年周岁倍成])/g;
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+function cnNum(s) {
+  if (!/[十百千]/.test(s)) return /^[〇零一二三四五六七八九]{2,}$/.test(s) ? +[...s].map(c => CN_D[c]).join('') : CN_D[s];   // 二〇二六 → 2026
+  let n = 0, d = null;
+  for (const c of s) { if (c in CN_U) { n += (d == null ? 1 : d) * CN_U[c]; d = null; } else d = CN_D[c]; }
+  return n + (d || 0);
+}
+function wordNums(text) {
+  const out = [], t = String(text || '');
+  for (const m of t.match(CN_RE) || []) { const v = cnNum(m); if (v != null && !isNaN(v)) out.push(v); }
+  MONTHS.forEach((m, i) => { if (new RegExp('\\b' + (m === 'may' ? 'May' : '[' + m[0].toUpperCase() + m[0] + ']' + m.slice(1)) + '\\b').test(t) || (m !== 'may' && new RegExp('\\b' + m[0].toUpperCase() + m.slice(1, 3) + '\\.? \\d').test(t))) out.push(i + 1); });
+  return out;
+}
 function badNumbers(outText, allowed) {
   const set = allowed instanceof Set ? allowed : numSet(allowed);
+  if (!(allowed instanceof Set)) wordNums(allowed).forEach(v => set.add(v));
   return numbersOf(outText).filter(n => !n.v.some(v => set.has(v))).map(n => n.s);
 }
 /**

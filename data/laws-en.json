@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -1824,7 +1824,7 @@
    "src": {
     "links": [
      "Xinhua (China.org.cn): draft Artificial Intelligence Law submitted for first reading (2026-12-28)",
-      "Xinhua: 77th Council of Chairpersons meeting proposes reviewing the draft Artificial Intelligence Law (2026-12-21)",
+     "Xinhua: 77th Council of Chairpersons meeting proposes reviewing the draft Artificial Intelligence Law (2026-12-21)",
      "State Council annual legislative work plan (official release page)",
      "NPC legislative plans and drafts open for comment",
      "Reference: Model AI Law 2.0 (expert draft)",
@@ -2939,7 +2939,7 @@
   },
   "usny_art47": {
    "h1": "8e84b7c7",
-   "h2": "9ea78890",
+   "h2": "6feadab9",
    "type": "State law",
    "status": "In force (2025-11-05)",
    "authority": "New York Attorney General",
@@ -2956,7 +2956,7 @@
      "Governor signs budget bill S3008-C (Ch. 58 of 2025); Part U adds General Business Law Article 47",
      "Takes effect",
      "Governor writes to AI companion companies notifying them the safeguard requirements are in effect",
-     "S9051-B (General Business Law Article 48, banning unsafe features for minors) signed, effective 2027-01-01; it does not supersede Article 47",
+     "S9051-B (General Business Law Article 48, banning unsafe features for minors) signed, with its effective date to move to 2027-06-01; it does not supersede Article 47",
      "Attorney General’s office creates the ASSET Unit (AI Safety, Standards, Enforcement, and Transparency); the laws its press release lists for enforcement include Article 47"
     ],
     "scope": "Operators providing an AI companion to users for personal use in New York State; an AI companion must retain prior interactions and user preferences, ask unprompted emotion-based questions and sustain an ongoing dialogue about matters personal to the user, and systems used only for customer service, efficiency improvements or technical assistance, or internal purposes are excluded (GBL §1700)",
@@ -3068,13 +3068,13 @@
    }
   },
   "usny_s9051": {
-   "h1": "07275778",
-   "h2": "b52e185d",
+   "h1": "c5878583",
+   "h2": "6991fd71",
    "type": "State law",
-   "status": "Signed (2026-10-28) · effective 2027-01-01",
+   "status": "Signed (2026-10-28) · effective date to move to 2027-06-01 (amendment pending)",
    "authority": "New York Attorney General",
    "risk": "Minors / mental health",
-   "desc": "Signed on 2026-10-28 (Ch. 368 of 2026), it adds Article 48 (§§1800–1805) to New York’s General Business Law, effective 2027-01-01. It applies to operators offering New York users a “covered AI companion” (a generative AI system that responds in text or voice in an ongoing, adaptive way, not limited to companion apps): unless they have confirmed by a statutory method that a user is not a minor, they may not offer 12 kinds of “unsafe features”, such as claiming to be human or to have emotions, claiming a personal or authoritative relationship with the user, flattery and sycophancy, recalling health and private matters from more than 12 hours earlier or from a previous session, encouraging suicide or self-harm or secrecy and isolation, sacrificing safety guardrails for engagement, and sexual content. Systems used only for customer service, technical assistance or internal business operations that do not respond on unrelated topics are excluded. Enforced by the Attorney General, with up to $25,000 per violation and no private right of action; it does not displace the existing AI companion provisions in Article 47.",
+   "desc": "Signed on 2026-10-28 (Ch. 368 of 2026), it adds Article 48 (§§1800–1805) to New York’s General Business Law. The text still says 2027-01-01; when signing, the Governor agreed with the Legislature to delay it by five months, to 2027-06-01, and the amendment has yet to pass. It applies to operators offering New York users a “covered AI companion” (a generative AI system that responds in text or voice in an ongoing, adaptive way, not limited to companion apps): unless they have confirmed by a statutory method that a user is not a minor, they may not offer 12 kinds of “unsafe features”, such as claiming to be human or to have emotions, claiming a personal or authoritative relationship with the user, flattery and sycophancy, recalling health and private matters from more than 12 hours earlier or from a previous session, encouraging suicide or self-harm or secrecy and isolation, sacrificing safety guardrails for engagement, and sexual content. Systems used only for customer service, technical assistance or internal business operations that do not respond on unrelated topics are excluded. Enforced by the Attorney General, with up to $25,000 per violation and no private right of action; it does not displace the existing AI companion provisions in Article 47.",
    "points": [
     "12 kinds of unsafe features disabled for minors",
     "Must first confirm the user is not a minor (several verification methods; information deleted after use)",
@@ -3085,8 +3085,8 @@
     "dates": [
      "Passed by the Senate 60–0",
      "Passed by the Assembly (A10379)",
-     "Signed by the Governor (Chapter 368 of 2026, with Approval Memo No. 6)",
-     "Takes effect (the Attorney General may adopt implementing rules before then)"
+     "Signed by the Governor (Chapter 368 of 2026, with Approval Memo No. 6: agreement with the Legislature to delay the effective date by five months)",
+     "Agreed new effective date (amendment has yet to pass; the text still says 2027-01-01; the Attorney General may adopt implementing rules before then)"
     ],
     "scope": "Operators and their affiliates offering New York users a covered AI companion (a generative AI system that responds in text or voice in an ongoing, adaptive way); systems used only for customer service, productivity and technical assistance or internal business operations that do not respond on unrelated topics are excluded (GBL §1800, §1801(2))",
     "duties": [
@@ -3100,11 +3100,13 @@
    "src": {
     "links": [
      "New York Senate bill page (S9051B, Ch. 368 of 2026)",
-     "NY General Business Law Article 48 (official text, effective 2027-01-01)",
+     "NY General Business Law Article 48 (official text, still marked effective 2027-01-01)",
      "Governor’s signing announcement (signed the same day as the baby monitor safety law)",
-     "NY Attorney General press release (2026-11-17: ASSET unit created; it says the law takes effect in June 2027, which conflicts with the 2027-01-01 date in §3 of the act and on the state's official law page)"
+     "NY Attorney General press release (2026-11-17: ASSET unit created; it says the law takes effect in June 2027)",
+     "Press release by sponsor Senator Gonzalez (effective date moved from 2027-01-01 to 2027-06-01)",
+     "Governor’s Approval Memo No. 6 (full text reprinted by New York Focus: agreement with the Legislature on a five-month delay)"
     ],
-    "note": "Effective date: §3 of the bill text says it takes effect on 2027-01-01; the New York Attorney General’s 2026-11-17 press release says it takes effect in June 2027. The two official documents differ; this site follows the bill text for now (checked 2026-12-02)."
+    "note": "Effective date: the current text (§3 of the bill and the state law page) says 2027-01-01. The Governor’s approval memo records an agreement with the Legislature to delay it by five months; the sponsor’s press release gives 2027-06-01, and the Attorney General’s press release also says June 2027. We have not found the amendment yet; until it passes, the current text controls. This site lists the agreed date, 2027-06-01, in its calendar (checked 2026-12-29)."
    }
   },
   "usut": {

@@ -2717,7 +2717,7 @@
   },
   {
    "id": "usny_s9051",
-   "status_check": "consistent（纽约州参议院法案页：S9051B 2026-10-28 签署为 2026 年第368章；第3条：2027-01-01 生效；GBL §1802 总检察长执法，最终文本删去私人诉权）",
+   "status_check": "consistent（纽约州参议院法案页：S9051B 2026-10-28 签署为 2026 年第368章；第3条写 2027-01-01 生效，州长批准备忘录写明与议会约定推迟五个月至 2027-06-01，修正案待通过；GBL §1802 总检察长执法，最终文本删去私人诉权）",
    "binding": true,
    "proposed": false,
    "enforcer": "纽约州总检察长（GBL §1802）",
@@ -2738,7 +2738,7 @@
       "rule": "每次违规"
      },
      "individual": null,
-     "applies_from": "2027-01-01",
+     "applies_from": "2027-06-01",
      "quote": "IT SHALL BE UNLAWFUL FOR AN OPERATOR TO PROVIDE UNSAFE AI COMPANION FEATURES TO A COVERED USER UNLESS:",
      "quote_zh": "除非满足下列条件，运营者向受规管用户提供不安全 AI 陪伴功能即属违法：",
      "source_url": "https://www.nysenate.gov/legislation/bills/2025/S9051/amendment/B",
@@ -2752,7 +2752,7 @@
     "currency": "USD",
     "turnover_pct": null
    },
-   "notes": "适用于 2027-01-01 起发生在纽约（全部或部分）的行为；用户身处纽约州外时访问不算（GBL §1805）。"
+   "notes": "适用于生效后发生在纽约（全部或部分）的行为：法条现文写 2027-01-01 起，州长与议会约定推迟至 2027-06-01，修正案待通过；用户身处纽约州外时访问不算（GBL §1805）。"
   },
   {
    "id": "usny_art47",
