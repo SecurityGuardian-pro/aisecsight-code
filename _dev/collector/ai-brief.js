@@ -250,31 +250,73 @@ function fixAgent(zh, reports) {
   if (!/\bagent(s|ic)?\b|智能体/i.test(t) || /\bprox(y|ies)\b/i.test(t)) return zh;
   return String(zh || '').replace(/(AI|人工智能)(\s*)代理(?!商|服务|机构|公司|人)/g, '$1$2智能体');
 }
+/* 小毛病由程序改，不整篇作废：回看 87 份试跑输出，内容多半没问题，卡在格式上；
+   带原因重试时模型还会越改越糟（引号里的话找不到 → 把中文换成英文原文 → 「不是中文」）。提示词一个字没动（12-25 的教训：改提示词反而更差）。 */
+/* ① 句首把来源写成说话人（「微软称，攻击者……」）：网站已经加了「据……称」，去掉这几个字。去掉后没了主语的（「微软称将推出……」）不动，照旧退回重写 */
+const TALK_ZH = '(?:报道称|称|表示|指出|写道|提到|说)';
+const NO_SUBJ_ZH = /^(?:其|该|此|将|已|正|会|未|不|没|无|并|也|还|自己|目前|是|可|能|需|要|计划|希望|认为|相信|对|拟|有|应|尚|曾|仍|因|为|被|向|从|在)/;
+const NO_SUBJ_EN = /^(?:it|its|they|their|them|we|our|he|his|she|her|this|that|those|these|the (?:company|agency|firm|team|organi[sz]ation|institute)|to|on|in|at|about|of|for|no)\b/i;
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function dropSelf(zh, en, rs, via) {
+  if (!selfCite(zh, en, rs, via)) return null;
+  const names = [...new Set(rs.flatMap(aliases).concat(via && via.zh ? [via.zh, via.zh.replace(/^《(.+)》$/, '$1')] : [], via && via.en ? [via.en] : []))].filter(n => n.length >= 2).sort((a, b) => b.length - a.length);
+  let z = zh, e = en;
+  for (const n of names) {
+    const m = new RegExp('^' + n.split(/\s+/).map(escRe).join('\\s*') + '\\s*(?:[^，。；,;：:「」“”]{0,12}?(?:部门|团队|中心|实验室|研究院|研究所|研究人员|研究员|发言人|官方|部))?\\s*(?:[（(][^）)]{1,20}[）)])?\\s*' + TALK_ZH + '\\s*[，,：:]?\\s*', 'i').exec(zh);
+    if (m && !NO_SUBJ_ZH.test(zh.slice(m[0].length)) && llm.zhLen(zh.slice(m[0].length)) >= 10) { z = zh.slice(m[0].length); break; }
+  }
+  for (const n of names) {
+    const m = new RegExp('^' + n.split(/\s+/).map(escRe).join('\\s+') + '(?:\\s+[A-Z][\\w&-]*){0,3}(?:\\s*\\([^)]{1,30}\\))?\\s+(?:said|says|stated|states|noted|notes|wrote|writes|reported|reports|added)\\s+(?:that\\s+)?').exec(en);
+    if (m && !NO_SUBJ_EN.test(en.slice(m[0].length)) && en.length - m[0].length >= 20) { e = en.slice(m[0].length); e = e[0].toUpperCase() + e.slice(1); break; }
+  }
+  return (z !== zh || e !== en) && !selfCite(z, e, rs, via) ? { zh: z, en: e } : null;
+}
+/* ② 引号里的话在报道里找不到、而引用的报道是英文的：那是模型自己译出来的话，去掉引号就是转述。引用的报道是中文的，说明引错了原话：先退回重写，第二遍还这样才去掉引号 */
+function dropQuotes(zh, en, own, foreign) {
+  const strip = (s, bad) => bad.reduce((t, q) => ['「」', '“”', '""', '‘’', '『』'].reduce((u, p) => u.split(p[0] + q + p[1]).join(q), t), s);
+  const bz = llm.badQuotes(zh, own); let be = [];
+  if (!foreign || !quoteErrors(zh, en, own).length) return null;
+  const z = strip(zh, bz); if (quoteErrors(z, en, own).length) be = llm.badQuotes(en, own);
+  const e = strip(en, be);
+  return quoteErrors(z, e, own).length ? null : { zh: z, en: e };
+}
+/** 引用的报道是不是英文的：标题和原文摘要里汉字很少（机器译文不算原话） */
+const foreignOf = rs => rs.length > 0 && rs.every(r => llm.nCjk(r.title) < 4);
 /** 校验并整理：返回 { errors, data }；data = { skip, notSame } 或 { title, titleEn, points:[{zh,en,src}], latest:{zh,en,src,date} 或 null } */
-function validate(obj, reports) {
-  const errors = [], byId = new Map(reports.map(r => [r.id, r])), allText = reports.map(r => r.text).join('\n');
+/* last（第二遍，2026-12-29 BF1229）：再不过这组报道就没有综述了，所以放宽三处——标题最多 34 个字、与原标题相似度到 0.92 才算照抄；
+   句子有 4、5 句而只有一句不合格的，去掉那一句（讲否认、更正、回应的不去，免得只剩一方说法）；latest 不合格的不写 latest。
+   fixed：程序改了哪几类（记进 failBy 的 fixed 组，看得到改了多少） */
+const KEEP_ZH = /否认|回应|反驳|更正|澄清|未经证实|未证实|没有证据|据称|但/;
+function validate(obj, reports, last) {
+  const fixed = [], errors = [], byId = new Map(reports.map(r => [r.id, r])), allText = reports.map(r => r.text).join('\n');
   if (typeof obj.skip === 'string' && !obj.points) { const why = llm.clean(obj.skip, 200) || '信息不足'; return { errors: [], data: { skip: why, notSame: /不是同一/.test(why) } }; }
-  const title = llm.clean(obj.title), titleEn = llm.clean(obj.titleEn);
-  errors.push(...llm.textErrors('title', title, 'zh', 0, 8), ...(llm.titleLen(title) > 28 ? ['title 超长（' + llm.titleLen(title) + ' > 28）'] : []), ...llm.textErrors('titleEn', titleEn, 'en', 140, 15));
+  let title = llm.clean(obj.title), titleEn = llm.clean(obj.titleEn);
+  { const q = dropQuotes(title, titleEn, allText, last || foreignOf(reports)); if (q) { title = q.zh; titleEn = q.en; fixed.push('去掉译文的引号'); } }
+  const maxT = last ? 34 : 28, maxSim = last ? 0.92 : 0.85;
+  errors.push(...llm.textErrors('title', title, 'zh', 0, 8), ...(llm.titleLen(title) > maxT ? ['title 超长（' + llm.titleLen(title) + ' > 28）'] : []), ...llm.textErrors('titleEn', titleEn, 'en', 140, 15));
   for (const r of reports) for (const t of [r.title, r.titleZh, r.titleEn]) {
     if (!t) continue;
     const s = Math.max(llm.titleSim(title, t), llm.titleSim(titleEn, t));
-    if (s >= 0.85) { errors.push('标题几乎照抄了 ' + r.id + ' 的原标题（相似度 ' + s.toFixed(2) + '）'); break; }
+    if (s >= maxSim) { errors.push('标题几乎照抄了 ' + r.id + ' 的原标题（相似度 ' + s.toFixed(2) + '）'); break; }
   }
   const tb = llm.badNumbers(title + ' ' + titleEn, allText); if (tb.length) errors.push('标题里的数字 ' + tb.join('、') + ' 在报道里没有');
   const tq = quoteErrors(title, titleEn, allText); if (tq.length) errors.push('标题引号里的话在报道里找不到：' + tq.join('、'));
   const sentence = (p, label) => {
     const e = [];
     if (!p || typeof p !== 'object') return [label + ' 格式不对'];
-    const zh = fixAgent(llm.clean(p.zh), reports), en = llm.clean(p.en), src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
+    let zh = fixAgent(llm.clean(p.zh), reports), en = llm.clean(p.en); const src = Array.isArray(p.src) ? [...new Set(p.src.map(String))] : [];
     if (!src.length) e.push(label + ' 没有 src');
+    const rs = src.filter(id => byId.has(id)).map(id => byId.get(id)), via = llm.clean(p.via, 40), viaEn = llm.clean(p.viaEn, 80);
+    if (rs.length) {
+      const s = dropSelf(zh, en, rs, via || viaEn ? { zh: via, en: viaEn } : null); if (s) { zh = s.zh; en = s.en; fixed.push('去掉句首的来源名'); }
+      const q = dropQuotes(zh, en, rs.map(r => r.text).join('\n'), last || foreignOf(rs)); if (q) { zh = q.zh; en = q.en; fixed.push('去掉译文的引号'); }
+    }
     const bad = src.filter(id => !byId.has(id)); if (bad.length) e.push(label + ' 的 src 不在报道列表里：' + bad.join('、'));
     e.push(...llm.textErrors(label + ' zh', zh, 'zh', 72, 6), ...llm.textErrors(label + ' en', en, 'en', 400, 15));
-    if (/^(据|根据|按照)/.test(zh)) e.push(label + ' zh 自带了出处（「据……」由网站加）');
+    if (/^(据(?![称信])|根据|按照)/.test(zh)) e.push(label + ' zh 自带了出处（「据……」由网站加）');
     if (BAD_DATE_ZH.test(zh)) e.push(label + ' 日期写法不完整（「12 2 日」少了「月」）');
     if (HEARSAY_ZH.test(zh)) e.push(label + ' 以「有报道称」开头：转引别家时写 via（原始出处），不是转引就删掉这几个字');
     else { const m = SELF_SRC_ZH.exec(zh); if (m) e.push(label + ' zh 以「' + m[0] + '」开头：网站已经加了「据……称」，删掉这几个字'); }
-    const via = llm.clean(p.via, 40), viaEn = llm.clean(p.viaEn, 80);
     if (via || viaEn) {
       if (src.length !== 1) e.push(label + ' 的 via 只能用于只引一篇报道的句子');
       if (!via || !viaEn) e.push(label + ' 的 via、viaEn 要一起写');
@@ -284,7 +326,6 @@ function validate(obj, reports) {
     if (/^according to\b/i.test(en)) e.push(label + ' en 以 According to 开头');
     { const m = selfSrcEn(zh, en); if (m) e.push(label + ' en 以「' + m[0] + '」开头：网站已经加了出处，删掉这几个字'); }
     if (zh && en && llm.normCmp(zh) === llm.normCmp(en)) e.push(label + ' en 和 zh 相同');
-    const rs = src.filter(id => byId.has(id)).map(id => byId.get(id));
     if (rs.length) {
       const self = selfCite(zh, en, rs, via || viaEn ? { zh: via, en: viaEn } : null); if (self) e.push(label + ' 又把来源「' + self + '」写成了说话人（网站已经加了「据……」，去掉这几个字）');
       const own = rs.map(r => r.text).join('\n');
@@ -295,21 +336,25 @@ function validate(obj, reports) {
   };
   const pts = Array.isArray(obj.points) ? obj.points : [];
   if (pts.length < 3 || pts.length > 5) errors.push('points 要 3–5 句，现在 ' + pts.length + ' 句');
-  const points = [];
-  pts.slice(0, 6).forEach((p, i) => { const r = sentence(p, '第 ' + (i + 1) + ' 句'); if (Array.isArray(r)) errors.push(...r); else points.push(r); });
+  const points = [], badPts = [];
+  pts.slice(0, 6).forEach((p, i) => { const r = sentence(p, '第 ' + (i + 1) + ' 句'); if (Array.isArray(r)) badPts.push({ p, r }); else points.push(r); });
+  if (last && badPts.length === 1 && points.length >= 3 && points.length <= 4 && !KEEP_ZH.test(String((badPts[0].p || {}).zh || ''))) fixed.push('去掉一句不合格的');
+  else badPts.forEach(x => errors.push(...x.r));
   let latest = null;
   if (obj.latest && typeof obj.latest === 'object' && String(obj.latest.zh || '').trim()) {
     latest = sentence(obj.latest, 'latest');
-    if (Array.isArray(latest)) { errors.push(...latest); latest = null; }
+    if (Array.isArray(latest)) { if (last) fixed.push('不写 latest'); else errors.push(...latest); latest = null; }
     else {
       const tMax = Math.max(...reports.map(r => r.t)), lt = Math.max(...latest.src.map(id => byId.get(id).t));
-      if (lt < tMax - 24 * 3600e3) errors.push('latest 没用最近 24 小时内的报道（最晚一篇是 ' + reports.find(r => r.t === tMax).id + '）；没有新进展就写 null');
+      /* 不是最近的、讲报道本身的、和前文重复的：按规则 7 本来就该写 null，直接去掉，不为它重写整篇（2026-12-29 BF1229） */
+      let drop = lt < tMax - 24 * 3600e3;
       latest.date = bjDay(lt);
-      const meta = META_LATEST.exec(latest.zh); if (meta) errors.push('latest 写的是报道本身（「' + meta[0] + '」），不是事情的新进展（规则 7）；没有新进展就写 null');
-      points.forEach((p, i) => { const s = Math.max(llm.similar(p.zh, latest.zh), llm.similar(p.en, latest.en)); if (s >= 0.6) errors.push('latest 和第 ' + (i + 1) + ' 句意思重复（相似度 ' + s.toFixed(2) + '）；没有新进展就写 null'); });
+      const meta = META_LATEST.exec(latest.zh); if (meta) drop = true;
+      if (points.some(p => Math.max(llm.similar(p.zh, latest.zh), llm.similar(p.en, latest.en)) >= 0.6)) drop = true;
+      if (drop) { latest = null; fixed.push('不写 latest'); }
     }
   } else if (obj.latest != null && typeof obj.latest !== 'object') errors.push('latest 要么是对象，要么是 null');
-  return { errors, data: errors.length ? null : { title, titleEn, points, latest } };
+  return { errors, data: errors.length ? null : { title, titleEn, points, latest }, fixed };
 }
 /* 中文引号逐字核；英文引号是中文引文的译文时（中文里核对通过的引文不少于英文里找不到的）算通过（试算 12-08：「局限」→ "limitations"） */
 function quoteErrors(zh, en, own) {
@@ -373,7 +418,7 @@ const RETRY_HINT = '只改上面点名的地方，其余照抄上一版。说「
  *  prev：同一组报道上一版没通过的校验原因，写在报道数据后面，提示这次避免（输入变了，temperature 0 也不会原样再错一次） */
 async function generate(L, reports, ctl, prev) {
   const user = userMsg(reports) + (prev ? '\n\n上一版没通过：' + llm.clean(prev, 400) + '。请避免这些问题，按原来的规则重新写；引号里的话对不上的，去掉引号用中文转述，不要换成英文原文。' : '');
-  const r = await llm.run(L, 'brief', Object.assign({ system: SYSTEM, user, maxTokens: 2500, expectOut: 900, validate: o => validate(o, reports), failRules: FAIL_RULES, retryHint: RETRY_HINT }, ctl || {}));
+  const r = await llm.run(L, 'brief', Object.assign({ system: SYSTEM, user, maxTokens: 2500, expectOut: 900, validate: (o, attempt) => validate(o, reports, attempt > 0), failRules: FAIL_RULES, retryHint: RETRY_HINT }, ctl || {}));
   return r;
 }
 /* 不合格原因 → 规则名（llm.failKey，账本 failBy 用，2026-12-10）：和 validate 里的原因一一对应；认不出的（textErrors 的「title 超长」「句子 zh 不是中文」等）交给通用归一 */
@@ -389,4 +434,4 @@ const FAIL_RULES = [
   [/^latest 没用最近 24 小时/, 'latest 不是最近 24 小时'], [/^latest 写的是报道本身/, 'latest 写成报道本身'], [/^latest 和第 \d+ 句意思重复/, 'latest 和前文重复'], [/^latest 要么是对象/, 'latest 格式不对'],
 ];
 
-module.exports = { fixAgent, sourceKind, cite, pack, packOk, line, aigc, refRep, aliases, buildReports, distinctSources, SYSTEM, userMsg, validate, compose, generate, nameZh, nameEn, bjDay, bjTime, selfCite, quoteErrors, FAIL_RULES, SELF_SRC_ZH, SELF_SRC_EN, HEARSAY_ZH, REPORT_ZH, selfSrcEn };
+module.exports = { dropSelf, dropQuotes, fixAgent, sourceKind, cite, pack, packOk, line, aigc, refRep, aliases, buildReports, distinctSources, SYSTEM, userMsg, validate, compose, generate, nameZh, nameEn, bjDay, bjTime, selfCite, quoteErrors, FAIL_RULES, SELF_SRC_ZH, SELF_SRC_EN, HEARSAY_ZH, REPORT_ZH, selfSrcEn };

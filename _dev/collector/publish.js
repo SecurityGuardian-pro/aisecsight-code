@@ -1465,7 +1465,7 @@ const EN_VIEWS = ['safety', 'news', 'wp'];
  *  原来 worker 按条目库算（不并人工条目）：人工卡片会改变合并与名次，有的卡片只在发布视图的列表里，就一直不送译、不生成 AI 相关法规
  *  （12-17 CyberScoop「Vibecoding comes to the mercenary spyware business」：发布在安全动态第 31 条，送译用的视图里没有它，约 16 小时只有英文、没有 aiLaws）。
  *  12-11 晚的 manualAlsoTr（另算一份并了人工条目的视图、只取人工卡片下的另有报道）和 mergeAlsoTr 随之去掉：这份视图本身的 alsoTr 就有人工卡片下的另有报道；worker 每轮也少算一次 buildViews。
- *  人工卡片本身照旧不送译、不补全、不生成综述（自带中文；原文常拦截抓取）：shown、hotTr、hotIds、alsoTr 去掉人工条目；AI 生成用 aiSafety（safety 去掉人工卡片）。
+ *  人工卡片本身照旧不送译、不补全、不配相关法规（2026-12-29 BF1229 起写事件综述，放在 aiGov 里；自带中文；原文常拦截抓取）：shown、hotTr、hotIds、alsoTr 去掉人工条目；AI 生成用 aiSafety（safety 去掉人工卡片）。
  *  safety、news、wp 等原样，和 publish() 那次一样（enTexts 照这份送中文标题的英文译文）。
  *  buildViews 的副作用（state/wp-pending.json、ALSO_SRC、TR_CACHE）：worker 送译那段只算这一份，没有另一份在后面覆盖的问题；publish() 随后按同样的输入再算一次 */
 function workerViews(items, now) {
@@ -1480,7 +1480,9 @@ function workerViews(items, now) {
   }
   V.aiSafety = (V.safety || []).filter(c => !urls.has(c.url));
   /* 治理动态的事件综述（2026-12-28 RD1228）：安全动态页会单列的那些（近 7 天、没并进安全动态、不是人工卡片）；来源够不够 3 家由 aigen 判断 */
-  V.aiGov = (V.news || []).filter(c => !c.inSafety && !urls.has(c.url) && Date.parse(c.date) >= now - 7 * 864e5);
+  V.aiGov = (V.news || []).filter(c => !c.inSafety && !urls.has(c.url) && Date.parse(c.date) >= now - 7 * 864e5)
+    /* 安全动态里的人工卡片也写事件综述（2026-12-29 BF1229）：读者看不出哪张是人工补录的，同样 3 家以上报道，有的有综述有的没有（Orlando Health、PyMilvus、病毒中心预警）。只写综述，相关法规仍不配 */
+    .concat((V.safety || []).filter(c => urls.has(c.url)));
   return V;
 }
 function enTexts(views) {

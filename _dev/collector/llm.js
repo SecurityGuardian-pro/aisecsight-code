@@ -63,8 +63,9 @@ function countFails(x, group, keys) {
 /** /api/status 用：每组只给次数最多的 n 项（{ 规则名: 次数 }，按次数从多到少） */
 function topFails(fb, n) {
   const out = {};
-  for (const grp of ['first', 'retry']) {
+  for (const grp of ['first', 'retry', 'fixed']) {
     const g = (fb && fb[grp]) || {};
+    if (grp === 'fixed' && !(fb && fb.fixed)) continue;
     out[grp] = Object.fromEntries(Object.entries(g).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n || 10));
   }
   return out;
@@ -152,7 +153,7 @@ async function chatOnce(messages, maxTokens, timeoutMs) {
 }
 
 /**
- * 跑一次功能调用：system、user 字符串；validate(obj) → { errors: [原因…], data }（errors 为空才算合格）。
+ * 跑一次功能调用：system、user 字符串；validate(obj, 第几遍 0 | 1) → { errors: [原因…], data }（errors 为空才算合格）。
  * 不合格（含不是 JSON、被内容过滤、输出被截断）时，把上次输出和原因发回去重试一次。
  * 返回 { ok, data, model, usage, tries: [{ errors, raw }], budget（超额没调）, error（请求出错）, late（本轮时间到、没做完：调用方按出错处理，下一轮再来） }
  * deadline（可选，毫秒时间戳）：每次请求最多等到 deadline（且不超过 3 分钟）；剩不到 minLeftMs（默认 15 秒）就不再发，
@@ -186,7 +187,7 @@ async function run(L, feature, { system, user, maxTokens, expectOut, validate, r
     }
     release();
     model = r.model; Object.keys(usage).forEach(k => { usage[k] += r.usage[k] || 0; });
-    let obj = null, errors = [];
+    let obj = null, errors = [], fixes = [];
     const empty = !r.content.trim() && r.finish !== 'length';   // DeepSeek json 模式偶尔返回空白：原样再发一次，不把空白当上一轮输出发回去
     if (r.finish === 'content_filter') errors.push('被内容过滤');
     else if (empty) errors.push('返回空白');
@@ -196,9 +197,10 @@ async function run(L, feature, { system, user, maxTokens, expectOut, validate, r
       if (obj && (typeof obj !== 'object' || Array.isArray(obj))) { obj = null; errors.push('不是 JSON 对象'); }
     }
     let data = null;
-    if (obj) { const v = validate(obj); errors = v.errors || []; data = v.data; }
+    if (obj) { const v = validate(obj, attempt); errors = v.errors || []; data = v.data; fixes = v.fixed || []; }
     tries.push({ errors, raw: r.content.slice(0, 6000) });
     L.add(feature, r.usage, !!errors.length, errors.length ? { group: grp(attempt), keys: errors.map(e => failKey(e, failRules)) } : null);
+    if (!errors.length && fixes.length) L.addFail(feature, 'fixed', fixes);   // 合格了、但有几处是程序改的（事件综述，2026-12-29 BF1229）：另记一组，不算不合格
     if (!errors.length) return { ok: true, data, model, usage, tries };
     if (!empty) messages = messages.concat([{ role: 'assistant', content: r.content.slice(0, 8000) },
       { role: 'user', content: '上面的输出不合格：' + errors.slice(0, 12).join('；') + '。' + (retryHint || '请按原来的要求修正，重新输出完整的 JSON。') }]);

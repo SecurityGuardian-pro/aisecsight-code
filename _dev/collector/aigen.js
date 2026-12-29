@@ -12,6 +12,7 @@
  *   综述和卡片现状对不上（briefFits：拆开了错并的报道、来源掉到 3 个以下）就不挂，往期沿用上一版时也按这条。
  *   只在公网服务（PUBLIC_MODE=1）或 AIGEN=on 时生成；AIGEN=off 一律不生成；没有 DEEPSEEK_API_KEY 不生成（与翻译同规矩，本机预览不调用）。
  * 治理动态：run 的 opts.gov 是近 7 天、来源 ≥3 的治理卡片，只做事件综述、排在安全动态后面，不配相关法规；publish 用 attach(news, true) 挂上。
+ * 人工补录的安全动态卡片（2026-12-29 BF1229）也走 opts.gov：只写事件综述，不配相关法规。
  * 缓存：state/ai-brief.json、state/ai-laws.json，按卡片原文网址存；不在当前列表、且 30 天没更新的删掉（往期里的结果已随卡片存下）。
  */
 const path = require('path');
@@ -39,7 +40,7 @@ const MIN_SOURCES = 3, KEEP_DAYS = 30, MAX_REPORTS = 10;
    综述对象自己也存 v（pack 的 meta，A2b）：publish mergeArchive 沿用上一版往期卡片的综述时只认当前版本，免得重做验不过撤下的旧综述又被往期带回来 */
 const BRIEF_V = 2;
 /* 校验规则的批次（2026-12-25 BR1225）：放宽或改了校验后换一个值。按旧批次验不过、已经停了的，照新规则重新算起（满 6 小时再试，共 FAIL_TRIES 次）；合格的、跳过的不动，不像 BRIEF_V 那样全部重做 */
-const RULE_V = '2026-12-29';
+const RULE_V = '2026-12-29b';   // b：小毛病由程序改（BF1229，见 ai-brief.js dropSelf、dropQuotes、validate 的 last）
 /* 一次性重做：按 12-10 的新提示词和校验重做一次，只重做有问题的那一部分——
    #27 #28 #33 只重做相关法规（#28 的综述是好的，不动），#35 只重做综述。
    模型给了结果（不论合格与否）就在缓存条目上记 redo: REDO_ONCE.id，之后再发布、重启都不再做；网络出错、本轮时间到的不算做过，1 小时后再试。
@@ -99,8 +100,11 @@ function usageSummary() {
   const feat = k => ({ used: f[k] ? f[k].billed : 0, cap: L.cap(k), calls: f[k] ? f[k].calls : 0, fails: f[k] ? f[k].fails : 0, failBy: llm.topFails(f[k] && f[k].failBy, 10) });
   /* 验不过的综述（12-09 AISecSight）：failing = 当前没解除的 failSig 条数；lastFails = 最近 3 条（卡片网址、时间、第几次、校验原因前 120 字），不用 ssh 也能看到为什么没通过 */
   /* 一次性重做没通过、保留旧版的（redoFail，2026-12-10）也列进来 */
-  const fails = Object.entries(readCache(FILE.brief).items).filter(([, e]) => e && (e.failSig || e.redoFail)).sort((a, b) => String(b[1].redoTried || b[1].tried || '').localeCompare(String(a[1].redoTried || a[1].tried || '')));
-  const brief = Object.assign(feat('brief'), { failing: fails.length, lastFails: fails.slice(0, 3).map(([url, e]) => Object.assign({ url, at: e.redoTried || e.tried || '', fail: String(e.redoFail || e.fail || '').slice(0, 120) }, e.redoFail ? { redo: true } : { n: e.failN || 1 })) });
+  /* 只数当前列表里的（缓存的 cur，2026-12-29 BF1229）：滑出列表的记录要 30 天才清，原来也算进来，「failing 5」里页面上其实一张都没缺。
+     failing = 页面上现在缺综述的；failingOld = 新一版没通过、页面上还挂着上一版的 */
+  const bj = readCache(FILE.brief), curU = Array.isArray(bj.cur) ? new Set(bj.cur) : null;
+  const fails = Object.entries(bj.items).filter(([u, e]) => e && (e.failSig || e.redoFail) && (!curU || curU.has(u))).sort((a, b) => String(b[1].redoTried || b[1].tried || '').localeCompare(String(a[1].redoTried || a[1].tried || '')));
+  const brief = Object.assign(feat('brief'), { failing: fails.filter(([, e]) => !e.brief).length, failingOld: fails.filter(([, e]) => e.brief).length, lastFails: fails.slice(0, 3).map(([url, e]) => Object.assign({ url, at: e.redoTried || e.tried || '', fail: String(e.redoFail || e.fail || '').slice(0, 120) }, e.redoFail ? { redo: true } : { n: e.failN || 1 })) });
   /* 相关法规的 lastFails（2026-12-10）：配不出的卡片（fail）和一次性重做没通过、保留旧版的卡片（redoFail） */
   const lf = Object.entries(readCache(FILE.laws).items).filter(([, e]) => e && (e.fail || e.redoFail)).sort((a, b) => String(b[1].redoTried || b[1].tried || '').localeCompare(String(a[1].redoTried || a[1].tried || '')));
   const laws = Object.assign(feat('laws'), { failing: lf.length, lastFails: lf.slice(0, 3).map(([url, e]) => Object.assign({ url, at: e.redoTried || e.tried || '', fail: String(e.redoFail || e.fail || '').slice(0, 120) }, e.redoFail ? { redo: true } : { n: e.tries || 1 })) });
@@ -308,6 +312,7 @@ async function run(cards, items, opts) {
   out.laws.wait = Math.max(0, need.length - batches.length * LW.BATCH);
 
   prune(bc, keep, now); prune(lc, keep, now);
+  bc.cur = list.concat(gov).filter(c => B.distinctSources(c) >= MIN_SOURCES).map(c => c.url);   // 当前列表里该有综述的卡片（usageSummary 用）
   writeCache(FILE.brief, bc); writeCache(FILE.laws, lc);
   out.used = L.used(); out.limit = L.total();
   const did = out.brief.done + out.brief.skip + out.brief.fail + out.laws.done + out.laws.gate + out.laws.fail + out.late;
