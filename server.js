@@ -77,7 +77,7 @@ const INDEXNOW_KEY = PUBLIC_MODE && PUBLIC_URL && process.env.INDEXNOW !== 'off'
 /* 不对外提供：开发脚本与日志（_dev，含 AIHOT 调用标识）、采集状态（state）、隐藏文件 */
 const BLOCKED = [/^\/_dev(\/|$)/i, /^\/state(\/|$)/i, /\/\./];
 /* 公网模式只放行页面与数据（README、server.js、deploy 等一律不提供） */
-const PUBLIC_ALLOW = [/^\/(ai-law-explorer\.html|index\.html|favicon\.svg|favicon\.ico|favicon-32\.png|icon-192\.png|apple-touch-icon\.png|og\.png)$/,/^\/data\/[a-z0-9\-]+\.json$/, /^\/data\/digest\/[a-z0-9\-]+\.json$/, /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/, /^\/data\/wp-pdf\/[a-f0-9]{16}\.pdf$/, /^\/data\/avatars\/[a-z0-9]+\.(jpg|png|webp|gif)$/, /^\/globe\/[a-z0-9][a-z0-9\-.]*\.(js|css|json|jpg)$/, /^\/graph\/[a-z0-9][a-z0-9\-.]*\.(js|css|webp)$/];   // graph：首页「安全洞察图谱」的模块（2026-12-12，只在电脑上按需加载；数据 data/graph.json、data/graph-layout.json 由服务器生成）   // globe：首页「全球覆盖」3D 地球的模块与底图（2026-11-26，只在电脑上按需加载）   // avatars：牛人观点的头像（_dev/collector/avatars.js，2026-11-18）   // thumbs：新闻缩略图（_dev/collector/thumbs.js 在服务器上生成）
+const PUBLIC_ALLOW = [/^\/(ai-law-explorer\.html|index\.html|favicon\.svg|favicon\.ico|favicon-32\.png|icon-(?:192|512)\.png|manifest(?:-en)?\.webmanifest|apple-touch-icon\.png|og\.png)$/,/^\/data\/[a-z0-9\-]+\.json$/, /^\/data\/digest\/[a-z0-9\-]+\.json$/, /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/, /^\/data\/wp-pdf\/[a-f0-9]{16}\.pdf$/, /^\/data\/avatars\/[a-z0-9]+\.(jpg|png|webp|gif)$/, /^\/globe\/[a-z0-9][a-z0-9\-.]*\.(js|css|json|jpg)$/, /^\/graph\/[a-z0-9][a-z0-9\-.]*\.(js|css|webp)$/];   // graph：首页「安全洞察图谱」的模块（2026-12-12，只在电脑上按需加载；数据 data/graph.json、data/graph-layout.json 由服务器生成）   // globe：首页「全球覆盖」3D 地球的模块与底图（2026-11-26，只在电脑上按需加载）   // avatars：牛人观点的头像（_dev/collector/avatars.js，2026-11-18）   // thumbs：新闻缩略图（_dev/collector/thumbs.js 在服务器上生成）
 /* 隐藏页签对应的数据文件同样不提供 */
 const TAB_FILES = { board: ['/data/model-board.json'], capboard: ['/data/capability-board.json'], offboard: ['/data/capability-board.json'], agentboard: ['/data/agent-board.json'] };
 const HIDDEN_FILES = new Set(HIDE_TABS.flatMap(t => TAB_FILES[t] || []));
@@ -97,6 +97,7 @@ const MIME = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.md': 'text/markdown; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',   // 加到手机主屏幕（UX2，2026-12-30）
   '.pdf': 'application/pdf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.zip': 'application/zip',
 };
 

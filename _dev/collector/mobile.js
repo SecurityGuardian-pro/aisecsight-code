@@ -85,14 +85,21 @@ const PG_KIND = { today: 'home', mine: 'mine', attacks: 'attacks', oversea: 'ove
 const CSS_SEG = /^\/\*@([a-z ]+)\*\/$/m;
 const cssSegs = name => name === 'm.css' ? file(name).raw.toString('utf8').split(CSS_SEG).filter((x, i) => i % 2 === 0) : [file(name).raw.toString('utf8')];   // 压缩时按同样的切法，一段一段压
 const CSSK = { ver: '', base: '', parts: [], by: {} };
+/* 手机版只用七级字号：12 标签、13 辅助、15 正文、17 标题、20 页名、24 数字、32 大数。
+   m.css 里直接写这七个数；首页、和我有关、攻击手法、出海合规（pg-*.css）和法规图解（glance.css）与电脑版共用，源文件不动，发给手机时在这里换算 */
+const SIZES = [12, 13, 15, 17, 20, 24, 32];
+const sizeTo = n => n < 12 ? 12 : n <= 13 ? (n === 12 ? 12 : 13) : n <= 15 ? 15 : n <= 17 ? 17 : n <= 21 ? 20 : n <= 27 ? 24 : n <= 34 ? 32 : n;
+const seven = css => css.replace(/(font(?:-size)?:(?:[^;{}"\/]*?[\s:])?)(\d+(?:\.\d+)?)px/g, (m, a, n) => a + sizeTo(+n) + 'px');
+const PGC = {};
+const pgCss = name => { const f = file(name), c = PGC[name]; return c && c.ver === f.ver ? c.css : (PGC[name] = { ver: f.ver, css: seven(f.buf.toString('utf8')) }).css; };
 function cssFor(kind) {
   const f = file('m.css'), ck = f.at + '|' + f.size + '|' + f.ms;
   if (CSSK.ver !== ck) {
-    const seg = f.raw.toString('utf8').split(CSS_SEG).map((x, i) => i % 2 ? x : minify.of(x)), parts = [];
+    const seg = f.raw.toString('utf8').split(CSS_SEG).map((x, i) => i % 2 ? x : seven(minify.of(x))), parts = [];
     for (let i = 1; i < seg.length; i += 2) parts.push({ keys: seg[i].trim().split(/\s+/), css: seg[i + 1] });
     Object.assign(CSSK, { ver: ck, base: seg[0], parts, by: {} });
   }
-  if (PG_KIND[kind]) return CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join('') + file('pg-' + PG_KIND[kind] + '.css').buf.toString('utf8');
+  if (PG_KIND[kind]) return CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join('') + pgCss('pg-' + PG_KIND[kind] + '.css');
   return CSSK.by[kind] || (CSSK.by[kind] = CSSK.base + CSSK.parts.filter(p => p.keys.includes(kind)).map(p => p.css).join(''));
 }
 
@@ -166,11 +173,9 @@ function aiOf(i, law, en) {
 }
 function safetyCard(i, c) {
   const en = !!c.en, law = c.I && c.I.law, also = Array.isArray(i.also) ? i.also : [], now = Date.now(), A = aiOf(i, law, en);
-  /* 排序用（2026-12-02 第三档补，同电脑版 filterDyn 的推荐度 / byHeat 热度）：sc 推荐度、n 报道家数（本条 + 全部另有报道）；
-     hd 本条与各家报道里 48 小时内的时间（分钟数），热度在手机上按当时的时间算（同电脑版 heatOf：24 小时内记 1、48 小时内记 0.5） */
+  /* 展开后那行「N 个来源 · 推荐度」用：sc 推荐度、n 报道家数（本条 + 全部另有报道） */
   const sc = typeof i.score === 'number' ? i.score : null;
-  const hd = [i.date || i.publishedAt || i.discoveredAt].concat(also.map(a => a && a.date)).map(d => new Date(d).getTime()).filter(t => t >= now - 48 * 36e5).map(t => Math.round(t / 6e4));
-  const o = { sc, sb: sc != null && i.scoreBy === 'benchmark' ? 'benchmark' : '', n: 1 + also.length, hd, k: i.url, url: i.url, t: i.titleZh || i.title, tr: !!(i.titleZh || i.summaryZh), pick: !!i.selected, tier: /^(gov|org|media)$/.test(i.tier || '') ? i.tier : '', en: i.titleZh && i.title !== i.titleZh ? i.title : '',
+  const o = { sc, sb: sc != null && i.scoreBy === 'benchmark' ? 'benchmark' : '', n: 1 + also.length, k: i.url, url: i.url, t: i.titleZh || i.title, tr: !!(i.titleZh || i.summaryZh), pick: !!i.selected, tier: /^(gov|org|media)$/.test(i.tier || '') ? i.tier : '', en: i.titleZh && i.title !== i.titleZh ? i.title : '',
     src: (i.source && typeof i.source === 'object' ? i.source.name : i.source) || host(i.url), date: i.date || i.publishedAt || i.discoveredAt, g: sGroup(i.type),
     x: [i.type || i.tag, (Array.isArray(i.models) ? i.models : []).join(' ')].filter(Boolean).join(' '),   // 搜索也看类别全称与模型（同电脑版 filterDyn），不显示
     sum: strip(i.summaryZh || i.summary || ''), reason: strip(i.reason || ''),
@@ -189,7 +194,7 @@ function safetyCard(i, c) {
 const fxOf = (i, en) => { const z = i && i.fix && (en ? i.fix.en : i.fix.zh); return z && z.s ? { s: z.s, l: (z.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: z.b || [], n: z.n || '', m: (z.m || []).filter(y => y && y.s).map(y => ({ s: y.s, l: (y.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: y.b || [], n: y.n || '' })) } : null; };
 const govHotOf = daily => { const hot = new Set(((daily && daily.hot) || []).flatMap(x => [x.url, x.link && x.link.url]).filter(Boolean)); return i => hot.has(i.url) || (i.also || []).some(a => a && hot.has(a.url)); };
 const byDate = (a, b) => new Date(b.date) - new Date(a.date);
-const tally = cards => { const n = { all: cards.length, gov: 0, agent: 0, vuln: 0, model: 0, tier: { gov: 0, org: 0, media: 0 } }; cards.forEach(x => { if (x.tier) n.tier[x.tier]++; }); cards.forEach(x => { n[{ '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln' }[x.g] || 'model']++; }); return n; };
+const tally = cards => { const n = { all: cards.length, gov: 0, agent: 0, vuln: 0, model: 0 }; cards.forEach(x => { n[{ '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln' }[x.g] || 'model']++; }); return n; };
 /**
  * 安全动态页。c：{ safety（model-safety-data.json）, news（ai-news-data.json）, daily, item（?item=）, tag（?tag= 或 /agent、/vuln）, I, L }
  *   当前列表 = 安全动态全部 + 治理动态里近 7 天、没并入安全动态、又满足门槛（或在今日看点里、人工保留）的；按 ?item= 点进来的这条一定列出（同 safetyMerged）
@@ -213,12 +218,8 @@ function safetyModel(c) {
     if (!pinIt && !f) pinIt = SA.find(focused) || ((x => x && Object.assign({}, x, { type: GOV_TYPE }))(NA.find(focused)));
   }
   const items = all.map(i => safetyCard(i, c)), pin = pinIt ? safetyCard(pinIt, c) : null;
-  /* 来源下拉（同电脑版 fillDynDropdowns：当前列表里的来源，按条数多少排，括号里是条数）。
-     每项 [来源, 条数, 级别]：手机版把来源级别并进这个下拉、按级别分组 */
-  const sn = new Map(); items.forEach(x => { const o = sn.get(x.src) || [x.src, 0, ''].concat(x.srcT ? [x.srcT] : []); o[1]++; if (!o[2] && x.tier) o[2] = x.tier; sn.set(x.src, o); });
-  return { today, items, pin, srcs: [...sn.values()].sort((a, b) => b[1] - a[1]), focusKey: f ? f.url : pin ? pin.k : '', tag: /^(gov|agent|vuln|model)$/.test(c.tag || '') ? c.tag : '', head: safetyHead(S, c, now),
-    nToday: items.filter(x => bjDay(x.date) === today).length, n7: items.filter(x => new Date(x.date).getTime() >= cut).length,
-    incN: c.I && c.I.incidents ? c.I.incidents.size : 0, counts: tally(items), more: !!c.hasArchive, oldest: items.length ? items[items.length - 1].date : '' };
+    return { today, items, pin, focusKey: f ? f.url : pin ? pin.k : '', tag: /^(gov|agent|vuln|model)$/.test(c.tag || '') ? c.tag : '', head: safetyHead(S, c, now),
+    counts: tally(items), more: !!c.hasArchive, oldest: items.length ? items[items.length - 1].date : '' };
 }
 /**
  * 今日头条：只从安全类条目里选（没有才退回全部）；按今日看点的顺序，同一件事最早一篇报道在北京时间今天的才算；
@@ -255,10 +256,11 @@ function safetyHead(S, c, now) {
  * 「看更早的」：往期（model-safety-archive.json + ai-news-archive.json 里本页会显示的治理条目，同页面 scxPool），比 before 早的 30 条
  * c：{ sarch, narch, daily, I }；返回 { items, more, oldest }
  */
-function safetyMoreModel(c, before, n) {
+function safetyMoreModel(c, before, n, from) {   // from：只要这个时间以后的（毫秒，「近 7 天」用，先按日期筛再做卡片，UX2）
   const b = new Date(before).getTime(); n = n || 30;
   if (!b) return { items: [], more: false, oldest: '' };
-  const SA = (c.sarch && c.sarch.items) || [], GA = (c.narch && c.narch.items) || [], govHot = govHotOf(c.daily);
+  const late = from ? L => L.filter(i => new Date(i.date).getTime() >= from) : L => L;
+  const SA = late((c.sarch && c.sarch.items) || []), GA = late((c.narch && c.narch.items) || []), govHot = govHotOf(c.daily);
   const safeKeys = new Set(); SA.forEach(i => dynUrls(i).forEach(u => safeKeys.add(hlUrlKey(u))));
   const gov = GA.filter(i => !i.inSafety && (govShown(i) || govHot(i) || govKept(i)) && !dynUrls(i).some(u => safeKeys.has(hlUrlKey(u)))).map(i => Object.assign({}, i, { type: GOV_TYPE }));
   const seen = new Set(), all = SA.concat(gov).filter(i => i.url && new Date(i.date).getTime() < b && !seen.has(i.url) && seen.add(i.url)).sort(byDate);
@@ -266,11 +268,13 @@ function safetyMoreModel(c, before, n) {
   return { items: page, more: all.length > n, oldest: page.length ? page[page.length - 1].date : '' };
 }
 
-/** 近 7 天的安全动态卡片（当前列表 + 已移到往期的，去重）：首页「近 7 天安全动态」按天按类数条数用（2026-12-25），口径同安全动态页 */
-function weekCards(c) {
-  const cut = Date.now() - 7 * 864e5, seen = new Set();
-  return safetyModel(c).items.concat(safetyMoreModel(c, new Date(Date.now() + 864e5).toISOString(), 400).items).filter(x => new Date(x.date).getTime() >= cut && !seen.has(x.url) && seen.add(x.url));
+/** 近 7 天的安全动态卡片（当前列表 + 已移到往期的，去重）：首页「近 7 天安全动态」按天按类数条数用（2026-12-25），口径同安全动态页。
+ *  7 天 = 含今天在内的 7 个北京日；今天只数当前列表里的，和「今日新增」一样（2026-12-30 UX2；电脑版 scxBentoModel 同） */
+function weekList(items, c) {
+  const now = Date.now(), today = bjDay(now), from = bjDay(now - 6 * 864e5), seen = new Set(), inWeek = d => { const k = bjDay(d); return k >= from && k <= today; };
+  return items.concat(safetyMoreModel(c, new Date(now + 864e5).toISOString(), 400, now - 7 * 864e5).items.filter(x => bjDay(x.date) !== today)).filter(x => inWeek(x.date) && !seen.has(x.url) && seen.add(x.url));
 }
+const weekCards = c => weekList(safetyModel(c).items, c);
 
 /** 法规库：不含已失效、搁置的（同页面默认）；t10 只列十大（按十大的名次） */
 /* 法规库的筛选与排序（2026-12-02 逐页对照补，同电脑版 renderCards）：状态分 4 类（lawStage）、类型 3 个大类 + 6 种（KIND_GROUPS、LAW_KINDS）、
@@ -577,13 +581,13 @@ function boardPageHtml(c, tab, dim) {
       const needSrc = Math.max(0, (g.min || 0) - src.size), needCov = Math.max(0, Math.ceil(((g.cov || 0) - cov) * 100));
       if (!needSrc && !needCov) return t('gap.ok', { name: nm });
       return t('gap.have', { name: nm, n: src.size }) + (needSrc ? t('gap.needSrc', { n: needSrc }) : '') + (needCov ? t('gap.needCov', { cov: Math.round(cov * 100), need: Math.round((g.cov || 0) * 100) }) : ''); }).join(X('；', '; '));
-    h += '<details class="acc bx"><summary>' + R.esc(t('latest.title')) + ' · ' + latest.length + '</summary><p class="prose" style="font-size:13.5px">' + R.esc(t('latest.body', { few: cap ? t('latest.fewCap') : t('latest.fewSafe') })) + '</p>' +
+    h += '<details class="acc bx"><summary>' + R.esc(t('latest.title')) + ' · ' + latest.length + '</summary><p class="prose" style="font-size:15px">' + R.esc(t('latest.body', { few: cap ? t('latest.fewCap') : t('latest.fewSafe') })) + '</p>' +
       latest.map(p => '<div class="ref"><b>' + bAvatar(c.bt, p.vendor) + R.esc(p.name) + '</b>' + (p.domestic ? ' <span class="tag g">' + R.esc(t('tag.domestic')) + '</span>' : '') + '<span>' + Object.entries(p.evidence).slice(0, 2).map(([id, x]) => R.esc(P(sigOf(id).label || id)) + ' ' + R.esc(String(x.v) + (sigOf(id).unit || ''))).join(' · ') + '</span><span>' + R.esc(gap(p)) + '</span></div>').join('') + '</details>';
   }
   if (!cap && D.arena && Array.isArray(D.arena.rows) && D.arena.rows.length) h += arenaHtml(c, D.arena);   // 同电脑版：放在厂商安全治理之前
   if (!cap && D.fli && Array.isArray(D.fli.companies) && D.fli.companies.length) h += fliHtml(c, D.fli);
   h += '<details class="acc bx"><summary>' + R.esc(t('title.sources')) + ' · ' + D.sources.filter(srcOnSide).length + '</summary>' + D.sources.filter(srcOnSide).map(x => '<div class="ref"><a href="' + R.esc(x.url) + '" target="_blank" rel="noopener"><b>' + R.esc(P(x.name)) + ' ↗</b></a><span>' + R.esc(P(x.operator) + ' · ' + P(x.terms)) + '</span><span>' + R.esc(P(x.about) || '') + '</span></div>').join('') +
-    '<p class="prose dim" style="font-size:12.5px">' + R.esc(T['note.use.' + (cap ? 'cap' : 'safety')] || '') + (cap && T['note.excluded'] ? '<br>' + R.esc(T['note.excluded']) : '') + '</p></details>';
+    '<p class="prose dim" style="font-size:13px">' + R.esc(T['note.use.' + (cap ? 'cap' : 'safety')] || '') + (cap && T['note.excluded'] ? '<br>' + R.esc(T['note.excluded']) : '') + '</p></details>';
   h += '<button class="btn" type="button" data-poster="/board/' + tab + '">' + R.esc(t('poster.title')) + X('（前 10 名）', ' (top 10)') + '</button><a class="btn ghost" href="/' + tab + '?pc=1">' + X('在电脑版看完整榜单（证据不足的模型、方法说明）', 'Full board on the desktop site') + '</a>';
   return h;
 }
@@ -662,15 +666,15 @@ function agentBoardHtml(c) {
   const refs = D.sources.filter(x => x.ref && D.boards[x.id] && (D.boards[x.id].entries || []).length);
   if (refs.length) h += refs.map(x => { const es = D.boards[x.id].entries;
     return '<details class="acc bx"><summary>' + R.esc(P(x.name)) + ' · ' + R.esc(P(x.metric) || '') + '</summary>' + es.slice(0, 10).map(e => '<div class="ref"><b>' + String(e.rank).padStart(2, '0') + ' · ' + (e.url ? '<a href="' + R.esc(e.url) + '" target="_blank" rel="noopener">' + R.esc(P(e.agent)) + '</a>' : R.esc(P(e.agent))) + '</b><span>' + R.esc([P(e.org), e.model, e.date].filter(Boolean).join(' · ')) + '</span><span><code>' + R.esc(e.score != null ? String(e.score) : e.pass != null ? pct(e.pass) + '%' : '') + '</code></span></div>').join('') +
-      (es.length > 10 ? '<p class="prose dim" style="font-size:12.5px">' + R.esc(t('ag.refMore', { n: es.length - 10 })) + '</p>' : '') + '<p class="prose dim" style="font-size:12.5px">' + R.esc(P(x.about) || '') + '</p></details>'; }).join('');
-  h += '<details class="acc bx"><summary>' + R.esc(t('title.sources')) + ' · ' + D.sources.length + '</summary>' + D.sources.map(x => '<div class="ref"><a href="' + R.esc(x.url) + '" target="_blank" rel="noopener"><b>' + R.esc(P(x.name)) + ' ↗</b></a><span>' + R.esc(P(x.operator) + ' · ' + P(x.terms)) + '</span><span>' + R.esc(P(x.about) || '') + '</span></div>').join('') + '<p class="prose dim" style="font-size:12.5px">' + R.esc(T['note.use.agent'] || '') + '</p></details>';
+      (es.length > 10 ? '<p class="prose dim" style="font-size:13px">' + R.esc(t('ag.refMore', { n: es.length - 10 })) + '</p>' : '') + '<p class="prose dim" style="font-size:13px">' + R.esc(P(x.about) || '') + '</p></details>'; }).join('');
+  h += '<details class="acc bx"><summary>' + R.esc(t('title.sources')) + ' · ' + D.sources.length + '</summary>' + D.sources.map(x => '<div class="ref"><a href="' + R.esc(x.url) + '" target="_blank" rel="noopener"><b>' + R.esc(P(x.name)) + ' ↗</b></a><span>' + R.esc(P(x.operator) + ' · ' + P(x.terms)) + '</span><span>' + R.esc(P(x.about) || '') + '</span></div>').join('') + '<p class="prose dim" style="font-size:13px">' + R.esc(T['note.use.agent'] || '') + '</p></details>';
   return h + '<button class="btn" type="button" data-poster="/board/agentboard">' + R.esc(t('poster.title')) + X('（前 10 名）', ' (top 10)') + '</button><a class="btn ghost" href="/agentboard?pc=1">' + X('在电脑版看完整榜单（来源状态、方法说明）', 'Full board on the desktop site') + '</a>';
 }
 
 /* ======================= 第 4 步（四）：问答、日历、每周要点、观点、关于、许愿池（2026-12-01） ======================= */
 const H = R.H, esc = R.esc;
 const qaStrip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const emptyBox = (b, p, a) => '<div class="empty"><b style="display:block;color:var(--ink);font-size:16px;margin-bottom:6px">' + esc(b) + '</b>' + esc(p) + (a ? '<br>' + a : '') + '</div>';
+const emptyBox = (b, p, a) => '<div class="empty"><b style="display:block;color:var(--ink);font-size:17px;margin-bottom:6px">' + esc(b) + '</b>' + esc(p) + (a ? '<br>' + a : '') + '</div>';
 
 /* ---------- 合规问答：题目顺序（国家 → 法规 → 题库顺序）、简称、难度、筛选参数、答案各块与免责声明同电脑版（qaN、qaShort、QA_REG、QA_LV_URL、QA_CAT_ORDER、qaArticle、qaIcHtml） ---------- */
 const QA_CORDER = ['国际', '中国', '美国', '欧盟', '亚太', '其他'];
@@ -751,7 +755,7 @@ function qaPageHtml(c, it) {
   if (x.refs.length) h += '<div class="sec">关联法规</div><div class="qrefs">' + x.refs.map(r => { const l = law.get(r.law), sum = r.sum || qaStrip(l && l.status);
     return '<a class="qref" href="/law/' + esc(r.law) + '"><small>' + esc(A.shortOf(r.law)) + '</small><b>' + esc(r.art || '法规详情') + '</b>' + (sum ? '<span>' + esc(sum) + '</span>' : '') + '</a>'; }).join('') + '</div>';
   if (x.q.hint) h += '<div class="qhint"><b>加分点</b>' + esc(qaStrip(x.q.hint)) + '</div>';
-  if (inc.length) h += '<div class="sec">本题所属法规的相关 AI 安全事件</div>' + inc.map(v => '<a class="rel" href="/incidents/' + esc(v._id) + '"><span class="q i">事</span><span>' + esc(v.t) + '<small class="dim" style="display:block;font-weight:500;font-size:12px">' + esc(v.d) + '</small></span>' + H.ICO.chev + '</a>').join('');
+  if (inc.length) h += '<div class="sec">本题所属法规的相关 AI 安全事件</div>' + inc.map(v => '<a class="rel" href="/incidents/' + esc(v._id) + '"><span class="q i">事</span><span>' + esc(v.t) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(v.d) + '</small></span>' + H.ICO.chev + '</a>').join('');
   const src = x.q.src ? '<span>出处：' + esc(qaStrip(x.q.src)) + '</span>' : '', link = /^https?:\/\//.test(x.q.srcUrl || '') ? '<a' + H.extA(x.q.srcUrl, x.q.srcName || '', 'qa') + '>' + esc(x.q.srcName || '官方出处') + ' ↗</a>' : '';
   if (src || link) h += '<p class="qsrc">' + src + link + '</p>';
   h += '<p class="qdisc">' + QA_DISC + '</p>';
@@ -897,11 +901,11 @@ function weeklyHtml(c, W) {
   let h = '<div class="d-head"><div class="d-tags">' + (W.no ? '<span class="tag g">' + X('第 ' + W.no + ' 期', 'Issue ' + W.no) + '</span>' : '') + '<span class="tag">' + esc(String(d.from).slice(0, 4) + '.' + md(d.from) + '–' + md(d.to)) + '</span></div>' +
     '<h1 class="d-h">' + X('AI 安全每周要点', 'AI Security Weekly Brief') + '</h1><p class="d-sub">' + X(esc(bjFmt(d.generated)) + ' 生成 · 每周一 06:00 汇总上一周', 'Generated ' + esc(bjFmt(d.generated)) + ' · every Monday 06:00 (UTC+8)') + '</p>' +
     (c.pdf ? '<p style="margin-top:10px"><a class="mini pri" rel="nofollow" data-pdf href="/weekly/' + esc(d.id) + '.pdf' + (en ? '?lang=en' : '') + '">' + X('下载 PDF', 'Download PDF') + ' ↓</a></p>' : '') + '</div>';   // PDF1229
-  if (issues.length > 1) h += '<details class="acc bx"><summary>' + X('往期 · 共 ' + issues.length + ' 期', 'Past issues · ' + issues.length) + '</summary>' + issues.map(w => '<a class="rel" href="/weekly/' + esc(w.id) + '"' + (w.id === d.id ? ' aria-current="page"' : '') + '><span class="q" style="background:var(--gl);color:var(--g)">' + w.no + '</span><span>' + X('第 ' + w.no + ' 期', 'Issue ' + w.no) + '<small class="dim" style="display:block;font-weight:500;font-size:12px">' + esc(w.from + X(' ～ ', ' – ') + w.to) + '</small></span>' + H.ICO.chev + '</a>').join('') + '</details>';
+  if (issues.length > 1) h += '<details class="acc bx"><summary>' + X('往期 · 共 ' + issues.length + ' 期', 'Past issues · ' + issues.length) + '</summary>' + issues.map(w => '<a class="rel" href="/weekly/' + esc(w.id) + '"' + (w.id === d.id ? ' aria-current="page"' : '') + '><span class="q" style="background:var(--gl);color:var(--g)">' + w.no + '</span><span>' + X('第 ' + w.no + ' 期', 'Issue ' + w.no) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(w.from + X(' ～ ', ' – ') + w.to) + '</small></span>' + H.ICO.chev + '</a>').join('') + '</details>';
   h += '<div class="sec">' + X('本周 ' + lead.length + ' 件事', lead.length + ' thing' + (lead.length > 1 ? 's' : '') + ' this week') + '</div>' + (lead.length ? '<p class="bnote" style="padding-top:2px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，这 ' + lead.length + ' 件最值得关注。', 'Out of ' + st.safety + ' AI security items and ' + st.news + ' governance items, these ' + lead.length + ' matter most.') + '</p>' + lead.map((i, k) => { const l = wkLk(i), b = WAI.aiOf(d, i), pt = b ? '' : lpt(i), t = ttl(i);
       return '<article class="wlead" style="--c:' + WK_TONE[tone(i)] + '"><div class="wl-t"><b>' + String(k + 1).padStart(2, '0') + '</b>' + [kind(i), sev(i), md(bjDay(i.date)), ab(i)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + (b ? aiTag(i, b) : '') + '</div>' +
-        '<h3>' + esc(t) + '</h3>' + (b ? '<p class="wl-x">' + esc(en ? WAI.textOf(b, 'en', r => { const n = srcT(r.source, r.url); return n !== r.source ? n : ''; }) : WAI.textOf(b, 'zh')) + '</p>' : pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + (en && i.en && i.en.tr ? '<p class="dim" style="font-size:12px">Translated from Chinese</p>' : '') + H.fxLine(fxOf(i, en)) + '<div class="wl-s"><span>' + (i.source ? X('来源：', 'Source: ') + esc(src(i)) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', X('阅读原文 ›', 'Read the source ›')) + '</div></article>'; }).join('') : '<p class="prose">' + X('本周暂无重大事件。', 'No major events this week.') + '</p>');
-  h += '<div class="sec">' + X('本周概览', 'At a glance') + ' · ' + md(d.from) + '–' + md(d.to) + '</div><p class="prose" style="font-size:14px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，' + st.lawNews + ' 条报道涉及 ' + st.laws + ' 部已收录法规，' + st.review + ' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。', 'Each section below lists the most-followed items, ranked by recommendation score and number of outlets. Items marked “Translated from Chinese” were machine-translated.') + '</p>' +
+        '<h3>' + esc(t) + '</h3>' + (b ? '<p class="wl-x">' + esc(en ? WAI.textOf(b, 'en', r => { const n = srcT(r.source, r.url); return n !== r.source ? n : ''; }) : WAI.textOf(b, 'zh')) + '</p>' : pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + (en && i.en && i.en.tr ? '<p class="dim" style="font-size:13px">Translated from Chinese</p>' : '') + H.fxLine(fxOf(i, en)) + '<div class="wl-s"><span>' + (i.source ? X('来源：', 'Source: ') + esc(src(i)) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', X('阅读原文 ›', 'Read the source ›')) + '</div></article>'; }).join('') : '<p class="prose">' + X('本周暂无重大事件。', 'No major events this week.') + '</p>');
+  h += '<div class="sec">' + X('本周概览', 'At a glance') + ' · ' + md(d.from) + '–' + md(d.to) + '</div><p class="prose" style="font-size:15px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，' + st.lawNews + ' 条报道涉及 ' + st.laws + ' 部已收录法规，' + st.review + ' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。', 'Each section below lists the most-followed items, ranked by recommendation score and number of outlets. Items marked “Translated from Chinese” were machine-translated.') + '</p>' +
     '<div class="wtiles">' + [['#b42318', st.safety, X('条 AI 安全动态', 'AI security items')], ['#15803d', st.news, X('条 AI 治理动态', 'AI governance items')], ['#1d4ed8', st.laws, X('部已收录法规有新报道（' + st.lawNews + ' 条）', 'laws in the news (' + st.lawNews + ' reports)')], ['#b45309', st.review, X('部法规有重要进展', 'laws with major developments')]].map(([cl, n, t]) => '<div style="--c:' + cl + '"><b>' + (n == null ? '—' : n) + '</b><span>' + esc(t) + '</span></div>').join('') + '</div>';
   const revMap = new Map((d.review || []).map(x => [x.id, x]));
   const srcList = arr => '<ul class="wsrc">' + arr.map(e => '<li>' + out(e.url, e.source || '', esc(ttl(e))) + trz(e) + (e.source ? '<span>' + esc(src(e) + also(e.alsoCount)) + '</span>' : '') + '</li>').join('') + '</ul>';
@@ -927,7 +931,7 @@ function weeklyHtml(c, W) {
     (U.wishes || []).length && '<li><b>' + X('许愿池实现了 ' + U.wishes.length + ' 个愿望', U.wishes.length + (U.wishes.length > 1 ? ' wishes' : ' wish') + ' granted') + '</b><ul class="wsrc">' + U.wishes.map(x => '<li><a href="/wish">#' + esc(x.id) + ' ' + esc((en && x.en && x.en.text) || x.text) + '</a>' + (x.reply ? '<span>' + esc((en && x.en && x.en.reply) || x.reply) + '</span>' : '') + '</li>').join('') + '</ul></li>',
   ].filter(Boolean);
   if (upd.length) h += '<div class="sec">' + X('本站本周更新', 'New on AISecSight') + '</div><ul class="wupd">' + upd.join('') + '</ul>';
-  h += '<div class="sec">' + X('订阅', 'Subscribe') + '</div><p class="prose" style="font-size:14px">' + X('用 RSS 阅读器订阅每周要点（每周一一期），或关注微信公众号「数字安全守护者」。', 'Subscribe in an RSS reader: one issue every Monday (the feed is in Chinese).') + '</p>' +
+  h += '<div class="sec">' + X('订阅', 'Subscribe') + '</div><p class="prose" style="font-size:15px">' + X('用 RSS 阅读器订阅每周要点（每周一一期），或关注微信公众号「数字安全守护者」。', 'Subscribe in an RSS reader: one issue every Monday (the feed is in Chinese).') + '</p>' +
     '<div class="ev-x" style="padding:0 18px;flex-wrap:wrap"><button class="mini" type="button" data-copy="/rss/weekly.xml">' + X('复制 RSS 地址', 'Copy RSS link') + '</button><a class="mini" href="/rss/weekly.xml" target="_blank" rel="noopener">' + X('打开 RSS', 'Open RSS') + ' ↗</a></div>';
   return h + '<button class="btn ghost" type="button" data-copy="/weekly/' + esc(d.id) + '">' + X('复制本期链接', 'Copy link to this issue') + '</button>';
 }
@@ -1353,6 +1357,7 @@ function page0(kind, head, inner, extra) {
   const zo = !en && c.sp && c.sp.get('lang') === 'en' && ZH_ONLY.test(c.path || '') ? '<p class="zo" lang="en">This page is available in Chinese only. <a href="/laws?lang=en">Back to Laws in English ›</a></p>' : '';   // EN1227
   return '<!doctype html>\n<html lang="' + (en ? 'en' : 'zh-CN') + '"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#050920">\n' +
     head + '\n<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n' +
+    '<link rel="manifest" href="/manifest' + (en ? '-en' : '') + '.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="' + (en ? 'AISecSight' : 'AI安全洞察') + '">\n' +   // 加到手机主屏幕（UX2，2026-12-30）
     RSS_LINKS + '\n<style>' + cssFor(kind) + '</style>\n</head>\n' +
     '<body data-page="' + kind + '" data-sec="' + sec + '"' + (/^<nav class="subnav"/.test(inner) ? ' data-sub="1"' : '') + (extra.id ? ' data-id="' + R.esc(extra.id) + '"' : '') + (extra.t10 ? ' data-t10="1"' : '') + (extra.tag ? ' data-tag="' + R.esc(extra.tag) + '"' : '') + (PG_KIND[kind] ? ' data-pg="' + PG_KIND[kind] + '"' : '') + '>\n' +
     enLinks(c, topBar(en ? tEn : title, back, !/<h1[\s>]/.test(inner), en, '\0')).replace('\0', () => lang) + '\n<main id="main">' + enLinks(c, (/^<nav class="subnav"/.test(inner) ? inner.replace('</nav>', '</nav>' + zo) : zo + inner) + (en ? FOOT_EN : FOOT)) + '</main>\n' + enLinks(c, nav(sec, en)) + '\n' + (kind === 'law' ? '<script src="' + fileUrl('glance.js') + '" defer></script>' : PG_KIND[kind] ? '<script src="' + fileUrl('pg-' + PG_KIND[kind] + '.js') + '" defer></script>' : '') + '<script src="' + fileUrl('m.js') + '" defer></script>\n</body></html>\n';
@@ -1425,5 +1430,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { _weeklyHtml: weeklyHtml, srcT, lawNm, i18nHtml, ZH_ONLY, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, FILES, cssSegs, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page: page0, render, EN_PATH, EN_KINDS, MEN_JS, IC_REG_EN, enLinks, lawE, incE, posterEn, lapsed, sGroup, govShown,
+module.exports = { cssFor, _weeklyHtml: weeklyHtml, srcT, lawNm, i18nHtml, ZH_ONLY, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, FILES, cssSegs, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page: page0, render, EN_PATH, EN_KINDS, MEN_JS, IC_REG_EN, enLinks, lawE, incE, posterEn, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

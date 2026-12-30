@@ -461,7 +461,7 @@ const SAFETY_TYPES = [
      例 Wiz LiteLLM 供应链攻击、Copilot 零点击攻击链、CNCERT「银狐」团伙攻击态势原来归模型安全，Google 全自动 AI 网络攻击原来归智能体安全。
      单字「攻击」不加（「混淆攻击」「更易受攻击」不是事件），英文 attack 照旧；「网络攻击能力」是能力评测（Vals AI 那张），不算 */
   { type: '漏洞与事件', kw: ['漏洞', 'vulnerab', 'cve', 'exploit', 'attack', 'incident', 'breach', '泄露', '蠕虫', 'ransomware', '入侵', '攻入', 'intrusion', /黑客(?!松|马拉松)/, /(?<!growth |life )\bhack(?:ed|ers?)\b/],
-    titleKw: [/网络攻击(?!能力)/, '供应链攻击', '攻击链', '攻击态势', '团伙'] },
+    titleKw: [/网络攻击(?!能力)/, '供应链攻击', '攻击链', '攻击态势', '团伙', /^(?!.*(?:防范|避免|防止|谨防)).*遭(?:到|受|遇)?[^，。；、]{0,8}攻击/] },   // 遭…攻击：「银企直联遭AI攻击」原来落到默认的模型安全（2026-12-30）；「防范…遭受攻击」不算
   { type: '红队与评估', kw: ['红队', 'red team', 'red-team', 'eval', '评估', 'benchmark', '基准', '测评', 'leaderboard', '榜单', '审计', 'audit', 'system card', '系统卡'] },   // 审计、系统卡（2026-11-19：「OpenAI 首次向 Apollo Research 等开放现场审计」摘要带「训练数据」被归成数据隐私）
   { type: '对齐与可控', kw: ['对齐', 'alignment', '可控', 'control', 'guardrail', '护栏', 'refusal', '拒答', '幻觉', 'hallucination'] },
   { type: '内容与标识', kw: ['deepfake', '深度伪造', '换脸', '水印', 'watermark', '标识', 'moderation', '内容安全', '内容审核'] },
@@ -861,6 +861,13 @@ function dedupSimilar(arr, threshold, windowMs, groups) {
  * lead（2026-11-30）：网址命中的条目排在信源分级之前做主条目——机构来源只是评论、主流媒体报道更适合当标题时用；prefer 只在同级里起作用。
  */
 const STORY_MERGE = [
+  /* ---- 2026-12-30 GM1230：谷歌 Gemini 4 代码被盗。官方公告（另有 5 家）和腾讯网 12-30（另有中华网、51CTO）原来两张：
+     自动合并只拿各张的主条目比，「披露攻击者窃取 Gemini 4 Hydrogen 和 Carbon 部分代码」与「两款 Gemini 4 模型代码被盗」没有一个共有词。
+     试过「另有报道之间很像就合并」：线上 1747 张里会多并 137 对，十几篇角度不同的 Anthropic 法案草案报道会串成一张，没有采用。周报、汇总不认 ---- */
+  { id: '2026-12 谷歌 Gemini 4 模型代码被盗', from: '2026-12-28', to: '2027-01-08',
+    re: /^(?![\s\S]*(周报|汇总|盘点|roundup|weekly|In Other News|其他新闻|ThreatsDay))[\s\S]*((谷歌|Google|Gemini)[\s\S]{0,60}(代码|源码|权重)[\s\S]{0,12}(被盗|被窃|失窃|窃取|盗走|外泄)|(窃取|盗走|偷走)[\s\S]{0,30}Gemini[\s\S]{0,40}(代码|源码|权重)|(Google|Gemini)[\s\S]{0,80}\b(stole|stolen|steal|theft|exfiltrat\w*)\b[\s\S]{0,60}(code|weights|Gemini)|\b(stole|stolen|theft of|exfiltrat\w*)\b[\s\S]{0,40}Gemini[\s\S]{0,30}(code|weights))/i,
+    urlRe: /blog\.google\/innovation-and-ai\/technology\/safety-security\/unauthorized-exfiltration-testing-environment/i,
+    lead: /blog\.google\/innovation-and-ai\/technology\/safety-security\/unauthorized-exfiltration-testing-environment/i },
   /* ---- 2026-12-27 CC1227 周日内容检查第 6、7 项---- */
   /* t. 《科学》AI 医疗建议研究：IT之家（另有 TechCrunch）和 The Decoder（另有 Rohan Paul）原来两张 */
   { id: '2026-12 《科学》：AI 在患者反驳后放弃安全医疗建议', from: '2026-12-24', to: '2027-01-03',
@@ -1239,6 +1246,8 @@ function storyMain(o, arch) {
   else if (arch) { o.summary = m.summaryZh; o.summaryEn = m.summaryEn; delete o.summaryZh; }
   else { o.summary = m.summaryEn; o.summaryZh = m.summaryZh; delete o.summaryEn; o.models = pickModels(o.title + ' ' + o.summary); }
   const rel = mapLaws(o.title, o.titleZh); if (rel.length) o.related = rel; else delete o.related;
+  /* 换了标题和摘要，类别与「能不能当头条」按新的重算。只重算落到默认「模型安全」的，别的类别和往期条目不动 */
+  if (!arch && o.type === '模型安全') { o.type = eventType(o, safetyType(o.title + ' ' + (o.titleZh || ''), (o.summary || '') + ' ' + (o.summaryZh || ''))); const ld = require('./lead-rule').leadRank(o); if (ld) o.ld = ld; else delete o.ld; }
   return o;
 }
 /* 个人社媒转述（2026-11-19 第二轮体检 2）：同一事件已有官方或机构来源时，个人 X / Bluesky 等帖子不单独成条——
@@ -2163,7 +2172,8 @@ function mergeArchive(cur, prev, now, drop) {
       if (e.also && e.also.some(x => x && (events.notSame(e, x) || other(x)))) { const a = e.also.filter(x => !(x && (events.notSame(e, x) || other(x)))); if (a.length) e.also = a; else delete e.also; } }
     if (e.sev) e.sev = manualSev(e.url) || sevCap(e.sev, e.title, e.titleZh);   // 综合周报最多到 m（2026-12-06）
     retypeArch(e); if (e.type && new Date(e.date).getTime() >= EVENT_FROM) e.type = eventType(e, e.type);   // 两处分类修正（2026-12-10），只动标题带新词的
-    e.title = parse.decodeText(e.title).replace(KEYWORD_TAIL_RE, ''); if (e.titleZh) e.titleZh = parse.decodeText(e.titleZh);
+    e.title = parse.decodeText(e.title).replace(KEYWORD_TAIL_RE, ''); if (e.titleZh) e.titleZh = manualTitleZh(e) || translate.fixTerms(parse.decodeText(e.titleZh), /克劳德/.test(e.titleZh) ? e.title : '');   // 人工中文标题、Claude 不音译：往期也改（2026-12-30）
+    if (e.titleZh && /克劳德[”"」]?\s*[（(]\s*Claude/.test(e.summary || '')) e.summary = translate.claudeZh(e.summary);
     /* 往期卡片原来只去关键词串，标题末尾的站名（「…-新华网」「…_青岛新闻」「… | cyber.gov.au」，12-13 线上往期还有 10 处）与原站截断的标题同当前列表处理（2026-12-13）；另有报道同样 */
     [e].concat(e.also || []).forEach(x => { if (!x || !x.title) return; x.title = stripSite(x.title, x) || x.title; x.title = slugCut(x.title, x.url) || x.title; ['titleZh', 'titleEn'].forEach(k => { if (x[k]) x[k] = stripSite(x[k], x) || x[k]; }); });
     if (e.summary) { const s = caption.stripCaption(parse.dropReadMore(parse.decodeText(e.summary)), { translated: !translate.isZh(e.title) }); if (s) e.summary = s; else delete e.summary; }   // 图片说明（2026-12-13）

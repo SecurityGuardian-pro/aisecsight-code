@@ -774,14 +774,17 @@ function keepCapsHead(zh, src) {
   const i = zh.search(/[:：]/);
   return i > 0 && i <= 12 ? m[1] + '：' + zh.slice(i + 1).replace(/^\s+/, '') : zh;
 }
+/* Claude 不音译：「“克劳德”（Claude）」也只留 Claude；人名（克劳德·香农、让-克劳德）不改 */
+const claudeZh = s => String(s || '').replace(/(?<![-·•—])[“"「]?克劳德(?![·•])[”"」]?(?:\s*[（(]\s*Claude\s*[）)])?/g, 'Claude').replace(/([一-鿿])(Claude)(?![A-Za-z])/g, '$1 $2').replace(/(Claude)(?=[一-鿿])/g, '$1 ');
 function fixTerms(zh, src) {
   let s = String(zh || ''), o = String(src || '');
   for (const t of TERM_FIX) if (t.src.test(o) && !(t.not && t.not.test(o))) s = s.replace(t.wrong, t.right);
   /* 替换进来的词以英文开头或结尾时，和相邻汉字之间补一个空格（站内写法「前沿 AI 的研发」），两侧一致 */
   s = s.replace(/([一-鿿])(Public Citizen)/g, '$1 $2').replace(/(前沿 AI|Public Citizen)(?=[一-鿿])/g, '$1 ');
+  if (/\bClaude\b/.test(o) && s.includes('克劳德')) s = claudeZh(s);
   return keepCapsHead(s, o);
 }
 
-module.exports = { enTidy, translateItems, toEnglish, toChinese, loadEn, enLookup, enItemsMode, load, lookup, needs, hasCJK, isZh, envValue, wholeSentences, cutSentences, sendSummary, fixTitleMarks, fixTerms,
+module.exports = { claudeZh, enTidy, translateItems, toEnglish, toChinese, loadEn, enLookup, enItemsMode, load, lookup, needs, hasCJK, isZh, envValue, wholeSentences, cutSentences, sendSummary, fixTitleMarks, fixTerms,
   engine, engineLabel, blockedText, registerEngine, unregisterEngine, inChunks, blocked, holding, keepIn, KEEP_RE, escXml, checkTr, DS_SYS, capUnit,
   allowed, usageLoad, usageSummary, monthCap, chars, USAGE_FILE, SUMMARY_MAX, MAX_PER_RUN, HOLD_MS };

@@ -1,0 +1,30 @@
+{
+ "id": "/",
+ "name": "AISecSight",
+ "short_name": "AISecSight",
+ "description": "AI security news, governance and law in one place.",
+ "lang": "en",
+ "start_url": "/?lang=en",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#050920",
+ "theme_color": "#050920",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

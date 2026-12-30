@@ -285,16 +285,34 @@ const MO = (() => {
   /* 往期钉在上方的那一条：「收起」 */
   document.addEventListener('click', e => { if (e.target.closest('.pin-x')) { const p = $('#dynPin'); if (p) p.remove(); } });
 
-  /* ---------- 安全动态的今日头条：在下面的列表里展开这一条，标题停在顶栏下面（2026-12-28 RD1228：原来放到屏幕正中，展开后比屏幕长，标题被顶出去；找不到就按链接打开 ?item= 定位） ---------- */
+  /* ---------- 安全动态的今日头条：在卡片里原地展开。内容取自列表里的同一条；列表里没有就照链接打开 ?item= ---------- */
+  const upTop = el => { const y = el.getBoundingClientRect().top; if (y < 100) scrollBy({ top: y - 108, behavior: MO.still() ? 'auto' : 'smooth' }); };
   document.addEventListener('click', e => {
-    const a = e.target.closest('.sx-a'); if (!a) return;
-    const k = '/safety?item=' + encodeURIComponent(a.dataset.k || ''), btn = $$('#dynList [data-copy]').find(x => x.getAttribute('data-copy') === k), card = btn && btn.closest('.ev');
-    if (!card || card.hidden) return;   // 被类别筛掉了：照链接打开
+    const t = e.target.closest('.sx-a,.sx-m'), lead = t && t.closest('.sx-lead'); if (!lead || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = $('.sx-a', lead), m = $('.sx-m', lead); let box = $('.sx-b', lead);
+    if (!box) {
+      const k = '/safety?item=' + encodeURIComponent(a.dataset.k || ''), btn = $$('#dynList [data-copy]').find(x => x.getAttribute('data-copy').split('&')[0] === k), card = btn && btn.closest('.ev');
+      if (!card) { if (t === m) location.href = a.href; return; }
+      box = document.createElement('div'); box.className = 'sx-b'; box.hidden = true;
+      const b = $('.ev-b', card).cloneNode(true), up = $('.ev-up', b); b.hidden = false; if (up) up.remove(); box.appendChild(b); m.before(box); evOpenCard(card);
+    }
     e.preventDefault();
-    const h = $('.ev-h', card); h.setAttribute('aria-expanded', 'true'); h.nextElementSibling.hidden = false; evOpenCard(card);
-    card.classList.remove('is-flash'); void card.offsetWidth; card.classList.add('is-flash');
-    card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const on = m.getAttribute('aria-expanded') !== 'true', from = MO.hOf(lead);
+    m.setAttribute('aria-expanded', String(on)); m.firstChild.textContent = on ? LL('收起', 'Close') : LL('展开', 'More');
+    box.hidden = !on; const to = MO.hOf(lead); if (!on) { box.hidden = false; upTop(lead); }
+    MO.slide(lead, from, to, () => { box.hidden = m.getAttribute('aria-expanded') !== 'true'; }); if (on) MO.fade(box, 240);
   });
+  /* 每条底部的「收起」：不用滑回标题去点（UX2） */
+  document.addEventListener('click', e => { const u = e.target.closest('.ev-up'), c = u && u.closest('.ev'), h = c && $('.ev-h', c); if (!h || h.getAttribute('aria-expanded') !== 'true') return; upTop(c); h.click(); });
+  /* 加到主屏幕（UX2）：浏览器自己的提示条不弹，安卓上「更多」页的说明卡多一个「现在添加」 */
+  /* 只留这台手机用得上的步骤：App 内打开、iPhone 的 Chrome、iPhone 其他浏览器、安卓；认不出来就都留着。
+     浏览器支持一键安装时（安卓 Chrome 等）换成「现在添加」按钮；取消了就把步骤放回来 */
+  const a2S = $$('.a2-s'), a2Pick = k => a2S.forEach(x => { x.hidden = x.dataset.a2 !== k; });
+  if (a2S.length) {
+    const U = navigator.userAgent, ios = /iPhone|iPod|iPad/.test(U), v = +(/Version\/(\d+)/.exec(U) || [])[1] || 0, k = /MicroMessenger|Lark|Feishu|DingTalk|QQ\/|Weibo|FBA[NV]|Instagram|LinkedInApp/i.test(U) ? 'app' : ios ? (/CriOS/.test(U) ? 'crios' : v >= 27 ? 'ios27' : v === 26 ? 'ios26' : 'ios') : /Android/.test(U) ? 'and' : '';
+    if (k) a2Pick(k);
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); const b = $('#a2hGo'); a2Pick('go'); b.hidden = false; b.onclick = () => { b.hidden = true; a2Pick('and'); e.prompt(); }; });
+  }
 
   /* ---------- 法规库：搜索（名称、英文名、简介、要点，同电脑版）与按地区筛选，都在已经写好的列表里过滤 ---------- */
   const q = $('#lawQ');
@@ -396,30 +414,10 @@ const MO = (() => {
     };
     return { apply };
   }
-  /* 安全动态：类别（写进网址 ?tag=，统计同电脑版 t=tag）、来源级别、搜索（标题、摘要、推荐理由、来源、英文原题，同电脑版 filterDyn）同时生效；「看更早的」接往期 */
-  const DS = { g: B.dataset.tag || '', t: '', q: '', s: '', o: 'time' }, dynQ = $('#dynQ');
+  /* 安全动态：类别（写进网址 ?tag=，统计同电脑版 t=tag）、搜索（标题、摘要、推荐理由、来源、英文原题，同电脑版 filterDyn）同时生效；「看更早的」接往期 */
+  const DS = { g: B.dataset.tag || '', q: '' }, dynQ = $('#dynQ');
   const dynHay = a => [(a.querySelector('.ev-h') || {}).textContent, a.dataset.en || '', a.dataset.x || ''].concat($$('.ev-b p:not(.ev-l):not(.ev-a):not(.ev-n)', a).map(p => p.textContent)).join(' ').toLowerCase();
-  const dyn = $('#dynList') ? multiFilter({ list: '#dynList', item: '.ev', none: '#dynNone', test: () => { const kw = DS.q.trim().toLowerCase(); return a => (!DS.g || a.dataset.g === DS.g) && (!DS.t || a.dataset.tier === DS.t) && (!DS.s || a.dataset.src === DS.s) && (!kw || dynHay(a).includes(kw)); } }) : null;
-  /* 按时间 = 原来的顺序（新的在前）。
-     热度按现在的时间算（同电脑版 heatOf：本条与各家报道 24 小时内的记 1、48 小时内的记 0.5），再比报道家数、推荐度 */
-  let dynSeq = 0;
-  const dynSort = () => {
-    const box = $('#dynList'); if (!box) return;
-    const now = Date.now(), sc = a => +(a.dataset.sc || 0);
-    const heat = a => (a.dataset.hd ? a.dataset.hd.split(',') : []).reduce((h, m) => { const x = (now - m * 6e4) / 36e5; return h + (x <= 24 ? 1 : x <= 48 ? 0.5 : 0); }, 0);
-    const kids = Array.from(box.children); kids.forEach(a => { if (a.classList.contains('ev') && a._i == null) a._i = dynSeq++; });
-    const H = new Map(); if (DS.o === 'heat') kids.forEach(a => { if (a._i != null) H.set(a, heat(a)); });
-    const cmp = DS.o === 'score' ? (a, b) => sc(b) - sc(a) || a._i - b._i
-      : DS.o === 'heat' ? (a, b) => H.get(b) - H.get(a) || b.dataset.n - a.dataset.n || sc(b) - sc(a) || a._i - b._i : (a, b) => a._i - b._i;
-    let run = [];
-    const flush = before => { run.sort(cmp).forEach(a => box.insertBefore(a, before)); run = []; };
-    kids.forEach(a => { if (a.classList.contains('ev')) run.push(a); else flush(a); });
-    flush(null);
-  };
-  const dsr = $('#dynSort'), dsc = $('#dynSrc'), dsh = $('#dynSortH');
-  if (dsr) dsr.addEventListener('change', () => { DS.o = dsr.value; dynSort(); if (dsh) { dsh.hidden = DS.o === 'time'; dsh.textContent = EN ? 'Still grouped by day; within a day, ' + (DS.o === 'heat' ? 'most covered' : 'highest score') + ' first' : '仍按天分组，同一天之内按' + (DS.o === 'heat' ? '热度（多家报道）' : '推荐度') + '排'; } });
-  /* 「来源」下拉兼管来源级别（2026-12-03）：选「只看官方 / 机构 / 媒体」（option 带 data-tier）按级别筛，选某个来源按来源筛，二者只生效一个 */
-  if (dsc) dsc.addEventListener('change', () => { const o = dsc.options[dsc.selectedIndex], lv = !!(o && o.dataset.tier); DS.t = lv ? dsc.value : ''; DS.s = lv ? '' : dsc.value; dyn.apply(); });
+  const dyn = $('#dynList') ? multiFilter({ list: '#dynList', item: '.ev', none: '#dynNone', test: () => { const kw = DS.q.trim().toLowerCase(); return a => (!DS.g || a.dataset.g === DS.g) && (!kw || dynHay(a).includes(kw)); } }) : null;
   $$('#dynF .chip').forEach(c => c.addEventListener('click', () => {
     DS.g = c.dataset.g || ''; $$('#dynF .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); dyn.apply();
     try { const u = new URL(location.href); u.searchParams.delete('item'); if (DS.g) u.searchParams.set('tag', DS.g); else u.searchParams.delete('tag'); history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* 老浏览器 */ }
@@ -432,7 +430,7 @@ const MO = (() => {
     if (more.disabled) return; more.disabled = true; more.textContent = LL('正在取…', 'Loading…');
     fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || '') + LL('', '&lang=en'), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); dynSort(); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = LL('看更早的', 'Show earlier'); } else MO.gone(more, LL('已显示全部', 'All shown')); MO.fresh([...dynList.children].slice(n0)); })
+      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = LL('看更早的', 'Show earlier'); } else MO.gone(more, LL('已显示全部', 'All shown')); MO.fresh([...dynList.children].slice(n0)); })
       .catch(() => { more.disabled = false; more.textContent = LL('没取到，再试一次', 'Could not load. Try again'); });
   });
   /* 大事记：类别写进网址 ?cat= */
