@@ -115,7 +115,7 @@
 .aisg-stack[data-depth="1"] .aisg-fold { bottom: -8px; }
 .aisg-fold span {
   position: absolute; right: 2px; bottom: 0; height: 18px; padding: 0 8px; border-radius: 999px;
-  background: var(--aisg-region); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap;
+  background: var(--aisg-region); color: #fff; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
 }
 
 .aisg-open {
@@ -130,7 +130,7 @@
   background: var(--aisg-raise); color: var(--aisg-ink); box-shadow: var(--aisg-shadow-float); font-size: 12px; font-weight: 600; line-height: 16px;
 }
 .aisg-open__head > span:nth-child(2) { flex: 1; }
-.aisg-close { border: 0; height: 22px; padding: 0 10px; border-radius: 999px; cursor: pointer; background: var(--aisg-region); color: #fff; font-size: 11px; font-weight: 600; line-height: 22px; }
+.aisg-close { border: 0; height: 22px; padding: 0 10px; border-radius: 999px; cursor: pointer; background: var(--aisg-region); color: #fff; font-size: 12px; font-weight: 600; line-height: 22px; }
 .aisg-open__list { display: flex; flex-direction: column; gap: 6px; overflow: auto; max-height: var(--aisg-open-max, 480px); padding: 2px; }
 .aisg-open__list .aisg-card { box-shadow: var(--aisg-shadow-card); animation: aisg-fan .28s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k, 0) * 35ms); }
 @keyframes aisg-fan { from { opacity: 0; transform: translateY(calc(var(--k, 0) * -14px - 8px)) scale(.96); } }

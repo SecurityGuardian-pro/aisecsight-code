@@ -142,4 +142,11 @@ function chain(id, en, ids) {
 }
 /** 没有归类的事件编号（周日内容检查用） */
 const unmapped = incidents => incidents.map(v => v._id).filter(id => !MAP[id] && !NONE[id]);
-module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, data, chain, unmapped };
+/** 接口 /api/v1/incidents 用（AP1230，2026-12-30）：一起事件用到的手法，按六步排；full 时另给解释和怎么防。没有攻击者的 techniques 为空、写明原因；还没归类的返回 null */
+function apiOf(id, base, full) {
+  const m = MAP[id]; if (!m) return NONE[id] ? { techniques: [], techniquesNote: '没有外部攻击者，不归手法：' + NONE_NAME[NONE[id]][0] } : null;
+  return { techniques: STAGES.flatMap(s => m.filter(r => TECH[r[0]][0] === s[0]).map(r => { const x = TECH[r[0]];
+    return Object.assign({ id: r[0], name: x[1], nameEn: x[2], stage: s[0], stageName: s[1], evidence: r[1], evidenceEn: r[2] }, full ? { what: x[3], whatEn: x[4], defense: x[5], defenseEn: x[6] } : {},
+      { page: base + '/attacks#' + r[0], atlas: 'https://atlas.mitre.org/techniques/AML.' + r[0] }); })), atlasCase: CASE[id] || undefined };
+}
+module.exports = { VER, STAGES, TECH, CASE, MAP, NONE, AUTO, model, data, chain, apiOf, unmapped };

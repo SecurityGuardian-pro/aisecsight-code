@@ -66,6 +66,15 @@ function srcNames(x) {
 }
 /** 图片来源的英文名：来源表 → 本来就是英文的照用 → 网站域名（同 mobile.js srcT、电脑版 lawSrcUi） */
 const imgByEn = (by, u) => { const n = aigen.srcEn(by) || by; if (!hasZh(n)) return n; try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+/* 首页每个榜单列哪几行：前 5 名，加上名次变了、排在第 6–10 的；掉出前 10 的不占行，另写一句。
+   旧的 daily.json 没有 top（前 10 名）时退回前 3 名 */
+function boardRows(b, mark) {
+  const ch = (b.changes || []).filter(c => c && c.name && c.rank >= 1), top = (b.top || b.top3 || []).filter(e => e && e.name && e.rank >= 1), at = new Map(top.map(e => [e.name, e]));
+  const rows = top.slice(0, 5).map(e => ({ name: e.name, rank: e.rank, vendor: e.vendor })), has = new Set(rows.map(r => r.name));
+  ch.forEach(c => { if (!has.has(c.name)) { rows.push({ name: c.name, rank: c.rank, vendor: (at.get(c.name) || {}).vendor }); has.add(c.name); } });
+  return rows.sort((p, q) => p.rank - q.rank).map(r => { const c = ch.find(x => x.name === r.name), m = mark && mark(r.vendor || (/（([^（）]*)）$/.exec(r.name) || [])[1] || r.name);
+    return Object.assign({ name: r.name, rank: r.rank }, r.vendor ? { vendor: r.vendor } : {}, c ? { kind: c.kind, prev: c.prev } : {}, m ? { m } : {}); });
+}
 /** o：{ daily, cards（安全动态页当前列表 [{ g 分组, date }]）, items（原始条目的几个数组，找热点的综述用）, cal, laws, feed（mine.feed 的结果）, incidents, hide, poster, now } */
 function home(o) {
   const now = o.now || Date.now(), today = bjDay(now), hide = o.hide || [], dy = o.daily || {}, find = cardIndex(o.items || []);
@@ -103,11 +112,11 @@ function home(o) {
   A.techniques.forEach(t => t.incidents.forEach(i => { const e = seen.get(i.id) || { y: i.date.slice(0, 4), s: new Set() }; e.s.add(t.stage); seen.set(i.id, e); }));
   const stages = A.stages.map(s => { const years = {}; seen.forEach(e => { if (e.s.has(s.id)) years[e.y] = (years[e.y] || 0) + 1; }); return { id: s.id, years }; });
   const boards = (dy.boards || []).filter(b => BOARD_EN[b.tab] && !hide.includes(b.tab)).map(b => ({ key: b.key, tab: b.tab, kind: b.tab === 'board' || b.tab === 'capboard' ? 'safe' : 'attack', name: b.name, nameEn: BOARD_EN[b.tab],
-    top3: (b.top3 || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3).map(e => { const m = o.mark && o.mark(e.vendor || (/（([^（）]*)）$/.exec(e.name) || [])[1] || e.name); return m ? Object.assign({}, e, { m }) : e; }), changes: (b.changes || []).filter(c => c && c.name && /^(up|down|new|out)$/.test(c.kind)) }));
+    rows: boardRows(b, o.mark), changes: (b.changes || []).filter(c => c && c.name && /^(up|down|new|out)$/.test(c.kind)) }));
   /* AISecSight 推荐榜的前三名（HR1228）：s 推荐分，a 安全、f 防御；榜单没有或下架时不出 */
   const rk = hide.includes('recboard') ? null : o.rec, rw = rk && rk.weights || {}, rt = (rk && rk.entries || []).filter(e => e && e.name && e.rank >= 1 && e.rank <= 3 && e.safe && e.def && e.index > 0);
   const rec = rt.length === 3 && rw.safety && rw.defense ? { n: rk.entries.length, w: [Math.round(rw.safety * 100), Math.round(rw.defense * 100)], top3: rt.map(e => { const m = o.mark && o.mark(e.vendor || e.name); return Object.assign({ name: e.name, rank: e.rank, vendor: e.vendor || '', s: e.index, a: e.safe.p, f: e.def.p }, m ? { m } : {}); }) } : null;
-  return withV({ today, updated: dy.updated || null, hours: dy.hours || 48, poster: o.poster || ['', ''], hot, laws, rec, experts: ex, tiles: { week, library, mine: tools, incidents: inc, attacks: { mapped: A.totals.mapped, stages } }, boards });
+  return withV({ today, updated: dy.updated || null, since: dy.since || null, hours: dy.hours || 48, poster: o.poster || ['', ''], hot, laws, rec, experts: ex, tiles: { week, library, mine: tools, incidents: inc, attacks: { mapped: A.totals.mapped, stages } }, boards });
 }
 const minePage = (feed, now) => withV(Object.assign({ today: bjDay(now), tools: mine.TOOLS.map(t => ({ id: t[0], zh: t[1], en: t[2], group: t[3] })), groups: mine.GROUPS, regions: mine.REGIONS }, feed));
 const attacksPage = (incidents, en, now) => withV(Object.assign({ today: bjDay(now) }, atlas.data(incidents, en)));

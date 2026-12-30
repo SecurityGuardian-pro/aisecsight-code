@@ -79,7 +79,7 @@ function file(name) {
   return (FC[name] = { at: st.mtimeMs, size: st.size, ms, raw, buf, type: FILES[name], ver: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) });
 }
 const pg = t => { const f = path.join(MDIR, 'pg-' + t + '.js'), v = file('pg-' + t + '.js').ver; if (PGM[t] !== v) { delete require.cache[require.resolve(f)]; PGM[t] = v; } return require(f); }, PGM = {};   // 三页的 render()；文件换了就重新读
-const fileUrl = name => '/m/' + name + '?v=' + file(name).ver;
+const fileUrl = name => '/m/' + name + '?v=' + deskFile(name).ver;
 /* 样式按页取：m.css 里 /*@页 页*\/ 标记之前是各页共用的，标记之后那一段只写进列出的那几页（问答、日历等各页专用的样式不进其他页） */
 const PG_KIND = { today: 'home', mine: 'mine', attacks: 'attacks', oversea: 'oversea' };
 const CSS_SEG = /^\/\*@([a-z ]+)\*\/$/m;
@@ -89,7 +89,19 @@ const CSSK = { ver: '', base: '', parts: [], by: {} };
    m.css 里直接写这七个数；首页、和我有关、攻击手法、出海合规（pg-*.css）和法规图解（glance.css）与电脑版共用，源文件不动，发给手机时在这里换算 */
 const SIZES = [12, 13, 15, 17, 20, 24, 32];
 const sizeTo = n => n < 12 ? 12 : n <= 13 ? (n === 12 ? 12 : 13) : n <= 15 ? 15 : n <= 17 ? 17 : n <= 21 ? 20 : n <= 27 ? 24 : n <= 34 ? 32 : n;
-const seven = css => css.replace(/(font(?:-size)?:(?:[^;{}"\/]*?[\s:])?)(\d+(?:\.\d+)?)px/g, (m, a, n) => a + sizeTo(+n) + 'px');
+const FS_RE = /(font(?:-size)?:(?:[^;{}"\/]*?[\s:])?)(\d+(?:\.\d+)?)px/g;
+const seven = css => css.replace(FS_RE, (m, a, n) => a + sizeTo(+n) + 'px');
+/* 电脑版七级：12 标签、13 辅助与表格、15 正文、18 标题、22 大标题、28 页名、40 封面；52 以上是大数字，不动。
+   页面样式里直接写这几个数；pg-*.css 与手机版共用，源文件不动，发给电脑版时在这里换算（首页、攻击手法排得密，14 归 13，其余归 15） */
+const DESK = [12, 13, 15, 18, 22, 28, 40];
+const deskTo = (n, dense) => n <= 12.5 ? 12 : n <= 13.5 ? 13 : n < 15 ? (dense ? 13 : 15) : n < 17 ? 15 : n < 20 ? 18 : n < 26 ? 22 : n < 34 ? 28 : n < 50 ? 40 : n;
+const DKC = {};
+function deskFile(name) {
+  const f = file(name); if (!f || !/^pg-.*\.css$/.test(name)) return f;
+  const c = DKC[name]; if (c && c.src === f.ver) return c;
+  const buf = Buffer.from(f.buf.toString('utf8').replace(FS_RE, (m, a, n) => a + deskTo(+n, /home|attacks/.test(name)) + 'px'), 'utf8');
+  return (DKC[name] = Object.assign({}, f, { src: f.ver, buf, ver: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10) }));
+}
 const PGC = {};
 const pgCss = name => { const f = file(name), c = PGC[name]; return c && c.ver === f.ver ? c.css : (PGC[name] = { ver: f.ver, css: seven(f.buf.toString('utf8')) }).css; };
 function cssFor(kind) {
@@ -210,16 +222,30 @@ function safetyModel(c) {
      把它记作另有报道的卡片（当前列表 → 往期）。在往期里的（列表最多 40 条，新条目进来后其余的移到往期）单独钉在列表上方（pin）；
      今日看点、Agent 接口给的往期条目链接都会到这里 */
   const own = i => !!fk && hlUrlKey(i.url) === fk;
-  const all = S.concat(gov).sort(byDate), SA = (c.sarch && c.sarch.items) || [], NA = (c.narch && c.narch.items) || [];
+  const all = (c.week ? weekAll(S.concat(gov), c, now, focused) : S.concat(gov)).sort(byDate), SA = (c.sarch && c.sarch.items) || [], NA = (c.narch && c.narch.items) || [];
   let f = fk ? all.find(own) : null, pinIt = null;
   if (fk && !f) {
     pinIt = SA.find(own) || ((x => x && Object.assign({}, x, { type: GOV_TYPE }))(NA.find(own)));
     if (!pinIt) f = all.find(focused);
     if (!pinIt && !f) pinIt = SA.find(focused) || ((x => x && Object.assign({}, x, { type: GOV_TYPE }))(NA.find(focused)));
   }
-  const items = all.map(i => safetyCard(i, c)), pin = pinIt ? safetyCard(pinIt, c) : null;
+  /* c.first：先出这么多条，其余的打开后由 m.js 接上（/m/safety-more.json?week=1），免得首屏变慢；点进来的这条一定在先出的里面 */
+  const cutN = c.first && all.length > c.first ? Math.max(c.first, f ? all.indexOf(f) + 1 : 0) : all.length, rest = all.length - cutN;
+  const items = all.slice(0, cutN).map(i => safetyCard(i, c)), pin = pinIt ? safetyCard(pinIt, c) : null;
     return { today, items, pin, focusKey: f ? f.url : pin ? pin.k : '', tag: /^(gov|agent|vuln|model)$/.test(c.tag || '') ? c.tag : '', head: safetyHead(S, c, now),
-    counts: tally(items), more: !!c.hasArchive, oldest: items.length ? items[items.length - 1].date : '' };
+    counts: tally(rest ? all.map(i => ({ g: sGroup(i.type) })) : items), rest, more: !!c.hasArchive, oldest: items.length ? items[items.length - 1].date : '' };
+}
+/** 近 7 个北京日的全部条目：当前列表 + 被新条目挤到往期的，去重；更早的不列。规则同电脑版 scxWeekFill */
+function weekAll(base, c, now, focused) {
+  const today = bjDay(now), from = bjDay(now - 6 * 864e5), inWeek = i => { const k = i.date ? bjDay(i.date) : ''; return k >= from && k <= today; };
+  const SA = (c.sarch && c.sarch.items) || [], NA = (c.narch && c.narch.items) || [];
+  if (!SA.length && !NA.length) return base;
+  const have = new Set(base.flatMap(dynUrls).map(hlUrlKey)), out = [], govHot = govHotOf(c.daily);
+  const add = i => { const ks = dynUrls(i).map(hlUrlKey); if (!i.url || !inWeek(i) || ks.some(k => have.has(k))) return; ks.forEach(k => have.add(k)); out.push(i); };
+  SA.forEach(add);
+  NA.filter(i => !i.inSafety && (govShown(i) || govHot(i) || govKept(i))).forEach(i => add(Object.assign({}, i, { type: GOV_TYPE })));
+  const cur = base.filter(i => inWeek(i) || (focused && focused(i)));
+  return (cur.length + out.length < 10 ? base : cur).concat(out);   // 采集停了、近 7 天没几条时，不去掉更早的，免得列表空着
 }
 /**
  * 今日头条：只从安全类条目里选（没有才退回全部）；按今日看点的顺序，同一件事最早一篇报道在北京时间今天的才算；
@@ -256,11 +282,10 @@ function safetyHead(S, c, now) {
  * 「看更早的」：往期（model-safety-archive.json + ai-news-archive.json 里本页会显示的治理条目，同页面 scxPool），比 before 早的 30 条
  * c：{ sarch, narch, daily, I }；返回 { items, more, oldest }
  */
-function safetyMoreModel(c, before, n, from) {   // from：只要这个时间以后的（毫秒，「近 7 天」用，先按日期筛再做卡片，UX2）
+function safetyMoreModel(c, before, n) {
   const b = new Date(before).getTime(); n = n || 30;
   if (!b) return { items: [], more: false, oldest: '' };
-  const late = from ? L => L.filter(i => new Date(i.date).getTime() >= from) : L => L;
-  const SA = late((c.sarch && c.sarch.items) || []), GA = late((c.narch && c.narch.items) || []), govHot = govHotOf(c.daily);
+  const SA = (c.sarch && c.sarch.items) || [], GA = (c.narch && c.narch.items) || [], govHot = govHotOf(c.daily);
   const safeKeys = new Set(); SA.forEach(i => dynUrls(i).forEach(u => safeKeys.add(hlUrlKey(u))));
   const gov = GA.filter(i => !i.inSafety && (govShown(i) || govHot(i) || govKept(i)) && !dynUrls(i).some(u => safeKeys.has(hlUrlKey(u)))).map(i => Object.assign({}, i, { type: GOV_TYPE }));
   const seen = new Set(), all = SA.concat(gov).filter(i => i.url && new Date(i.date).getTime() < b && !seen.has(i.url) && seen.add(i.url)).sort(byDate);
@@ -268,13 +293,8 @@ function safetyMoreModel(c, before, n, from) {   // from：只要这个时间以
   return { items: page, more: all.length > n, oldest: page.length ? page[page.length - 1].date : '' };
 }
 
-/** 近 7 天的安全动态卡片（当前列表 + 已移到往期的，去重）：首页「近 7 天安全动态」按天按类数条数用（2026-12-25），口径同安全动态页。
- *  7 天 = 含今天在内的 7 个北京日；今天只数当前列表里的，和「今日新增」一样（2026-12-30 UX2；电脑版 scxBentoModel 同） */
-function weekList(items, c) {
-  const now = Date.now(), today = bjDay(now), from = bjDay(now - 6 * 864e5), seen = new Set(), inWeek = d => { const k = bjDay(d); return k >= from && k <= today; };
-  return items.concat(safetyMoreModel(c, new Date(now + 864e5).toISOString(), 400, now - 7 * 864e5).items.filter(x => bjDay(x.date) !== today)).filter(x => inWeek(x.date) && !seen.has(x.url) && seen.add(x.url));
-}
-const weekCards = c => weekList(safetyModel(c).items, c);
+/** 近 7 天的安全动态卡片：首页「近 7 天安全动态」按天按类数条数用（2026-12-25），和安全动态页是同一份列表（UN1230） */
+const weekCards = c => safetyModel(Object.assign({}, c, { week: true, first: 0 })).items;
 
 /** 法规库：不含已失效、搁置的（同页面默认）；t10 只列十大（按十大的名次） */
 /* 法规库的筛选与排序（2026-12-02 逐页对照补，同电脑版 renderCards）：状态分 4 类（lawStage）、类型 3 个大类 + 6 种（KIND_GROUPS、LAW_KINDS）、
@@ -379,8 +399,13 @@ function lawModel(c, l) {
 }
 
 /** 「看更早的」给页面的一段：服务器用同一份生成函数写好 HTML（last：页面上最后一天，同一天不重复写日期） */
-function safetyMore(c, before, last) {
-  const M = safetyMoreModel(c, before);
+function safetyMore(c, before, last, week, shown) {
+  let M = week ? null : safetyMoreModel(c, before);
+  if (week) {   // 近 7 天里首屏没放的那些（UN1230）；之后「看更早的」从最后一条接着取
+    const all = safetyModel(Object.assign({}, c, { week: true, first: 0, item: '' })).items, k = shown | 0,
+      i = k && all[k - 1] && all[k - 1].date === before ? k : all.findIndex(x => new Date(x.date) < new Date(before)), items = i < 0 ? [] : all.slice(i);
+    M = { items, more: true, oldest: items.length ? items[items.length - 1].date : before };
+  }
   return { html: enLinks(c, RR(c).safetyList(M.items, bjDay(), '', last || '')), more: M.more, oldest: M.oldest, last: M.items.length ? bjDay(M.items[M.items.length - 1].date) : (last || '') };
 }
 
@@ -484,7 +509,8 @@ function boardText(pageFile) {
   let recHtml = null; try { const a = html.indexOf('\nfunction recHtml(o){'); if (a < 0) throw new Error('找不到 recHtml'); recHtml = vm.runInNewContext(html.slice(a, html.indexOf('\n}', a) + 2) + '\nrecHtml'); } catch (e) { console.warn('[mobile] 推荐榜取不到：' + e.message); }
   /* 每周要点榜单前三名的厂商：直接用电脑版的 wkVendor（WL1229） */
   let wkVendor = null; try { const a = html.indexOf('\nfunction wkVendor(e){'); if (a < 0) throw new Error('找不到 wkVendor'); wkVendor = vm.runInNewContext(html.slice(a, html.indexOf('\n}', a) + 2) + '\nwkVendor'); } catch (e) { console.warn('[mobile] 每周要点厂商取不到：' + e.message); }
-  return Object.assign(BI, { at: st.mtimeMs, nmHtml, recHtml, wkVendor, zh: I18N.zh, en: Object.assign({}, I18N.zh, I18N.en), tp, agDesc: block('AG_TAG_DESC'), agCss: line('AG_TAG_CSS'), byTag: line('BY_TAG'),
+  let wkBoards = null; try { const a = html.indexOf('\nfunction wkBoards(bs, E, o){'); if (a < 0) throw new Error('找不到 wkBoards'); wkBoards = vm.runInNewContext(html.slice(a, html.indexOf('\n}', a) + 2) + '\nwkBoards'); } catch (e) { console.warn('[mobile] 每周要点榜单取不到：' + e.message); }
+  return Object.assign(BI, { at: st.mtimeMs, nmHtml, recHtml, wkVendor, wkBoards, zh: I18N.zh, en: Object.assign({}, I18N.zh, I18N.en), tp, agDesc: block('AG_TAG_DESC'), agCss: line('AG_TAG_CSS'), byTag: line('BY_TAG'),
     logos, logoOf: line('MB_LOGO_OF'), coLogoOf: line('MB_CO_LOGO_OF'), logoDark: line('MB_LOGO_DARK'), colors: line('MB_COLORS') });
 }
 /** 厂商头像（同电脑版 mbAvatar）：有 logo 用 logo，没有用厂商颜色的首字母圆标；co = 公司（FLI 评分用公司 logo） */
@@ -917,12 +943,8 @@ function weeklyHtml(c, W) {
       return '<li><span class="n">' + String(k + 1).padStart(2, '0') + '</span><div>' + out(i.url, i.source || '', esc(ttl(i)), 't') + trz(i) + (pt && pt !== ttl(i) ? '<p>' + esc(pt) + '</p>' : '') +
         '<span class="m">' + esc(bjDay(i.date)) + ' · ' + (TIER_TEXT[i.tier] ? '<span class="tier t-' + i.tier + '">' + X(TIER_TEXT, TIER_TEXT_EN)[i.tier] + '</span>' : '') + esc((src(i) || '') + also(i.alsoCount)) + ((i.related || []).length ? X(' · 关联：', ' · Related: ') + i.related.map(lawLink).join(X('、', ', ')) : '') + '</span></div></li>'; }).join('') + '</ol>' : '<p class="prose">' + X('本周没有新条目。', 'Nothing new this week.') + '</p>';
   h += '<div class="sec">' + X('AI 安全动态 · 前 ' + (d.safety || []).length + ' 条', 'AI security news · top ' + (d.safety || []).length) + '</div>' + rows(d.safety || []) + '<div class="sec">' + X('AI 治理动态 · 前 ' + (d.news || []).length + ' 条', 'AI governance news · top ' + (d.news || []).length) + '</div>' + rows(d.news || []);
-  const chg = x => en ? (x.kind === 'new' ? 'new at #' + x.rank : x.kind === 'enter' ? 'entered the top 10 (#' + x.rank + ')' : x.kind === 'out' ? 'left the top 10 (was #' + x.prev + ')' : ({ up: '↑', down: '↓' }[x.kind] || '') + ' #' + x.prev + ' → #' + x.rank) : x.kind === 'new' ? '新上榜第 ' + x.rank : x.kind === 'enter' ? '升入前 10（第 ' + x.rank + '）' : x.kind === 'out' ? '跌出前 10（原第 ' + x.prev + '）' : ({ up: '↑', down: '↓' }[x.kind] || '') + ' 第 ' + x.prev + ' → ' + x.rank;
-  const boards = (d.boards || []).map(b => { const ch = b.changes || [], big = ch.filter(x => x.kind === 'new' || x.kind === 'enter' || x.kind === 'out' || Math.abs(x.rank - x.prev) >= 2), small = ch.length - big.length;
-    return '<div class="wbc"><h4>' + esc(en && b.tab && c.bt ? c.bt.en['page.' + b.tab] || b.name : b.name) + '</h4><ol class="wpod">' + (b.top3 || []).map(e => '<li><i>' + e.rank + '</i>' + (c.bt && c.bt.wkVendor ? bAvatar(c.bt, c.bt.wkVendor(e)) : '') + '<span>' + esc(e.name) + '</span></li>').join('') + '</ol>' +
-      (b.changes == null ? '<p class="dim">' + X('首期，从下一期起显示名次变化。', 'First issue. Rank changes start with the next issue.') + '</p>' : ch.length ? '<p class="wchg">' + big.map(x => '<span class="' + esc(x.kind) + '">' + esc(x.name + ' ' + chg(x)) + '</span>').join('') + (small ? '<span class="rest">' + X((big.length ? '另有 ' : '') + small + ' 个名次变动 1 位', small + (big.length ? ' more' : '') + ' moved by one place') + '</span>' : '') + '</p>' : '<p class="dim">' + X('前 10 名与上一期相同。', 'Top 10 unchanged.') + '</p>') +
-      (b.tab ? '<a class="more" href="/' + esc(b.tab) + '">' + X('查看榜单', 'View board') + ' ›</a>' : '') + '</div>'; }).join('');
-  h += '<div class="sec">' + X('榜单变化', 'Board changes') + '</div><p class="bnote" style="padding-top:2px">' + (d.compareWith ? X('与 ' + esc(d.compareWith) + ' 期相比，前 10 名；被挤动 1 名的合在一起。', 'Top 10, compared with the issue of ' + esc(d.compareWith) + '; one-place moves are grouped.') : X('前 10 名。', 'Top 10.')) + '</p>' + (boards || '<p class="prose">' + X('暂无榜单数据。', 'No board data yet.') + '</p>');
+  const boards = (d.boards || []).length && c.bt && c.bt.wkBoards ? c.bt.wkBoards(d.boards, en, { esc, q: en ? '?lang=en' : '', name: b => en && b.tab ? c.bt.en['page.' + b.tab] || b.name : b.name, logo: x => (c.bt.wkVendor ? bAvatar(c.bt, c.bt.wkVendor(x)) : '') }) : '';   // 同电脑版 wkBoards（WB1230）
+  h += '<div class="sec">' + X('榜单变化', 'Board changes') + '</div><p class="bnote" style="padding-top:2px">' + (d.compareWith ? X('与 ' + esc(d.compareWith) + ' 期相比，前 10 名。▲ 上升几名，▼ 下降几名。', 'Top 10, compared with the issue of ' + esc(d.compareWith) + '. ▲ up, ▼ down, by how many places.') : X('前 10 名。', 'Top 10.')) + '</p>' + (boards || '<p class="prose">' + X('暂无榜单数据。', 'No board data yet.') + '</p>');
   const U = d.updates;
   const upd = !U ? [] : [
     (U.laws || []).length && '<li><b>' + X('新收录 ' + U.laws.length + ' 部法规与标准', U.laws.length + (U.laws.length > 1 ? ' laws and standards' : ' law or standard') + ' added') + '</b><ul class="wsrc">' + U.laws.map(x => '<li>' + lawLink(x.id) + '<span>' + esc(en ? (x.date ? 'Added ' + x.date.slice(5).replace('-', '.') : '') : [x.region, x.kind, x.date && x.date.slice(5).replace('-', '.') + ' 收录'].filter(Boolean).join(' · ')) + '</span></li>').join('') + '</ul></li>',
@@ -1430,5 +1452,5 @@ function render(kind, c, seo, law) {
   throw new Error('没有这种手机版页面：' + kind);
 }
 
-module.exports = { cssFor, _weeklyHtml: weeklyHtml, srcT, lawNm, i18nHtml, ZH_ONLY, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, FILES, cssSegs, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page: page0, render, EN_PATH, EN_KINDS, MEN_JS, IC_REG_EN, enLinks, lawE, incE, posterEn, lapsed, sGroup, govShown,
+module.exports = { govShown, cssFor, deskFile, DESK, _weeklyHtml: weeklyHtml, srcT, lawNm, i18nHtml, ZH_ONLY, connectBits, MODE, isPhone, isCrawler, want, cookieHeader, deskBack, file, fileUrl, FILES, cssSegs, pg, weekCards, lawsModel, lawModel, safetyModel, safetyMoreModel, safetyMore, incidentsModel, incidentModel, wpModel, boardText, vendorMark, boardDetailHtml, jsonCached, page: page0, render, EN_PATH, EN_KINDS, MEN_JS, IC_REG_EN, enLinks, lawE, incE, posterEn, lapsed, sGroup, govShown,
   qaAll, qaHay, lawsHay, wpHay, aboutBits, xpData, xpTab, expertsMore, lawFnv, wishLogMore, arenaHtml };

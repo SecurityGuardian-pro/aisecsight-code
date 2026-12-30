@@ -428,11 +428,14 @@ const MO = (() => {
   const more = $('#dynMore'), dynList = $('#dynList');
   if (more && dynList) more.addEventListener('click', () => {
     if (more.disabled) return; more.disabled = true; more.textContent = LL('正在取…', 'Loading…');
-    fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || '') + LL('', '&lang=en'), { cache: 'no-cache' })
+    const wk = more.dataset.rest ? '&week=1&shown=' + $$('#dynList .ev').length : '';
+    fetch('/m/safety-more.json?before=' + encodeURIComponent(more.dataset.before) + '&last=' + encodeURIComponent(more.dataset.last || '') + wk + LL('', '&lang=en'), { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(j => { const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = LL('看更早的', 'Show earlier'); } else MO.gone(more, LL('已显示全部', 'All shown')); MO.fresh([...dynList.children].slice(n0)); })
+      .then(j => { if (wk) delete more.dataset.rest; const n0 = dynList.children.length; dynList.insertAdjacentHTML('beforeend', j.html); if (dyn) dyn.apply(); more.dataset.before = j.oldest || more.dataset.before; more.dataset.last = j.last || ''; if (j.more) { more.disabled = false; more.textContent = LL('看更早的', 'Show earlier'); } else MO.gone(more, LL('已显示全部', 'All shown')); MO.fresh([...dynList.children].slice(n0)); })
       .catch(() => { more.disabled = false; more.textContent = LL('没取到，再试一次', 'Could not load. Try again'); });
   });
+  /* 近 7 天先出 40 条，其余的页面画完就接上（UN1230） */
+  if (more && dynList && more.dataset.rest) { const go = () => { if (more.dataset.rest) more.click(); }; if (document.readyState === 'complete') setTimeout(go, 200); else addEventListener('load', () => setTimeout(go, 200)); }
   /* 大事记：类别写进网址 ?cat= */
   chipFilter({ list: '#icList', chips: '#icF', item: '.inc', attr: 'data-c', key: 'c', none: '#icNone', param: 'cat', init: B.dataset.tag });
   /* 白皮书：精选 / 国际 / 国内、搜索、类别 / 发布方 / 国家地区 / 年份（同电脑版 wpxFacets：组内任一、组间同时满足；每项的数字按其他已选条件算） */

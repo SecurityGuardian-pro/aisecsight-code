@@ -235,10 +235,10 @@
       '<div class="chips" id="dynF" role="group" aria-label="' + LL('按类别', 'By category') + '">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-g="' + k + '" aria-pressed="' + (k === (M.tag || '')) + '">' + n + '<em>' + (c || 0) + '</em></button>').join('') + '</div>' +
       /* 找某个来源用搜索框（搜得到来源名） */
       /* 点进来的这条已移到往期：单独钉在列表上方（文案同电脑版 focusArchItem） */
-      (M.pin ? '<div class="pin" id="dynPin"><p class="pin-h"><span>📌 ' + LL('你打开的这一条已移出当前列表（列表最多显示 40 条，新条目进来后其余的移到往期），单独显示在这里。', 'The item you opened has moved out of the current list, so it is shown here on its own.') + '</span><button type="button" class="pin-x">' + LL('收起', 'Hide') + '</button></p>' + safetyList([M.pin], M.today, M.pin.k) + '</div>' : '') +
+      (M.pin ? '<div class="pin" id="dynPin"><p class="pin-h"><span>📌 ' + LL('你打开的这一条不在近 7 天的列表里（已移到往期），单独显示在这里。', 'The item you opened is older than the 7-day list, so it is shown here on its own.') + '</span><button type="button" class="pin-x">' + LL('收起', 'Hide') + '</button></p>' + safetyList([M.pin], M.today, M.pin.k) + '</div>' : '') +
       '<div id="dynList">' + safetyList(M.items, M.today, M.focusKey) + '</div>' +
       '<p class="empty" id="dynNone" hidden>' + LL('这一类近 7 天没有', 'Nothing here in the last 7 days') + '</p>' +
-      (M.more ? '<button class="btn ghost" type="button" id="dynMore" data-before="' + esc(M.oldest) + '" data-last="' + esc(M.items.length ? dayKey(M.items[M.items.length - 1].date) : '') + '">' + LL('看更早的', 'Show earlier') + '</button>' : '');
+      (M.more ? '<button class="btn ghost" type="button" id="dynMore"' + (M.rest ? ' data-rest="' + M.rest + '"' : '') + ' data-before="' + esc(M.oldest) + '" data-last="' + esc(M.items.length ? dayKey(M.items[M.items.length - 1].date) : '') + '">' + LL('看更早的', 'Show earlier') + '</button>' : '');
   }
 
   /* ---------- 动态 · AI 安全大事记（类别、颜色、详情四块的标题同电脑版 IC_CATS、IC_X） ---------- */

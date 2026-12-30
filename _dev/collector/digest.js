@@ -479,7 +479,7 @@ function buildDigest(now, opts) {
     const changes = diffBoard(b.top, prev);
     /* 新进前 10 的：上一期就在榜上（只是不在前 10）标 enter「升入前 10」，上一期没有的才是 new「新上榜」；旧快照没有全名单时都按 new */
     if (changes && prevAll) changes.forEach(c => { if (c.kind === 'new' && prevAll.includes(c.name)) c.kind = 'enter'; });
-    return { key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), changes };
+    return { key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), top: b.top.slice(0, 10), changes };   // top：排行表用（WB1230），更早的几期没有，按前三名加名次变了的排
   });
   const ids = siteIds();
   store.writeJSON(SNAP, { week: ymd(w.start), at: new Date(now).toISOString(), algo: algoOf(tops), boards: Object.fromEntries(tops.map(b => [b.key, b.top])), all: Object.fromEntries(tops.map(b => [b.key, b.all])),

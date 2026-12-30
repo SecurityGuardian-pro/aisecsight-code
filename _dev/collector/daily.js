@@ -380,7 +380,7 @@ function build(now, pool, tops, snaps, aihot, links, exPosts, bridge) {
       if (xs.length) it = Object.assign({}, it, { experts: xs.slice(0, 5).map(o => Object.assign({ who: o.who, name: o.name, url: o.url }, o.zh ? { zh: o.zh } : {})) });
       return Object.assign(brief(it, links), { heat: rk(it), hb: heatParts(it, exPosts), trend: trendOf(it, i) }); }),
     since: base ? base.at : null,
-    boards: tops.map(b => ({ key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), changes: base && base.boards && base.boards[b.key] && sameAlgo(base, b) ? diffBoard(b.top, base.boards[b.key]) : null })),
+    boards: tops.map(b => ({ key: b.key, name: b.name, tab: b.tab, top3: b.top.slice(0, 3), top: b.top.slice(0, 10), changes: base && base.boards && base.boards[b.key] && sameAlgo(base, b) ? diffBoard(b.top, base.boards[b.key]) : null })),
   };
   return { out, snaps };
 }

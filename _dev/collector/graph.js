@@ -155,9 +155,9 @@ function build(o) {
   });
 
   /* 大事记（编号同页面与 seo.incidentIds：日期，同一天多起加 b、c…） */
-  const seenD = {};
-  INCIDENTS.forEach(x => {
-    const n = seenD[x.d] = (seenD[x.d] || 0) + 1, id = x.d + (n > 1 ? String.fromCharCode(96 + n) : '');
+  const incId = require('./seo').incidentIds(INCIDENTS);   // 有几起自带短编号（如 2024-02），不能自己拼（2026-12-30）
+  INCIDENTS.forEach((x, i) => {
+    const id = incId[i];
     node({ id: 'inc:' + id, type: 'incident', label: x.t, en: (incEn[id] || {}).t || undefined, date: x.d, year: +String(x.d).slice(0, 4), region: x.reg, cat: x.cat, url: '/incidents/' + id, _b: x.s });
     (x.rel || []).forEach(r => edge('inc:' + id, 'law:' + r, 'about'));
   });

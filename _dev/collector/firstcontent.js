@@ -7,7 +7,7 @@
  * 任何一步出错都返回 null：页面照旧等程序画，不影响使用。
  */
 const vm = require('vm');
-const ROOTS = ['scxBentoModel', 'scxBentoHtml', 'scxStatText', 'safetyMerged', 'dynHotTake', 'secText', 'boardPageName', 'isI18nTab', 'QA_KBD', 'BOARD_I18N',
+const ROOTS = ['scxBentoModel', 'scxBentoHtml', 'scxDockHtml', 'scxStatText', 'safetyMerged', 'dynHotTake', 'secText', 'boardPageName', 'isI18nTab', 'QA_KBD', 'BOARD_I18N',
   'qaTreeHtml', 'qaListHtml', 'qaArticle', 'qaRowsNow', 'qaCrumbHtml', 'qaSelName', 'qaOpenSet', 'icIdMap'];
 const NEXT = /^(?:$|\/[/*]|(?:async|function|const|let|var|if|for|try|class)\b|[{(\[]|[A-Za-z_$][\w$.]*\s*[=(.[])/;
 const QA_ROWS = 14;   // 题目列表首屏放得下的条数（1300 像素高的窗口约 12 条），其余等程序补上
@@ -67,12 +67,12 @@ function create(code, parts, log) {
       if (!d.safety || !(d.safety.items || []).length || !d.week || !Array.isArray(d.week.safety)) return null;
       return withData(d, `(() => {
         DYN_RAW.safety = __d.safety.items; DYN_UPDATED.safety = __d.safety.updated || ''; DYN_GOV = (__d.news && __d.news.items) || []; dynHotTake(__d.daily || {});
-        DYN_DATA.safety = safetyMerged(); SCX.wk = __d.week;
+        SCX.wk = __d.week; DYN_DATA.safety = safetyMerged();
         SCX.lth = new Map(); Object.entries((__d.thumbs && __d.thumbs.items) || {}).forEach(([u, v]) => { if(v && v.src) SCX.lth.set(dynUrlKey(u), v); });
         const m = scxBentoModel(), stat = scxStatText(); SCX.bigVal = m.tn;
-        const html = scxBentoHtml(m, false).replace('scx-tile scx-week', 'scx-tile scx-week on').replace(/<img /, '<img fetchpriority="high" ');
+        const html = scxBentoHtml(m, false).replace('scx-tile scx-week', 'scx-tile scx-week on').replace(/<img /, '<img fetchpriority="high" '), dock = scxDockHtml(DYN_DATA.safety);
         DYN_RAW.safety = []; DYN_GOV = []; DYN_DATA.safety = []; SCX.wk = undefined; SCX.lth = null;
-        return { html, stat, sig: m.sig, img: (/<img [^>]*src="([^"]+)"/.exec(html) || [])[1] || '' };
+        return { html, dock, stat, sig: m.sig, img: (/<img [^>]*src="([^"]+)"/.exec(html) || [])[1] || '' };
       })()`);
     }),
     /** 合规问答第一屏：{ tree, list, art, crumb, name, i, n }。不带 slug 是全部题目 + 第一题；带 slug（/qa/<编号>）是那一题，列表留给程序（要滚到那一题的位置） */
@@ -107,6 +107,7 @@ function into(tail, tab, r) {
   if (tab === 'safety' && r.safety) {
     if (!(x = show('safety'))) return { tail, ok: false }; t = x;
     if (!(x = put(t, '<div class="scx-bento" id="scBento"></div>', '<div class="scx-bento ready ff0" id="scBento" data-ff="' + r.safety.sig.replace(/"/g, '') + '">' + r.safety.html + '</div>'))) return { tail, ok: false }; t = x;
+    if (!(x = put(t, 'id="scDkc"></div>', 'id="scDkc">' + r.safety.dock + '</div>'))) return { tail, ok: false }; t = x;
     if (!(x = put(t, 'id="safetyTs"></span>', 'id="safetyTs">' + r.safety.stat + '</span>'))) return { tail, ok: false }; t = x;
   }
   if (tab === 'qa' && r.qa) {

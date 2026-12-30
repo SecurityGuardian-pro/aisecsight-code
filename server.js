@@ -737,12 +737,12 @@ function servePgJson(req, res, tab) {
 /* 安全动态页近 7 天统计、海外专家评论人数用的小数据（2026-12-26 PF1226，_dev/collector/slim.js）：源文件变了或过了 10 分钟才重算 */
 const SLIM_C = {};
 function slimBody(name) {
-  const week = name === 'arch-week', fl = week ? ['data/model-safety-archive.json', 'data/ai-news-archive.json'] : ['data/experts-data.json'];
+  const week = name === 'arch-week', fl = week ? ['data/model-safety-archive.json', 'data/ai-news-archive.json', 'data/model-safety-data.json', 'data/ai-news-data.json'] : ['data/experts-data.json'];
   const key = fl.map(statMs).join('|') + '|' + Math.floor(Date.now() / 6e5);
   if (!SLIM_C[name] || SLIM_C[name].key !== key) {
     const js = fl.map(f => store.readJSON(path.join(ROOT, f), null));
     if (!js[0]) return null;
-    SLIM_C[name] = { key, body: JSON.stringify(week ? slim.archWeek(js[0], js[1]) : slim.expertsRef(js[0])) };
+    SLIM_C[name] = { key, body: JSON.stringify(week ? slim.archWeek(js[0], js[1], 0, [js[2], js[3]], mobile && mobile.govShown) : slim.expertsRef(js[0])) };
   }
   return SLIM_C[name].body;
 }
@@ -898,7 +898,8 @@ function mobileCtx(req, kind) {
     const rd = f => store.readJSON(path.join(ROOT, 'data', f), null);
     c.safety = rd('model-safety-data.json'); c.news = rd('ai-news-data.json'); c.daily = rd('daily.json'); c.item = c.sp.get('item') || '';
     c.sthumbs = rd('safety-thumbs.json');   // 今日头条的原图（同电脑版 scxLeadThumbs）
-    if (c.item) { c.sarch = mobile.jsonCached(path.join(ROOT, 'data', 'model-safety-archive.json')); c.narch = mobile.jsonCached(path.join(ROOT, 'data', 'ai-news-archive.json')); }   // 点进来的这条可能已在往期（只在带 ?item= 时读）
+    c.sarch = mobile.jsonCached(path.join(ROOT, 'data', 'model-safety-archive.json')); c.narch = mobile.jsonCached(path.join(ROOT, 'data', 'ai-news-archive.json'));   // 近 7 天要放全（UN1230）；点进来的这条也可能在往期
+    c.week = true; c.first = 40;
     c.hasArchive = fs.existsSync(path.join(ROOT, 'data', 'model-safety-archive.json'));
   }
   if (kind === 'wp') { c.wp = store.readJSON(path.join(ROOT, 'data', 'white-paper-data.json'), null); c.item = c.sp.get('item') || ''; }
@@ -960,7 +961,7 @@ function serveMobileFile(req, res, urlPath) {
   if (urlPath === '/m/safety-more.json') {   // 安全动态「看更早的」：往期里比 before 早的 30 条，服务器用同一份生成函数写好 HTML
     if (HIDE_TABS.includes('safety')) return send(res, 404, 'Not Found');
     const sp = new URL(req.url || '/', 'http://x').searchParams, rd = f => store.readJSON(path.join(ROOT, 'data', f), null);
-    let body; try { body = JSON.stringify(mobile.safetyMore({ en: sp.get('lang') === 'en', L: api.loadLaws(PAGE_FILE), I: items(), daily: rd('daily.json'), sarch: rd('model-safety-archive.json'), narch: rd('ai-news-archive.json') }, sp.get('before'), sp.get('last'))); }
+    let body; try { body = JSON.stringify(mobile.safetyMore({ en: sp.get('lang') === 'en', L: api.loadLaws(PAGE_FILE), I: items(), daily: rd('daily.json'), sarch: rd('model-safety-archive.json'), narch: rd('ai-news-archive.json'), safety: rd('model-safety-data.json'), news: rd('ai-news-data.json') }, sp.get('before'), sp.get('last'), sp.get('week') === '1', +sp.get('shown'))); }
     catch (e) { log('安全动态往期（手机版）生成失败：' + e.message); return send(res, 503, '暂时取不到', null, { 'Cache-Control': 'no-store' }); }
     return sendGenerated(req, res, body, MIME['.json'], 'm-smore');
   }
@@ -995,7 +996,7 @@ function serveMobileFile(req, res, urlPath) {
     return sendGenerated(req, res, body, MIME['.json'], 'm-' + urlPath.slice(3, -5), { br: 'item' });
   }
   const name = urlPath.slice(3);
-  let f = null; try { f = name !== 'm.css' && mobile.file(name); } catch (e) { f = null; }   // 样式写在页面里，不单独提供
+  let f = null; try { f = name !== 'm.css' && mobile.deskFile(name); } catch (e) { f = null; }   // 样式写在页面里，不单独提供
   if (!f) return send(res, 404, 'Not Found');
   const v = new URL(req.url || '/', 'http://x').searchParams.get('v');
   const cache = v === f.ver ? 'public, max-age=31536000, immutable' : 'no-cache', etag = '"m-' + f.ver + '"';
@@ -1151,9 +1152,9 @@ const server = http.createServer((req, res) => {
     return servePage(req, res, tab, { kind, it });
   }
   /* 每周要点的 PDF：/weekly/2026-12-21.pdf，?lang=en 英文版（2026-12-29 PDF1229）；没装 WeasyPrint 时 404（页面也不显示按钮） */
-  const wkP = urlPath.match(/^\/weekly\/(\d{4}-\d{2}-\d{2})\.pdf$/);
+  const wkP = urlPath.match(/^\/weekly\/(\d{4}-\d{2}-\d{2}|latest)\.pdf$/);   // latest = 最新一期（2026-12-30，给 Agent 和书签用的固定地址）
   if (wkP) {
-    const w = weeklyPdf.ready() ? weeklyIssues().find(x => x.id === wkP[1]) : null;
+    const w = weeklyPdf.ready() ? weeklyIssues().find(x => wkP[1] === 'latest' || x.id === wkP[1]) : null;
     if (!w) return send(res, 404, 'Not Found');
     const en = new URL(req.url || '/', 'http://x').searchParams.get('lang') === 'en';
     return weekPdf(w, en, siteBase(req)).then(r => {

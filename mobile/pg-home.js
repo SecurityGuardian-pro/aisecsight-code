@@ -1,4 +1,4 @@
-/* 首页「夜空一体」（2026-12-25 P31225，Claude Design 定稿移植）。render(data, lang, open) 是纯函数，服务器直出和浏览器用同一份；mount() 只在浏览器用。
+/* 首页「夜空一体」（2026-12-25 P31225，Claude Design 定稿移植）。render(data, lang) 是纯函数，服务器直出和浏览器用同一份；mount() 只在浏览器用。
    数据由 _dev/collector/pages.js 的 home() 生成（/pg/home.json），电脑版、手机版同一份。颜色：分类四色同安全动态页（红 = 漏洞与事件），琥珀只给 14 天内到期 */
 (function(){'use strict';
 const N='target="_blank" rel="noopener"';
@@ -10,8 +10,8 @@ const T={
  week:['安全动态','Security news'],weekS:['近 7 天 {n} 条','{n} in 7 days'],cal:['合规日历','Law calendar'],calS:['最近还有 {n} 天','next in {n} days'],calS1:['最近就在明天','next is tomorrow'],calS0:['今天有 {k} 部','{k} today'],calDot:['一点一部','1 dot = 1 law'],inDays:['还有 {n} 天','in {n} days'],calNone:['近期没有日期','None upcoming'],lib:['法规与标准库','Laws & standards'],libS:['{n} 部','{n} in total'],mine:['和我有关','Relevant to me'],mineS:['{n} 类工具有高风险','{n} tools with high risk'],inc:['安全大事记','Incident log'],incS:['{y} 年以来 {n} 起','{n} since {y}'],att:['攻击手法地图','Attack map'],attS:['{n} 起事件走过哪几步','{n} incidents by step'],
  due14:['14 天内到期','Due within 14 days'],today:['今天','Today'],hiKey:['近 90 天高风险件数','High-risk items, 90 days'],before:['{y} 及以前','{y} and earlier'],year:['{y} 年 {n}','{y}: {n}'],
  bAll:['榜单前 10 名都没有变化','No change in any top 10'],bCh:['{x}名次有变','Rank changes in {x}'],rec:['综合推荐','Overall pick'],recS:['本站按公开成绩算出，分数越高越推荐','our score from public results, higher is better'],recN:['模型安全推荐榜','Model Safety Picks'],wA:['安全 {n}%','Safety {n}%'],wF:['防御 {n}%','Defense {n}%'],recC:['共 {n} 个模型','{n} models'],recT:['推荐分 {s}：安全 {a}，防御 {f}','Score {s}: safety {a}, defense {f}'],safe:['安全类','Safety'],safeS:['名次越靠前，越安全','higher rank means safer'],atk:['攻击类','Offense'],atkS:['名次越靠前，攻击力越强，不代表安全','higher rank means stronger attacks, not safer'],
- g_board:['1 = 最安全','1 = safest'],g_capboard:['1 = 防御最强','1 = best defense'],g_atk:['1 = 攻击力最强','1 = strongest attacker'],same:['前 10 名没有变化','No change in top 10'],upN:['↑ {n} 个','↑ {n}'],downN:['↓ {n} 个','↓ {n}'],newN:['新进 {n}','{n} new'],isNew:['新进','New'],show:['看连线','Show chart'],hide:['收起连线','Hide chart'],
- rose:['{a} 从第 {p} 升到第 {r}','{a} rose from {p} to {r}'],fell:['{a} 从第 {p} 降到第 {r}','{a} fell from {p} to {r}'],newIn:['有新名字进入前 10','New names in the top 10'],out:['掉出前 10：{x}','Left the top 10: {x}'],chartAlt:['左边是之前的名次，右边是现在的','Previous rank on the left, current on the right']};
+ g_board:['1 = 最安全','1 = safest'],g_capboard:['1 = 防御最强','1 = best defense'],g_atk:['1 = 攻击力最强','1 = strongest attacker'],same:['前 10 名没有变化','No change in top 10'],chN:['{n} 个名次有变','{n} changed'],isNew:['新进','New'],was:['原第 {p}','was {p}'],aUp:['上升 {n} 名','up {n}'],aDown:['下降 {n} 名','down {n}'],aSame:['名次没变','no change'],vs:['与 {d} 相比','vs {d}'],lUp:['上升','up'],lDown:['下降','down'],lSame:['没变','no change'],
+ out:['掉出前 10：{x}','Left the top 10: {x}']};
 const CATS=[['漏洞与事件','漏洞','Incidents'],['智能体安全','智能体','Agents'],['模型安全','模型','Models'],['治理与监管','治理','Governance']];
 const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']};
 const STEP=[['准备','Prepare'],['进入','Get in'],['执行','Execute'],['凭据','Creds'],['取数据','Take'],['损失','Harm']],GRP={chat:['助手','Chat'],code:['编程','Code'],infra:['平台','Infra']};
@@ -85,7 +85,7 @@ function mountStrip(el){const nav=el&&(el.matches('.hm-hz')?el:el.querySelector(
  if(io)io.observe(nav);document.addEventListener('visibilitychange',set);
  return()=>{if(io)io.disconnect();document.removeEventListener('visibilitychange',set);nav.classList.remove('hm-zstop')}}
 return{strip,mountStrip}})();
-function render(d,lang,open){
+function render(d,lang){
  const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?'/laws?lang=en':'/calendar',t=(k,o)=>T[k][L].replace(/\{(\w+)\}/g,(m,x)=>o&&o[x]!=null?o[x]:''),rg=r=>RG[r][L],sep=L?', ':'、';
  const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
  /* 同一天的法规合成一条 */
@@ -105,7 +105,7 @@ ${LS.strip(d.laws,d.today,lang)}</section>`;
  const xs=d.experts.filter(e=>!L||e.lineEn).slice(0,12),ex=xs.map(e=>`<a class="hm-ex" href="/experts${e.who?'/u/'+encodeURIComponent(e.who):''}${Q}"><img src="${esc(e.avatar)}" alt="" width="96" height="96" loading="lazy"><span><b>${esc(L?e.lineEn:e.line)}</b><span class="hm-mut">${L?esc(e.nameEn)+', '+t('on',{c:e.ch==='博客'?'blog':esc(e.ch)}):esc(e.name)+(e.role?'，'+esc(e.role):'')}</span>${e.d?`<time class="hm-xd" datetime="${e.d}">${e.d===d.today?t('today'):md(e.d)}</time>`:''}</span></a>`).join('');
  const arw=(k,p)=>`<button type="button" class="hm-xa" data-ex="${k}" aria-label="${t(k<0?'exP':'exN')}" title="${t(k<0?'exP':'exN')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg></button>`;
  const experts=!ex?'':`<section class="hm-sec hm-exs"><div class="hm-hd"><h2>${t('exp')}</h2><span class="hm-xr">${arw(-1,'M15 5l-7 7 7 7')}${arw(1,'M9 5l7 7-7 7')}<a href="/experts${Q}">${t('all')}</a></span></div><div class="hm-faces" style="--n:${Math.min(4,xs.length)}">${ex}</div></section>`;
- return`${hero}${experts}<section class="hm-sec hm-tiles">${tiles(d,laws,t,L,CAL,Q)}</section>${boards(d,t,L,open,Q)}`}
+ return`${hero}${experts}<section class="hm-sec hm-tiles">${tiles(d,laws,t,L,CAL,Q)}</section>${boards(d,t,L,Q)}`}
 /* 六个入口小图，宽 320 画，跟着格子放大 */
 function tiles(d,laws,t,L,CAL,Q){const W=320,X=d.tiles,tx=(x,y,s,c,a,w)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${c||C.mut}" text-anchor="${a||'middle'}"${w?` font-weight="${w}"`:''}>${s}</text>`,ci=(x,y,r,f,s,w)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${f}"${s?` stroke="${s}" stroke-width="${w}"`:''}/>`;
  const tile=(u,h,s,svg,key)=>`<a class="hm-tile" href="${u[0]==='/'?u:'/'+u+Q}"><span class="hm-th"><b>${h}</b><span>${s}</span></span><svg viewBox="0 0 ${W} 118" role="img" aria-label="${h}, ${s}">${svg}</svg><span class="hm-key">${(key||[]).map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join('')}</span></a>`;
@@ -137,21 +137,18 @@ function tiles(d,laws,t,L,CAL,Q){const W=320,X=d.tiles,tx=(x,y,s,c,a,w)=>`<text 
 /* 四个榜，上面一行是推荐榜前三名（HR1228） */
 const mk=m=>m?m.u?`<i class="hm-vl${m.k?' hm-vk':''}"><img src="${esc(m.u)}" alt="" width="18" height="18" loading="lazy" decoding="async"></i>`:`<i class="hm-vl" style="background:${esc(m.c)}">${esc(m.t)}</i>`:'';
 const mag=x=>Math.abs((x.prev||0)-(x.rank||0)),mv=b=>b.changes.filter(x=>x.kind==='up'||x.kind==='down').sort((p,q)=>mag(q)-mag(p)),big=b=>b.changes.length?1+(mv(b)[0]?mag(mv(b)[0]):0):0;
-function boards(d,t,L,open,Q){
+function boards(d,t,L,Q){
  if(!d.boards.length)return'';
- const nm=b=>L?b.nameEn:b.name,ch=d.boards.filter(b=>b.changes.length).sort((p,q)=>big(q)-big(p)||q.changes.length-p.changes.length),op=open||(ch[0]?[ch[0].key]:[]);
- const tag=x=>x.kind==='new'?t('isNew'):x.kind==='up'?'↑'+mag(x):x.kind==='down'?'↓'+mag(x):'';
- const row=b=>{const cnt=k=>b.changes.filter(x=>x.kind===k).length,has=b.changes.length>0,o=has&&op.includes(b.key);
-  const three=b.top3.map(r=>{const m=r.name.match(/^(.*?)（(.*)）$/),c=b.changes.find(x=>x.name===r.name&&x.rank);return`<span class="hm-bi${r.rank===1?' hm-r1':''}" title="${esc(r.name)}"><b>${r.rank}</b>${mk(r.m)}<span class="hm-nm">${esc(m?m[1]:r.name)}</span><span class="hm-by">${esc(r.vendor||(m?m[2]:''))}${c?` <b class="hm-${c.kind}">${tag(c)}</b>`:''}</span></span>`}).join('');
-  return`<div class="hm-br"><a class="hm-bm" href="/${b.tab}${Q}"><span class="hm-bn"><b>${nm(b)} ›</b><span class="hm-gl">${t(b.kind==='attack'?'g_atk':'g_'+b.tab)}</span></span><span class="hm-b3">${three}</span></a><div class="hm-bs${has?'':' hm-eq'}">${has?`<span class="hm-sts">${['up','down','new'].filter(cnt).map(k=>`<b class="hm-${k}">${t(k+'N',{n:cnt(k)})}</b>`).join('')}</span><button type="button" aria-expanded="${o}" aria-controls="hm-c-${b.key}" data-board="${b.key}" data-show="${t('show')}" data-hide="${t('hide')}">${t(o?'hide':'show')}</button>`:t('same')}</div>${has?`<div class="hm-bg" id="hm-c-${b.key}"${o?'':' hidden'}>${bump(b)}</div>`:''}</div>`};
- const bump=b=>{const hot=new Set(mv(b).slice(0,3).map(x=>x.name)),cur=new Set(b.changes.map(x=>x.name)),rows=b.top3.filter(r=>!cur.has(r.name)).map(r=>({name:r.name,rank:r.rank,prev:r.rank,kind:'same'})).concat(b.changes),n=Math.max(3,...rows.map(x=>Math.max(x.rank||0,x.prev||0))),out=rows.filter(x=>x.kind==='out'),H=n*30+(out.length?26:0),y=r=>(r-.5)*30;
-  const ln=rows.slice().sort((p,q)=>hot.has(p.name)-hot.has(q.name)).map(x=>{const c=hot.has(x.name)||x.kind==='new'?'hm-l-'+x.kind:'hm-l-same';return x.kind==='new'?`<path class="${c}" d="M84 ${y(x.rank)}H100"/>`:x.kind==='out'?`<path class="hm-l-out" d="M0 ${y(x.prev)}C42 ${y(x.prev)} 42 ${H-12} 84 ${H-12}"/>`:`<path class="${c}" d="M0 ${y(x.prev)}C50 ${y(x.prev)} 50 ${y(x.rank)} 100 ${y(x.rank)}"/>`}).join('');
-  const u=mv(b)[0],say=u?t(u.kind==='up'?'rose':'fell',{a:esc(u.name),p:u.prev,r:u.rank}):t('newIn');
-  return`<div class="hm-bt"><h3>${say}</h3>${out.length?`<p>${t('out',{x:out.map(x=>esc(x.name)).join(L?', ':'、')})}</p>`:''}</div><div class="hm-bp" role="img" aria-label="${say}. ${t('chartAlt')}" style="height:${H}px"><div class="hm-pv">${rows.filter(x=>x.prev).map(x=>`<i style="top:${(x.prev-1)*30}px">${x.prev}</i>`).join('')}</div><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${ln}</svg><div class="hm-nw">${rows.filter(x=>x.rank).map(x=>`<div class="hm-k-${x.kind}${hot.has(x.name)||x.kind==='new'?' hm-hot':''}" style="top:${(x.rank-1)*30}px"><u></u><i>${x.rank}</i><span>${esc(x.name)}</span><b class="hm-${x.kind}">${tag(x)}</b></div>`).join('')}</div></div>`};
+ const nm=b=>L?b.nameEn:b.name,ch=d.boards.filter(b=>b.changes.length).sort((p,q)=>big(q)-big(p)||q.changes.length-p.changes.length);
+ /* 涨跌一栏（通用排行榜的写法）：▲ 上升几名、▼ 下降几名、– 没变、新进 */
+ const chg=x=>x.kind==='new'?`<span class="hm-ch hm-new"><em>${t('isNew')}</em></span>`:x.kind==='up'||x.kind==='down'?`<span class="hm-ch hm-${x.kind}" role="img" aria-label="${t(x.kind==='up'?'aUp':'aDown',{n:mag(x)})}"><s></s>${mag(x)}</span>`:`<span class="hm-ch" role="img" aria-label="${t('aSame')}">–</span>`;
+ const row=b=>{const out=b.changes.filter(x=>x.kind==='out'),n=b.changes.length;
+  return`<div class="hm-bc"><p class="hm-bn"><a href="/${b.tab}${Q}"><b>${nm(b)} ›</b></a><span class="hm-gl">${t(b.kind==='attack'?'g_atk':'g_'+b.tab)}</span><span class="hm-cn">${n?t('chN',{n}):t('same')}</span></p><ol class="hm-rk">${b.rows.map((r,i)=>{const m=r.name.match(/^(.*?)（(.*)）$/);return`<li class="${r.rank===1?'hm-r1':r.rank>3&&!r.kind?'hm-lo':''}${i&&r.rank-b.rows[i-1].rank>1?' hm-sk':''}" title="${esc(r.name)}"><b>${r.rank}</b>${chg(r)}${mk(r.m)}<span class="hm-nm">${esc(m?m[1]:r.name)}</span><span class="hm-by">${esc(r.vendor||(m?m[2]:''))}</span>${r.prev&&r.kind!=='new'?`<small>${t('was',{p:r.prev})}</small>`:''}</li>`}).join('')}</ol>${out.length?`<p class="hm-out">${t('out',{x:out.map(x=>esc(x.name)).join(L?', ':'、')})}</p>`:''}</div>`};
  const ico={rec:'<path d="M12 2.8l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.200l6.100-.8z"/>',safe:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',attack:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
  const band=(k,a,b)=>!d.boards.some(q=>q.kind===k)?'':`<div class="hm-bl${k==='attack'?' hm-atk':''}"><p class="hm-bh"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><b>${a}</b><span>${b}</span></p>${d.boards.filter(q=>q.kind===k).map(row).join('')}</div>`;
  const X=d.rec,rec=!X?'':`<div class="hm-bl hm-rec"><p class="hm-bh"><svg viewBox="0 0 24 24" aria-hidden="true">${ico.rec}</svg><b>${t('rec')}</b><span>${t('recS')}</span></p><div class="hm-br"><a class="hm-bm" href="/recboard${Q}"><span class="hm-bn"><b>${t('recN')} ›</b><span class="hm-gl"><i></i>${t('wA',{n:X.w[0]})}<i></i>${t('wF',{n:X.w[1]})}</span></span><span class="hm-b3">${X.top3.map(r=>`<span class="hm-bi${r.rank===1?' hm-r1':''}" title="${esc(r.name)} · ${t('recT',{s:r.s,a:r.a,f:r.f})}"><b>${r.rank}</b>${mk(r.m)}<span class="hm-nm">${esc(r.name)}</span><span class="hm-by">${esc(r.vendor)}</span><b class="hm-sc">${(+r.s).toFixed(1)}</b><span class="hm-rb" aria-hidden="true"><i style="width:${(r.a*X.w[0]/100).toFixed(1)}%"></i><i style="width:${(r.f*X.w[1]/100).toFixed(1)}%"></i></span></span>`).join('')}</span></a><div class="hm-bs hm-eq">${t('recC',{n:X.n})}</div></div></div>`;
- return`<section class="hm-sec hm-bds"><div class="hm-hd"><h2>${ch.length?t('bCh',{x:ch.map(nm).join(L?', ':'、')}):t('bAll')}</h2></div>${rec}${band('safe',t('safe'),t('safeS'))}${band('attack',t('atk'),t('atkS'))}</section>`}
+ const vs=d.since?new Date(Date.parse(d.since)+288e5).toISOString().slice(5,10).replace(/^0/,'').replace(/-0?/,'-'):'';
+ return`<section class="hm-sec hm-bds"><div class="hm-hd"><h2>${ch.length?t('bCh',{x:ch.map(nm).join(L?', ':'、')}):t('bAll')}</h2>${ch.length?`<p class="hm-lg">${vs?`<span>${t('vs',{d:vs})}</span>`:''}<span class="hm-up"><s></s>${t('lUp')}</span><span class="hm-down"><s></s>${t('lDown')}</span><span>– ${t('lSame')}</span></p>`:''}</div>${rec}<div class="hm-b2">${band('safe',t('safe'),t('safeS'))}${band('attack',t('atk'),t('atkS'))}</div></section>`}
 /* ---------- 浏览器部分 ----------
    mount(el, data, { lang, graph:{css,js,data,layout}, onStats, onGraph })；同一个 el 可以重复 mount（换语言），上一次的监听先撤掉 */
 const add=(tag,o)=>new Promise((ok,no)=>{const s=Object.assign(document.createElement(tag),o);s.onload=ok;s.onerror=()=>{s.remove();no(new Error(tag))};document.head.append(s)});
@@ -204,10 +201,9 @@ const obs=[];
  const key=data.v+lang;if(el.dataset.v!==key){el.innerHTML=render(data,lang);el.dataset.v=key}
  let offStrip=LS.mountStrip(el);
  exFit();
- el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]'),b=e.target.closest('[data-board]');
+ el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]');
   if(n){const i=+n.dataset.news,was=n.closest('.hm-it').classList.contains('hm-on');el.querySelectorAll('.hm-it').forEach((li,j)=>{li.classList.toggle('hm-on',i===j);li.firstElementChild.setAttribute('aria-expanded',i===j)});const id=data.hot[i].g;if(small.matches)return;if(want&&(!id||(want===id&&was)))home();else if(id){want=id;loadMap().then(g=>{if(g&&want===id&&(!g.nodeById||g.nodeById(id)))g.select(id,{noFly:true,show:true});else if(want===id){if(g&&g.state.selected>=0)home();else aim('')}})}}
   else if(e.target.closest('[data-all]')||(want&&e.target.closest('.hm-news')&&!e.target.closest('a,button')&&!String(getSelection())))home();
-  else if(b){const c=document.getElementById(b.getAttribute('aria-controls')),op=c.hidden;c.hidden=!op;b.setAttribute('aria-expanded',op);b.textContent=op?b.dataset.hide:b.dataset.show}
   else if(e.target.closest('[data-open]'))full()},sg);
  /* 电脑：文字和静态图先出来，页面空闲了再加载图谱。手机（不放图谱）、省流量、减少动画、首页没在显示：等点了或切过来再加载 */
  const auto=()=>{const c=navigator.connection;if(dead||job||no3d||small.matches||calm.matches||(c&&c.saveData)||!vis())return;(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>{if(!dead&&vis())loadMap()},{timeout:2500})};

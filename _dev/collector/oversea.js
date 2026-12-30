@@ -182,4 +182,22 @@ function refs() {
   QA.forEach(g => g.items.forEach(x => x.r.forEach(y => out.push({ at: x.q, t: y[0], u: y[1], ok: y[2] }))));
   return out;
 }
-module.exports = { data, refs, ROWS, SOFT, BIZ, QA, PLACES };
+/**
+ * 接口 /api/v1/oversea 用（AP1230，2026-12-30）：字段名写全，每条依据带官方网址和核实日期（checked 为 null = 未核实）。
+ * o：{ fx, base, today（北京日期，过了的日期不给）, lawRef（法规 id → { id, name, page }） }
+ */
+const NEED = { some: '部分情况要', none: '没有要求', unk: '未查实' };
+function apiData(o) {
+  const d = data(o.fx), url = u => (/^\//.test(u) ? o.base + u : u || null), page = o.base + '/oversea', nm = k => (d.places[k] || [k])[0], q = s => (s ? o.base + '/qa/' + s : undefined);
+  return { fxDate: d.fxDate || undefined,
+    places: d.rows.map(r => ({ id: r.id, name: r.name, group: r.g === 'a' ? '欧盟和亚洲' : '美国各州', lawName: r.law, law: o.lawRef(r.lawId) || undefined, appliesWhen: r.reach,
+      localRepresentative: { need: r.rep.s, needText: NEED[r.rep.s], summary: r.rep.t, detail: r.rep.d }, doFirst: r.first,
+      maxFine: { for: '没告知、没标识', amount: r.fine.n || null, currency: r.fine.c || undefined, cnyApprox: r.fine.cny || undefined, text: r.fine.t, detail: r.fine.d },
+      upcoming: r.dates.filter(x => x[0] >= o.today).map(x => ({ date: x[0], what: x[1], estimated: x[2] ? true : undefined })), note: r.done || undefined,
+      basis: r.more.map(m => ({ topic: m[0], text: m[1], clause: m[2], url: url(m[3]), checked: m[4] || null })), links: { page: page + '#' + r.id, qa: q(r.qa) } })),
+    noHardRulesYet: d.soft.map(s => ({ name: s.name, law: o.lawRef(s.lawId) || undefined, summary: s.t, detail: s.d, source: { title: s.src, url: url(s.u), checked: s.ok || null }, links: { page, qa: q(s.qa) } })),
+    businesses: d.biz.map(b => ({ id: b.id, name: b.name, links: { page: page + '#biz-' + b.id },
+      steps: b.steps.map((s, i) => ({ step: i + 1, do: s[0], detail: s[1], date: s[2] || undefined, basis: s[3].map(c => ({ place: c[0], placeName: nm(c[0]), clause: c[1], url: url(c[2]), checked: c[3] || null, date: c[4] || undefined, dateIsDeadline: c[5] ? true : undefined })) })) })),
+    qa: d.qa.flatMap(g => g.items.map(x => ({ id: x.id, group: g.g, question: x.q, conclusion: x.c, points: x.p, basis: x.r.map(y => ({ clause: y[0], url: url(y[1]), checked: y[2] || null })), links: { page: page + '#' + x.id } }))) };
+}
+module.exports = { data, apiData, refs, ROWS, SOFT, BIZ, QA, PLACES };

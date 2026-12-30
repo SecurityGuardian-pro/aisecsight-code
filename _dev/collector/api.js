@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const store = require('./store');
 
-const VERSION = '1.4.0';   // 1.4.0（2026-11-23）：问答、处罚、许愿池条目加 links.page，各处引用的法规加 page，法规详情的近期报道和每周要点条目加 links.page；说明要求回答里每条内容都附本站链接；1.3.1（2026-11-23）：往期条目（archived）也给 links.page，页面从往期归档里找出来显示；说明开头加「说明更新」提示；1.3.0（2026-11-23）：动态与白皮书条目加 links.page（本站对应卡片，打开后高亮该条）；1.2.0（2026-11-12）：动态与白皮书条目加收录时间 added，news 接口加 since（按收录时间筛选）与 sort=added；1.1.0（2026-11-05）：大事记加 id、links、详情正文（detail）、单起事件接口与 q 关键词
+const VERSION = '1.6.0';   // 1.6.0（2026-12-30）：新增 /api/v1/oversea（出海合规），大事记带攻击手法 techniques、可按 technique 筛；1.5.0（2026-12-30）：每周要点列表与单期加 pdf（中英文 PDF 地址），/weekly/latest.pdf 是最新一期；1.4.0（2026-11-23）：问答、处罚、许愿池条目加 links.page，各处引用的法规加 page，法规详情的近期报道和每周要点条目加 links.page；说明要求回答里每条内容都附本站链接；1.3.1（2026-11-23）：往期条目（archived）也给 links.page，页面从往期归档里找出来显示；说明开头加「说明更新」提示；1.3.0（2026-11-23）：动态与白皮书条目加 links.page（本站对应卡片，打开后高亮该条）；1.2.0（2026-11-12）：动态与白皮书条目加收录时间 added，news 接口加 since（按收录时间筛选）与 sort=added；1.1.0（2026-11-05）：大事记加 id、links、详情正文（detail）、单起事件接口与 q 关键词
 const NOTICE = '仅供研究与合规参考，不构成法律意见；具体以官方原文和专业法律意见为准。引用请注明 AISecSight 及原始来源。';
 const GROUPS = { intl: '国际', eu: '欧盟', cn: '中国', us: '美国', apac: '亚太', other: '其他国家' };
 /* 标准与框架已按发布方归入各法域；旧参数 region=org 仍可用，等同 kind=标准 + 框架与指南 */
@@ -51,7 +51,7 @@ function siteNewsIndex(base) {
   return u => { const v = u && map.get(urlKey(u)); return v ? { page: base + v } : undefined; };
 }
 const STD_KINDS = ['标准', '框架与指南'];
-const GUIDE_UPDATED = '2026-11-23';   // 使用说明有 Agent 需要重读的变化时改这里，Agent 接入页顶部的提示同步改
+const GUIDE_UPDATED = '2026-12-30';   // 使用说明有 Agent 需要重读的变化时改这里，Agent 接入页顶部的提示同步改
 /* 与页面 lawStage() 一致：已生效 / 已签署待生效 / 立法进行中 / 已失效或搁置 */
 function lawStage(l) {
   const st = String(l.status || '');
@@ -158,7 +158,9 @@ function handle(p, qs, ctx) {
   });
   const on = t => !hide.includes(t);
   const avail = { penalties: on('penalty'), governance: on('news'), safety: on('safety'), agent: on('agent'), vuln: on('vuln'), whitepaper: on('wp'), weekly: on('weekly'),
-    relations: on('analysis') || on('graph'), top10: on('top10'), incidents: on('incidents'), qa: on('qa'), health: on('health'), wish: on('wish') };
+    relations: on('analysis') || on('graph'), top10: on('top10'), incidents: on('incidents'), qa: on('qa'), health: on('health'), wish: on('wish'),
+    weeklyPdf: on('weekly') && require('./weekly-pdf').ready(), calendar: on('calendar'), oversea: on('oversea'), attacks: on('attacks'), mine: on('mine'), experts: on('experts'), recboard: on('recboard') };
+  const pdfOf = id => avail.weeklyPdf ? { zh: base + '/weekly/' + id + '.pdf', en: base + '/weekly/' + id + '.pdf?lang=en' } : undefined;   // 每周要点的 PDF（2026-12-30）；服务器上没装 WeasyPrint 时不给
   const relOut = r => ({ source: lawRef(r.source), target: lawRef(r.target), type: r.type, label: r.label });
   let m;
 
@@ -275,7 +277,7 @@ function handle(p, qs, ctx) {
   if (p === '/api/v1/weekly' || (m = p.match(/^\/api\/v1\/weekly\/(latest|\d{4}-\d{2}-\d{2})$/))) {
     if (!avail.weekly) return err(404, 'not_available', '本站未开放每周要点');
     const idx = rd('digest/index.json'), weeks = (idx && idx.weeks) || [];
-    if (!m) return json(200, envelope({ updated: idx && idx.updated }, { weeks: weeks.map(w => ({ id: w.id, from: w.from, to: w.to, generated: w.generated, stats: w.stats, api: base + '/api/v1/weekly/' + w.id, page: base + '/weekly/' + w.id })) }));
+    if (!m) return json(200, envelope({ updated: idx && idx.updated }, { weeks: weeks.map(w => ({ id: w.id, from: w.from, to: w.to, generated: w.generated, stats: w.stats, api: base + '/api/v1/weekly/' + w.id, page: base + '/weekly/' + w.id, pdf: pdfOf(w.id) })) }));
     const id = m[1] === 'latest' ? (weeks[0] || {}).id : m[1];
     const d = id && /^\d{4}-\d{2}-\d{2}$/.test(id) ? rd('digest/' + id + '.json') : null;
     if (!d) return err(404, 'issue_not_found', '没有这一期；往期列表见 ' + base + '/api/v1/weekly');
@@ -284,7 +286,7 @@ function handle(p, qs, ctx) {
     const item = (i, fb) => ({ date: i.date, title: i.titleZh || i.title, summary: i.summary, source: i.source, sourceType: i.tier, url: i.url, recommend: i.score, alsoCount: i.alsoCount,
       links: find(i.url) || { page: fb || wkPage } });
     return json(200, envelope({}, { issue: {
-      id: d.id, from: d.from, to: d.to, generated: d.generated, stats: d.stats, page: wkPage,
+      id: d.id, from: d.from, to: d.to, generated: d.generated, stats: d.stats, page: wkPage, pdf: pdfOf(d.id),
       lead: weeklyLead(d, item),
       governance: (d.news || []).map(i => item(i)), safety: (d.safety || []).map(i => item(i)),
       laws: (d.laws || []).map(x => ({ id: x.id, name: (byId[x.id] || {}).name || x.id, page: byId[x.id] ? base + '/law/' + x.id : undefined, count: x.count, items: (x.items || []).map(i => item(i, byId[x.id] && base + '/law/' + x.id)) })),
@@ -304,26 +306,41 @@ function handle(p, qs, ctx) {
   if (p === '/api/v1/incidents' || mi) {
     if (!avail.incidents) return err(404, 'not_available', '本站未开放 AI 安全大事记');
     const IC_CAT = { attack: 'AI 用于攻击', vuln: '模型与应用漏洞', leak: '数据泄露', fake: '深度伪造与诈骗', agent: '智能体失控', supply: '供应链与基础设施' };
-    /* 编号与单条页地址：与页面、seo.js 的 incidentIds 同一规则（日期，同一天多起加 b、c…） */
-    const all = L.incidents || [], seen = {};
-    const ids = all.map(v => { const n = seen[v.d] = (seen[v.d] || 0) + 1; return v.d + (n > 1 ? String.fromCharCode(96 + n) : ''); });
+    /* 编号与单条页地址：直接用 seo.js 的 incidentIds（日期，同一天多起加 b、c…；有几起自带短编号，如 2024-02）。2026-12-30 前这几起在接口里按日期编号，页面链接打不开；旧编号照样能查 */
+    const all = L.incidents || [], ids = require('./seo').incidentIds(all);
     /* 详情正文（2026-11-05 起每起都有）：事件经过 / 影响 / 处置与后续 / 防范要点；正文按段落给数组 */
-    const arr = v => v == null ? undefined : [].concat(v);
+    const arr = v => v == null ? undefined : [].concat(v), atlas = avail.attacks ? require('./atlas') : null;   // 攻击手法（AP1230）；攻击手法地图下架时不给
     const item = (x, i, full) => ({ id: ids[i], date: x.d, region: x.reg, category: x.cat, categoryName: IC_CAT[x.cat], title: x.t, summary: x.s, note: x.note || undefined,
       detail: full && x.x ? { how: arr(x.x.how), impact: arr(x.x.hit), response: arr(x.x.resp), tips: arr(x.x.tips) } : undefined,
+      ...(atlas ? atlas.apiOf(ids[i], base, full) : null),
       sources: (x.src || []).map(y => ({ name: y.t, url: y.u })), related: (x.rel || []).map(lawRef).filter(Boolean), links: { page: base + '/incidents/' + ids[i], api: base + '/api/v1/incidents/' + ids[i] } });
     if (mi) {
-      const i = ids.indexOf(mi[1]);
+      const at = ids.indexOf(mi[1]), i = at < 0 ? all.findIndex(v => v.id && v.d === mi[1]) : at;
       if (i < 0) return err(404, 'incident_not_found', '没有这起事件；全部事件见 ' + base + '/api/v1/incidents');
       return json(200, envelope({}, { categories: IC_CAT, incident: item(all[i], i, true) }));
     }
     const cat = strParam(qs.get('cat')).toLowerCase(), ws = words(strParam(qs.get('q'))), full = qs.get('detail') === '1';
+    const tech = atlas ? strParam(qs.get('technique')).toUpperCase().replace(/^AML\./, '') : '';
+    if (tech && !Object.prototype.hasOwnProperty.call(atlas.TECH, tech)) return err(400, 'bad_technique', 'technique 只接受 ' + Object.keys(atlas.TECH).map(k => k + '（' + atlas.TECH[k][1] + '）').join('、'));
     if (cat && !IC_CAT[cat]) return err(400, 'bad_cat', 'cat 只接受 ' + Object.keys(IC_CAT).join(' / '));
     const hit = x => { const t = [x.t, x.s, x.reg, IC_CAT[x.cat], ...(x.src || []).map(y => y.t)].join(' ').toLowerCase(); return ws.every(w => t.includes(w)); };
-    const list = all.map((x, i) => [x, i]).filter(([x]) => (!cat || x.cat === cat) && hit(x)).sort((a, b) => String(b[0].d).localeCompare(String(a[0].d)));
+    const list = all.map((x, i) => [x, i]).filter(([x, i]) => (!cat || x.cat === cat) && (!tech || (atlas.MAP[ids[i]] || []).some(r => r[0] === tech)) && hit(x)).sort((a, b) => String(b[0].d).localeCompare(String(a[0].d)));
     return json(200, envelope({}, { title: 'AI 安全大事记（2023 年以来已发生的重大 AI 安全事件，人工确认、附一手来源）', page: base + '/incidents', categories: IC_CAT, total: list.length,
       hint: full ? undefined : '每起事件的详情正文（事件经过、影响、处置与后续、防范要点）见 links.api，或加 detail=1 一并返回',
       items: list.map(([x, i]) => item(x, i, full)) }));
+  }
+  /* 出海合规：与 /oversea 页同一份数据；place、biz 只取其中一块 */
+  if (p === '/api/v1/oversea') {
+    if (!avail.oversea) return err(404, 'not_available', '本站未开放出海合规');
+    const O = require('./oversea'), place = strParam(qs.get('place')).toLowerCase(), biz = strParam(qs.get('biz')).toLowerCase();
+    const d = O.apiData({ fx: (rd('penalties.json') || {}).fx, base, today: new Date(Date.now() + 288e5).toISOString().slice(0, 10), lawRef });
+    if (place && !d.places.some(x => x.id === place)) return err(400, 'bad_place', 'place 只接受 ' + d.places.map(x => x.id + '（' + x.name + '）').join('、'));
+    if (biz && !d.businesses.some(x => x.id === biz)) return err(400, 'bad_biz', 'biz 只接受 ' + d.businesses.map(x => x.id + '（' + x.name + '）').join('、'));
+    const one = place || biz;
+    return json(200, envelope({}, { title: '出海合规：公司在中国、产品给海外用户用，要守哪些 AI 规定', page: base + '/oversea', language: '只有中文',
+      hint: 'places 按地方看，businesses 按业务看（每步附条文），qa 是企业常问；checked 是核实日期，null 为未核实；人民币按 fxDate 的中间价折算', fxDate: d.fxDate,
+      places: place ? d.places.filter(x => x.id === place) : one ? undefined : d.places, businesses: biz ? d.businesses.filter(x => x.id === biz) : one ? undefined : d.businesses,
+      noHardRulesYet: one ? undefined : d.noHardRulesYet, qa: one ? undefined : d.qa }));
   }
   if (p === '/api/v1/wishes') {
     if (!avail.wish) return err(404, 'not_available', '本站未开放许愿池');
@@ -396,10 +413,11 @@ function endpoints(base, avail) {
     ['/api/v1/relations', 'AI 安全法规关系', '/analysis', '法规之间的关系：law（法规 id）、type（' + Object.keys(REL_TYPES).join('/') + '）', avail.relations],
     ['/api/v1/penalties', 'AI 安全处罚量化', '/penalty', '各法规处罚条款、最高处罚与外币折算汇率', avail.penalties],
     ['/api/v1/top10', 'AI 安全十大法规与标准', '/top10', '重点法规 Top 10 与入选理由', avail.top10],
-    ['/api/v1/incidents', 'AI 安全大事记', '/incidents', '2023 年以来的重大 AI 安全事件：cat 类别（attack / vuln / leak / fake / agent / supply）、q 关键词，附一手来源；detail=1 一并返回详情正文', avail.incidents],
+    ['/api/v1/incidents', 'AI 安全大事记', '/incidents', '2023 年以来的重大 AI 安全事件：cat 类别（attack / vuln / leak / fake / agent / supply）、q 关键词，附一手来源；detail=1 一并返回详情正文' + (avail.attacks ? '；每起带攻击手法 techniques，technique=T0051 只看用过这个手法的' : ''), avail.incidents],
     ['/api/v1/incidents/{id}', 'AI 安全大事记 · 单起事件', '/incidents', '单起事件：摘要、详情正文（事件经过 how、影响 impact、处置与后续 response、防范要点 tips）、来源与相关法规；id 从列表返回里取（如 2026-10-26）', avail.incidents],
+    ['/api/v1/oversea', '出海合规', '/oversea', '公司在中国、产品给海外用户用：7 个地方管不管得到、要不要当地代表、先做什么、最高罚多少，4 类业务的步骤清单，企业常问；place（eu/kr/vn/ca/co/ny/tx）或 biz（saas/tune/chat/hire）只取一块；只有中文', avail.oversea],
     ['/api/v1/qa', 'AI 安全合规问答', '/qa', '合规问答：q 关键词、country（' + Object.keys(QA_COUNTRY).join('/') + '）、law、category、level（初级/中级/高级）、limit（≤100）', avail.qa],
-    ['/api/v1/weekly', '每周要点', '/weekly', '往期列表；/api/v1/weekly/latest 为最新一期，/api/v1/weekly/{YYYY-MM-DD} 为指定一期', avail.weekly],
+    ['/api/v1/weekly', '每周要点', '/weekly', '往期列表；/api/v1/weekly/latest 为最新一期，/api/v1/weekly/{YYYY-MM-DD} 为指定一期' + (avail.weeklyPdf ? '；返回里的 pdf 是中英文 PDF 的下载地址，最新一期的 PDF 固定在 ' + base + '/weekly/latest.pdf' : ''), avail.weekly],
     ['/api/v1/news?type=' + (newsTypes[0] || 'governance'), '动态视角', '/news', 'type 取 ' + newsTypes.map(k => k + '（' + NEWS_FILES[k][2] + '）').join('、') + '；可加 since（只要这个时间之后收录的，按收录时间 added，如 since=2026-11-12）、q、law（法规 id）、category（类别）、sort=score（按推荐度）/ added（按收录时间）、limit（≤50）；带 q 或 law 时一并检索近 90 天往期（archived: true，archive=0 关闭）', newsTypes.length > 0],
     ['/api/v1/health', '源健康', '/health', '每个信源的抓取状态、最近成功时间与最新条目；status 可筛选（ok/stale/degraded/failing…）', avail.health],
     ['/api/v1/wishes', '许愿池', '/wish', '访客提出的愿望（收录 / 纠错 / 信源 / 功能）、+1 数与处理结果：status（new 新愿望 / done 已完成 / wontdo 暂不做）、sort=votes（按 +1 数）、limit（≤200）', avail.wish],
@@ -418,7 +436,9 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
   if (avail.qa) rows.push(['具体的合规问题（义务、处罚、跨境适用、标识等）', '/api/v1/qa?q=标识', '已整理的问答带条款出处，可按 country、law、category 筛选']);
   if (avail.top10) rows.push(['最重要的 AI 法规和标准有哪些', '/api/v1/top10']);
   if (avail.incidents) rows.push(['2023 年以来真实发生的重大 AI 安全事件', '/api/v1/incidents', 'cat 取 attack 用于攻击 / vuln 漏洞 / leak 数据泄露 / fake 深度伪造 / agent 智能体失控 / supply 供应链，可加 q 关键词，每条附一手来源']);
-  if (avail.incidents) rows.push(['某起安全事件的经过、影响、处置和防范要点', '/api/v1/incidents/{id}', 'id 从 incidents 列表里取，如 2026-10-26']);
+  if (avail.incidents) rows.push(['某起安全事件的经过、影响、处置和防范要点', '/api/v1/incidents/{id}', 'id 从 incidents 列表里取，如 2026-10-26' + (avail.attacks ? '；techniques 是用到的攻击手法、依据和怎么防' : '')]);
+  if (avail.incidents && avail.attacks) rows.push(['哪些事件用过某个攻击手法（如提示注入、供应链投毒）', '/api/v1/incidents?technique=T0051', '编号从事件的 techniques 里取，出自 MITRE ATLAS']);
+  if (avail.oversea) rows.push(['中国公司的 AI 产品卖到海外，要守哪些规定、先做什么、最高罚多少', '/api/v1/oversea', '某个地方加 place=eu / kr / vn / ca / co / ny / tx，某类业务加 biz=saas（应用、SaaS）/ tune（微调开源模型）/ chat（陪伴聊天）/ hire（海外招聘）']);
   if (avail.governance) rows.push(['最近的 AI 政策、监管、立法动态', '/api/v1/news?type=governance&limit=10']);
   if (avail.safety) rows.push(['最近的大模型安全事件与研究', '/api/v1/news?type=safety&limit=10']);
   if (avail.agent) rows.push(['智能体（Agent）安全', '/api/v1/news?type=agent']);
@@ -427,6 +447,7 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
   rows.push(['每天取一次「上次之后新收录的」动态或白皮书', '/api/v1/news?type=whitepaper&since={上次运行时间}', 'since 按收录时间 added 筛选，不是发布日期 date：白皮书常在发布几天到几十天后才收录，按 date 取会漏；只写日期按北京时间当天 0 点，type 也可取 governance、safety']);
   if (avail.governance) rows.push(['和某部法规有关的动态', '/api/v1/news?law={id}']);
   if (avail.weekly) rows.push(['上一周的重点', '/api/v1/weekly/latest']);
+  if (avail.weeklyPdf) rows.push(['把每周要点下载成 PDF（用户说「周报 PDF」「下载周报」时）', '/weekly/latest.pdf', '最新一期，英文版加 ?lang=en；指定一期用 /api/v1/weekly 返回里的 pdf.zh / pdf.en。返回的是 PDF 文件，不是 JSON']);
   if (avail.wish) rows.push(['访客希望本站补充什么、哪些已经做了', '/api/v1/wishes?status=done', '想提愿望请让用户到 ' + base + '/wish 页面提交']);
   return '# AISecSight · 给 Agent 的使用说明\n\n' +
     'AISecSight（' + base + '）整理全球 AI 安全相关的法律法规与标准、处罚条款、合规问答、AI 安全大事记（2023 年以来的重大事件，含经过、影响、处置与防范要点）、AI 治理动态、AI 安全动态（大模型与智能体安全事件）和每周要点。' +
@@ -445,6 +466,7 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
     '- 安全动态里的 `aiBrief` 是 AI 根据多篇报道生成的事件综述（来源较多的事件才有），`aiRelatedLaws` 是 AI 从本站法规库里挑的相关法规与合规提示（`laws` 为空表示 AI 判断没有直接相关的法规）。两者都带 `label: "AI生成"` 和 GB 45438 附录 E 格式的 `AIGC` 标识：转述时注明是 AI 生成，事实以每句 `sources` 里的原报道为准；相关法规仅供参考，不构成法律意见。\n' +
     '- 漏洞类动态（及每周要点里对应的那件事）带 `vulnFix`：每个漏洞的 CVE 编号、CVE 记录、厂商公告链接（`advisory`）、是否已被利用（`exploited`，CISA KEV 收录日）和各产品的受影响范围、修复版本（`versions`，照 CVE 记录或 GitHub 安全公告原样给出）。由程序从这三处一手数据取，不经 AI；只有受影响范围、没有 `fixed` 的，修复版本以厂商公告为准。\n' +
     '- 每周要点一期里的 `lead` 是本周几件事；其中的 `aiSummary` 是 AI 根据这件事的报道写的 2–3 句摘要，同样带 `label: "AI生成"` 和 `AIGC` 标识，转述时注明是 AI 生成，事实以 `sources` 里的原报道为准。\n' +
+    (avail.weeklyPdf ? '- 用户要每周要点的 PDF 时：能保存文件的，把 PDF 原样存下来交给用户（文件名用响应头里的，或 `AISecSight-weekly-日期.pdf`）；不能保存文件的，直接给出 PDF 链接请用户点开下载。不要自己重新排版生成一份。\n' : '') +
     '- id 只从接口返回里取，不要猜；查不到就如实说明没有收录。\n' +
     '- 结尾提醒：' + NOTICE + '\n\n' +
     '## 用得省\n\n' +
@@ -452,7 +474,7 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
     '- 动态大约每小时更新；法规库人工核对后更新；每周要点每周一生成。\n' +
     '- 单个 IP 每分钟最多 60 次，超出返回 429，请按 Retry-After 等待，不要并发重试。\n\n' +
     '## 目前不提供\n\n' +
-    '- 模型与智能体榜单数据。\n- 动态的原文全文：只有标题、摘要和原文链接，原文版权归各来源所有。\n- 写入、推送和 MCP。\n';
+    '- 模型与智能体榜单、海外观点的数据接口；用户问到时给出网页地址（见 ' + base + '/llms.txt）。\n- 动态的原文全文：只有标题、摘要和原文链接，原文版权归各来源所有。\n- 写入、推送和 MCP。\n';
 }
 
 /**
@@ -489,7 +511,9 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
   if (avail.qa) rows.push(['A specific compliance question (duties, penalties, cross-border application, labeling, and similar)', '/api/v1/qa?q=标识', 'Curated Q&A with article citations. Filter with country, law, or category. English keywords often miss; prefer a Chinese term such as 标识 (labeling), or search laws first and use the law id']);
   if (avail.top10) rows.push(['The most important AI laws and standards', '/api/v1/top10']);
   if (avail.incidents) rows.push(['Major AI security incidents since 2023', '/api/v1/incidents', 'cat: attack (attacks) / vuln (vulnerabilities) / leak (data leaks) / fake (deepfakes) / agent (agent incidents) / supply (supply chain); optional q. Each item includes primary sources']);
-  if (avail.incidents) rows.push(['What happened in one incident, its impact, response, and precautions', '/api/v1/incidents/{id}', 'take id from the incidents list, e.g. 2026-10-26']);
+  if (avail.incidents) rows.push(['What happened in one incident, its impact, response, and precautions', '/api/v1/incidents/{id}', 'take id from the incidents list, e.g. 2026-10-26' + (avail.attacks ? '; techniques lists the attack techniques used, the evidence, and how to defend (nameEn, evidenceEn, defenseEn are in English)' : '')]);
+  if (avail.incidents && avail.attacks) rows.push(['Incidents that used a given attack technique (for example prompt injection)', '/api/v1/incidents?technique=T0051', 'take the ID from an incident\'s techniques; IDs come from MITRE ATLAS']);
+  if (avail.oversea) rows.push(['Rules a China-based company must follow when its AI product serves users abroad', '/api/v1/oversea', 'Chinese only. Add place=eu / kr / vn / ca / co / ny / tx, or biz=saas / tune (fine-tuning open models) / chat (companion chat) / hire (hiring abroad)']);
   if (avail.governance) rows.push(['Recent AI policy, regulatory, and legislative news', '/api/v1/news?type=governance&limit=10']);
   if (avail.safety) rows.push(['Recent model-security incidents and research', '/api/v1/news?type=safety&limit=10']);
   if (avail.agent) rows.push(['Agent security news', '/api/v1/news?type=agent']);
@@ -498,6 +522,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
   rows.push(['A daily pull of items added since the last run (news or white papers)', '/api/v1/news?type=whitepaper&since={last-run-time}', 'since filters on intake time (added), not publication date (date): white papers are often added days or weeks after publication, so filtering by date will miss them. A date-only value means 00:00 Beijing time that day. type may also be governance or safety']);
   if (avail.governance) rows.push(['News related to a given law', '/api/v1/news?law={id}']);
   if (avail.weekly) rows.push(['Highlights from the past week', '/api/v1/weekly/latest']);
+  if (avail.weeklyPdf) rows.push(['Download the weekly brief as a PDF', '/weekly/latest.pdf?lang=en', 'latest issue in English; drop ?lang=en for Chinese; for a specific issue use pdf.zh / pdf.en from /api/v1/weekly. This returns a PDF file, not JSON']);
   if (avail.wish) rows.push(['What visitors have asked the site to add, and what is already done', '/api/v1/wishes?status=done', 'to submit a wish, send the user to ' + base + '/wish']);
   return '# AISecSight · Usage guide for agents\n\n' +
     'AISecSight (' + base + ') gathers global AI-security laws, regulations and standards, penalty clauses, compliance Q&A, a chronology of major AI security incidents since 2023 (what happened, impact, response, and precautions), AI governance news, AI safety news (model and agent security incidents), and a weekly brief. ' +
@@ -518,6 +543,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- Then give the original source: for news, name the source (`source`) and add the original URL (`url`); for a law you may add the official text (`officialSources`); for an incident, its primary sources (`sources`). In the rare case there is no AISecSight URL, link to the original.\n' +
     '- Penalty amounts must follow the clauses and quoted official text in `tiers`. Convert foreign currency using `penalty.fx` (also attached to a single-law record, same as `/api/v1/penalties`) and state the FX date.\n' +
     '- In a weekly brief issue, `lead` lists this week\'s top items; each `aiSummary` is a 2–3 sentence AI-generated summary of that item\'s reports, also with `label: "AI生成"` and an `AIGC` object. Say it is AI-generated when you pass it on, and rely on the original reports in `sources` for facts.\n' +
+    (avail.weeklyPdf ? '- When the user wants the weekly brief as a PDF: if you can save files, save the PDF as it is and hand it over (use the filename in the response header, or `AISecSight-weekly-DATE.pdf`); if you cannot, give the PDF link to open. Do not typeset your own version.\n' : '') +
     '- Items with `titleOriginal` or `machineTranslated` are machine-translated; for exact wording, rely on the original.\n' +
     '- Vulnerability news items (and the matching weekly lead item) carry `vulnFix`: for each vulnerability, the CVE ID, the CVE record, the vendor advisory link (`advisory`), whether it is known to be exploited (`exploited`, with the CISA KEV date added), and affected ranges and fixed versions per product (`versions`, as given in the CVE record or GitHub Security Advisory). A program takes these from the three primary sources; no AI is involved. Where a range has no `fixed`, rely on the vendor advisory for the fixed version.\n' +
     '- On safety items, `aiBrief` is an AI-generated event summary built from several reports (only events with many sources have one), and `aiRelatedLaws` lists laws from this site\'s library that an AI judged relevant, with a compliance note (empty `laws` means the AI found no directly relevant law). Both carry `label: "AI生成"` (AI-generated) and an `AIGC` object in the GB 45438 Appendix E format. When you pass them on, say they are AI-generated and rely on the original reports in each point\'s `sources` for facts; related laws are for reference only and are not legal advice.\n' +
@@ -528,7 +554,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- News updates about once an hour; the law library updates after a human review; the weekly brief is generated on Mondays.\n' +
     '- At most 60 requests per IP per minute. 429 means wait for Retry-After; do not retry in parallel.\n\n' +
     '## Not provided\n\n' +
-    '- Model and agent leaderboard data.\n- Full text of news items: only the title, a summary, and a link to the original, whose copyright stays with each source.\n- Writes, push, or MCP.\n';
+    '- Data endpoints for the model and agent leaderboards and overseas views; point the user to the web pages instead (listed in ' + base + '/llms.txt).\n- Full text of news items: only the title, a summary, and a link to the original, whose copyright stays with each source.\n- Writes, push, or MCP.\n';
 }
 
 function skillMdEn(base, nLaws, reviewedAt, avail) {
@@ -584,17 +610,23 @@ function llmsTxt(base, nLaws, reviewedAt, avail) {
     '- [全球安全洞察（首页）](' + base + '/): 近日 AI 安全热点，以及把法规、问答、大事记、白皮书与动态按真实关联连在一起的安全洞察图谱（电脑版）\n' +
     '- [AI 安全法规与标准库](' + base + '/laws): 全部法规与标准，可按法域、类型、状态筛选；单部法规的网址是 ' + base + '/law/{id}\n' +
     '- [AI 安全法规演进](' + base + '/timeline): 中国、美国、欧盟 AI 法规与标准的里程碑时间线与各年发布 / 修订热力图（可加美国州、中国地方立法）\n' +
+    (avail.calendar ? '- [AI 合规日历](' + base + '/calendar): 接下来的生效、适用、截止与报告日期；可订阅到日历，地址 ' + base + '/calendar.ics\n' : '') +
+    (avail.oversea ? '- [出海合规](' + base + '/oversea): 公司在中国、产品给海外用户用，欧盟、韩国、越南和美国各州管不管得到、先做什么、最高罚多少\n' : '') +
     (avail.relations ? '- [AI 安全法规关系](' + base + '/analysis): 法规之间的影响、上下位、冲突、同源关系（按效力层级分栏的关系对照表）\n' : '') +
     (avail.penalties ? '- [处罚条款](' + base + '/penalty): 主要法规的罚则与最高处罚，外币按人民币汇率中间价折算\n' : '') +
     (avail.top10 ? '- [AI 安全十大法规与标准](' + base + '/top10): 重点法规 Top 10 与入选理由\n' : '') +
     (avail.qa ? '- [合规问答](' + base + '/qa): 按国家/地区和法规整理的问答，标注条款出处\n' : '') +
     (avail.incidents ? '- [AI 安全大事记](' + base + '/incidents): 2023 年以来的重大 AI 安全事件，每起有经过、影响、处置与防范要点和一手来源；单起事件的网址是 ' + base + '/incidents/{id}\n' : '') +
+    (avail.attacks ? '- [攻击手法地图](' + base + '/attacks): 大事记里的事件逐起对照用了哪些攻击手法、怎么防\n' : '') +
+    (avail.mine ? '- [和我有关](' + base + '/mine): 按你用的 AI 工具和关心的地区，列出近 90 天的安全消息与接下来的法规日期\n' : '') +
     (avail.governance ? '- [AI 治理动态](' + base + '/news): 政策、监管、立法、标准动态\n' : '') +
     (avail.safety ? '- [AI 安全动态](' + base + '/safety): 大模型与智能体安全事件、研究与评测\n' : '') +
     (avail.agent ? '- [智能体安全](' + base + '/agent): 打开 AI 安全动态 页并选中「智能体安全」类别\n' : '') +
     (avail.vuln ? '- [漏洞与事件](' + base + '/vuln): 打开 AI 安全动态 页并选中「漏洞与事件」类别\n' : '') +
     (avail.whitepaper ? '- [AI 安全白皮书](' + base + '/wp): 国内外机构的白皮书、研究报告与技术规范\n' : '') +
-    (avail.weekly ? '- [每周要点](' + base + '/weekly): 每周一生成上一周的重点\n' : '') +
+    (avail.experts ? '- [海外观点](' + base + '/experts): 海外 AI 安全专家公开发表的观点\n' : '') +
+    (avail.recboard ? '- [模型安全推荐榜](' + base + '/recboard): 综合安全与防御能力的模型排名，本站算法，方法公开\n' : '') +
+    (avail.weekly ? '- [每周要点](' + base + '/weekly): 每周一生成上一周的重点' + (avail.weeklyPdf ? '；最新一期 PDF：' + base + '/weekly/latest.pdf（英文版加 ?lang=en）' : '') + '\n' : '') +
     (avail.health ? '- [源健康](' + base + '/health): 每个信源的抓取情况\n' : '') +
     (avail.wish ? '- [许愿池](' + base + '/wish): 想收录的法规、内容纠错、推荐信源与功能建议，可 +1，做完会标出\n' : '') +
     '- [关于](' + base + '/about): 整理方法与声明\n';
