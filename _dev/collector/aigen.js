@@ -6,7 +6,7 @@
  *   只给上线后的当前列表生成，往期不回填；生成的结果随卡片进往期（publish archSlim）。
  *   worker 每次发布前（翻译之后）调 run()；publish 调 attach() 把缓存里的结果挂到卡片上（aiBrief、aiLaws）。
  *   出错、超额、校验不过 → 卡片照原样（法规回落到关键词 related）；同一组报道不合格过的，满 6 小时带上次的原因再试一次，再不过就等报道组合变了（12-09）。
- *   用量记在 state/llm-usage.json（按北京时间的月、按功能，计费量 = 未命中缓存的输入 + 输出）：新功能每月总额 500 万 token，综述 250 万、法规 150 万，留 100 万；
+ *   用量记在 state/llm-usage.json（按北京时间的月、按功能，计费量 = 未命中缓存的输入 + 输出）：新功能每月总额 500 万 token，综述 210 万、法规 150 万、内容概述 45 万（2026-12-30）；
  *   2026-12 的账本先记上 12-08 三次试算的 246,324（trial 项）。换月时上个月的总量与各功能明细存进 history["YYYY-MM"]（月报用）。
  *   一轮最长约 5 分钟（ROUND_MS + GRACE_MS）：请求超时截到 deadline，过了点不重发、不重试，发布不会被 DeepSeek 挂起拖住。
  *   综述和卡片现状对不上（briefFits：拆开了错并的报道、来源掉到 3 个以下）就不挂，往期沿用上一版时也按这条。
@@ -112,7 +112,9 @@ function usageSummary() {
      LLM_MERGE=off 且本月没用过时不出现这两项（off 时接口和没有这项功能时逐字节一样） */
   let mergeShadow = null, mergeOff = true; try { const lm = require('./llm-merge'); mergeOff = lm.mode() === 'off'; mergeShadow = lm.summary(); } catch (e) { mergeShadow = { error: String(e && e.message || e).slice(0, 120) }; }
   const mm = mergeOff && !f.merge && !f.mergeReview ? {} : { merge: Object.assign(feat('merge'), mergeShadow), mergeReview: feat('mergeReview') };
-  return Object.assign({ month: snap.month, used: L.used(), limit: L.total(), brief, laws }, mm, { guide: f.guide ? f.guide.billed : 0, trial: f.trial ? f.trial.billed : 0, model: llm.dsModel(), blocked: blocked() || undefined });
+  /* 内容概述（2026-12-30 OV1230）：各种结果的条数、最近没写成的 */
+  let ou = {}; try { ou = require('./outline').summary(); } catch (e) { ou = { error: String(e && e.message || e).slice(0, 120) }; }
+  return Object.assign({ month: snap.month, used: L.used(), limit: L.total(), brief, laws, outline: Object.assign(feat('outline'), ou) }, mm, { guide: f.guide ? f.guide.billed : 0, trial: f.trial ? f.trial.billed : 0, model: llm.dsModel(), blocked: blocked() || undefined });
 }
 
 /* ---------- 缓存 ---------- */
@@ -350,6 +352,8 @@ function apiBrief(it) {
   return { label: 'AI生成', title: b.title, titleEn: b.titleEn, points: b.points.map(one), latest: b.latest ? Object.assign({ date: b.latest.date }, one(b.latest)) : null,
     basedOnReports: b.n, generatedAt: b.at, model: b.model || undefined, AIGC: B.aigc(it.url, b.at).AIGC };
 }
+/** 内容概述（2026-12-30 OV1230）：AI 读一篇原文写的 3–4 句中文 */
+function apiOutline(it) { const o = it && it.outline; return require('./outline').ok(o) ? { label: 'AI生成', text: o.zh.join(''), basedOn: it.go || it.url, generatedAt: o.at, model: o.model || undefined, AIGC: B.aigc(it.url, o.at).AIGC } : undefined; }
 /** lawRef：api.js 的（id → { id, name, page } 或 null）。laws 为空表示 AI 判断没有直接相关的法规 */
 function apiLaws(it, lawRef) {
   const l = it && it.aiLaws;
@@ -358,4 +362,5 @@ function apiLaws(it, lawRef) {
   return { label: 'AI生成', forReferenceOnly: true, laws, note: l.note || '', noteEn: l.noteEn || '', generatedAt: l.at, AIGC: B.aigc(it.url, l.at).AIGC };
 }
 module.exports.apiBrief = apiBrief;
+module.exports.apiOutline = apiOutline;
 module.exports.apiLaws = apiLaws;

@@ -183,6 +183,9 @@ function aiOf(i, law, en) {
     al: l ? { laws: (l.ids || []).map((id, k) => law && law.has(id) ? { id, name: lawNm({ en }, law.get(id)), why: en ? '' : (l.why || [])[k] || '' } : null).filter(Boolean), note: (en ? l.noteEn : l.note) || '', g: JSON.stringify(AIB.aigc(i.url, l.at)) } : null,
   };
 }
+const LCK = require('./linkcheck'), OUT = require('./outline'), cnNo = u => LCK.cnMaybe(u || '');
+/** 国内能打开的其他报道（同电脑版 cnAlt）：原文打不开时多给一个按钮，中文来源优先 */
+const cnAlt = i => { const a = alsoByTime(i.also).filter(x => x && /^https?:/.test(x.url || '') && !cnNo(x.url)); return a.find(x => hasZh(x.source || '')) || a[0] || null; };
 function safetyCard(i, c) {
   const en = !!c.en, law = c.I && c.I.law, also = Array.isArray(i.also) ? i.also : [], now = Date.now(), A = aiOf(i, law, en);
   /* 展开后那行「N 个来源 · 推荐度」用：sc 推荐度、n 报道家数（本条 + 全部另有报道） */
@@ -194,11 +197,15 @@ function safetyCard(i, c) {
     also: alsoByTime(i.also).filter(a => a && /^https?:\/\//.test(a.url || '')).slice(0, 6).map(a => ({ n: a.source || host(a.url), u: a.url, t: strip((en ? a.titleEn : a.titleZh) || a.title || ''), d: a.date || '', tr: !!(en ? a.titleEn && hasZh(a.title) : a.titleZh) })),
     laws: A.al ? [] : (Array.isArray(i.related) ? i.related : []).filter(id => law && law.has(id)).map(id => ({ id, name: law.get(id).name })),
     ai: A.ai, al: A.al, fx: fxOf(i, en) };
+  /* 真正的原文地址、国内可能打不开、国内能打开的其他报道、内容概述（2026-12-30 OV1230） */
+  if (i.go) o.go = i.go;
+  if (cnNo(i.go || i.url)) { o.cn = 1; const a = cnAlt(i); if (a) o.alt = { u: a.url, n: a.source || host(a.url) }; }
+  if (!en && !A.ai && OUT.ok(i.outline)) o.ou = { t: i.outline.zh.join(''), g: JSON.stringify(AIB.aigc(i.url, i.outline.at)) };
   /* 英文（同电脑版 scxCardHtml、scxMoreHtml）：英文原文直接用；中文原文用译文并标明；还没有译文的照旧是中文 */
   if (en) {
     const zo = hasZh(i.title), rs = i.reasonEn || (hasZh(i.reason) ? '' : i.reason);
     Object.assign(o, { t: i.titleEn || i.title, tr: zo && (i.titleEn || i.summaryEn) ? (i.enBy === 'manual' ? 'h' : 'm') : '', en: i.titleZh || (i.titleEn ? i.title : ''), srcT: srcT(o.src, i.url),
-      sum: strip(i.summaryEn || (hasZh(i.summary) ? '' : i.summary) || ''), reason: strip(rs || ''), laws: o.laws.map(l => ({ id: l.id, name: lawNm(c, law.get(l.id)) })), also: o.also.map(a => Object.assign(a, { nT: srcT(a.n, a.u) })) });
+      sum: strip(i.summaryEn || (hasZh(i.summary) ? '' : i.summary) || ''), reason: strip(rs || ''), ...(o.alt ? { alt: { u: o.alt.u, n: srcT(o.alt.n, o.alt.u) } } : {}), laws: o.laws.map(l => ({ id: l.id, name: lawNm(c, law.get(l.id)) })), also: o.also.map(a => Object.assign(a, { nT: srcT(a.n, a.u) })) });
   }
   return o;
 }
@@ -428,7 +435,7 @@ function incidentModel(c, v) {
   const pic = th && /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/.test(th.src || '') && /^https?:\/\//.test(th.url || '') ? { src: th.src, url: th.url, by: th.by || '', byT: c.en ? srcT(th.by, th.url) : '' } : null;
   const e = incE(c, v._id, v) || v, T = id => (incE(c, id, c.I.incidents.get(id)) || c.I.incidents.get(id)).t;
   return { id: v._id, ac: require('./atlas').chain(v._id, c.en, [...c.I.incidents.keys()]), d: v.d, reg: v.reg, regT: c.en ? IC_REG_EN[v.reg] || v.reg : '', cat: v.cat, t: e.t, s: strip(e.s), note: strip((v.note && e.note) || v.note || ''), unv: /^未核实/.test(v.note || ''), pic, ex: exWho(c, i => !!(i.incident && i.incident.id === v._id)),
-    src: (v.src || []).map((x, i) => ({ t: strip(e !== v && e.src && e.src[i] || x.t), u: x.u })).filter(x => /^https?:\/\//.test(x.u || '')),
+    src: (v.src || []).map((x, i) => ({ t: strip(e !== v && e.src && e.src[i] || x.t), u: x.u, cn: cnNo(x.u) ? 1 : 0 })).filter(x => /^https?:\/\//.test(x.u || '')),
     x: e.x || v.x || null, rel: (v.rel || []).filter(id => law.has(id)).map(id => ({ id, name: lawNm(c, law.get(id)), qa: qaN[id] || 0 })),
     sib: sib.map(([id, x]) => ({ id, d: x.d, t: T(id) })) };
 }
@@ -452,7 +459,7 @@ function wpModel(c) {
     const o = wpOrg(it), laws = [...new Set([it.lib].concat(it.related || []).filter(id => id && law.has(id)))];
     return { k: it.url, book: en ? it.titleEn || (zh2(it.title) ? it.titleZh || it.title : it.title) : wpBook(it, o), org: en ? orgE(it, o) : o.short || o.name, day: wpDay(it), kind: en ? WPX_KIND_EN[wpKind(it)] || wpKind(it) : wpKind(it), reg: it.region || '', ty: it.type || '', ot: it.orgType || '', cy: it.country || '', yr: String(it.date || '').slice(0, 4),
       hay: [it.titleZh, it.title, en ? it.titleEn : '', it.summaryZh, it.summary, o.name, o.short, it.source, it.type, wpKind(it)].filter(Boolean).join(' ').toLowerCase().replace(/\s+/g, ' '), sum: strip(en ? it.summaryEn || (zh2(it.summary) ? 'Summary available in Chinese.' : it.summary || '') : it.summaryZh || it.summary || ''), pick: it.pick || 0,
-      href: it.pdf || it.url || '', hrefLabel: it.pdf ? X('阅读 PDF ↗', 'Read the PDF ↗') : it.noPdf ? X('官方页面 ↗', 'Official page ↗') : X('阅读原文 ↗', 'Read the original ↗'),
+      href: it.pdf || it.url || '', cn: cnNo(it.pdf || it.url) ? 1 : 0, hrefLabel: it.pdf ? X('阅读 PDF ↗', 'Read the PDF ↗') : it.noPdf ? X('官方页面 ↗', 'Official page ↗') : X('阅读原文 ↗', 'Read the original ↗'),
       mirror: it.mirror || '', mirrorNote: it.mirror ? en ? 'Backup copy downloaded from the official site' + (it.mirrorAt ? ' on ' + String(it.mirrorAt).slice(0, 10) : '') + (it.licEn ? '; licence: ' + it.licEn : '') + '. Use it if the official link does not open; the official version prevails.' : '本站备份：' + (it.mirrorAt ? String(it.mirrorAt).slice(0, 10) + ' 从官方下载' : '从官方下载') + (it.licZh ? '，许可：' + it.licZh : '') + '；官方原文打不开时可用，内容以官方原文为准。' : '',
       page: it.pdf && it.page && it.page !== it.pdf ? it.page : '', extra: (Array.isArray(it.extraPdfs) ? it.extraPdfs : []).filter(e => /^https?:\/\//.test(e.url || '')).map(e => ({ u: e.url, n: en ? e.labelEn || e.label : e.label })),
       noPdf: it.noPdf && it.noPdf.zh ? X(it.noPdf.zh, it.noPdf.en) : '', linkNote: !it.pdf && it.url && !it.noPdf ? X('原文链接指向报告的发布页或报道。', 'The link goes to the report’s release page or a news report.') : '',
@@ -919,7 +926,7 @@ function weeklyHtml(c, W) {
   const tone = i => { if (i.kind === 'incident') return 'vuln'; if (i.kind === 'gov') return 'gov'; const g = sGroup(i.type); return g === '智能体安全' ? 'agent' : g === '漏洞与事件' ? 'vuln' : 'model'; };
   const kind = i => i.kind === 'incident' ? X(i.label || '事件', i.label === '漏洞' ? 'Vulnerability' : 'Incident') : i.kind === 'gov' ? X('治理', 'Governance') : i.label === '研究' ? X('研究', 'Research') : i.type && i.type !== '漏洞与事件' ? X(i.type, TY[i.type] || 'AI security') : X('安全', 'AI security');
   const sev = i => i.kind === 'gov' || i.label === '研究' ? '' : i.sev === 'h' ? X('高危', 'High severity') : i.sev === 'm' ? X('中危', 'Medium severity') : '';
-  const ab = i => { const l = wkLk(i); return l && (l.abroad || l.dead) ? (l.abroad ? X('境外', 'May be blocked in China') : X('可能失效', 'May be broken')) : ''; };
+  const ab = i => { const l = wkLk(i); return l && (l.abroad || l.dead) ? (l.abroad ? X('国内可能打不开', 'May be blocked in China') : X('可能失效', 'May be broken')) : ''; };
   /* AI 摘要（规则 5 起的期，WL1222）：有就代替看点、标「AI 生成」（data-aigc）；没有时用看点，规则 5 起的期看点是套话或半句的不显示（同电脑版 wkPt） */
   const WAI = require('./weekly-ai');
   const aiTag = (i, b) => '<span class="wl-ai" data-aigc="' + esc(JSON.stringify(AIB.aigc(i.url, b.at))) + '" title="' + X('摘要由 AI 根据 ' + esc(b.n) + ' 篇报道生成，事实以原报道为准', 'Summary AI-generated from ' + esc(b.n) + (b.n === 1 ? ' report' : ' reports') + '; the original reports prevail') + '">' + X('AI 生成', 'AI-generated') + '</span>';
@@ -1102,7 +1109,7 @@ function expertHtml(c, o) {
     '<div class="d-tags" style="padding:12px 18px 0"><span class="tag xc ' + P.cat + '">' + XP_CATN[P.cat] + '</span><span class="tag">' + esc(xpCh(P.ch)) + '</span></div>' +
     '<div class="xpbig"' + (hasZh ? '' : ' lang="en"') + '>' + (hasZh ? zh : en) + '</div>' + (hasZh && P.en ? '<div class="xpo" lang="en"><em>英文原文</em>' + en + '</div>' : '') + xpRefs(c, P) +
     '<p class="xpw">' + esc(xpExact(P.ts) + ' · 来自 ' + xpCh(P.ch) + (hasZh ? ' · ' + (P.dl ? '机器翻译' : '中文摘要') : '')) + '</p>' +
-    '<a class="btn"' + H.extA(P.url, P.name, 'experts') + '>在 ' + esc(P.domain || P.url) + ' 阅读原文 ↗</a>' + (P.it.abroad ? '<p class="xpw" style="text-align:center;padding-top:6px">境外网站，国内可能打不开</p>' : '') +
+    '<a class="btn"' + H.extA(P.url, P.name, 'experts') + '>在 ' + esc(P.domain || P.url) + ' 阅读原文 ↗</a>' + (P.it.abroad ? '<p class="xpw" style="text-align:center;padding-top:6px">国内可能打不开</p>' : '') +
     (/^https:\/\/aihot\.news\//.test(P.it.aihot || '') ? '<a class="btn ghost"' + H.extA(P.it.aihot, 'AIHOT', 'experts') + '>在 AIHOT 查看中文页 ↗</a>' : '') +
     '<button class="btn ghost" type="button" data-copy="/experts/p/' + P.id + '">复制这条观点的链接</button>' +
     (others.length ? '<div class="sec">更多来自 ' + esc(P.name) + '</div><div class="xpl">' + others.map(Q => xpCard(X, Q)).join('') + '</div>' : '');

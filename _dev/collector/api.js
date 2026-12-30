@@ -256,9 +256,9 @@ function handle(p, qs, ctx) {
       items: list.slice(0, limit).map(it => ({
         date: it.date, added: it.added || undefined, title: it.titleZh || it.title, titleOriginal: it.titleZh ? it.title : undefined,
         summary: it.summaryZh || it.summary || '', machineTranslated: !!(it.titleZh || it.summaryZh) || undefined,
-        source: it.source, sourceType: it.tier, category: it.type, url: it.url, recommend: it.score,
+        source: it.source, sourceType: it.tier, category: it.type, url: it.go || it.url, mayBeBlockedInChina: require('./linkcheck').cnMaybe(it.go || it.url) || undefined, recommend: it.score,
         relatedLaws: (it.related || []).map(lawRef).filter(Boolean), alsoReportedBy: it.also && it.also.length ? alsoByTime(it.also).map(a => ({ source: a.source, url: a.url })) : undefined,
-        aiBrief: aigen.apiBrief(it), aiRelatedLaws: aigen.apiLaws(it, lawRef),   // AI 生成的事件综述、相关法规（2026-12-09，带 label 与 AIGC 标识）
+        aiBrief: aigen.apiBrief(it), aiRelatedLaws: aigen.apiLaws(it, lawRef), aiOutline: aigen.apiOutline(it),   // AI 生成的事件综述、相关法规（2026-12-09，带 label 与 AIGC 标识）
         vulnFix: apiFix(it),   // 漏洞类条目的受影响版本、修复版本、公告、是否已被利用（2026-12-23，程序从 CVE 记录、GitHub 安全公告、CISA KEV 取，不经 AI）
         archived: it.archived || undefined,
         links: newsPageLink(base, type, it),
@@ -464,6 +464,7 @@ function agentGuide(base, nLaws, reviewedAt, avail) {
     '- 处罚金额以 `tiers` 里的条款和原文引文（quote）为准；外币按 `penalty.fx`（单部法规里已附上，与 `/api/v1/penalties` 的 fx 相同）的汇率折算，并注明汇率日期。\n' +
     '- 带 `titleOriginal` 或 `machineTranslated` 的动态是机器翻译，涉及具体措辞时以原文为准。\n' +
     '- 安全动态里的 `aiBrief` 是 AI 根据多篇报道生成的事件综述（来源较多的事件才有），`aiRelatedLaws` 是 AI 从本站法规库里挑的相关法规与合规提示（`laws` 为空表示 AI 判断没有直接相关的法规）。两者都带 `label: "AI生成"` 和 GB 45438 附录 E 格式的 `AIGC` 标识：转述时注明是 AI 生成，事实以每句 `sources` 里的原报道为准；相关法规仅供参考，不构成法律意见。\n' +
+    '- `mayBeBlockedInChina: true` 表示原文网站在中国大陆可能打不开；这类条目摘要太短时带 `aiOutline`，是 AI 读原文写的几句中文概述，同样带 AI 生成标识，以原文为准。\n' +
     '- 漏洞类动态（及每周要点里对应的那件事）带 `vulnFix`：每个漏洞的 CVE 编号、CVE 记录、厂商公告链接（`advisory`）、是否已被利用（`exploited`，CISA KEV 收录日）和各产品的受影响范围、修复版本（`versions`，照 CVE 记录或 GitHub 安全公告原样给出）。由程序从这三处一手数据取，不经 AI；只有受影响范围、没有 `fixed` 的，修复版本以厂商公告为准。\n' +
     '- 每周要点一期里的 `lead` 是本周几件事；其中的 `aiSummary` 是 AI 根据这件事的报道写的 2–3 句摘要，同样带 `label: "AI生成"` 和 `AIGC` 标识，转述时注明是 AI 生成，事实以 `sources` 里的原报道为准。\n' +
     (avail.weeklyPdf ? '- 用户要每周要点的 PDF 时：能保存文件的，把 PDF 原样存下来交给用户（文件名用响应头里的，或 `AISecSight-weekly-日期.pdf`）；不能保存文件的，直接给出 PDF 链接请用户点开下载。不要自己重新排版生成一份。\n' : '') +
@@ -547,6 +548,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- Items with `titleOriginal` or `machineTranslated` are machine-translated; for exact wording, rely on the original.\n' +
     '- Vulnerability news items (and the matching weekly lead item) carry `vulnFix`: for each vulnerability, the CVE ID, the CVE record, the vendor advisory link (`advisory`), whether it is known to be exploited (`exploited`, with the CISA KEV date added), and affected ranges and fixed versions per product (`versions`, as given in the CVE record or GitHub Security Advisory). A program takes these from the three primary sources; no AI is involved. Where a range has no `fixed`, rely on the vendor advisory for the fixed version.\n' +
     '- On safety items, `aiBrief` is an AI-generated event summary built from several reports (only events with many sources have one), and `aiRelatedLaws` lists laws from this site\'s library that an AI judged relevant, with a compliance note (empty `laws` means the AI found no directly relevant law). Both carry `label: "AI生成"` (AI-generated) and an `AIGC` object in the GB 45438 Appendix E format. When you pass them on, say they are AI-generated and rely on the original reports in each point\'s `sources` for facts; related laws are for reference only and are not legal advice.\n' +
+    '- `mayBeBlockedInChina: true` means the original site may not open in mainland China; when the summary is too short, `aiOutline` gives an AI-written overview in Chinese based on the original article, labelled in the same way.\n' +
     '- Take ids only from API responses; do not guess. If nothing is indexed, say so.\n' +
     '- Close with this reminder: ' + NOTICE_EN + '\n\n' +
     '## Use the API lightly\n\n' +

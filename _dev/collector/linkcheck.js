@@ -31,9 +31,16 @@ const CN_BLOCKED = [
   'reddit.com', 'medium.com', 'substack.com', 't.me', 'telegram.org', 'wikipedia.org', 'huggingface.co', 'bsky.app',
   'theverge.com', 'techcrunch.com', 'bloomberg.com', 'nytimes.com', 'wsj.com', 'reuters.com', 'ft.com',
   'washingtonpost.com', 'theguardian.com', 'bbc.com', 'bbc.co.uk', 'economist.com',
+  /* 2026-12-30 OV1230：按 GreatFire 的公开检测补（近期检测多次、全部或几乎全部不通的才收） */
+  'research.google', 'cnn.com', 'scmp.com', 'abc.net.au', 'worldjournal.com', 'businessinsider.com',
 ];
+/* 时通时不通的：只标「国内可能打不开」，不换主链接（Anthropic 官网 GreatFire 近 14 次检测 13 次受干扰，但它是官方原文）。
+   查过、近期能打开的不收：联合早报、OpenAI 官网、The Hacker News、BleepingComputer、SecurityWeek、Ars Technica、CSO */
+const CN_SHAKY = ['anthropic.com', 'claude.ai', 'claude.com', 'axios.com', 'cnbc.com', 'wired.com'];
 const hostOf = u => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; } };
 const cnBlocked = u => { const h = hostOf(u); return !!h && CN_BLOCKED.some(d => h === d || h.endsWith('.' + d)); };
+/** 页面标「国内可能打不开」用：确定打不开的 + 时通时不通的 */
+const cnMaybe = u => { const h = hostOf(u); return cnBlocked(u) || (!!h && CN_SHAKY.some(d => h === d || h.endsWith('.' + d))); };
 const zhName = s => /[一-鿿]/.test(String(s || '').replace(/^X：/, ''));   // 来源名是中文的算国内报道（「X：xxx」是 X 账号，不算）
 const LOGIN_RE = /\/(login|signin|sign-in|sign_in|passport|sso|auth|account\/login)(\/|\?|$)|[?&](redirect|return)_?(to|url)?=/i;
 
@@ -149,4 +156,4 @@ async function fixWeekly(id) {
   return { checked: n, swapped: rows.filter(r => r.swapped).length, problems: rows.filter(r => r.problem).length };
 }
 
-module.exports = { CN_BLOCKED, cnBlocked, choose, candUrls, checkUrls, probe, load, runDaily, fixWeekly, report, FILE, REPORT, LOGIN_RE };
+module.exports = { CN_BLOCKED, CN_SHAKY, cnBlocked, cnMaybe, choose, candUrls, checkUrls, probe, load, runDaily, fixWeekly, report, FILE, REPORT, LOGIN_RE };

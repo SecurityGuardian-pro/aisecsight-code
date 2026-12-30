@@ -222,7 +222,8 @@ function startEnrich(ctx) {
   /* 动态页正在展示的条目标 view：摘要缺失或过短的也补；复核提醒与法规时间线只显示标题，只补 Google News 条目 */
   /* 海外观点的帖子与博客不补全（帖子没有摘要，抓网页只会拿到「did:… 正文」，2026-11-18） */
   /* 2026-12-18 TR1218：按发布实际用的视图（publish.workerViews）：只在发布视图里的卡片原来补不到原文（简述、完整标题）；人工条目本身不在条目库、也已去掉，不抓 */
-  try { const V = workerViews(ctx.items, Date.now()); shown = V.shown.filter(s => !s.expert).map(s => Object.assign({}, s, { view: true }, s.kind === 'news' || s.kind === 'safety' ? { lede: true } : {})).concat((V.hotIds || []).map(id => ({ id, titleOnly: true, lede: true }))).concat(buildReview(ctx.items, Date.now(), loadTranslations()).candidates, buildLawNews(ctx.items, Date.now(), loadTranslations()).candidates); }
+  try { const V = workerViews(ctx.items, Date.now()); shown = V.shown.filter(s => !s.expert).map(s => Object.assign({}, s, { view: true }, s.kind === 'news' || s.kind === 'safety' ? { lede: true } : {})).concat((V.hotIds || []).map(id => ({ id, titleOnly: true, lede: true }))).concat(buildReview(ctx.items, Date.now(), loadTranslations()).candidates, buildLawNews(ctx.items, Date.now(), loadTranslations()).candidates).concat(require('./publish').archPending(ctx.items, 6)); }   // archPending：往期里还停在谷歌新闻跳转页的，每轮补几条（2026-12-30 OV1230）
+
   catch (e) { log('原文补全：计算待补条目出错：' + (e && e.message || e)); return; }
   ctx.enriching = enrich.runEnrich(ctx.items, shown, ctx).then(r => {
     ctx.enrichStats = Object.assign({ at: new Date().toISOString() }, r);
@@ -326,8 +327,16 @@ async function tick(ctx, opts) {
         ctx.aiWarned = '';
         PH.set('aigen');
         /* 卡片按发布实际用的视图、去掉人工卡片（2026-12-18 TR1218，workerViews.aiSafety）：只在发布视图里的卡片原来不生成综述与相关法规 */
-        try { const V = V0 || workerViews(ctx.items, Date.now()), r = await aigen.run(V.aiSafety, ctx.items, { gov: V.aiGov }); if (r.line) log(r.line); }
+        let V = null;
+        try { V = V0 || workerViews(ctx.items, Date.now()); const r = await aigen.run(V.aiSafety, ctx.items, { gov: V.aiGov }); if (r.line) log(r.line); }
         catch (e) { log('AI 生成出错：' + (e && e.message || e)); }
+        /* 内容概述（2026-12-30 OV1230，见 outline.js）：原文国内可能打不开、没有综述、摘要又短的卡片；最多 90 秒，出错不影响发布 */
+        try {
+          const { govShown } = require('./mobile'), O = require('./outline'), cur = V ? V.safety.concat(V.aiGov.filter(govShown)) : [], have = new Set(cur.map(c => c.url));
+          const list = cur.concat(require('./publish').outlineArchive(Date.now()).filter(c => !have.has(c.url)));
+          O.attach(list); aigen.attach(list, true);   // 已有概述、综述的不再写
+          const r = await O.run(list, { L: aigen.ledger() }); if (r.line) log(r.line);
+        } catch (e) { log('内容概述出错：' + (e && e.message || e)); }
       }
     }
     PH.set('publish');

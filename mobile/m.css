@@ -211,6 +211,11 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .ev-ai ul{margin:8px 0 0;padding:0;list-style:none}
 .ev-ai li{position:relative;padding-left:14px;line-height:1.65}
 .ev-ai li+li{margin-top:7px}
+.ev-ai .ov{margin-top:5px;font-size:15px;line-height:1.7;color:var(--ink)}
+.ev-b .ev-cn{margin-top:10px;font-size:13px;color:#8a5a0c}
+.ev-cn a{display:inline-block;margin-left:10px;padding:10px 0;font-weight:600;color:var(--g2)}
+.cn-no{align-self:center;font-size:12px;font-weight:400;color:#8a5a0c;white-space:nowrap}
+.src .cn-no{margin-left:auto}
 .ev-ai li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--g)}
 .ev-ai cite{font-style:normal;font-size:13px;font-weight:400;color:var(--mute)}
 .ev-ai .new{margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)}

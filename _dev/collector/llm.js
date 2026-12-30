@@ -26,7 +26,7 @@ const TOTAL_DEFAULT = 5000000;
 /* 同一事件合并（llm-merge.js，2026-12-10）：原来合并 merge 20 万、复核 mergeReview 10 万（试算第二轮 15 天 75,554 + 34,796，折算每月约 22 万，留三成）。
    口径 f 让提示词变长。 */
 /* 每周要点五件事的分类与摘要：每周一次，估每月约 12 万，上限 25 万，算在总额里 */
-const CAP_DEFAULT = { brief: 2500000, laws: 1500000, merge: 300000, mergeReview: 300000, weekly: 250000 };
+const CAP_DEFAULT = { brief: 2100000, laws: 1500000, merge: 300000, mergeReview: 300000, weekly: 250000, outline: 450000 };
 const monthBJ = t => new Date((t || Date.now()) + 8 * 3600e3).toISOString().slice(0, 7);
 const num = v => { const n = parseInt(String(v || '').replace(/[_,\s]/g, ''), 10); return Number.isFinite(n) && n >= 0 ? n : null; };
 const blank = () => ({ input: 0, cacheHit: 0, output: 0, billed: 0, calls: 0, fails: 0 });

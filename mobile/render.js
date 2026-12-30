@@ -157,8 +157,12 @@
   const trMark = x => !x.tr ? '' : EN ? '<i class="trm en">' + (x.tr === 'h' ? 'Translated from Chinese' : 'Machine-translated from Chinese') + '</i>' : '<i class="trm" title="标题和摘要为机器翻译，以原文为准">译</i>';
   const evH = (t, s) => '<p class="ev-hd"><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</p>';
   const saySrc = p => esc(p.t) + (p.c ? ' <cite>' + esc(p.c) + '</cite>' : '');
+  const cnNote = () => '<small class="cn-no">' + LL('国内可能打不开', 'May be blocked in China') + '</small>';
+  /* 内容概述（2026-12-30 OV1230）：原文国内可能打不开、摘要又太短的，AI 读原文写的 3–4 句；有它就不再放那段短摘要 */
+  const outBlock = x => '<div class="ev-ai" data-aigc="' + esc(x.ou.g) + '">' + evH('内容概述', 'AI 生成 · 根据 ' + esc(x.src) + ' 的原文') + '<p class="ov">' + esc(x.ou.t) + '</p></div>';
   function aiBlock(x) {
     const a = x.ai;
+    if (!a && x.ou) return outBlock(x);
     if (!a) return (x.sum ? '<p>' + esc(x.sum) + '</p>' : '');
     return '<div class="ev-ai" data-aigc="' + esc(a.g) + '">' + evH(LL('AI 综述', 'AI summary'), LL('根据 ' + esc(a.n) + ' 篇报道 · ', 'From ' + esc(a.n) + ' report' + (a.n === 1 ? '' : 's') + ' · ') + esc(aiTime(a.at).slice(5))) +
       '<p class="ld">' + saySrc(a.p[0]) + '</p>' + (a.p.length > 1 ? '<ul>' + a.p.slice(1).map(s => '<li>' + saySrc(s) + '</li>').join('') + '</ul>' : '') +
@@ -177,7 +181,7 @@
     if (!x.ai && !al.length) return '';
     const row = (u, n, d, t, tr) => '<li><a' + extA(u, n[0], 'safety') + '><span>' + esc(n[1]) + (d ? ' · ' + esc(aiTime(d).slice(5)) : '') + '</span>' + (t ? esc(t) + tr : '') + '</a></li>';
     const tm = '<i class="trm" title="标题为机器翻译，以原文为准">译</i>';
-    const rows = [row(x.url, [x.src, x.srcT || x.src], x.date, x.t, trMark(x))].concat(al.map(a => row(a.u, [a.n, a.nT || a.n], a.d, a.t, a.tr ? (EN ? '' : tm) : '')));
+    const rows = [row(x.go || x.url, [x.src, x.srcT || x.src], x.date, x.t, trMark(x))].concat(al.map(a => row(a.u, [a.n, a.nT || a.n], a.d, a.t, a.tr ? (EN ? '' : tm) : '')));
     const rest = rows.slice(3), more = (x.n || 1) - rows.length;
     return '<div class="ev-sc">' + evH(LL('报道来源', 'Sources'), LL((x.n || 1) + ' 家，点标题看原文', (x.n || 1) + ', tap a title to read')) + '<ul>' + rows.slice(0, 3).join('') + '</ul>' +
       (rest.length ? '<details><summary>' + LL('再看 ' + rest.length + ' 家', rest.length + ' more') + '</summary><ul>' + rest.join('') + '</ul>' + (more > 0 ? '<p class="ev-n">' + LL('只列最新的几家，另有 ' + more + ' 家', 'Latest only; ' + more + ' more not listed') + '</p>' : '') + '</details>' : '') +
@@ -203,7 +207,7 @@
         aiBlock(x) + fxMore(x.fx) + aiLaws(x) + (x.reason ? '<p class="ev-r"><b>' + LL('推荐理由', 'Why recommended') + '</b>' + esc(x.reason) + '</p>' : '') + srcList(x) +
         /* 报道家数与推荐度（同电脑版 scxMetaHtml；来源级别与来源名已在标题上方） */
         '<p class="ev-n">' + (x.n || 1) + LL(' 个来源', (x.n || 1) === 1 ? ' source' : ' sources') + (x.sc != null ? ' · ' + (x.sb === 'benchmark' ? LL('基准分 ', 'Benchmark ') : LL('推荐度 ', 'Score ')) + esc(x.sc) : '') + '</p>' +
-        '<div class="ev-x"><a class="mini"' + extA(x.url, x.src, 'safety') + '>' + LL('看原文', 'Read original') + ' ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">' + LL('复制链接', 'Copy link') + '</button><button class="mini ev-up" type="button">' + LL('收起', 'Close') + '</button></div></div></article>';
+        '<div class="ev-x"><a class="mini"' + extA(x.go || x.url, x.src, 'safety') + '>' + LL('看原文', 'Read original') + ' ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">' + LL('复制链接', 'Copy link') + '</button><button class="mini ev-up" type="button">' + LL('收起', 'Close') + '</button></div>' + (x.cn ? '<p class="ev-cn">' + LL('原文国内可能打不开', 'The original may be blocked in China') + (x.alt ? '<a' + extA(x.alt.u, x.alt.n, 'safety') + '>' + LL('看其他报道：', 'Another report: ') + esc(x.alt.n) + ' ↗</a>' : '') + '</p>' : '') + '</div></article>';
   }
   /** 按天分组的列表（「看更早的」接着往下加时，last 传上一页最后一天，同一天不重复写日期） */
   function safetyList(items, today, focusKey, last) {
@@ -271,7 +275,7 @@
     if (M.pic) h += '<figure class="pic"><a' + extA(M.pic.url, M.pic.by, 'incidents') + '><img src="' + esc(M.pic.src) + '" width="240" height="136" alt="' + esc(M.t) + '" loading="lazy" fetchpriority="low" decoding="async"></a><figcaption>' + LL('图：', 'Image: ') + esc(M.pic.byT || M.pic.by) + '<br><span class="dim">' + LL('点图看这篇报道', 'Tap to open the report') + '</span></figcaption></figure>';
     h += '<p class="prose">' + esc(M.s) + '</p>' + (M.note ? '<p class="prose dim" style="font-size:13px">' + (M.unv || /^未核实/.test(M.note) ? '⚠ ' : LL('注：', 'Note: ')) + esc(M.note) + '</p>' : '') + exLine(M.ex);
     if (M.ac) h += '<div class="ac-w">' + M.ac + '</div>';   // 这起事件的攻击手法（2026-12-29，atlas.chain）
-    if ((M.src || []).length) h += S('来源', 'Sources') + M.src.map(s => '<a class="src"' + extA(s.u, s.t, 'incidents') + '>' + ICO.ext + '<span>' + esc(s.t) + '</span></a>').join('');
+    if ((M.src || []).length) h += S('来源', 'Sources') + M.src.map(s => '<a class="src"' + extA(s.u, s.t, 'incidents') + '>' + ICO.ext + '<span>' + esc(s.t) + '</span>' + (s.cn ? cnNote() : '') + '</a>').join('');
     if (hasX) h += '<div class="icx">' + X.filter(([k]) => x[k] && [].concat(x[k]).length).map(([k, n]) => '<div class="sec">' + n + '</div>' + (k === 'tips' ? '<ul class="pts">' + [].concat(x.tips).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '<div class="prose">' + paras(x[k]) + '</div>')).join('') +
       '<p class="prose dim" style="font-size:13px">' + LL('据上方列出的来源整理；各家报道的数字略有出入时取约数，以原文为准。', 'Compiled from the sources above; where reports differ slightly, figures are approximate and the originals prevail.') + '</p></div>';
     if ((M.rel || []).length) h += S('相关法规', 'Related laws') + M.rel.map(r => '<a class="rel" href="/law/' + esc(r.id) + '"><span class="q" style="background:var(--gl);color:var(--g)">' + LL('法', '§') + '</span><span>' + esc(r.name) + (r.qa && !EN ? '<small class="dim" style="display:block;font-weight:500;font-size:13px">相关合规问答 ' + r.qa + ' 道</small>' : '') + '</span>' + ICO.chev + '</a>').join('');
@@ -286,7 +290,7 @@
       '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (x.reg === '国内' ? 'r' : 'b') + '">' + esc(x.kind) + '</span>' + (x.pick ? '<span class="tag a">' + LL('精选', 'Pick') + '</span>' : '') + '<span class="ev-s">' + esc(x.org) + ' · ' + esc(x.day) + '</span></span>' +
         '<span class="ev-t">' + esc(x.book) + '</span></button>' +
       '<div class="ev-b"' + (focus ? '' : ' hidden') + '>' + (x.sum ? '<p>' + esc(x.sum) + '</p>' : '') +
-        '<div class="ev-x" style="flex-wrap:wrap">' + (x.href ? '<a class="mini pri"' + extA(x.href, x.org, 'wp') + '>' + esc(x.hrefLabel) + '</a>' : '') + (x.mirror ? '<a class="mini" href="' + esc(x.mirror) + '" target="_blank" rel="noopener">' + LL('本站备份 PDF', 'Backup copy (PDF)') + ' ↗</a>' : '') +
+        '<div class="ev-x" style="flex-wrap:wrap">' + (x.href ? '<a class="mini pri"' + extA(x.href, x.org, 'wp') + '>' + esc(x.hrefLabel) + '</a>' + (x.cn ? cnNote() : '') : '') + (x.mirror ? '<a class="mini" href="' + esc(x.mirror) + '" target="_blank" rel="noopener">' + LL('本站备份 PDF', 'Backup copy (PDF)') + ' ↗</a>' : '') +
           (x.page ? '<a class="mini"' + extA(x.page, x.org, 'wp') + '>' + LL('报告页面', 'Report page') + ' ↗</a>' : '') + '<button class="mini" type="button" data-copy="/wp?item=' + esc(encodeURIComponent(x.k)) + '">' + LL('复制链接', 'Copy link') + '</button></div>' +
         ((x.extra || []).length ? '<p class="ev-a">' + LL('同一系列的其他文件：', 'Other files in this set: ') + x.extra.map(e => '<a' + extA(e.u, x.org, 'wp') + '>' + esc(e.n) + ' ↗</a>').join(J) + '</p>' : '') +
         (x.mirrorNote ? '<p class="dim" style="font-size:13px">' + esc(x.mirrorNote) + '</p>' : '') + (x.noPdf ? '<p class="dim" style="font-size:13px">' + LL('没有公开的 PDF：', 'No public PDF: ') + esc(x.noPdf) + LL('。', '.') + '</p>' : x.linkNote ? '<p class="dim" style="font-size:13px">' + esc(x.linkNote) + '</p>' : '') +

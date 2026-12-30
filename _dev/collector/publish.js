@@ -2072,6 +2072,7 @@ function archSlim(o, now) {
   /* AI 生成的事件综述与相关法规（2026-12-09）：随卡片进往期，往期不回填、不重新生成 */
   if (o.aiBrief) a.aiBrief = o.aiBrief;
   if (o.aiLaws) a.aiLaws = o.aiLaws;
+  if (o.outline) a.outline = o.outline;   // 内容概述（2026-12-30 OV1230）
   if (o.fix) a.fix = o.fix;   // 漏洞「怎么办」（2026-12-23 WL1223 B1）：随卡片进往期
   if (typeof o.inSafety === 'string') a.inSafety = o.inSafety;   // 安全动态里已有同一件事（2026-12-27）：原来没存，页面在往期里按它过滤一直不起作用
   if ((o.also || []).length) a.also = alsoKeep(o.also, ARCH_ALSO).map(x => alsoTr2(withBing({ source: x.source, url: x.url, title: x.title, date: x.date }, x), x));   // 另有报道的译文标题一起存（2026-12-06）
@@ -2217,12 +2218,37 @@ function backfillArchive(items, now) {
   return acc;
 }
 
+/* ---------- 谷歌新闻跳转页 → 真正的原文地址（2026-12-30 OV1230）----------
+   只在列表里露过一两轮就进了往期的谷歌新闻条目，原来不会再去解地址：往期里 227 条「看原文」还是跳转页，国内打不开、也没有摘要。
+   解出来的地址记在条目库（origUrl），这里给往期卡片写上 go；卡片网址不变（分享链接、去重都按它认），页面的「看原文」用 go */
+const GN_RE = /^https?:\/\/news\.google\.com\//;
+function archLinks(arch, items) {
+  const by = new Map(); for (const it of (items && items.values ? items.values() : [])) if (it.origUrl && GN_RE.test(it.url || '')) by.set(it.url, it.origUrl);
+  let n = 0; for (const e of arch || []) if (e && GN_RE.test(e.url || '')) { const u = by.get(e.url); if (u && !GN_RE.test(u)) { e.go = displayUrl(u); n++; } }
+  return n;
+}
+/** 还没解开的往期条目（新的在前，最多 max 条），交给 enrich 慢慢补 */
+function archPending(items, max) {
+  const by = new Map(); for (const it of (items && items.values ? items.values() : [])) if (!it.origUrl && GN_RE.test(it.url || '')) by.set(it.url, it);
+  const { needsEnrich } = require('./enrich'), now = Date.now();
+  return ['safetyArchive', 'newsArchive'].flatMap(k => ((store.readJSON(FILES[k], null) || {}).items || [])).filter(e => e && by.has(e.url) && !e.go && needsEnrich(by.get(e.url), now, false))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, max || 6).map(e => ({ id: by.get(e.url).id, title: e.title }));
+}
+/** 要写内容概述的往期卡片：近 14 天，页面会列出来的，加上没上列表、但原文国内可能打不开的（分享链接、搜索会打开它们）。
+    */
+function outlineArchive(now) {
+  const { govShown } = require('./mobile'), { cnMaybe } = require('./linkcheck'), since = now - 14 * 864e5, L = k => ((store.readJSON(FILES[k], null) || {}).items || []).filter(e => e && Date.parse(e.date) >= since);
+  return L('safetyArchive').concat(L('newsArchive').filter(e => !e.inSafety && (govShown(e) || cnMaybe(e.go || e.url))));
+}
+
 /** 生成并写入全部视图文件；某视图不足 MIN_KEEP 条时保留旧文件（兜底闸门） */
 function publish(items, state, opts) {
   const now = (opts && opts.now) || Date.now(), result0 = {};
   const views = buildViews(require('./manual-items').withManual(items, now), now);   // 人工补录条目（2026-12-11，见 manual-items.js）：并进条目库的副本，不写回 state/items.json
   /* AI 生成的事件综述与相关法规（2026-12-09）：worker 发布前生成、存在 state/ai-brief.json、ai-laws.json，这里按卡片网址挂上；出错不影响发布 */
   try { const G = require('./aigen'), n = G.attach(views.safety), g = G.attach(views.news.filter(c => !c.inSafety), true); if (n.brief || n.laws || g.brief) Object.assign(result0, { aiBrief: n.brief + g.brief, aiLaws: n.laws }); } catch (e) { result0.aiError = String(e && e.message || e).slice(0, 120); }
+  /* 内容概述（2026-12-30 OV1230，见 outline.js）：只读 state/ai-outline.json，不发请求；出错不影响发布 */
+  try { const O = require('./outline'), n = O.attach(views.safety) + O.attach(views.news); if (n) result0.outline = n; } catch (e) { result0.outlineError = String(e && e.message || e).slice(0, 120); }
   /* 漏洞类卡片的「怎么办」（2026-12-23 WL1223 B1，见 vulnfix.js）：只读 state/vulnfix.json 缓存（worker 发布后取数），不发请求；出错不影响发布 */
   try { const n = require('./vulnfix').attach(views.safety); if (n) result0.vulnFix = n; } catch (e) { result0.vulnFixError = String(e && e.message || e).slice(0, 120); }
   const extra = { news: { window: '24h', mode: 'multi' }, safety: { window: '7d', mode: 'multi' }, wp: { window: 'all', mode: 'wp' } };
@@ -2254,6 +2280,7 @@ function publish(items, state, opts) {
     const arch = mergeArchive(views[k].concat(manualArch).map(o => archSlim(o, now)), prevArch[k] || (filled && filled[k]) || [], now, staleDrop);
     if (k === 'safety') safetyArch = arch; else markArchSafety(arch, safetyArch);
     arch.forEach(archEn);   // 往期的中文条目补英文（2026-11-28）
+    archLinks(arch, items); try { require('./outline').attach(arch); } catch (e) { result.outlineError = String(e && e.message || e).slice(0, 120); }   // 真正的原文地址、内容概述（2026-12-30 OV1230）
     /* 漏洞「怎么办」（2026-12-23 WL1223 B1）：往期里近 30 天、不在当前列表的卡片按缓存补上或更新（当前列表的卡片已在上面挂好，随 archSlim 进来）；更早的不回头改 */
     if (k === 'safety') { try { const VF = require('./vulnfix'), curU = new Set(views.safety.map(o => o.url)); VF.attach(arch.filter(e => !curU.has(e.url)), { since: now - VF.RECENT_DAYS * 86400e3 }); } catch (e) { result.vulnFixError = String(e && e.message || e).slice(0, 120); } }
     store.writeJSON(FILES[archKeys[k]], { updated: new Date(now).toISOString(), windowDays: ARCHIVE_DAYS, items: arch });
@@ -2326,4 +2353,4 @@ function seedFromDataFiles(items) {
   return n;
 }
 
-module.exports = { markArchSafety, _roundup: { isRoundup, roundupsLast }, _hotKeep: { hotKeepUrls, hotKept, selectWithMust, HOT_KEEP_AGE }, networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
+module.exports = { archLinks, archPending, outlineArchive, markArchSafety, _roundup: { isRoundup, roundupsLast }, _hotKeep: { hotKeepUrls, hotKept, selectWithMust, HOT_KEEP_AGE }, networkName, NETWORK_SITES, workerViews, _stale: { staleOf, STALE_DAYS, STALE_EARLY_MS }, enTexts, archTexts, _research: { RESEARCH_FLOOR, RESEARCH_PER_SRC, RESEARCH_SKIP_RE }, displaySource, shownSummary, tidyTitle, stripSite, slugCut, _topic: { govOffTopic, safetyOffTopic, personalCase, personalCaseOf, manualExcluded, manualKept, digestTitle, govTitle: t => govTitle(t), isSafety: (t, b, s, z) => isSafety(t, b, s, z, true), GOV_OFFTOPIC, SITE_SUFFIX_RE }, _wpClean: { wpClean, wpNiceTitle }, publish, buildViews, buildHealth, seedFromDataFiles, FILES, HOT_POOL_FILE, _archive: { archSlim, mergeArchive, backfillArchive, archTierUp, ARCHIVE_DAYS }, _merge: { storyClash, dedupSimilar, dedupByTitle, mergeStories, alsoOf, withAlsoManual, storyOf, storyEntry, storyMain, aiidCite, foldPersonalSocial, bingFixOf, BING_FIX }, _tier: { tierOf, heatOf, heatBonus, SAFETY_MIN, TIER_BONUS, RISING_MIN }, _wp: { decorate, wpDocOk, wpAggOk, isWhitePaper, WP_PDF_RE, WP_NISTNO_RE, EVERGREEN_WP, WP_PENDING_MAX, WP_PENDING_DAYS }, _gov: { GOV_TITLE_RE, GOV_EXCL_RE, govTitle, govExcluded }, _sum: { summaryRelevant, hasSummary, hideNoSummary }, _safety: { safetyType, retypeArch, safetySev, sevCap, manualTitleEn, SEV_NORM, safetyGovOnly, arxivStale, SAFETY_EXCL_RE, SAFETY_PROMO_RE, isSafety, localScore, viewPref } };
