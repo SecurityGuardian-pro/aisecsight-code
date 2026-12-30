@@ -75,6 +75,7 @@ const MO = (() => {
     ['.bc-h', t => t.closest('article'), (t, el, a, b) => { if (b > a) MO.fade(t.nextElementSibling, 220); }],
     MO.glCap
   );
+  const HOME = {}, URL0 = location.pathname + location.search;   // UP1230：首页换数据的函数；打开时的网址（之后点筛选会改地址栏）
   let toastT = 0;
   function toast(m) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); B.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
   const sameSite = u => { try { return !!u && new URL(u).origin === location.origin; } catch (e) { return false; } };
@@ -372,15 +373,12 @@ const MO = (() => {
   }
 
   /* ---------- 首页、和我有关、攻击手法地图（2026-12-25 P31225）：服务器已直出内容，这里取数据接管交互（mobile/pg-*.js，和电脑版同一份）；
-     首页留在后台超过 30 分钟，回来时重取一次 ---------- */
+     只是内容变了时首页用 HOME.fresh 换数据，不整页重开（什么时候换见文件末尾 UP1230） ---------- */
   if (B.dataset.pg) {
     const tab = B.dataset.pg, box = $('#pg'), get = () => fetch('/pg/' + tab + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
-    let at = Date.now(), H = null;
+    let H = null;
     get().then(d => { H = window.AISS_PG[tab].mount(box, d.data, { lang: LL('zh', 'en'), graph: d.graph }); }).catch(() => {});
-    if (tab === 'home') document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || !H || Date.now() - at < 30 * 60e3) return;
-      at = Date.now(); get().then(d => H.refresh(d.data)).catch(() => {});
-    });
+    if (tab === 'home') HOME.fresh = () => H ? get().then(d => H.refresh(d.data)) : Promise.reject(new Error('not mounted'));
   }
 
   /* ---------- 列表：点一条原地展开（安全动态、白皮书，同电脑版 2026-11-27「展开显示，不是弹窗」）；按类别筛选（安全动态、大事记、白皮书） ---------- */
@@ -643,6 +641,81 @@ const MO = (() => {
         .catch(err => { msg.className = 'wmsg err'; msg.textContent = wErr(err.message) || t('fail'); })
         .then(() => { busy = false; sub.disabled = false; });
     });
+  }
+
+  /* ---------- 自动更新----------
+     iPhone 会把页面留在后台，回来时接着显示旧的。在后台 10 分钟以上再回来，用 HEAD 问一次这一页的版本号（server.js serveMobile），变了就重新载入并停在原来的位置；
+     正在搜索、筛选、展开着看时不打断，只在顶部出「有更新」。从主屏幕打开的（iOS）没有刷新按钮，另加下拉刷新；Safari 自己有，不加 */
+  if (B.dataset.hv) {
+    const KEY = 'aissUp', AWAY = 10 * 60e3, main = $('#main'), vis = e => e.getClientRects().length > 0;
+    const OPENS = '#main [aria-expanded="true"],#main details[open],[role="dialog"],#main [aria-pressed="true"]';
+    const born = new Set($$(OPENS));   // 打开页面时本来就展开、选中的不算
+    let hv = B.dataset.hv, hid = 0, touched = false, asking = false, bar = null, barT = 0;
+    const LIVE = '#dynF .chip';   // 这组筛选写在网址里，重新载入不会丢
+    main.addEventListener('input', e => { if (e.isTrusted) touched = true; }, true); main.addEventListener('change', e => { if (e.isTrusted) touched = true; }, true);
+    main.addEventListener('click', e => { const b = e.isTrusted && e.target.closest('button,summary,[role="button"]'); if (b && !b.closest(LIVE + ',summary,[aria-expanded],[data-copy],[data-poster]')) touched = true; }, true);
+    const busy = () => touched || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || $$(OPENS).some(e => !born.has(e) && !e.matches(LIVE) && vis(e));
+    const ask = () => fetch(URL0, { method: 'HEAD', cache: 'no-store' }).then(r => { const v = r.ok && r.headers.get('X-Aiss-V'); if (!v) throw new Error('HTTP ' + r.status); return v; });
+    const under = () => Math.round(Math.max(0, ...$$('.top,.subnav').map(e => e.getBoundingClientRect().bottom)) + 10);
+    /* 记住看到哪一条（按条目，不按高度：上面多了新条目也不会跑位），重新载入后回到那里；停在页顶的留在页顶看新的 */
+    const markOf = e => { const c = e.id ? null : $('[data-copy]', e); return e.id ? '#' + e.id : c ? c.dataset.copy : ''; };
+    const marks = () => $$('#main .ev,#main .inc,#main [id]');
+    function reload(top) {
+      const s = { u: location.pathname + location.search, t: Date.now(), y: top || scrollY < 120 ? 0 : Math.round(scrollY) }, line = under();
+      if (s.y) { const a = marks().find(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= line - 40 && r.top < innerHeight * .8 && markOf(e); }); if (a) { s.k = markOf(a); s.o = Math.round(a.getBoundingClientRect().top); } }
+      try { sessionStorage.setItem(KEY, JSON.stringify(s)); history.scrollRestoration = 'manual'; } catch (e) { /* 存不了：照样重新载入，浏览器自己恢复位置 */ }
+      location.reload();
+    }
+    (function back() {
+      let s = null; try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (e) { /* 读不出 */ }
+      if (!s || s.u !== location.pathname + location.search || Date.now() - s.t > 60e3) return;
+      let n = 0, stop = false; const quit = () => { stop = true; }; addEventListener('touchstart', quit, { passive: true, once: true });
+      const go = () => {
+        if (stop) return; const a = s.k && marks().find(e => markOf(e) === s.k && vis(e));
+        if (a) scrollTo(0, scrollY + a.getBoundingClientRect().top - s.o); else if (!n) scrollTo(0, s.y);
+        if (s.k && !a && n++ < 12) setTimeout(go, 250);   // 安全动态 40 条以后的稍后才接上
+      };
+      go(); addEventListener('load', () => { go(); setTimeout(() => { go(); try { history.scrollRestoration = 'auto'; } catch (e) { /* 老浏览器 */ } }, 300); });
+      toast(LL('已更新到最新', 'Updated'));
+    })();
+    /* 换成最新的：首页只是内容变了就地换数据，其余重新载入 */
+    const swap = (v, top) => (HOME.fresh && v.split('.')[0] === hv.split('.')[0] ? HOME.fresh().then(() => { hv = v; if (top) scrollTo(0, 0); toast(LL('已更新到最新', 'Updated')); }) : Promise.reject()).catch(() => reload(top));
+    const unbar = () => { clearTimeout(barT); if (bar) { bar.remove(); bar = null; } };
+    function showBar(v) {
+      unbar(); bar = document.createElement('button'); bar.type = 'button'; bar.className = 'upb'; bar.style.top = under() + 'px'; bar.textContent = LL('有更新，点一下刷新', 'New content. Tap to refresh');
+      bar.addEventListener('click', () => { unbar(); swap(v); }); B.appendChild(bar); MO.fade(bar, 200); barT = setTimeout(unbar, 20000);
+    }
+    const look = again => {
+      if (asking) return; asking = true;
+      ask().then(v => { if (v !== hv) { if (busy()) showBar(v); else swap(v); } }).catch(() => { if (!again) setTimeout(() => look(true), 4000); }).then(() => { asking = false; });   // 刚回来时网络常常还没接上，过 4 秒再问一次
+    };
+    const come = () => { const t = hid; hid = 0; if (t && Date.now() - t >= AWAY) look(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hid = hid || Date.now(); else come(); });
+    addEventListener('pagehide', () => { hid = hid || Date.now(); }); addEventListener('pageshow', e => { if (e.persisted) come(); });
+
+    if (navigator.standalone === true) {   // 从 iPhone 主屏幕打开
+      let y0 = null, x0 = 0, d = 0, run = false, p = null;
+      const say = m => { p.lastChild.textContent = m; };
+      const at = (n, ease) => { p.classList.toggle('ease', !!ease); p.style.transform = 'translate(-50%,' + n + 'px)'; p.style.opacity = String(Math.min(1, n / 40)); p.firstChild.style.transform = 'rotate(' + n * 4 + 'deg)'; };
+      const mk = () => { if (p) return; p = document.createElement('div'); p.className = 'ptr'; p.setAttribute('role', 'status'); p.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V8h-4.5"/></svg><span></span>'; p.style.top = under() - 44 + 'px'; B.appendChild(p); };
+      const off = ms => setTimeout(() => { if (!p) return; const q = p; p = null; q.classList.add('ease'); q.style.opacity = '0'; q.style.transform = 'translate(-50%,0)'; setTimeout(() => q.remove(), 260); run = false; }, ms || 0);
+      const inner = e => { for (let x = e; x && x !== B; x = x.parentElement) if (x.scrollTop > 0) return true; return false; };   // 手指在能自己滚动的小框里
+      addEventListener('touchstart', e => { y0 = null; d = 0; if (run) return; if (p) off(); if (e.touches.length > 1 || scrollY > 0 || inner(e.target) || e.target.closest('[role="dialog"],input,textarea,select')) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
+      addEventListener('touchmove', e => {
+        if (y0 == null) return; const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+        if (!d && (dx > 10 && dx > dy || dy < -6 || scrollY > 0)) { y0 = null; return; }
+        if (!d && dy < 12) return;
+        mk(); d = Math.max(1, Math.min(76, (dy - 12) * .5)); at(d); say(d >= 52 ? LL('松手刷新', 'Release to refresh') : LL('下拉刷新', 'Pull to refresh'));
+      }, { passive: true });
+      const end = e => {
+        if (y0 == null || !p) { y0 = null; return; } y0 = null;
+        if (e.type === 'touchcancel' || d < 52) { off(); return; }
+        run = true; p.classList.add('run'); at(56, true); say(LL('正在刷新…', 'Refreshing…'));
+        ask().then(v => { if (v === hv) { p.classList.remove('run'); say(LL('已是最新', 'Up to date')); off(900); } else { unbar(); return swap(v, true).then(() => off()); } })
+          .catch(() => { p.classList.remove('run'); say(LL('没连上，稍后再试', 'No connection. Try again later')); off(1600); });
+      };
+      addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', end, { passive: true });
+    }
   }
 
   /* ---------- 打开速度（同电脑版格式，见 ev.js t=perf）：程序代码是否重新下载看 /m/m.js；今日看点由服务器写进页面，时刻在页面里记下 ---------- */

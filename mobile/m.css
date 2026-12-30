@@ -97,6 +97,13 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .empty{padding:28px 16px;text-align:center;color:var(--mute);font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom));z-index:40;max-width:86%;transform:translate(-50%,16px);opacity:0;padding:10px 16px;border-radius:12px;background:rgba(20,32,26,.94);color:#fff;font-size:15px;line-height:1.5;text-align:center;transition:.22s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* 有更新的提示条、主屏幕版的下拉刷新（UP1230） */
+.upb,.ptr{position:fixed;left:50%;z-index:19;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(20,32,26,.94);color:#fff;font:600 15px/1 var(--font);white-space:nowrap;box-shadow:0 6px 20px rgba(5,9,32,.22)}
+.ptr{height:36px;padding:0 14px;opacity:0;pointer-events:none}
+.ptr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ptr.ease{transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .22s}
+.ptr.run svg{animation:ptr-r .8s linear infinite}
+@keyframes ptr-r{to{transform:rotate(360deg)}}
 
 /* 每个标签一种颜色：顶栏、子页签、底部导航都是首页的夜空色，顶栏下沿一道本标签颜色的光（像首页的日出）；正文仍是浅底黑字。
    法规绿、动态日出橙、观点蓝、更多灰紫；data-sec 是所属标签（下级页跟着走），data-sub 表示有子页签。只有颜色变量和渐变，没有图片、脚本、动画。

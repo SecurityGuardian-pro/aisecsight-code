@@ -941,6 +941,12 @@ function serveMobile(req, res, kind, it) {
     log('手机版生成失败（' + kind + '），这次给电脑版：' + e.message);
     return serveDesk(req, res, kind, it);
   }
+  /* 这一页的版本号（UP1230）：<版面>.<内容>，写在 <body data-hv> 和响应头里；主屏幕版从后台回来、下拉时 m.js 用 HEAD 问一次，不一样才换。<title> 等标签不算 */
+  const si = html.indexOf('<style>'), hs = s => require('crypto').createHash('sha1').update(s).digest('hex').slice(0, 10);
+  if (si > 0) {
+    const v = hs(html.slice(si, html.indexOf('</head>', si)) + (html.match(/\/m\/[\w-]+\.js\?v=\w+/g) || []).join()) + '.' + hs(html.slice(si));
+    html = html.replace(/<body data-page[^>]*/, m => m + ' data-hv="' + v + '"'); res.setHeader('X-Aiss-V', v);
+  }
   sendGenerated(req, res, html, MIME['.html'], 'm-' + kind, { br: 'item' });
 }
 /* 手机打开的是电脑版页面时右下角的「回到手机版」（2026-12-01，见 mobile.deskBack）：写在电脑版页面末尾，不改页面文件 */
