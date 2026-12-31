@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-31",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -2782,13 +2782,13 @@
    }
   },
   "usil_sb315": {
-   "h1": "d2a109bb",
+   "h1": "b514e0c6",
    "h2": "125f6c6b",
    "type": "State law",
    "status": "Signed (2026-07-06) · effective 2027-01-01",
    "authority": "Illinois Attorney General / Emergency Management Agency",
    "risk": "Frontier large models",
-   "desc": "Covers frontier AI developers (training compute over 10^26 operations), with “large frontier developers” being those with annual revenue over $500 million in the previous year (the same threshold as California’s SB 53). From 2027-01-01, large frontier developers must file a disclosure statement with the Illinois Emergency Management Agency (IEMA) and pay a fee, and frontier developers must publish a transparency report when deploying a new model; from 2028-01-01, large frontier developers must write and publish a frontier AI framework and, from 2028-01-01 or 90 days after first meeting the threshold (whichever is later), engage an independent third-party auditor every year (the governor’s office says Illinois is the first state to require regular independent third-party safety audits). Critical safety incidents must be reported to the Emergency Management Agency and the Attorney General within 72 hours, and where there is an imminent risk of death or serious injury, disclosed to the relevant law enforcement or public safety agency within 24 hours. The law also provides whistleblower protection and an anonymous internal reporting channel. The Attorney General has exclusive power to bring civil actions, with fines of up to $1 million for a first violation and up to $3 million for each subsequent one; failing to file a disclosure statement carries a daily fine of $1,000 imposed by the Emergency Management Agency; there is no private right of action. On 2026-09-22 the governor also set up an Illinois AI Cabinet by executive order to advise on incident prevention and further regulation.",
+   "desc": "Covers frontier AI developers (training compute over 10^26 operations), with “large frontier developers” being those with annual revenue over $500 million in the previous year (the same threshold as California’s SB 53). From 2027-01-01, large frontier developers must file a disclosure statement with the Illinois Emergency Management Agency (IEMA) and pay a fee, and frontier developers must publish a transparency report when deploying a new model; from 2028-01-01, large frontier developers must write and publish a frontier AI framework and, from 2028-01-01 or 90 days after first meeting the threshold (whichever is later), engage an independent third-party auditor every year (the governor’s office says Illinois is the first state to require regular independent third-party safety audits). Critical safety incidents must be reported to the Emergency Management Agency and the Attorney General within 72 hours, and where there is an imminent risk of death or serious injury, disclosed to the relevant law enforcement or public safety agency within 24 hours. The law also provides whistleblower protection and an anonymous internal reporting channel. The Attorney General has exclusive power to bring civil actions, with fines of up to $1 million for a first violation and up to $3 million for each subsequent one; failing to file a disclosure statement carries a daily fine of $1,000 imposed by the Emergency Management Agency; there is no private right of action. The disclosure statement form can be downloaded from the agency’s website and is renewed every year; as of 2026-12-31 the agency had not yet published how to submit incident reports. On 2026-09-22 the governor also set up an Illinois AI Cabinet by executive order to advise on incident prevention and further regulation.",
    "points": [
     "Transparency reports and safety frameworks for frontier developers",
     "Disclosure statement filed with the Emergency Management Agency (from 2027-01-01)",
@@ -2822,18 +2822,17 @@
    }
   },
   "usny": {
-   "h1": "5cfede1b",
-   "h2": "859b44e6",
+   "h1": "1795e553",
+   "h2": "970bb0ae",
    "type": "State law",
    "status": "Signed (2025-12-19) · chapter amendment 2026-03-27 · effective 2027-01-01",
    "authority": "New York Attorney General / DFS DIGIT office",
    "risk": "Frontier large models",
-   "desc": "Signed on 2025-12-19; the chapter amendment signed on 2026-03-27 (S8828) rewrote the obligations along the lines of California’s SB 53: it applies to large frontier developers whose models are trained with more than 10^26 operations and whose annual revenue (including affiliates) exceeds $500 million. They must write, implement and publish a frontier AI framework, publish a transparency report before deploying a new or modified model, report critical safety incidents within 72 hours (24 hours where there is an imminent risk of death or serious injury), and submit a disclosure statement to the Department of Financial Services every two years or on material changes, sharing the costs of oversight. Enforced through civil actions by the Attorney General, with fines of up to $1 million for a first violation and up to $3 million for each subsequent one (the original text’s $10 million / $30 million were replaced by the amendment), and no private right of action. On 2026-11-10 the DFS DIGIT office opened a RAISE registration portal, and large frontier developers must register before 2027-01-01; the same day the governor announced the New York Center for AI Responsibility and Research (NYCAIRR, led by Binghamton University, to independently test frontier AI systems), which is not part of this law. Effective 2027-01-01; the “emergency shutdown switch” the governor mentioned in 2026-09 is only a research direction and is not in the law.",
+   "desc": "Signed on 2025-12-19; the chapter amendment signed on 2026-03-27 (S8828) rewrote the obligations along the lines of California’s SB 53, in two tiers. All frontier developers (training compute over 10^26 operations, whatever their revenue) must publish a transparency report before deploying a new or substantially modified model and report critical safety incidents within 72 hours (where there is an imminent risk of death or serious injury, they must tell a law enforcement or public safety agency within 24 hours). Large frontier developers, whose annual revenue including affiliates exceeds $500 million, must also write, implement and publish a frontier AI framework, file a disclosure statement with the Department of Financial Services (updated every two years or on material changes) and share the costs of oversight; failing to file can cost $1,000 a day. The Attorney General may bring civil actions, and the penalty clause is aimed at large frontier developers: fines of up to $1 million for a first violation and up to $3 million for each subsequent one (the original text’s $10 million / $30 million were replaced by the amendment), and no private right of action. On 2026-11-10 the DFS DIGIT office opened a RAISE registration portal, and large frontier developers must register before 2027-01-01; the same day the governor announced the New York Center for AI Responsibility and Research (NYCAIRR, led by Binghamton University, to independently test frontier AI systems), which is not part of this law. Effective 2027-01-01; the “emergency shutdown switch” the governor mentioned in 2026-09 is only a research direction and is not in the law.",
    "points": [
-    "Threshold: 10^26 operations + $500 million revenue",
-    "Frontier AI framework + transparency reports",
-    "Incidents reported within 72 hours / 24 hours",
-    "Fines of $1 million / $3 million",
+    "All frontier developers (10^26 operations): transparency reports + incidents reported within 72 hours / 24 hours",
+    "Large developers (revenue over $500 million): also a frontier AI framework, registration and a disclosure statement",
+    "Fines aimed at large developers: $1 million / $3 million",
     "Effective 2027-01-01"
    ],
    "detail": {
@@ -2846,13 +2845,13 @@
      "The New York Attorney General’s office creates the AI Safety, Standards, Enforcement, and Transparency (ASSET) Unit within its Economic Justice Division to enforce the RAISE Act and other AI safety laws",
      "Takes effect"
     ],
-    "scope": "Frontier developers with models trained using more than 10^26 operations, with the main obligations falling on large frontier developers with revenue over $500 million, limited to those developing or deploying in New York (GBL §§1420, 1425)",
+    "scope": "All frontier developers with models trained using more than 10^26 operations; large frontier developers with revenue over $500 million have more duties. Covers only frontier models developed, deployed or operating in New York (GBL §§1420, 1425)",
     "duties": [
      "Large frontier developers write, implement and publish a frontier AI framework (GBL §1421)",
-     "Publish a transparency report when deploying a new or substantially modified frontier model (GBL §1421)",
-     "Report critical safety incidents to the office within DFS within 72 hours, or within 24 hours for imminent risk (§1422)",
-     "Submit a disclosure statement to the DFS office and share costs, updating it every two years or on material changes (§1428)",
-     "The Attorney General may sue for fines: up to $1 million for a first violation and up to $3 million thereafter (§1427)"
+     "All frontier developers publish a transparency report when deploying a new or substantially modified frontier model (GBL §1421)",
+     "All frontier developers report critical safety incidents to the office within DFS within 72 hours; where there is an imminent risk of death or serious injury, they tell a law enforcement or public safety agency within 24 hours (§1422)",
+     "Large frontier developers submit a disclosure statement to the DFS office and share costs, updating it every two years or on material changes; failing to file can cost $1,000 a day (§1428)",
+     "The Attorney General may sue large frontier developers for fines: up to $1 million for a first violation and up to $3 million thereafter (§1427)"
     ]
    },
    "src": {
