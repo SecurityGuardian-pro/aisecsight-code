@@ -6,6 +6,8 @@
  * region 国内 / 国际、kind 文档类型、pdf 官方 PDF、page 官方报告页、srcUrls 原来从采集进来的网址（同一份报告不再重复收）。
  * pick：白皮书页顶部书架的「精选 10 份」及其顺序 1–10；
  *   换一份就把 pick 挪到另一条上，保持 1–10 各一条（测试会查）。书架不受筛选与搜索影响。
+ *
+ *   下英国NCSC 2023 指南、NIST SP 2400-102 征求意见稿、上海AI实验室框架、Anthropic RSP。标准：现行有效的政府 / 标准组织 / 国际组织文件，企业能照着做；单个实验室或公司的、还是草案的不进精选。
  * 只收正式文档。安全法律库里的标准、框架也可以收：类别「标准与框架」，lib 指向法规库条目（如 AI RMF 1.0、SI RMF 2.0 草案 → usnist）。
  * 2026-12-13 周日内容检查第 11 项加 6 份、OWASP 并入第 4 部分；同日复审补收 ACSC 等六机构《审慎采用智能体AI服务》12-11 更新版（共 7 份）：
  *   PDF 存放目录名是 2026-11，日期按官网 12-11 的更新公告。
@@ -28,6 +30,7 @@
  */
 const ITEMS = [
  {
+  "pick": 10,
   "date": "2026-12-30T12:00:00.000Z",
   "title": "香港金管局《应对人工智能相关网络风险的实务指引》",
   "titleEn": "Practice Guide for Addressing A.I.-driven Cyber Risks",
@@ -301,15 +304,16 @@ const ITEMS = [
   "bytes": 1091746
  },
  {
+  "pick": 9,
   "date": "2026-12-11T12:00:00.000Z",
-  "title": "澳大利亚ACSC等六机构《审慎采用智能体AI服务》联合指南（2026年12月更新版）",
-  "titleEn": "Careful Adoption of Agentic AI Services (joint guidance, updated December 2026)",
+  "title": "五眼联盟《审慎采用智能体AI服务》（2026年12月更新版）",
+  "titleEn": "Careful Adoption of Agentic AI Services (updated December 2026)",
   "summary": "澳大利亚信号局下属澳大利亚网络安全中心（ASD's ACSC）与美国CISA、NSA，加拿大网络安全中心，新西兰、英国国家网络安全中心联合编写，2026年5月首发，12月11日发布更新版。主要针对基于大语言模型的智能体AI，面向政府、关键基础设施和企业中设计、开发、部署、运行智能体系统的组织：把风险分成权限、设计与配置、行为、结构、问责五类，按设计、开发、部署、运行四个阶段给出安全做法。指南指出，连接模型与工具、数据的harness是很多风险的来源，也是最能落实安全控制的地方；托管AI服务的提供方同样是安全关键依赖，使用方的风险不会因外包而转移。建议用沙箱、受限出站和凭据代理限制模型被攻破后的影响，先把低风险、非敏感的任务交给智能体，再逐步扩大。附录列出部署前的网络安全前提条件，以及一个内部测试环境中智能体越出授权范围的示意场景。",
   "summaryEn": "Joint guidance from the Australian Signals Directorate's Australian Cyber Security Centre (ASD's ACSC), CISA, NSA, the Canadian Centre for Cyber Security and the New Zealand and UK National Cyber Security Centres; first published in May 2026, with an updated version released on 11 December 2026. It focuses on LLM-based agentic AI and is aimed at government, critical infrastructure and industry organisations that design, develop, deploy and operate agentic systems. It groups the risks into privilege, design and configuration, behaviour, structural and accountability risks, and sets out best practices for designing, developing, deploying and operating agents. The harness that connects the model to tools and data is described as where many risks are introduced and where the most effective controls can be enforced; managed AI providers are treated as another security-critical dependency, and organisations keep the risks of using the service. It recommends sandboxing, restricted egress and credential brokering to limit the impact of a compromised model, and starting with low-risk, non-sensitive tasks before expanding. Appendices list cyber security prerequisites before deployment and an illustrative scenario of agents acting outside their authorised scope in an internal testing environment.",
   "source": "澳大利亚ACSC",
   "org": "澳大利亚信号局澳大利亚网络安全中心（ASD's ACSC）牵头，美国CISA、NSA，加拿大网络安全中心、新西兰国家网络安全中心、英国国家网络安全中心合著",
-  "orgShort": "澳大利亚ACSC",
-  "orgEn": "ACSC",
+  "orgShort": "五眼联盟",
+  "orgEn": "Five Eyes",
   "region": "国际",
   "kind": "指南",
   "type": "安全白皮书",
@@ -612,7 +616,6 @@ const ITEMS = [
   "bytes": 3650249
  },
  {
-  "pick": 8,
   "date": "2026-11-09T12:00:00.000Z",
   "title": "《对抗性机器学习：攻击与缓解措施的分类与术语（2026 征求意见稿）》（NIST SP 2400-102e2026）",
   "titleEn": "NIST SP 2400-102e2026 (Initial Public Draft), Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
@@ -933,6 +936,7 @@ const ITEMS = [
   "bytes": 1437035
  },
  {
+  "pick": 3,
   "date": "2026-09-15T12:00:00.000Z",
   "title": "实践指南《人工智能应用安全指引 总则》",
   "titleEn": "Practice Guidelines for Cybersecurity Standards TC260-PG-20268A: AI Application Security Guidelines - General (v1.0-202609)",
@@ -1001,7 +1005,7 @@ const ITEMS = [
   "bytes": 614305
  },
  {
-  "pick": 3,
+  "pick": 2,
   "date": "2026-09-14T12:00:00.000Z",
   "title": "网安标委《人工智能安全治理框架》3.0版",
   "titleEn": "AI Safety Governance Framework 3.0",
@@ -1173,7 +1177,6 @@ const ITEMS = [
   "bytes": 552755
  },
  {
-  "pick": 9,
   "date": "2026-07-19T12:00:00.000Z",
   "title": "上海AI实验室《前沿人工智能风险管理框架 2.0》",
   "titleEn": "Frontier AI Risk Management Framework 2.0",
@@ -1201,7 +1204,6 @@ const ITEMS = [
   "bytes": 2960470
  },
  {
-  "pick": 10,
   "date": "2026-07-08T12:00:00.000Z",
   "title": "《Anthropic 负责任扩展政策》（3.4版）",
   "titleEn": "Anthropic's Responsible Scaling Policy, Version 3.4",
@@ -1258,6 +1260,7 @@ const ITEMS = [
   "bytes": 5755248
  },
  {
+  "pick": 8,
   "date": "2026-07-01T12:00:00.000Z",
   "title": "实践指南《智能体部署使用安全指引》",
   "titleEn": "Practice Guidelines for Cybersecurity Standards TC260-PG-20266A: Security Guidelines for Deploying and Using AI Agents (v1.0-202607)",
@@ -1851,7 +1854,7 @@ const ITEMS = [
   "bytes": 544991
  },
  {
-  "pick": 4,
+  "pick": 5,
   "date": "2025-07-10T12:00:00.000Z",
   "title": "欧盟AI办公室《通用目的人工智能行为准则》",
   "titleEn": "General-Purpose AI Code of Practice (Transparency, Copyright, Safety and Security chapters)",
@@ -2185,7 +2188,6 @@ const ITEMS = [
   "orgType": "企业"
  },
  {
-  "pick": 5,
   "date": "2023-11-27T12:00:00.000Z",
   "title": "英国NCSC《安全AI系统开发指南》",
   "titleEn": "Guidelines for secure AI system development",
@@ -2240,7 +2242,7 @@ const ITEMS = [
   "bytes": 651536
  },
  {
-  "pick": 2,
+  "pick": 4,
   "date": "2023-01-26T12:00:00.000Z",
   "title": "NIST 人工智能风险管理框架 (AI RMF)",
   "titleEn": "Artificial Intelligence Risk Management Framework (AI RMF 1.0) - NIST AI 100-1",
