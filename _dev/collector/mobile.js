@@ -1062,6 +1062,8 @@ function xpRefs(c, P) {
   return r.length ? '<div class="xpr">' + r.join('') + '</div>' : '';
 }
 /** 观点详情（/experts/p/<编号>）或作者主页（/experts/u/<作者>）：o = { view: 'p' | 'u', id } */
+/* 英文原文没放全的（enCut，2026-12-31）：后面写明，并给原帖链接；文字同电脑版 */
+const xpCut = (P, en) => P.it.enCut ? '<p class="xpcut" lang="' + (en ? 'en' : 'zh-CN') + '">' + (en ? 'This post is longer than shown here. ' : '原文较长，余下部分请看') + '<a' + H.extA(P.url, P.name, 'experts') + '>' + (en ? 'Read the rest in the original' : '原帖') + ' ↗</a></p>' : '';
 function expertHtmlEn(c, o) {   // 英文页：先放英文原文，有中文译文的收在折叠里（少写字）；只有中文的直接放中文
   const X = xpData(c.ex), back = '<a class="btn ghost" href="/experts">Back to Overseas Views</a>';
   if (o.view === 'u') {
@@ -1080,7 +1082,7 @@ function expertHtmlEn(c, o) {   // 英文页：先放英文原文，有中文译
   const zh = (P.zT ? '<p class="xp-lead">' + esc(P.zT) + '</p>' : '') + (P.zS ? '<p>' + esc(P.zS) + '</p>' : ''), others = X.posts.filter(Q => Q.who === P.who && Q.id !== P.id);
   return '<div class="xph1"><a href="' + esc(uh) + '">' + xpAv(X, P.who, P.name, 'big') + '</a><div><a href="' + esc(uh) + '"><h1>' + esc(P.name) + '</h1></a><small>' + esc([P.domain, p.roleEn].filter(Boolean).join(' · ')) + '</small></div></div>' +
     '<div class="d-tags" style="padding:12px 18px 0"><span class="tag xc ' + P.cat + '">' + XP_CATE[P.cat] + '</span><span class="tag">' + esc(xpCh(P.ch, 1)) + '</span></div>' +
-    '<div class="xpbig"' + (P.en ? '' : ' lang="zh-CN"') + '>' + (P.en ? '<p>' + esc(P.en).replace(/\n/g, '<br>') + '</p>' : zh) + '</div>' + (P.en && hasZ ? '<details class="acc xpz"><summary>' + (P.dl ? 'Chinese (machine translation)' : 'Chinese summary') + '</summary><div class="xpo" lang="zh-CN">' + zh + '</div></details>' : '') + xpRefs(c, P) +
+    '<div class="xpbig"' + (P.en ? '' : ' lang="zh-CN"') + '>' + (P.en ? '<p>' + esc(P.en).replace(/\n/g, '<br>') + '</p>' + xpCut(P, 1) : zh) + '</div>' + (P.en && hasZ ? '<details class="acc xpz"><summary>' + (P.dl ? 'Chinese (machine translation)' : 'Chinese summary') + '</summary><div class="xpo" lang="zh-CN">' + zh + '</div></details>' : '') + xpRefs(c, P) +
     '<p class="xpw">' + esc(xpExact(P.ts, 1) + ' · via ' + xpCh(P.ch, 1)) + '</p>' +
     '<a class="btn"' + H.extA(P.url, P.name, 'experts') + '>Read on ' + esc(P.domain || P.url) + ' ↗</a>' +
     '<button class="btn ghost" type="button" data-copy="/experts/p/' + P.id + '">Copy link to post</button>' +
@@ -1103,7 +1105,7 @@ function expertHtml(c, o) {
   const P = X.byId.get(o.id);
   if (!P) return emptyBox('这条观点已不在列表里', '站内只保留近 14 天的观点，它可能已经过期。') + back;
   const p = X.people[P.who] || {}, hasZh = !!(P.zT || P.zS), uh = '/experts/u/' + encodeURIComponent(P.who);
-  const zh = (P.zT ? '<p class="xp-lead">' + esc(P.zT) + '</p>' : '') + (P.zS ? '<p>' + esc(P.zS) + '</p>' : ''), en = P.en ? '<p>' + esc(P.en).replace(/\n/g, '<br>') + '</p>' : '';
+  const zh = (P.zT ? '<p class="xp-lead">' + esc(P.zT) + '</p>' : '') + (P.zS ? '<p>' + esc(P.zS) + '</p>' : ''), en = P.en ? '<p>' + esc(P.en).replace(/\n/g, '<br>') + '</p>' + xpCut(P) : '';
   const others = X.posts.filter(Q => Q.who === P.who && Q.id !== P.id);
   return '<div class="xph1"><a href="' + esc(uh) + '">' + xpAv(X, P.who, P.name, 'big') + '</a><div><a href="' + esc(uh) + '"><h1>' + esc(P.name) + (p.zh && p.zh !== P.name ? '（' + esc(p.zh) + '）' : '') + '</h1></a><small>' + esc([P.domain, p.role].filter(Boolean).join(' · ')) + '</small></div></div>' +
     '<div class="d-tags" style="padding:12px 18px 0"><span class="tag xc ' + P.cat + '">' + XP_CATN[P.cat] + '</span><span class="tag">' + esc(xpCh(P.ch)) + '</span></div>' +

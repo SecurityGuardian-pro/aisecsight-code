@@ -20,7 +20,7 @@ const P = require('./parse');
 /*
    限速实测手机版观点页首屏不变，电脑版慢网 +0.45 秒，见 README 同日一条） */
 const WINDOW_DAYS = 14, PER_DAY = 2, MAX = 250, EV_WINDOW = 3 * 86400e3, MIN_LEN = 100;   // 不带链接卡片的帖子正文至少 100 字
-const SEC_RE = /\b(secur\w*|vulnerab\w*|exploit\w*|malware|ransomware|phish\w*|breach\w*|hack(s|ed|er|ers|ing)?|attack(s|ed|er|ers)?|threat\w*|CVE-\d+|zero[- ]?days?|0-?days?|backdoor\w*|spyware|stalkerware|botnet\w*|DDoS|exfiltrat\w*|leak(s|ed)?|infostealer\w*|APT\d*|incident response|red[- ]?team\w*|pentest\w*|bug bount\w*|disclos(ure|ed)|encrypt\w*|cryptograph\w*|E2EE|surveillance|privacy|authenticat\w*|passkey\w*|passwords?|credential\w*|patch(ed|es)?|prompt injection|jailbreak\w*|sandbox\w*|supply[- ]chain|CISA|NCSC|scam\w*|fraud\w*|deepfake\w*|cybercrim\w*|cyber(?!truck)\w*|infosec|OT security|ICS|SCADA)\b/i;
+const SEC_RE = /\b(secur\w*|vulnerab\w*|exploit\w*|malware|ransomware|phish\w*|breach\w*|hack(s|ed|er|ers|ing)?|attack(s|ed|er|ers)?|threat\w*|CVE-\d+|zero[- ]?days?|0-?days?|backdoor\w*|spyware|stalkerware|botnet\w*|DDoS|exfiltrat\w*|leak(s|ed)?|infostealer\w*|APT\d*|incident response|red[- ]?team\w*|pentest\w*|bug bount\w*|disclos(ure|ed)|encrypt\w*|cryptograph\w*|E2EE|surveillance|privacy|authenticat\w*|passkey\w*|passwords?|credential\w*|patch(ed|es)?|prompt injection|jailbreak\w*|sandbox\w*|supply[- ]chain|CISA|NCSC|scam\w*|fraud\w*|deepfake\w*|cybercrim\w*|cyber(?!truck|cab|taxi)\w*|infosec|OT security|ICS|SCADA)\b/i;
 const AI_RE = /\b(AI|LLMs?|GPT[-\w.]*|Claude|Gemini|Grok|Llama|chatbots?|agents?|agentic|models?|frontier|OpenAI|Anthropic|DeepMind|machine learning|neural)\b/i;
 const AISAFE_RE = /\b(AI safety|safety|alignment|misalign\w*|catastroph\w*|existential|x-risk|loss of control|scheming|deceptive|deception|sabotage|oversight|interpretab\w*|evals?|evaluations?|bioweapons?|biosecurity|misuse|guardrails?|AI control|superintelligen\w*|risks?|system cards?|preparedness|responsible scaling|reward hacking)\b/i;
 const POL_RE = /\b(elections?|electoral|midterms?|ballots?|voters?|Trump|Biden|Harris|Vance|MAGA|Republicans?|Democrats?|GOP|Gaza|Israel\w*|Palestin\w*|Hamas|Netanyahu|abortion|immigra\w*|ICE agents?|China|Chinese|Beijing|PRC|CCP|Taiwan\w*|Tibet\w*|Xinjiang|Uyghur\w*|Hong Kong|Xi Jinping|Tiananmen|Falun)\b|中国|中共|台湾|习近平|新疆|西藏|香港|天安门|特朗普|拜登|万斯|选举|中期选|民主党|共和党|移民|以色列|加沙|巴勒斯坦|哈马斯/i;   // 中文：AIHOT 收录的 X 帖子标题与摘要是中文
@@ -186,6 +186,13 @@ function enOf(url, manualEn, orig, summary) {
   t = completeEn(t, summary);
   return t.length > EN_MAX ? t.slice(0, EN_MAX).replace(/\s+\S*$/, '') + '…' : t;
 }
+/** 英文原文是否没放全（2026-12-31 CT1231）：发布时超过 EN_MAX 被截，或采集时就只存了前约 2000 字（结尾是「…」）。
+    页面在原文后面加一句「原文较长，余下部分请看原帖」。短帖自己以省略号结尾的不算 */
+function enCut(url, manualEn, orig, summary) {
+  let t = String(manualEn || '').trim();
+  if (!t) { const r = (orig || {})[statusId(url)]; t = String((r && (typeof r === 'string' ? r : r.en)) || '').trim(); }
+  return !!t && (completeEn(t, summary).length > EN_MAX || (t.length >= EN_MAX - 100 && /(…|\.{3})$/.test(t)));
+}
 /* 同一人删帖重发（2026-12-02 健康检查 12-01 第 9 项：Max Tegmark、Daniel Miessler 11-25 各两条，Marcus Hutchins 11-30 两条，几分钟内重发，原文只改了标点或一个词）：
    同一人、同一渠道、6 小时内、原文前 60 个词重合 90% 以上的只留后发的那条（先发的多半已删）。试跑线上与本机数据：重发的重合度都是 1，不同的帖子都不到 0.5 */
 const REPOST_WINDOW = 6 * 3600e3, REPOST_SIM = 0.9;
@@ -322,7 +329,7 @@ function build(all, now, tr) {
     const o = { id: it.id, date: it.date, who: c.e.id, name: c.e.name, role: c.e.role, group: c.e.group, channel: bsky ? 'Bluesky' : xp ? 'X' : li ? 'LinkedIn' : '博客', url: it.url, title: it.title };
     if (c.e.zh) o.zh = c.e.zh;   // 中文名
     if (xp && it.aihotUrl) o.aihot = it.aihotUrl;   // X 国内打不开：给 AIHOT 的中文页
-    if (xp || li) { const en = enOf(it.url, it.en, orig, it.summary); if (en) o.textEn = en; }   // 英文原帖（X、LinkedIn）；摘要里的附链一并补上
+    if (xp || li) { const en = enOf(it.url, it.en, orig, it.summary); if (en) { o.textEn = en; if (enCut(it.url, it.en, orig, it.summary)) o.enCut = true; } }   // 英文原帖（X、LinkedIn）；摘要里的附链一并补上
     /* 博客摘录：海外观点专用的信源取 700 字（summaryMax）；送译 2026-12-06 起最多 400 字（按整句截，原来译到 700 字）；和安全动态共用的三家仍是 300 字 */
     const sMax = c.s.summaryMax || 300;
     /* Bluesky 帖子的 summary 只能是帖子里外部链接的卡片（有 ref 时）；没有 ref 的 summary 是后台补全摘要抓网页得来的（「did:plc:… 正文」，2026-11-18 Kevin Beaumont 那条），不用 */
@@ -539,4 +546,4 @@ function linkRefs(items, laws, incidents, incIds) {
   return n;
 }
 
-module.exports = { dropPaths, repostWords, sameRepost, isZhText, hasRealEn, missingEn, build, attach, attachHot, postKey, linkRefs, foldSame, validHints, incidentCodes, tidyEnd, expertOf, relevant, excluded, isHidden, HIDDEN_URLS, NONCYBER_SEC_RE, SEC_RE, AISAFE_RE, POL_RE, PROMO_RE, SELF_RE, WINDOW_DAYS, PER_DAY, MAX, statusId, enOf, urlsOf, completeEn, ORIG_FILE };
+module.exports = { dropPaths, repostWords, sameRepost, isZhText, hasRealEn, missingEn, build, attach, attachHot, postKey, linkRefs, foldSame, validHints, incidentCodes, tidyEnd, expertOf, relevant, excluded, isHidden, HIDDEN_URLS, NONCYBER_SEC_RE, SEC_RE, AISAFE_RE, POL_RE, PROMO_RE, SELF_RE, WINDOW_DAYS, PER_DAY, MAX, statusId, enOf, enCut, urlsOf, completeEn, ORIG_FILE };

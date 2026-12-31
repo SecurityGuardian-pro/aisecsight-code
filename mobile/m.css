@@ -600,6 +600,8 @@ html .gl-dot:active::after{transform:scale(1.3);transition-duration:0s}
 .xp-lead{font-weight:750}
 .xpo{margin:14px 14px 0;padding:12px 14px;border-radius:14px;background:var(--line2);font-size:15px;line-height:1.7;color:var(--ink2);word-break:break-word}
 .xpo em{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.xpbig .xpcut,.xpo .xpcut{margin-top:10px;font-size:13px;line-height:1.7;color:var(--mute)}   /* 英文原文没放全的提示（2026-12-31） */
+.xpcut a{color:var(--g);font-weight:600}
 .xpr{margin:14px 14px 0;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;line-height:1.7}
 .xpr p+p{margin-top:6px}
 .xpr a{color:var(--g2);text-decoration:underline;text-underline-offset:2px}

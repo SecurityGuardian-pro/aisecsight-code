@@ -3534,6 +3534,9 @@
   .xp-tx p{margin:0}
   .xp-tx p+p{margin-top:4px}
   .xp-tx .xp-lead{font-weight:600}
+  .xp-tx .xp-cut,.xp-dt .xp-cut{margin-top:8px;font-size:13px;line-height:1.6;color:var(--ink-secondary)}
+  .xp-cut a{color:var(--link)}
+  .xp-cut a:hover{text-decoration:underline}
   .xp-tx .xp-both{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-page);color:#424245;font-size:15px;line-height:1.55}
   .xp-tx.swap{opacity:0;filter:blur(3px);transition:opacity .18s var(--ease-out),filter .18s var(--ease-out)}
   .xp-more{display:inline-block;margin-top:2px;font-size:15px;color:var(--link)}
@@ -11774,7 +11777,7 @@ let XP_URL = null;   // 从网址进来（首次打开、浏览器前进后退�
 /* ---------- 文案 ---------- */
 const XP_TX = {
  zh:{ title:'海外观点', sub:'海外 AI 安全与网络安全专家怎么看', all:'全部', post:'观点', saved:'我的收藏', profSub:'近 14 天 {n} 条观点', savedSub:'{n} 条',
-  newN:'{n} 条新观点', more:'显示更多', less:'收起', dl:'机器翻译', sum:'中文摘要', orig:'英文原文', showOrig:'显示原文', showTr:'显示译文', noEn:'暂无英文原文',
+  newN:'{n} 条新观点', more:'显示更多', less:'收起', dl:'机器翻译', sum:'中文摘要', orig:'英文原文', cut:'原文较长，余下部分请看', cutA:'原帖', showOrig:'显示原文', showTr:'显示译文', noEn:'暂无英文原文',
   aOrig:'原文', aEn:'英文', aZh:'译文', aSave:'收藏', aSaved:'已收藏', aShare:'分享', tSaved:'已加入收藏', tUnsaved:'已取消收藏', tCopied:'已复制链接到剪贴板', tCopyFail:'复制失败，请手动复制地址栏',
   tMuted:'已隐藏 {n} 的观点', undo:'撤销', mCopy:'复制观点链接', mProfile:'查看 {n} 的主页', mMute:'不看 {n} 的观点',
   now:'刚刚', min:'{n} 分钟前', hr:'{n} 小时前', yday:'昨天 {t}', md:'{m}月{d}日', am:'上午', pm:'下午', via:'来自 {s}', thread:'连续发言 · {t}',
@@ -11788,7 +11791,7 @@ const XP_TX = {
   emptyS:'还没有收藏', emptySp:'点观点下方的「收藏」，以后在这里找到。', err:'暂时没有海外观点，请稍后重试', retry:'重试', end:'已显示近 14 天的全部观点', back:'返回', menu:'更多',
   hcN:'近 14 天 {n} 条观点', srch:'搜索', trLang:'阅读语言', chBlog:'博客', topicBtn:'话题', qbar:'搜索“{q}” · {n} 条', qbarT:'话题：{q} · {n} 条', qclr:'清除' },
  en:{ title:'Overseas Views', sub:'What overseas AI security and cybersecurity experts are saying', all:'All', post:'Post', saved:'Saved posts', profSub:'{n} posts in the last 14 days', savedSub:'{n}',
-  newN:'{n} new posts', more:'Show more', less:'Show less', dl:'Machine translation', sum:'Chinese summary', orig:'Original', showOrig:'Show original', showTr:'Show Chinese', noEn:'No English text',
+  newN:'{n} new posts', more:'Show more', less:'Show less', dl:'Machine translation', sum:'Chinese summary', orig:'Original', cut:'This post is longer than shown here. ', cutA:'Read the rest in the original', showOrig:'Show original', showTr:'Show Chinese', noEn:'No English text',
   aOrig:'Source', aEn:'Original', aZh:'Chinese', aSave:'Save', aSaved:'Saved', aShare:'Share', tSaved:'Saved', tUnsaved:'Removed from saved', tCopied:'Link copied to clipboard', tCopyFail:'Copy failed; please copy the address bar',
   tMuted:'Hid posts from {n}', undo:'Undo', mCopy:'Copy link to post', mProfile:'View {n}’s profile', mMute:'Hide posts from {n}',
   now:'just now', min:'{n} min ago', hr:'{n} h ago', yday:'Yesterday {t}', md:'{M} {d}', am:'AM', pm:'PM', via:'via {s}', thread:'Also posted · {t}',
@@ -11937,7 +11940,9 @@ const xpSvg = (k, lbl)=>'<svg class="xi" viewBox="0 0 24 24"'+(lbl ? ' role="img
 const xpLq = ()=>exIsEn() ? '?lang=en' : '';
 const xpPHref = id=>'/experts/p/'+id+xpLq(), xpUHref = who=>'/experts/u/'+encodeURIComponent(who)+xpLq();
 function xpZhHtml(P, hi){ const f = hi ? xpHi : escH; return (P.zT ? '<p class="xp-lead">'+f(P.zT)+'</p>' : '')+(P.zS ? '<p>'+f(P.zS)+'</p>' : ''); }
-function xpEnHtml(P, hi){ return '<p>'+(hi ? xpHi(P.en) : escH(P.en)).replace(/\n/g, '<br>')+'</p>'; }
+function xpEnHtml(P, hi){ return '<p>'+(hi ? xpHi(P.en) : escH(P.en)).replace(/\n/g, '<br>')+'</p>'+xpCutHtml(P); }
+/* 英文原文没放全的（enCut，2026-12-31）：后面写明，并给原帖链接 */
+function xpCutHtml(P){ return P.it.enCut ? '<p class="xp-cut" lang="'+(exIsEn() ? 'en' : 'zh-CN')+'">'+xt('cut')+'<a href="'+escH(P.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(P.name)+'">'+xt('cutA')+' ↗</a></p>' : ''; }
 function xpBody(P){   // 时间线正文：按当前语言
   const L = xpLangOf(P), zl = exIsEn() ? ' lang="zh-CN"' : '', el = exIsEn() ? '' : ' lang="en"';
   if(L==='en') return '<div'+el+'>'+xpEnHtml(P, true)+'</div>';
