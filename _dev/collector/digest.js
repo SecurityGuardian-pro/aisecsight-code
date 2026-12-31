@@ -113,6 +113,7 @@ function clsRecord(cands, res) {
    起因：第 11-23 期漏了大事记「瑞士首次确认 AI 智能体参与的网络攻击」——事件保底只有一个名额（被同周的 MONAI Label 零日占了），
    它 72 分、没有别家报道加分，按分数补的两个名额也轮不到。
    本周的大事记事件 = 页面 INCIDENTS 里发生日期 d 在本周的；或本周新收录（added 在本周）、且本周有相关报道的
+   发生在上一周、这一周才公开的（谷歌 Gemini 4 代码被盗：12-24 发生、12-29 公开），条目写公开日期 pub，按 pub 归期，不去改已发布的那一期（2026-12-31 GG1231）。
    （MONAI Label 零日：9 月发生、11-24 亚马逊披露、11-28 收录；很早以前的事件本周补录、本周又没有报道的不算本周的事）。
    这些事件不按分数排，先放进几件事，算「事件或漏洞」名额；用本周条目里同一件事的报道（网址与大事记来源相同，或标题判为同一件事），
    报道照旧配图、取看点；发生在本周却没有报道进库的，用大事记自己的标题、摘要与第一条来源。几件事的条目上记 ic（大事记 id）。 */
@@ -122,7 +123,7 @@ const urlsOf = it => [it.url, it.origUrl, it.link].concat((it.also || []).map(a 
 function weekIncidents(from, to) {
   const inW = x => !!x && x >= from && x < to;
   let S; try { S = siteData(); } catch (e) { return []; }
-  return S.incidents.map((v, i) => ({ id: S.icIds[i], t: v.t, s: v.s, d: v.d, src: v.src || [], own: inW(v.d), added: inW(v.added) }))
+  return S.incidents.map((v, i) => ({ id: S.icIds[i], t: v.t, s: v.s, d: v.d, src: v.src || [], own: inW(v.pub || v.d), added: inW(v.added) }))
     .filter(x => x.t && (x.own || x.added)).sort((a, b) => String(b.d).localeCompare(String(a.d)));
 }
 /** 本周条目（pool，按排序分从高到低）里讲这起大事记的那条：先比网址（条目及其「另有报道」与大事记来源），再比是不是同一件事（不限时间窗：大事记日期是发生日，报道可能晚很多天） */

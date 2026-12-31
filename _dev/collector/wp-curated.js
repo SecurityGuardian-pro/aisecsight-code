@@ -22,9 +22,69 @@
  *   CSRC 页 Date Published 2026-12-11、Comments Due 2027-02-12；欧盟意见 PDF 312,854 字节，封面日期 2026-12-16，官网发布页 2026-12-17（日期按官网），PDF 内注明 CC BY 4.0。简介只写 PDF 里有的内容。
  *   同时进 DROP：Anthropic 12-10 两份风险报告更新（AI 研发风险、对齐风险，评测自家具体模型，和 Astra 同理）、CSET《Option Development》（军事作战计划用 AI）、NIST 深度伪造取证 RFI（信息征询）；
  *   ACSC《AI 在网络防御中的机会》先不收、也不进 DROP。
+ * 2026-12-31 HK1231加 2 份：香港金管局召集的专责小组 12-30 发布的《应对人工智能相关网络风险的实务指引》（89 页，sha1 3a4263d51c37）、《A.I. 网络防卫用例集》（135 页，sha1 a939ebfdb6cd）。
+ *   中文名用金管局简体新闻稿的写法；两份只有英文版。金管局网站使用条款第 12 段：非商业用途可按原样转载，须注明来源；简介只写 PDF 里有的内容。
  * DROP：判定不收的原文网址（没有公开的官方 PDF、新闻稿、博客、政策库条目），以后采集到也不再收。改动后跑 node _dev/test_collector.js。
  */
 const ITEMS = [
+ {
+  "date": "2026-12-30T12:00:00.000Z",
+  "title": "香港金管局《应对人工智能相关网络风险的实务指引》",
+  "titleEn": "Practice Guide for Addressing A.I.-driven Cyber Risks",
+  "summary": "写给香港金融机构，按NIST网络安全框架2.0整理出35项考虑，分基础和进阶两级。重点讲六件事：AI资产清单、企业生成式AI与Copilot、智能体安全、日志与检测、AI事件响应、集中度与恢复；附22个检测场景。文件说明本身不构成新的监管要求。只有英文版。",
+  "summaryEn": "Written for financial institutions in Hong Kong, it sets out 35 considerations under NIST CSF 2.0 in two tiers, foundational and advanced. Six topics get detailed practices: AI asset inventory, enterprise generative AI and copilots, agentic AI security, logging and detection, AI incident response, and concentration risk and recovery. An appendix gives 22 detection scenarios. It says it does not by itself create new supervisory requirements.",
+  "source": "香港金管局",
+  "org": "人工智能（A.I.）生成网络风险专责小组（香港金融管理局召集）",
+  "orgShort": "香港金管局",
+  "orgEn": "HKMA",
+  "region": "国内",
+  "kind": "指南",
+  "type": "安全白皮书",
+  "tier": "gov",
+  "pdf": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261230e3a1.pdf",
+  "page": "https://www.hkma.gov.hk/gb_chi/news-and-media/press-releases/2026/12/20261230-3/",
+  "url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261230e3a1.pdf",
+  "srcUrls": [
+   "https://www.hkma.gov.hk/gb_chi/news-and-media/press-releases/2026/12/20261230-3/",
+   "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261230-3/",
+   "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261230-3/"
+  ],
+  "discoveredAt": "2026-12-31T00:00:00.000Z",
+  "tag": "国内",
+  "country": "中国",
+  "orgType": "政府",
+  "lic": "reprint",
+  "licZh": "非商业转载须注明来源",
+  "licEn": "Non-commercial reprint with attribution",
+  "bytes": 3236616
+ },
+ {
+  "date": "2026-12-30T12:00:00.000Z",
+  "title": "香港金管局《A.I. 网络防卫用例集》",
+  "titleEn": "A.I. Cyber Defence Use Case Catalogue",
+  "summary": "讲金融机构怎样用AI防守。收录12个用例，涵盖治理、识别、防护、检测、响应，如漏洞排序、源代码分析、钓鱼邮件拦截、AI网关；其中8个另有深入研究，写到架构、控制和测试。每个用例标明成熟度，多数还在概念验证或试点阶段。文件说明不为任何产品背书，也不构成新的监管要求。只有英文版。",
+  "summaryEn": "How financial institutions can use AI for defence. It describes 12 use cases across govern, identify, protect, detect and respond, such as vulnerability prioritisation, source code analysis, phishing containment and an AI gateway; eight also have targeted studies covering architecture, controls and testing. Each use case carries a maturity label, and most are still at proof-of-concept or pilot stage. It endorses no product and does not by itself create new supervisory requirements.",
+  "source": "香港金管局",
+  "org": "人工智能（A.I.）生成网络风险专责小组（香港金融管理局召集）",
+  "orgShort": "香港金管局",
+  "orgEn": "HKMA",
+  "region": "国内",
+  "kind": "清单",
+  "type": "安全白皮书",
+  "tier": "gov",
+  "pdf": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261230e3a2.pdf",
+  "page": "https://www.hkma.gov.hk/gb_chi/news-and-media/press-releases/2026/12/20261230-3/",
+  "url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261230e3a2.pdf",
+  "srcUrls": [],
+  "discoveredAt": "2026-12-31T00:00:00.000Z",
+  "tag": "国内",
+  "country": "中国",
+  "orgType": "政府",
+  "lic": "reprint",
+  "licZh": "非商业转载须注明来源",
+  "licEn": "Non-commercial reprint with attribution",
+  "bytes": 7009450
+ },
  {
   "date": "2026-12-23T12:00:00.000Z",
   "title": "FMF《问题简报：前沿AI的保证——关键概念与功能概览》",

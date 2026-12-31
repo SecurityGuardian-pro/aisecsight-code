@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-31",
  "note": "AI 安全大事记的人工英译（2026-11-28）。h 是中文原文（标题、摘要、来源名、详情、注记）的 FNV-1a 指纹，与页面 icZhSig 一致；中文改动后需同步更新译文与 h，否则页面这一条显示中文。",
  "items": {
   "2023-03-20": {
@@ -1093,6 +1093,32 @@
      "Set payee allowlists and per-payment and daily limits, and block payments at night and on holidays.",
      "Do not expose payment gateway ports to the internet, and allow only named ERP servers to connect; users of Kingdee’s bank platform should check ports 5289 and 5389 first.",
      "Compare three records every day: internal approvals, payments sent by the system, and bank receipts."
+    ]
+   }
+  },
+  "2026-12-24b": {
+   "h": "1f0adfb1",
+   "t": "Google testing environment breached; code of two Gemini 4 models stolen",
+   "s": "Google disclosed on 29 December that on 24 and 25 December an attacker used a vulnerability involving an employee credential to enter a standalone cloud testing environment hosting Gemini models, and took copies of code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. Google says it has cut off the access and found no sign of model tampering or insider involvement, or of access to customer, user or training data. The notice speaks only of “code” and does not say whether model weights were taken.",
+   "note": "Google has not said whether model weights were taken, exactly which code was copied, or who the attacker is",
+   "src": [
+    "Google notice, 29 December",
+    "SecRSS, relaying a Reuters report (in Chinese)",
+    "The Decoder report"
+   ],
+   "x": {
+    "how": [
+     "According to Google’s notice of 29 December, on 24 and 25 December an attacker gained unauthorized access to a standalone cloud testing environment that hosts Gemini models. The way in was a vulnerability “involving an employee credential”. The attacker obtained copies of code from versions of two models: Gemini 4 Hydrogen and Gemini 4 Carbon. The notice does not explain the vulnerability or how the intrusion was found.",
+     "How serious this is depends on what was taken. Model code is the software that runs a model; model weights are the result of training, and whoever holds them may be able to copy the model. The notice mentions code and not weights. In a Reuters report relayed by SecRSS, SentinelOne researcher Juan Andres Guerrero-Saade said software that runs the model would not be especially worrying, while weights would be a problem of a different order. The Decoder cites a Financial Times report in which a person familiar with the matter said it would be hard to recreate either model from the code alone.",
+     "AI was the target in this incident. Google does not say the attacker used AI tools."
+    ],
+    "hit": "Google says there is no sign of model tampering, insider involvement, or access to customer, user or training data, and no sign that the attacker reached other models, including unreleased next-generation ones; products and operations are running normally. In the Reuters report relayed by SecRSS, several experts call it the first time a major Silicon Valley company has publicly disclosed the theft of AI technology, and Carbon, which has strong cybersecurity abilities, is described as withheld from the public for safety reasons. Google’s notice calls both models “widely available”.",
+    "resp": "Google blocked the attacker’s access to the testing environment and is working with law enforcement to investigate and identify the attacker. Its parent company Alphabet filed a disclosure with the US Securities and Exchange Commission that, The Decoder reports, describes the incident as “material”. The Financial Times reports that the FBI is investigating; the FBI declined to comment. Google also says there have been a number of attempts to take model code from Google and other AI companies, and calls on the industry to share threat intelligence. The notice asks users to take no action.",
+    "tips": [
+     "Run test environments like production: once they hold real models, code or data, apply the same access rules, logging and alerts, and clear them when finished.",
+     "Keep employee credentials short-lived and tied to a device, use phishing-resistant multi-factor authentication, and regularly remove unused keys and accounts.",
+     "Store model weights and code separately with separate permissions; require approval for exports and alert at once on large downloads.",
+     "Do not download files that claim to be “leaked Gemini code or weights”: their origin is unknown and they may carry malware."
     ]
    }
   }

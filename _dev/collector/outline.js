@@ -198,6 +198,7 @@ const FIXES = {
   'https://www.bbc.co.uk/news/articles/cqp88nw0nxyyo?at_medium=RSS&at_campaign=rss': [['对含美国 AI 芯片的设备实施管控', '对制造含美国 AI 芯片设备的国家实施管控']],   // 原文 controls on countries that build equipment containing US AI chips
   'https://www.bbc.co.uk/news/articles/cj93rx4wy4dro?at_medium=RSS&at_campaign=rss': [['人工法官', '法官']],
   "https://news.google.com/rss/articles/CBMijAFBVV95cUxOQWFjb3ZWTjFMbm9CeVoxSmVTUnFPTFRqUnN1aFJ0WXhBS1hJU0RRTmFnY0xoTEtpNTdnUDBYWjBvelRIaDRveGwwVmVOdmg1TzdLd19JSmxud2o2WV9TdE9HeXpCdUczTmo5dmFrMi1USmpGaWFEY1hJTWM5eVJCMFl0dV8zWExWcVpKOA?oc=5": null,   // 《卫报》Lutnick 听证会：原文读不到、没法核对，又写到某人会被起诉，先撤下
+  'https://news.google.com/rss/articles/CBMiggFBVV95cUxPZ1NGNXJod1Z5VHhVRGpIc1NXblBRUlZ0QzdudVhuWVZ4a2M3V1gzWFRVRXcwOTBTTmRmM1hyMThxc0IwYmhxOG1tVW44aHp1WnF5Z3dncXJtdXpxRGtTNlRTR29SbTREd0Q2TDdTN2p4dFA0SjV6Mk9lUlgyUzhoWWtn?oc=5': null,
 };
 function fixed(url, zh) {
   if (!(url in FIXES)) return zh; if (!FIXES[url]) return null;
