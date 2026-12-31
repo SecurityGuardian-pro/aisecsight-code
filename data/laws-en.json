@@ -2551,37 +2551,38 @@
    }
   },
   "usca_ab1609": {
-   "h1": "b7675a1b",
-   "h2": "c325a8c9",
+   "h1": "786df41f",
+   "h2": "698cd70a",
    "type": "State law",
    "status": "Signed (2026-09-28) · effective 2027-01-01",
-   "authority": "California",
+   "authority": "California public prosecutors",
    "risk": "Customer service / AI identity disclosure",
-   "desc": "Signed by the Governor on 2026-09-28 (the Governor’s signing list describes it as “Customer service chatbots”); the author, Assemblymember Rick Chavez Zbur, calls it the Right to Human Customer Service Act in a press release. It takes effect on 2027-01-01. Large businesses must provide access to human customer service during normal business hours; after a consumer asks for a human, they must make a good-faith effort to connect the consumer with a human representative within 15 minutes, or schedule an appointment; they must disclose when a customer-service representative is a chatbot rather than a human; and certain large businesses must prominently provide customer-service contact information online. The law does not prohibit businesses from using AI or automated customer service. Neither the Governor’s announcement nor the author’s press release states the size threshold for “large businesses”, the penalties or how the law is enforced, and this site has not yet read the bill text, so they are left out for now.",
+   "desc": "Signed on 2026-09-28 (Ch. 733, Stats. 2026), adding Chapter 22.6.1 (§§22625–22629) to the Business and Professions Code; effective 2027-01-01. It covers private businesses with more than $500 million in gross annual revenue nationally that provide goods or paid services to California residents. During regular business hours, every platform used for customer service must let customers ask for a human agent. After a request, the business must make a good-faith effort to connect them within 15 minutes or set a specific appointment within one business day; once connected, no single wait should exceed 15 minutes and waits should not total more than one hour. A customer service chatbot may not be represented as human, and where a reasonable person is likely to be misled, the business must clearly disclose that it is AI. Businesses that operate online and also have telephone support must post the number clearly on their website. Civil penalties are up to $5,000 for a first violation and $10,000 for each subsequent one, enforced by public prosecutors; there is no private right of action. Hospital communications about care, consumer reporting agencies, business-to-business lines and services that comply with the state utilities commission’s customer-service rules are exempt, and failures caused by unforeseen or emergency circumstances are not violations. The law does not ban AI customer service.",
    "points": [
-    "Good-faith effort to reach a human within 15 minutes of a request, or schedule an appointment",
-    "Disclose when customer service is a chatbot",
-    "Certain large businesses must post customer-service contact information online",
-    "Does not ban AI customer service"
+    "Applies above $500 million in national gross annual revenue",
+    "Good-faith effort to reach a human within 15 minutes, or an appointment within one business day",
+    "No passing a chatbot off as human; disclose AI where people could be misled",
+    "Up to $5,000 for a first violation, $10,000 for each later one; prosecutors only"
    ],
    "detail": {
     "dates": [
-     "Governor signs",
-     "Takes effect"
+     "Governor signs (Ch. 733, Stats. 2026)",
+     "Takes effect (California’s default effective date; the bill sets no separate date)"
     ],
-    "scope": "Large businesses serving consumers in California; the duty to post customer-service contact information applies only to certain of them (per the Governor’s announcement and the author’s press release; this site has not yet read the bill text for the exact size threshold)",
+    "scope": "Large businesses serving consumers in California: private businesses with more than $500 million in gross annual revenue nationally that provide goods or paid services; a customer is a person whose account address is in California (§22625). Hospital communications about care, consumer reporting agencies and business-to-business lines, among others, are exempt (§22628(g))",
     "duties": [
-     "Provide access to human customer service during normal business hours (author’s press release)",
-     "After a consumer requests human customer service, make a good-faith effort to connect them with a human representative within 15 minutes, or schedule an appointment (Governor’s announcement, author’s press release)",
-     "Disclose to consumers when a customer-service representative is a chatbot rather than a human (Governor’s announcement, author’s press release)",
-     "Certain large businesses must prominently post customer-service contact information on their websites (Governor’s announcement, author’s press release)"
+     "Do not represent a customer service chatbot as human; clearly and conspicuously disclose that it is AI where a reasonable person is likely to be misled (§22626)",
+     "During regular business hours, give customers a simple way to ask for a human agent on every platform used for customer service (§22627(a))",
+     "After a request, make a good-faith effort to connect within 15 minutes or set a specific appointment within one business day; the 15-minute limit does not apply to email, web forms or voicemail (§22627(b), (e))",
+     "Once connected, make a good-faith effort to keep each wait within 15 minutes and total waits within one hour (§22627(c))",
+     "If operating online and offering telephone support, post the customer service number clearly on the website (§22627(d))"
     ]
    },
    "src": {
     "links": [
+     "California Legislature bill page (chaptered version, Ch. 733)",
      "Governor’s signing announcement (2026-09-28; the signing list includes “AB 1609 — Customer service chatbots”)",
-     "Press release from the author, Assemblymember Zbur (2026-09-29: Right to Human Customer Service Act, effective 2027-01-01)",
-     "California Legislature bill page (AB 1609)"
+     "Press release from the author, Assemblymember Zbur (2026-09-29: Right to Human Customer Service Act, effective 2027-01-01)"
     ]
    }
   },

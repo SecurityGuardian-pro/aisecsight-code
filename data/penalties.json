@@ -2125,6 +2125,43 @@
    "notes": "SB 1119 为 2026 年 Ch. 190（2026-09-10 签署）。SB 867（2026 年 Ch. 189，2026-09-10 签署）新增 Bus. & Prof. Code §22604.5，禁止制造、销售含伴侣聊天机器人的玩具（至 2031-01-01 失效）；位于第 22.6 章内，违者按 §22605 承担同样的民事责任（受害人私人诉讼），未另设罚款（2026-11-19 对照 leginfo 法案原文核实）。leginfo 法典页面尚未并入 SB 1119。"
   },
   {
+   "id": "usca_ab1609",
+   "status_check": "consistent（2026-12-31 按法案签署版原文录入）",
+   "binding": true,
+   "proposed": false,
+   "enforcer": "加州公诉检察官（public prosecutor）；消费者无私人诉权",
+   "tiers": [
+    {
+     "violation": "大型私营企业违反客服聊天机器人章（把机器人说成真人、未告知、未按要求提供人工客服、未公布电话等）",
+     "article": "Bus. & Prof. Code §22628(b)",
+     "penalty_types": [
+      "民事罚款"
+     ],
+     "fine": {
+      "text": "首次违规最高 5,000 美元，之后每次违规 10,000 美元",
+      "max_amount": 10000,
+      "currency": "USD",
+      "turnover_pct": null,
+      "rule": "按违规次数；首次与再次分档"
+     },
+     "individual": null,
+     "applies_from": "2027-01-01",
+     "quote": "A large private business that violates this chapter shall be liable for a civil penalty not exceeding five thousand dollars ($5,000) for an initial violation, and ten thousand dollars ($10,000) for each subsequent violation.",
+     "quote_zh": "违反本章的大型私营企业，首次违规处最高 5,000 美元民事罚款，之后每次违规处 10,000 美元。",
+     "source_url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1609",
+     "verified": true,
+     "note": "「大型私营企业」指全国年总收入超过 5 亿美元（§22625(g)）。由公诉检察官起诉（§22628(a)），不设私人诉权（(d)）；采用商业上合理可行的标准即满足「尽力」要求（(c)）；意外情况或紧急状态导致做不到的不算违规（(f)）。"
+    }
+   ],
+   "max_summary": {
+    "text": "首次违规最高 5,000 美元，之后每次违规 10,000 美元",
+    "max_amount": 10000,
+    "currency": "USD",
+    "turnover_pct": null
+   },
+   "notes": "AB 1609 为 2026 年 Ch. 733，2026-09-28 签署；法案未另写施行日，按加州默认生效日 2027-01-01。"
+  },
+  {
    "id": "usca_sb947",
    "status_check": "consistent（2026-10-08 逐条对照官方原文复核，站点文字已按原文修正；此前备注：每次违规 500 美元一致；但法案未明确赋予劳动者私人诉权。禁令、惩罚性赔偿与律师费是劳工专员（§1526.1(a)）或公诉人（§1526.1(b)）提起的民事诉讼中“申请人”可主张的救济，网站写“劳动者可申请禁令并获律师费”不够准确。）",
    "binding": true,
@@ -3322,5 +3359,5 @@
    "notes": "标准的强制性与实施日期见国家标准全文公开系统 https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F32EA2A561F1886CD8D606513512D547 （国家市场监督管理总局、国家标准化管理委员会发布，TC260归口）。"
   }
  ],
- "noPenaltyNote": "法规库中其余 73 部未单列：多为软法、技术标准、行政令或政策文件（如 OECD 原则、NIST 框架、TC260 标准、美国联邦行政令与行动计划），本身没有罚则；强制性国家标准的违反后果由相应法规处罚。"
+ "noPenaltyNote": "法规库中其余 72 部未单列：多为软法、技术标准、行政令或政策文件（如 OECD 原则、NIST 框架、TC260 标准、美国联邦行政令与行动计划），本身没有罚则；强制性国家标准的违反后果由相应法规处罚。"
 }
