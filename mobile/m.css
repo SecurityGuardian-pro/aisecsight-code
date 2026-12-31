@@ -98,6 +98,18 @@ button.btn{width:calc(100% - 24px)}   /* <button> 不会像 <a> 那样自动撑�
 .toast{position:fixed;left:50%;bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom));z-index:40;max-width:86%;transform:translate(-50%,16px);opacity:0;padding:10px 16px;border-radius:12px;background:rgba(20,32,26,.94);color:#fff;font-size:15px;line-height:1.5;text-align:center;transition:.22s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* 有更新的提示条、主屏幕版的下拉刷新（UP1230） */
+/* 左右滑动换页（SW1231）：上下滚动、双指放大归浏览器，横滑归 m.js；.swp 是露出来的那一条，写着要去哪一页 */
+#main{touch-action:pan-y pinch-zoom}
+html.sw,html[data-sw]{overflow-x:hidden}:is(html.sw,html[data-sw]) body{overflow-x:clip}   /* 只写 html 不够：内容右移时手机会把可视区域撑宽，底部导航被挤出去 */
+html.sw #main{will-change:transform;user-select:none;-webkit-user-select:none}
+.swp{position:fixed;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:5;width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:var(--bg);color:var(--mute);font-size:15px;font-weight:600;white-space:nowrap;pointer-events:none}
+.swp svg{flex:none;box-sizing:border-box;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--card);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:background .15s,color .15s,transform .2s}
+.swp.go{color:var(--ink)}.swp.go svg{background:var(--night);color:var(--hi);transform:scale(1.08)}
+.swp.wait svg{opacity:.5}
+@keyframes sw-n{from{transform:translateX(26px)}}@keyframes sw-p{from{transform:translateX(-26px)}}
+html[data-sw="n"] #main,html[data-sw="p"] .subnav{animation:sw-n .26s cubic-bezier(.22,1,.36,1)}
+html[data-sw="p"] #main,html[data-sw="n"] .subnav{animation:sw-p .26s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){html[data-sw] #main,html[data-sw] .subnav{animation:none}}
 .upb,.ptr{position:fixed;left:50%;z-index:19;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(20,32,26,.94);color:#fff;font:600 15px/1 var(--font);white-space:nowrap;box-shadow:0 6px 20px rgba(5,9,32,.22)}
 .ptr{height:36px;padding:0 14px;opacity:0;pointer-events:none}
 .ptr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

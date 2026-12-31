@@ -283,6 +283,80 @@ const MO = (() => {
     e.preventDefault(); let go = () => { go = () => {}; location.href = a.href; }; x.p.then(() => go()); setTimeout(() => go(), 1200);
   });
 
+  /* ---------- 左右滑动换页：有子页签的页面（法规、动态、观点三组）在同组相邻的页签之间切换，滑到头尾就停住；
+     里面的页面（有「‹ 返回」的，和「更多」下面的几页）往右滑退回上一页。
+     不接手的：从屏幕左右边缘起手（iPhone、安卓系统自己的返回手势）、本来就能横向滑的地方、输入框、地球、弹层、放大看的时候。
+     上下滚动交给浏览器（m.css：#main 的 touch-action 只留上下滚动和双指放大），这里的监听都不拦它，不拖慢滚动。
+     页面全部载入以后才启动，不占打开的时间 ---------- */
+  const swipe = () => {
+    const main = $('#main'), H = document.documentElement; if (!main || !window.PointerEvent) return;
+    const tabs = $$('#main>.subnav a'), cur = tabs.findIndex(a => a.getAttribute('aria-current') === 'page'), sub = $('#main>.subnav'), back = $('a.back');
+    const inMore = !tabs.length && !back && B.dataset.sec === 'more' && PAGE !== 'more';
+    if (cur < 0 && !back && !inMore) return;
+    /* dir：1 = 手指往左滑，去后一个；-1 = 往右滑，去前一个（里面的页面是返回） */
+    const to = dir => cur >= 0 ? (tabs[cur + dir] ? { a: tabs[cur + dir], name: tabs[cur + dir].textContent } : null)
+      : dir > 0 ? null : { back: true, name: LL('返回', 'Back') };
+    let on = null, run = false, tip = null, late = 0;
+    const skip = t => {
+      if (H.classList.contains('pst-lock') || (window.visualViewport && visualViewport.scale > 1.02) || !t.closest || t.closest('input,textarea,select,canvas,[role="dialog"],.subnav') || !t.closest('#main')) return true;
+      if (String(getSelection && getSelection() || '')) return true;
+      for (let x = t; x && x !== main; x = x.parentElement) if (x.scrollWidth > x.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return true;
+      return false;
+    };
+    const put = (x, ms) => {
+      const tr = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,1,.36,1)' : 'none';
+      main.style.transition = tr; main.style.transform = x ? 'translateX(' + x + 'px)' : ''; if (sub) { sub.style.transition = tr; sub.style.transform = x ? 'translateX(' + -x + 'px)' : ''; }   // 子页签留在原地
+    };
+    const clear = () => { clearTimeout(late); if (tip) { tip.remove(); tip = null; } main.style.cssText = ''; if (sub) sub.style.cssText = ''; H.classList.remove('sw'); on = null; run = false; };
+    const mkTip = o => {
+      if (tip) tip.remove(); tip = null; if (!o.to) return;
+      tip = document.createElement('div'); tip.className = 'swp'; tip.setAttribute('aria-hidden', 'true'); tip.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + (o.dir > 0 ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7') + '"/></svg><span></span>'; tip.lastChild.textContent = o.to.name;
+      const top = Math.max(0, ...$$('.top,.subnav').map(e => e.getBoundingClientRect().bottom)); tip.style.top = top + 'px'; tip.style[o.dir > 0 ? 'right' : 'left'] = '0'; B.appendChild(tip);
+    };
+    const move = o => {
+      const w = innerWidth, x = o.to ? Math.max(-w, Math.min(w, o.dx)) : Math.sign(o.dx) * Math.min(28, Math.abs(o.dx) * .18); put(x);
+      if (tip) { tip.style.width = Math.abs(x) + 'px'; tip.style.opacity = String(Math.min(1, Math.abs(x) / 70)); tip.classList.toggle('go', Math.abs(x) > w * .28); }
+    };
+    addEventListener('touchstart', e => {
+      if (run) return; if (on && on.lock) clear(); on = null; const t = e.touches[0]; if (e.touches.length > 1 || t.clientX < 26 || t.clientX > innerWidth - 26 || skip(e.target)) return;
+      on = { x: t.clientX, y: t.clientY, dx: 0, lock: false, px: t.clientX, pt: e.timeStamp, v: 0 };
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      const o = on; if (!o || run) return; if (e.touches.length > 1) { if (o.lock) { put(0, 200); setTimeout(clear, 210); } on = null; return; }
+      const t = e.touches[0], dx = t.clientX - o.x, dy = Math.abs(t.clientY - o.y);
+      if (!o.lock) {
+        if (dy > 10 && dy > Math.abs(dx) * .6) { on = null; return; }   // 上下滚动，手指有点斜也算
+        if (Math.abs(dx) < 14 || dy > Math.abs(dx) * .5) return;
+        o.lock = true; o.x += Math.sign(dx) * 14; H.classList.add('sw');
+      }
+      const d = t.clientX - o.x, dir = d < 0 ? 1 : -1, dt = e.timeStamp - o.pt;
+      if (dt > 0) { o.v = o.v * .4 + (t.clientX - o.px) / dt * .6; o.px = t.clientX; o.pt = e.timeStamp; }
+      o.dx = d; if (dir !== o.dir) { o.dir = dir; o.to = to(dir); mkTip(o); if (o.to && o.to.a) warm(o.to.a); }
+      move(o);
+    }, { passive: true });
+    const end = e => {
+      const o = on; if (!o || !o.lock) { on = null; return; } on = null; run = true;
+      if (e.timeStamp - o.pt > 90) o.v = 0;
+      const fast = Math.abs(o.v) > .45 && Math.sign(o.v) === Math.sign(o.dx) && Math.abs(o.dx) > 36;
+      if (e.type === 'touchcancel' || !o.to || !(Math.abs(o.dx) > innerWidth * .28 || fast)) { put(0, 220); if (tip) { tip.style.transition = 'width .22s cubic-bezier(.22,1,.36,1),opacity .2s'; tip.style.width = '0'; tip.style.opacity = '0'; } setTimeout(clear, 230); return; }
+      const ms = MO.still() ? 0 : 200, w = innerWidth; put(o.dir > 0 ? -w : w, ms);
+      tip.classList.add('go'); tip.style.transition = ms ? 'width ' + ms + 'ms cubic-bezier(.22,1,.36,1)' : ''; tip.style.width = w + 'px'; tip.style.opacity = '1';
+      late = setTimeout(() => { if (tip) { tip.classList.add('wait'); tip.lastChild.textContent = LL('正在打开…', 'Opening…'); } late = setTimeout(clear, 12000); }, 700);   // 网络慢时说一声；一直没打开就恢复原样
+      if (!o.to.back) { try { sessionStorage.setItem('aissSw', o.dir > 0 ? 'n' : 'p'); } catch (x) { /* 存不了：不滑入 */ } go(o.to.a); }
+      else if (back) back.click();
+      else if (sameSite(document.referrer) && history.length > 1) history.back(); else location.href = LL('/more', '/more?lang=en');
+    };
+    addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', end, { passive: true });
+    addEventListener('pageshow', e => { if (e.persisted) clear(); });   // 从下一页退回来：页面是原样存着的，把位置摆正
+    /* 横滑一认出来就先取相邻那一页（和按下链接时的预取同一套，只在安卓等 Chrome 内核里取） */
+    function warm(a) {
+      const u = preUrl(a), h = u && PRE.get(u); if (!u || h && Date.now() - h.at < 25e3) return;
+      const x = { at: Date.now(), done: false }; PRE.set(u, x); x.p = fetch(u, { headers: { 'X-Aiss-Pre': '1' }, credentials: 'same-origin' }).then(r => r.text()).catch(() => { PRE.delete(u); }).then(() => { x.done = true; });
+    }
+    function go(a) { const x = PRE.get(preUrl(a)); let f = () => { f = () => {}; location.href = a.href; }; if (!x || x.done) { f(); return; } x.p.then(() => f()); setTimeout(() => f(), 1200); }
+  };
+  if (document.readyState === 'complete') setTimeout(swipe, 60); else addEventListener('load', () => setTimeout(swipe, 60));
+
   /* 往期钉在上方的那一条：「收起」 */
   document.addEventListener('click', e => { if (e.target.closest('.pin-x')) { const p = $('#dynPin'); if (p) p.remove(); } });
 
