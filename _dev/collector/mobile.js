@@ -1192,7 +1192,7 @@ function aboutBits(pageFile) {
     .replace(/<button type="button" class="(ab-btn[^"]*)" data-ab-go="(\w+)"[^>]*>([\s\S]*?)<\/button>/g, (m, cls, go, txt) => '<a class="' + cls + '" href="' + ({ list: '/laws', weekly: '/weekly', wish: '/wish' }[go] || '/' + go) + '">' + txt + '</a>')
     .replace(/ data-ab-go="\w+"/g, '');
   const s = fin(s0.replace(/<div class="ab-en"[\s\S]*?<!--\/ab-en-->/, '')), T = boardText(pageFile).en,   // 隐私说明中英文各一份，只留这一种语言的（EN0103）
-     sEn = fin(i18nHtml(s0.replace(/<div class="ab-zh"[\s\S]*?<!--\/ab-zh-->/, '').replace('id="abScope"', 'id="abScope" data-i18n-html="ab.scope"'), T).replace('{d}', '<span id="lawsReviewedAt"></span>'));   // 英文：data-i18n / data-i18n-html 的字换成词典里的英文（EN1227）
+     sEn = fin(i18nHtml(s0.replace(/<div class="ab-zh"[\s\S]*?<!--\/ab-zh-->/, '').replace(/<!--ab-zhonly[\s\S]*?<!--\/ab-zhonly-->/, '').replace('id="abScope"', 'id="abScope" data-i18n-html="ab.scope"'), T).replace('{d}', '<span id="lawsReviewedAt"></span>'));   // 英文：data-i18n / data-i18n-html 的字换成词典里的英文（EN1227）
   const pa = html.indexOf('\nconst PRESS = [');
   const press = pa < 0 ? [] : vm.runInNewContext('(' + html.slice(html.indexOf('[', pa), html.indexOf('\n];', pa) + 2) + ')');
   /* 「覆盖国家/地区」（2026-12-02 第三档补）：直接取页面里的 LM_NAME、EU_MEMBER 与 lmJuris（法规 → 国家 / 地区），电脑版加国家时这里跟着变；取不到就不显示这一项 */

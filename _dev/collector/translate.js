@@ -245,7 +245,10 @@ function lookup(cache, id, it) {
   const c = cache && cache.items ? cache.items[id] : null;
   if (!c) return null;
   if (c.hash === hashOf(it)) return c;
-  return c.src && c.src === it.title && (c.title || c.summary) ? { title: c.title || '', summary: c.summary || '' } : null;
+  if (c.src && c.src === it.title && (c.title || c.summary)) return { title: c.title || '', summary: c.summary || '' };
+  /* 标题换了、摘要原文没换：translateItems 按 sh 认为摘要译过了、不再送，
+     这里原来却因标题对不上不用那份译文，摘要就一直显示英文。两处改成同一个判断：摘要译文照用，标题译文不用（那是旧标题的） */
+  return c.summary && c.sh && c.sh === sha(sendSummary(it)) ? { title: '', summary: c.summary } : null;
 }
 
 /* ---- 用量记账（2026-12-06） ---- */
