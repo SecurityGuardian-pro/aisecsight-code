@@ -4,6 +4,10 @@
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const B = document.body, PAGE = B.dataset.page || '';
+  /* 换语言（EN0101）：点的时候记住，再去不带 lang=zh 的网址；网址里写着 lang=zh 打开的，地址栏去掉它 */
+  { const a = $('header a.lang'), cut = u => u.replace(/([?&])lang=zh(&|$)/, (m, p, n) => n ? p : ''); if (a) { const to = a.getAttribute('hreflang') === 'en' ? 'en' : 'zh'; a.setAttribute('href', cut(a.getAttribute('href')));
+    a.addEventListener('click', () => { document.cookie = 'aiss_lang=' + to + ';path=/;max-age=31536000;samesite=lax' + (location.protocol === 'https:' ? ';secure' : ''); }); }
+    if (/[?&]lang=zh(&|$)/.test(location.search)) try { history.replaceState(history.state, '', cut(location.pathname + location.search) + location.hash); } catch (e) { /* 忽略 */ } }
 /* MO-CORE-START 界面动效公共部分（2026-12-24 MO1224）：电脑版页面与手机版 m.js 各放一份，两份一字不差（测试会比对），改一处要同步另一处。
    原则：打开 280ms、收起 220ms；很长的内容只动屏幕里看得见的那一段；系统设了「减少动态效果」时全部直接切换；动画只是视觉，点下去状态立刻就变 */
 const MO = (() => {
@@ -168,6 +172,26 @@ const MO = (() => {
 
   /* 英文手机版（2026-12-26 EN1226b）：文字写成 LL('中文', 'English')；/m/ 接口带 lang=en。只有英文手机版会走到的几处换了，其余页手机上只有中文 */
   const EN = document.documentElement.lang === 'en', LL = (z, e) => EN ? e : z;
+  /* 英文页的时刻（EN0101）：服务器按北京时间写在 <time data-at data-f> 里，这里改成读者当地的；安全动态按当地日期重新分组。写法同 _dev/collector/endate.js 的 atText */
+  if (EN) {
+    const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ymd = d => d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate();
+    const say = (v, f) => { const d = new Date(v), n = new Date(), h = d.getHours(), tm = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'), md = MO[d.getMonth()] + ' ' + d.getDate(), day = md + (d.getFullYear() !== n.getFullYear() ? ', ' + d.getFullYear() : '');
+      return f === 't' ? tm : f === 'd' ? day : f === 'r' ? (ymd(d) === ymd(n) ? tm : day) : f === 'x' ? tm + ' · ' + md + ', ' + d.getFullYear() : day + ', ' + tm; };
+    const set = () => $$('time[data-at]:not([data-ok])').forEach(x => { const s = say(x.dataset.at, x.dataset.f); if (x.textContent !== s) x.textContent = s; x.setAttribute('data-ok', ''); });
+    const box = $('#dynList'), same = new Date().getTimezoneOffset() === -480;
+    const regroup = () => {
+      if (!box || same) return;
+      const now = new Date(), yd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1); let last = 0, n = 0, head = null;
+      $$('#dynList > .day').forEach(x => x.remove());
+      [...box.children].forEach(c => { const t = c.querySelector('.ev-s time[data-at]'); if (!t) return; const d = new Date(t.dataset.at), k = ymd(d), md = MO[d.getMonth()] + ' ' + d.getDate();
+        if (k !== last) { if (head) head.hidden = !n; head = document.createElement('div'); head.className = 'day'; head.textContent = k === ymd(now) ? 'Today' : k === ymd(yd) ? 'Yesterday' : md; if (head.textContent !== md) { const s = document.createElement('span'); s.textContent = md; head.appendChild(s); } box.insertBefore(head, c); last = k; n = 0; }
+        if (!c.hidden) n++; });
+      if (head) head.hidden = !n;
+    };
+    set(); regroup(); const tz = $('#tzN'); if (tz) tz.textContent = 'Times are in your time zone';
+    const mo = new MutationObserver(() => { if (!$('time[data-at]:not([data-ok])')) return; mo.disconnect(); set(); regroup(); watch(); }), watch = () => mo.observe($('#main') || document.body, { childList: true, subtree: true });
+    watch();
+  }
 
   /* ---------- 返回：从站内来的退回上一页，直接打开的回到上一级 ---------- */
   $$('[data-back]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); if (sameSite(document.referrer) && history.length > 1) history.back(); else location.href = b.getAttribute('href') || '/'; }));
@@ -390,6 +414,9 @@ const MO = (() => {
   }
 
   /* ---------- 法规库：搜索（名称、英文名、简介、要点，同电脑版）与按地区筛选，都在已经写好的列表里过滤 ---------- */
+  /* 「最近变化」日期旁的「今天 / 4 天前 / 7 天后」按打开时的北京日期算（LC0101） */
+  $$('#lawChg i[data-d]').forEach(x => { const n = Math.round((Date.parse(x.dataset.d) - Date.parse(new Date(Date.now() + 288e5).toISOString().slice(0, 10))) / 864e5), en = document.documentElement.lang === 'en';
+    if (n === 0) x.className = 't'; x.textContent = n === 0 ? (en ? 'today' : '今天') : n < 0 ? (en ? -n + (n === -1 ? ' day ago' : ' days ago') : -n + ' 天前') : (en ? 'in ' + n + (n === 1 ? ' day' : ' days') : n + ' 天后'); });
   const q = $('#lawQ');
   if (q) {
     const rows = $$('#lawList .lawrow'), chips = $$('#lawR .chip'), list = $('#lawList');

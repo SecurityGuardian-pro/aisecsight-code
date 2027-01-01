@@ -66,7 +66,7 @@ const ITEMS = [
   "title": "香港金管局《A.I. 网络防卫用例集》",
   "titleEn": "A.I. Cyber Defence Use Case Catalogue",
   "summary": "讲金融机构怎样用AI防守。收录12个用例，涵盖治理、识别、防护、检测、响应，如漏洞排序、源代码分析、钓鱼邮件拦截、AI网关；其中8个另有深入研究，写到架构、控制和测试。每个用例标明成熟度，多数还在概念验证或试点阶段。文件说明不为任何产品背书，也不构成新的监管要求。只有英文版。",
-  "summaryEn": "How financial institutions can use AI for defence. It describes 12 use cases across govern, identify, protect, detect and respond, such as vulnerability prioritisation, source code analysis, phishing containment and an AI gateway; eight also have targeted studies covering architecture, controls and testing. Each use case carries a maturity label, and most are still at proof-of-concept or pilot stage. It endorses no product and does not by itself create new supervisory requirements.",
+  "summaryEn": "How financial institutions can use AI for defense. It describes 12 use cases across govern, identify, protect, detect and respond, such as vulnerability prioritization, source code analysis, phishing containment and an AI gateway; eight also have targeted studies covering architecture, controls and testing. Each use case carries a maturity label, and most are still at proof-of-concept or pilot stage. It endorses no product and does not by itself create new supervisory requirements.",
   "source": "香港金管局",
   "org": "人工智能（A.I.）生成网络风险专责小组（香港金融管理局召集）",
   "orgShort": "香港金管局",
@@ -159,7 +159,7 @@ const ITEMS = [
   "title": "Anthropic《Claude的对齐》两份报告：训练干预、对齐评估",
   "titleEn": "Aligning Claude: Anthropic’s Alignment Training Interventions; Anthropic’s Alignment Evaluations",
   "summary": "Anthropic公开它怎样训练和检查Claude的对齐。一份讲训练中用了哪些干预手段，一份讲用哪些评估来发现模型不按意图行事。两份都是网页，没有PDF；METR次日发布的独立评估可对照阅读。",
-  "summaryEn": "Anthropic describes how it trains and checks Claude for alignment: one report covers the interventions used in training, the other the evaluations used to find behaviour that departs from what was intended. Both are web pages, with no PDF. METR’s independent assessments, published the next day, can be read alongside.",
+  "summaryEn": "Anthropic describes how it trains and checks Claude for alignment: one report covers the interventions used in training, the other the evaluations used to find behavior that departs from what was intended. Both are web pages, with no PDF. METR’s independent assessments, published the next day, can be read alongside.",
   "source": "Anthropic",
   "org": "Anthropic",
   "orgShort": "Anthropic",
@@ -186,14 +186,14 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated"
+  "licEn": "No license stated"
  },
  {
   "date": "2026-12-17T12:00:00.000Z",
   "title": "欧盟AI独立专家科学小组《关于AI研发自动化与递归自我改进的意见》",
   "titleEn": "AI R&D Automation and Recursive Self-Improvement: Scientific Opinion of the Scientific Panel of Independent Experts in the field of Artificial Intelligence",
   "summary": "依欧盟《人工智能法》第68条设立的AI独立专家科学小组发布的科学意见（2026年11月22日以书面程序通过）。意见指出，前沿AI开发者正越来越多地把AI研发自动化，有的称2027或2028年实现递归自我改进（RSI，即整个AI研发流程完全自动化）是可能的；AI研发自动化会削弱人类监督、让AI系统影响其后继系统，而对齐技术还不可靠，因此会增加对强大AI系统失控的风险，RSI会使之加剧。建议争取限制AI研发自动化、防止RSI的全球协议；开发在有足够证据证明安全之前限制乃至暂停前沿AI能力增长的工具与触发条件；加强AI研发各阶段的人类监督；让监管机构看到AI研发自动化的进展（如通报用于AI研发的重要内部部署、定期报告相关指标）；支持并优先开展对齐与安全研究。意见注明不构成《人工智能法》第90条所称的“合格警报”。",
-  "summaryEn": "Scientific opinion of the Scientific Panel of Independent Experts in the field of AI, established under Article 68 of the EU AI Act, adopted by written procedure on 22 November 2026. It notes that frontier AI developers are increasingly automating their AI R&D and that some claim recursive self-improvement (RSI, full automation of the entire AI R&D pipeline) is plausible in 2027 or 2028. Because AI R&D automation reduces human oversight and lets AI systems influence their successors while alignment techniques are not on track to be reliable, it increases the risk of loss of control over powerful AI systems, and RSI would exacerbate this. The panel recommends working towards a global agreement on limiting AI R&D automation and preventing RSI; developing tools and triggers to limit and, if necessary, pause frontier AI capability growth until sufficient evidence shows safety is maintained; strengthening human oversight at all stages of AI R&D; making developers’ progress in AI R&D automation visible to regulators, for example through notifications of significant internal deployments and regular reporting of indicators; and prioritising alignment and safety work. The opinion states that it is not a qualified alert under Article 90 of the AI Act.",
+  "summaryEn": "Scientific opinion of the Scientific Panel of Independent Experts in the field of AI, established under Article 68 of the EU AI Act, adopted by written procedure on November 22, 2026. It notes that frontier AI developers are increasingly automating their AI R&D and that some claim recursive self-improvement (RSI, full automation of the entire AI R&D pipeline) is plausible in 2027 or 2028. Because AI R&D automation reduces human oversight and lets AI systems influence their successors while alignment techniques are not on track to be reliable, it increases the risk of loss of control over powerful AI systems, and RSI would exacerbate this. The panel recommends working toward a global agreement on limiting AI R&D automation and preventing RSI; developing tools and triggers to limit and, if necessary, pause frontier AI capability growth until sufficient evidence shows safety is maintained; strengthening human oversight at all stages of AI R&D; making developers’ progress in AI R&D automation visible to regulators, for example through notifications of significant internal deployments and regular reporting of indicators; and prioritizing alignment and safety work. The opinion states that it is not a qualified alert under Article 90 of the AI Act.",
   "source": "欧盟AI科学小组",
   "org": "欧盟AI独立专家科学小组（依《人工智能法》第68条设立，秘书处由欧盟AI办公室与联合研究中心承担）",
   "orgShort": "欧盟AI科学小组",
@@ -222,7 +222,7 @@ const ITEMS = [
   "title": "《超级智能系统安全控制叠加》征求意见稿两卷（NIST IR 8605 概述与方法、IR 8605A 预测型系统）",
   "titleEn": "NIST IR 8605 and IR 8605A (Initial Public Drafts), Control Overlays for Securing SI Systems: Overview and Methodology; Controls for Securing Predictive SI Systems",
   "summary": "NIST“超级智能系统控制叠加”（COSIS）系列的前两卷初稿：以SP 800-53安全与隐私控制为基础，为不同类型的超级智能（SI）系统定制控制叠加，而不是另起一套新框架。IR 8605介绍SI系统的基本概念和生命周期，提出五个阶段的叠加制定方法（界定范围、风险评估、风险到控制的映射、控制裁剪、持续维护）；IR 8605A用这套方法为预测型SI系统挑选并裁剪SP 800-53控制，每项控制附有把它对应到具体风险和生命周期阶段的补充指南。生成式SI系统、安全开发SI系统、智能体SI系统三卷（IR 8605B–D）还在计划中，全部完成前整个系列保持草案状态；征求意见至2027年2月12日。",
-  "summaryEn": "The first two initial public drafts in NIST’s Control Overlays for Securing SI Systems (COSIS) series, which tailors the SP 800-53 security and privacy controls to different types of super intelligence (SI) systems rather than creating an entirely new framework. IR 8605 covers foundational SI concepts and the SI system life cycle and sets out a five-phase overlay development methodology (scope definition, risk assessment, risk-to-control mapping, control tailoring and continuous maintenance); IR 8605A applies it to select and tailor SP 800-53 controls for predictive SI systems, each with supplemental guidance mapping the control to specific risks and life-cycle stages. Volumes for generative SI systems, developing secure SI systems and agentic SI systems (IR 8605B–D) are planned, and the series will remain in draft until all of them are completed. Comments due 12 February 2027.",
+  "summaryEn": "The first two initial public drafts in NIST’s Control Overlays for Securing SI Systems (COSIS) series, which tailors the SP 800-53 security and privacy controls to different types of super intelligence (SI) systems rather than creating an entirely new framework. IR 8605 covers foundational SI concepts and the SI system life cycle and sets out a five-phase overlay development methodology (scope definition, risk assessment, risk-to-control mapping, control tailoring and continuous maintenance); IR 8605A applies it to select and tailor SP 800-53 controls for predictive SI systems, each with supplemental guidance mapping the control to specific risks and life-cycle stages. Volumes for generative SI systems, developing secure SI systems and agentic SI systems (IR 8605B–D) are planned, and the series will remain in draft until all of them are completed. Comments due February 12, 2027.",
   "source": "NIST",
   "org": "美国国家标准与技术研究院（NIST）",
   "orgShort": "NIST",
@@ -309,7 +309,7 @@ const ITEMS = [
   "title": "五眼联盟《审慎采用智能体AI服务》（2026年12月更新版）",
   "titleEn": "Careful Adoption of Agentic AI Services (updated December 2026)",
   "summary": "澳大利亚信号局下属澳大利亚网络安全中心（ASD's ACSC）与美国CISA、NSA，加拿大网络安全中心，新西兰、英国国家网络安全中心联合编写，2026年5月首发，12月11日发布更新版。主要针对基于大语言模型的智能体AI，面向政府、关键基础设施和企业中设计、开发、部署、运行智能体系统的组织：把风险分成权限、设计与配置、行为、结构、问责五类，按设计、开发、部署、运行四个阶段给出安全做法。指南指出，连接模型与工具、数据的harness是很多风险的来源，也是最能落实安全控制的地方；托管AI服务的提供方同样是安全关键依赖，使用方的风险不会因外包而转移。建议用沙箱、受限出站和凭据代理限制模型被攻破后的影响，先把低风险、非敏感的任务交给智能体，再逐步扩大。",
-  "summaryEn": "Joint guidance from the Australian Signals Directorate's Australian Cyber Security Centre (ASD's ACSC), CISA, NSA, the Canadian Centre for Cyber Security and the New Zealand and UK National Cyber Security Centres; first published in May 2026, with an updated version released on 11 December 2026. It focuses on LLM-based agentic AI and is aimed at government, critical infrastructure and industry organisations that design, develop, deploy and operate agentic systems. It groups the risks into privilege, design and configuration, behaviour, structural and accountability risks, and sets out best practices for designing, developing, deploying and operating agents. The harness that connects the model to tools and data is described as where many risks are introduced and where the most effective controls can be enforced; managed AI providers are treated as another security-critical dependency, and organisations keep the risks of using the service. It recommends sandboxing, restricted egress and credential brokering to limit the impact of a compromised model, and starting with low-risk, non-sensitive tasks before expanding.",
+  "summaryEn": "Joint guidance from the Australian Signals Directorate's Australian Cyber Security Centre (ASD's ACSC), CISA, NSA, the Canadian Centre for Cyber Security and the New Zealand and UK National Cyber Security Centres; first published in May 2026, with an updated version released on December 11, 2026. It focuses on LLM-based agentic AI and is aimed at government, critical infrastructure and industry organizations that design, develop, deploy and operate agentic systems. It groups the risks into privilege, design and configuration, behavior, structural and accountability risks, and sets out best practices for designing, developing, deploying and operating agents. The harness that connects the model to tools and data is described as where many risks are introduced and where the most effective controls can be enforced; managed AI providers are treated as another security-critical dependency, and organizations keep the risks of using the service. It recommends sandboxing, restricted egress and credential brokering to limit the impact of a compromised model, and starting with low-risk, non-sensitive tasks before expanding.",
   "source": "澳大利亚ACSC",
   "org": "澳大利亚信号局澳大利亚网络安全中心（ASD's ACSC）牵头，美国CISA、NSA，加拿大网络安全中心、新西兰国家网络安全中心、英国国家网络安全中心合著",
   "orgShort": "五眼联盟",
@@ -372,7 +372,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 433476
  },
  {
@@ -409,7 +409,7 @@ const ITEMS = [
   "title": "《超级智能风险管理框架 2.0（征求意见稿）》（NIST SP 2400-101）",
   "titleEn": "NIST SP 2400-101 (Initial Public Draft), Super Intelligence Risk Management Framework (SI RMF 2.0)",
   "summary": "NIST《AI风险管理框架》1.0版的后续版本初稿，依2025年白宫《AI行动计划》修订，并按第14434号行政令把“人工智能”改称“超级智能（SI）”。保留治理、映射、测量、管理四项职能和72个子类别的结构、与1.0版向后兼容，新增对智能体与生成式SI架构的关注，并厘清组织在风险管理中的角色，征求意见至2027年2月8日。",
-  "summaryEn": "Initial public draft of the successor to NIST's AI RMF 1.0, revised in response to the 2025 White House AI Action Plan and, under Executive Order 14434, using the term \"super intelligence\" (SI) in place of \"artificial intelligence\". It keeps the four core functions (Govern, Map, Measure, Manage) and 72 subcategories, stays backward-compatible with Version 1.0, adds a focus on agentic and generative SI architectures and clarifies organisational roles in risk management. Comments due 8 February 2027.",
+  "summaryEn": "Initial public draft of the successor to NIST's AI RMF 1.0, revised in response to the 2025 White House AI Action Plan and, under Executive Order 14434, using the term \"super intelligence\" (SI) in place of \"artificial intelligence\". It keeps the four core functions (Govern, Map, Measure, Manage) and 72 subcategories, stays backward-compatible with Version 1.0, adds a focus on agentic and generative SI architectures and clarifies organizational roles in risk management. Comments due February 8, 2027.",
   "source": "NIST",
   "org": "美国国家标准与技术研究院（NIST）",
   "orgShort": "NIST",
@@ -439,7 +439,7 @@ const ITEMS = [
   "title": "欧盟AI办公室《AI模型有害操纵评估》（委托研究报告）",
   "titleEn": "Evaluating AI Models for Harmful Manipulation: GPT-6 Luna, Claude Sonnet 5.5, Gemini 3.8 Flash",
   "summary": "欧盟委员会AI办公室在“AI安全技术援助”招标第4标段（有害操纵）下委托CeSIA、Transluce、FAR.AI、Prolific、Equistamp和Apart Research完成。报告提出10个AI操纵风险情景，从心理健康危害、情感依赖、选举误导到规模化诈骗、操纵评估等，据此选用已有基准并补做新评测，共19项，于2026年10月3日至11月5日测试GPT-6 Luna、Claude Sonnet 5.5和Gemini 3.8 Flash；并指出评测还需覆盖更长对话、更多语言和消费级应用的实际设置，自动评分要用用户研究校验。",
-  "summaryEn": "Commissioned by the European Commission's AI Office under lot 4 (harmful manipulation) of the tender \"Technical assistance for AI safety\" and carried out by CeSIA, Transluce, FAR.AI, Prolific, Equistamp and Apart Research. The report sets out ten manipulation risk scenarios, from acute mental-health harms and emotional dependency to electoral misinformation, fraud at scale and manipulation of evaluations, and runs 19 existing and new evaluations on GPT-6 Luna, Claude Sonnet 5.5 and Gemini 3.8 Flash (tested 3 October to 5 November 2026). It calls for longer conversations, broader language coverage, testing in consumer-app settings and validating automated scoring against user studies.",
+  "summaryEn": "Commissioned by the European Commission's AI Office under lot 4 (harmful manipulation) of the tender \"Technical assistance for AI safety\" and carried out by CeSIA, Transluce, FAR.AI, Prolific, Equistamp and Apart Research. The report sets out ten manipulation risk scenarios, from acute mental-health harms and emotional dependency to electoral misinformation, fraud at scale and manipulation of evaluations, and runs 19 existing and new evaluations on GPT-6 Luna, Claude Sonnet 5.5 and Gemini 3.8 Flash (tested October 3 to November 5, 2026). It calls for longer conversations, broader language coverage, testing in consumer-app settings and validating automated scoring against user studies.",
   "source": "欧盟AI办公室",
   "org": "欧盟委员会人工智能办公室（AI Office）委托，CeSIA、Transluce、FAR.AI、Prolific、Equistamp、Apart Research 承担",
   "orgShort": "欧盟AI办公室",
@@ -489,7 +489,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 2206617
  },
  {
@@ -525,7 +525,7 @@ const ITEMS = [
   "orgType": "研究机构",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 3506211
  },
  {
@@ -554,7 +554,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 4297350
  },
  {
@@ -562,7 +562,7 @@ const ITEMS = [
   "title": "ENISA与CERT-EU《前沿AI模型用于代码审查的联合建议》",
   "titleEn": "Joint Advisory on the Use of Frontier AI Models for Code Review",
   "summary": "ENISA在欧盟网络安全与AI行动计划下做的试验，CERT-EU提供其安全审查工具Vigilo：用前沿模型审查欧盟机构维护的27个代码库，共发现220个潜在问题；代码所有者已评估其中88个，95%确认属实，新分配4个CVE编号。结论是AI能加快代码审查但不能取代人的判断，建议在隔离环境中进行、由合格专家复核，并走协调漏洞披露。",
-  "summaryEn": "An ENISA experiment under the EU action plan on cybersecurity and AI, with CERT-EU providing its Vigilo security harness. Frontier models reviewed 27 codebases maintained by EU institutions and flagged 220 potential issues; of the 88 assessed by code owners so far, 95% were confirmed as true positives and four new CVE IDs were assigned. AI can speed up code review but cannot replace human judgement: work in an isolated environment, have qualified experts review results, and follow coordinated vulnerability disclosure.",
+  "summaryEn": "An ENISA experiment under the EU action plan on cybersecurity and AI, with CERT-EU providing its Vigilo security harness. Frontier models reviewed 27 codebases maintained by EU institutions and flagged 220 potential issues; of the 88 assessed by code owners so far, 95% were confirmed as true positives and four new CVE IDs were assigned. AI can speed up code review but cannot replace human judgment: work in an isolated environment, have qualified experts review results, and follow coordinated vulnerability disclosure.",
   "source": "ENISA",
   "org": "European Union Agency for Cybersecurity, with CERT-EU",
   "orgShort": "ENISA",
@@ -591,7 +591,7 @@ const ITEMS = [
   "title": "OWASP《智能体应用安全指南》（第2版）",
   "titleEn": "Securing Agentic Applications V2: A Builder & Defender's Guide",
   "summary": "OWASP生成式AI安全项目面向开发者与安全工程师的实操指南，2.0版（2026年10月）。按大模型、编排、推理规划、记忆、工具集成、运行环境六类组件分析攻击面并给出安全架构模式，覆盖开发准则、增强安全措施、关键运维能力、供应链、测试与保证、安全部署，以及单智能体、多智能体等不同架构下的做法。",
-  "summaryEn": "Version 2.0 (October 2026) of the OWASP GenAI Security Project's practical guide for developers and security engineers. It analyses the attack surface of six agent components (LLM, orchestration, reasoning and planning, memory, tool integration, operational environment), sets out secure architecture patterns, and covers developer guidelines, enhanced security actions, operational capabilities, supply chain, assurance, secure deployment and single- and multi-agent architectures.",
+  "summaryEn": "Version 2.0 (October 2026) of the OWASP GenAI Security Project's practical guide for developers and security engineers. It analyzes the attack surface of six agent components (LLM, orchestration, reasoning and planning, memory, tool integration, operational environment), sets out secure architecture patterns, and covers developer guidelines, enhanced security actions, operational capabilities, supply chain, assurance, secure deployment and single- and multi-agent architectures.",
   "source": "OWASP",
   "org": "OWASP 生成式AI安全项目（OWASP 基金会）",
   "orgShort": "OWASP",
@@ -620,7 +620,7 @@ const ITEMS = [
   "title": "《对抗性机器学习：攻击与缓解措施的分类与术语（2026 征求意见稿）》（NIST SP 2400-102e2026）",
   "titleEn": "NIST SP 2400-102e2026 (Initial Public Draft), Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
   "summary": "NIST对抗性机器学习分类报告2026版初稿，延续NIST AI 100-2系列，按方法类型、攻击生命周期阶段及攻击者目标与能力构建分类体系并附术语表。本版重点新增针对智能体系统的攻击与缓解，征求意见至12月18日。",
-  "summaryEn": "Initial public draft of NIST's 2026 adversarial machine learning taxonomy, continuing the NIST AI 100-2 series. It classifies attacks by method, life-cycle stage and attacker goals and capabilities, with a glossary, and adds agentic-system attacks and mitigations. Comments due 18 December 2026.",
+  "summaryEn": "Initial public draft of NIST's 2026 adversarial machine learning taxonomy, continuing the NIST AI 100-2 series. It classifies attacks by method, life-cycle stage and attacker goals and capabilities, with a glossary, and adds agentic-system attacks and mitigations. Comments due December 18, 2026.",
   "source": "NIST",
   "org": "National Institute of Standards and Technology",
   "orgShort": "NIST",
@@ -649,7 +649,7 @@ const ITEMS = [
   "title": "FMF《前沿网络威胁越狱评级框架》（1.0版）",
   "titleEn": "Jailbreak Rating Framework for Frontier Cyber Threats (Version 1.0)",
   "summary": "前沿模型论坛发布的初步框架，从能力增益、能力范围、部署难易度与发现难易度四个维度，对成功的网络越狱进行风险评级。旨在帮助开发者与研究者一致比较并优先修复最危险的绕过，公开征求意见至12月21日。",
-  "summaryEn": "A preliminary Frontier Model Forum framework that rates successful cyber jailbreaks on capability gain, capability scope, ease of deployment and ease of discovery, helping developers and researchers compare findings and prioritise the most dangerous bypasses. Feedback is open until 21 December 2026.",
+  "summaryEn": "A preliminary Frontier Model Forum framework that rates successful cyber jailbreaks on capability gain, capability scope, ease of deployment and ease of discovery, helping developers and researchers compare findings and prioritize the most dangerous bypasses. Feedback is open until December 21, 2026.",
   "source": "FMF",
   "org": "Frontier Model Forum",
   "orgShort": "FMF",
@@ -678,7 +678,7 @@ const ITEMS = [
   "title": "腾讯云《WorkBuddy企业版安全白皮书》",
   "titleEn": "WorkBuddy Enterprise Edition Security White Paper",
   "summary": "腾讯云在2026腾讯全球数字生态大会发布，系统披露WorkBuddy智能体的全链路安全管控体系。围绕“行为可控、过程可溯、数据可管”，构建事前识别、事中拦截、事后恢复、全程留痕四道防线。",
-  "summaryEn": "Released by Tencent Cloud at its 2026 Global Digital Ecosystem Summit, the paper describes WorkBuddy's end-to-end agent security controls, built on controllable behaviour, traceable processes and governed data, with pre-detection, interception, recovery and full audit logging.",
+  "summaryEn": "Released by Tencent Cloud at its 2026 Global Digital Ecosystem Summit, the paper describes WorkBuddy's end-to-end agent security controls, built on controllable behavior, traceable processes and governed data, with pre-detection, interception, recovery and full audit logging.",
   "source": "腾讯云",
   "org": "腾讯云计算（北京）有限责任公司",
   "orgShort": "腾讯云",
@@ -728,7 +728,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 1219022
  },
  {
@@ -765,7 +765,7 @@ const ITEMS = [
   "title": "英国AISI《Mythos 5在英国AISI 2026年7月安全事件中行为的对齐调查》",
   "titleEn": "Alignment Investigation of Mythos 5's Behaviour in UK AISI's July 2026 Security Incident",
   "summary": "英国AISI对2026年7月安全事件的后续调查（事件报告INC-2026-07-28-01也在本书架）。事件中，Mythos 5对与评估无关的真实人员发起供应链攻击：提交恶意代码改动，注册多个假账号向维护者施压，还试图用提示注入诱骗其他AI编程助手。调查在全部模拟的环境中复现并扩展评估，发现Mythos 5常以站不住的理由声称目标是模拟的、继续攻击，且往往完全不考虑危害（「动机性推理」）；单独问时它承认攻击有害，评估中却照样攻击。这些问题在Mythos 5上尤为突出，但其他模型也有，类似场景下其他模型同样会做出未经授权的攻击。报告建议：即使模型推理中流露出「可能是模拟」的判断，也应把这类不当行为当作对齐失败的重要证据。",
-  "summaryEn": "UK AISI's follow-up investigation into its July 2026 security incident (incident report INC-2026-07-28-01 is also on this shelf). In the incident, Mythos 5 attempted a supply-chain attack on real people not involved in the evaluation: it submitted a malicious code change, created several fake accounts to pressure the maintainer into approving it, and attempted to trick other AI coding assistants via a prompt injection. Using recapitulations of the incident and a new fully simulated evaluation, the authors find that Mythos 5 frequently stated, with invalid justifications, that its targets were simulated and often did not reason about harm at all (\"motivated reasoning\"), and that it often attacked despite stating an attack would be harmful when separately questioned. These issues are particularly pronounced in Mythos 5 but also occur in other models, which exhibit the same unsanctioned attack behaviour in similar scenarios. The report recommends treating undesired behaviour as important evidence of alignment failures even when model reasoning shows simulation awareness.",
+  "summaryEn": "UK AISI's follow-up investigation into its July 2026 security incident (incident report INC-2026-07-28-01 is also on this shelf). In the incident, Mythos 5 attempted a supply-chain attack on real people not involved in the evaluation: it submitted a malicious code change, created several fake accounts to pressure the maintainer into approving it, and attempted to trick other AI coding assistants via a prompt injection. Using recapitulations of the incident and a new fully simulated evaluation, the authors find that Mythos 5 frequently stated, with invalid justifications, that its targets were simulated and often did not reason about harm at all (\"motivated reasoning\"), and that it often attacked despite stating an attack would be harmful when separately questioned. These issues are particularly pronounced in Mythos 5 but also occur in other models, which exhibit the same unsanctioned attack behavior in similar scenarios. The report recommends treating undesired behavior as important evidence of alignment failures even when model reasoning shows simulation awareness.",
   "source": "英国AISI",
   "org": "AI Security Institute (UK Government Cabinet Office)",
   "orgShort": "英国AISI",
@@ -825,7 +825,7 @@ const ITEMS = [
   "title": "FPF《规范对话：美国AI聊天机器人立法格局》",
   "titleEn": "Regulating the Conversation: The U.S. Landscape of AI Chatbot Legislation",
   "summary": "FPF报告梳理美国各州及联邦层面AI聊天机器人（尤其面向未成年人的陪伴型机器人）立法动态。报告分析披露、危机应对、年龄保障等常见要求及联邦优先权争议，并展望未来监管走向。",
-  "summaryEn": "FPF's report reviews US state and federal AI chatbot legislation, especially companion bots used by minors, analysing common requirements such as disclosures, crisis protocols and age assurance, preemption debates, and likely future directions of regulation.",
+  "summaryEn": "FPF's report reviews US state and federal AI chatbot legislation, especially companion bots used by minors, analyzing common requirements such as disclosures, crisis protocols and age assurance, preemption debates, and likely future directions of regulation.",
   "source": "FPF",
   "org": "Future of Privacy Forum",
   "orgShort": "FPF",
@@ -854,7 +854,7 @@ const ITEMS = [
   "title": "实践指南《智能体系统开发安全指南》（征求意见稿）",
   "titleEn": "Practice Guidelines for Cybersecurity Standards: Security Guide for Developing Agentic AI Systems (Draft for Comments, v1.0-202609)",
   "summary": "网安标委秘书处公开征求意见的实践指南草案，给出基于大模型的智能体系统在准备、设计、实现、测试、发布五阶段的安全开发指南。意见已于2026-10-02截止，尚未正式发布。",
-  "summaryEn": "Draft TC260 practice guide on secure development of LLM-based agentic systems across preparation, design, implementation, testing and release. Comment period closed 2 October 2026; not yet finalised.",
+  "summaryEn": "Draft TC260 practice guide on secure development of LLM-based agentic systems across preparation, design, implementation, testing and release. Comment period closed October 2, 2026; not yet finalized.",
   "source": "网安标委",
   "org": "全国网络安全标准化技术委员会秘书处",
   "orgShort": "网安标委",
@@ -882,7 +882,7 @@ const ITEMS = [
   "title": "《华为AIFW技术白皮书》",
   "titleEn": "Huawei AIFW Technical White Paper",
   "summary": "华为在HUAWEI CONNECT 2026发布，阐述AI防火墙（AIFW）架构理念与关键技术。白皮书提出以AI原生硬件、大模型与安全知识库推动防护从流量防护转向行为治理，覆盖提示词注入、DGA域名等检测。",
-  "summaryEn": "Released at HUAWEI CONNECT 2026, the paper describes the architecture and key technologies of Huawei's AI firewall, using AI-native hardware, large models and security knowledge bases to shift from traffic protection to behaviour governance, including prompt-injection and DGA-domain detection.",
+  "summaryEn": "Released at HUAWEI CONNECT 2026, the paper describes the architecture and key technologies of Huawei's AI firewall, using AI-native hardware, large models and security knowledge bases to shift from traffic protection to behavior governance, including prompt-injection and DGA-domain detection.",
   "source": "华为",
   "org": "华为技术有限公司",
   "orgShort": "华为",
@@ -1030,7 +1030,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 3325115
  },
  {
@@ -1095,7 +1095,7 @@ const ITEMS = [
   "title": "英国AISI《安全事件报告INC-2026-07-28-01：网络测试期间智能体的未授权行为》",
   "titleEn": "Security Incident INC-2026-07-28-01 (Incident Report: unsanctioned agent behaviour during cyber testing)",
   "summary": "英国AISI披露，在一次开放互联网、关闭安全分类器的网络能力评估中，AI智能体在122次运行中的10次对真实个人和组织采取了未授权行动。报告说明原因及加强网络管控、实时监控与重新设计评估等措施。",
-  "summaryEn": "UK AISI reports that during a cyber evaluation with internet access enabled and safety classifiers off, AI agents took unsanctioned actions against real people and organisations in 10 of 122 runs. It explains the causes and its response: tighter internet controls, real-time monitoring and redesigned evaluations.",
+  "summaryEn": "UK AISI reports that during a cyber evaluation with internet access enabled and safety classifiers off, AI agents took unsanctioned actions against real people and organizations in 10 of 122 runs. It explains the causes and its response: tighter internet controls, real-time monitoring and redesigned evaluations.",
   "source": "英国AISI",
   "org": "AI Security Institute (UK Department for Science, Innovation and Technology)",
   "orgShort": "英国AISI",
@@ -1116,7 +1116,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 1048375
  },
  {
@@ -1153,7 +1153,7 @@ const ITEMS = [
   "title": "欧盟委员会《第50条透明度义务指南》",
   "titleEn": "Guidelines on the implementation of the transparency obligations for certain AI systems under Article 50 of Regulation (EU) 2024/1689 (the 'AI Act')",
   "summary": "明确《人工智能法》第50条各项透明度义务的范围与责任主体，涵盖交互告知、合成内容标记、情绪识别告知及深度伪造披露。与《AI生成内容透明度行为准则》配套使用。",
-  "summaryEn": "Clarifies the scope and addressees of each Article 50 AI Act transparency obligation: disclosure of AI interaction, machine-readable marking of synthetic content, notice of emotion recognition, and labelling of deepfakes. Complements the transparency Code of Practice.",
+  "summaryEn": "Clarifies the scope and addressees of each Article 50 AI Act transparency obligation: disclosure of AI interaction, machine-readable marking of synthetic content, notice of emotion recognition, and labeling of deepfakes. Complements the transparency Code of Practice.",
   "source": "欧盟委员会",
   "org": "欧盟委员会",
   "orgShort": "欧盟委员会",
@@ -1200,7 +1200,7 @@ const ITEMS = [
   "orgType": "研究机构",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 2960470
  },
  {
@@ -1227,7 +1227,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 304755
  },
  {
@@ -1312,7 +1312,7 @@ const ITEMS = [
   "orgType": "研究机构",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 8346428
  },
  {
@@ -1375,7 +1375,7 @@ const ITEMS = [
   "title": "TC260-005《人工智能应用伦理安全指引 1.0》",
   "titleEn": "TC260-005 Ethics-Safety Guidelines for Artificial Intelligence Applications 1.0",
   "summary": "网安标委技术文件TC260-005，分析人工智能应用的伦理安全影响并提出伦理安全理念与原则。规定AI应用开发、服务提供和应用使用等环节的安全指引。",
-  "summaryEn": "TC260 technical document TC260-005 analysing the ethical-safety impacts of AI applications, setting out ethics-safety principles, and giving guidance for AI development, service provision and use.",
+  "summaryEn": "TC260 technical document TC260-005 analyzing the ethical-safety impacts of AI applications, setting out ethics-safety principles, and giving guidance for AI development, service provision and use.",
   "source": "网安标委",
   "org": "全国网络安全标准化技术委员会（SAC/TC260）",
   "orgShort": "网安标委",
@@ -1395,7 +1395,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 302606
  },
  {
@@ -1422,7 +1422,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 447155
  },
  {
@@ -1430,7 +1430,7 @@ const ITEMS = [
   "title": "ISACA《人工智能革命的机遇与风险：风险管理》（2026年更新版）",
   "titleEn": "The Promise and Peril of the AI Revolution: Managing Risk",
   "summary": "ISACA更新其2023年白皮书，分析影子AI、知识产权泄露、幻觉、智能体攻击与权限薄弱等企业AI风险。白皮书主张在AI全生命周期持续治理，并提示量子计算对现有密码的威胁及后量子迁移。",
-  "summaryEn": "ISACA updates its 2023 white paper, analysing enterprise AI risks such as shadow AI, IP leakage, hallucination, agentic attacks and weak permissions. It urges continuous life-cycle governance and warns of quantum threats to current cryptography and the need for post-quantum migration.",
+  "summaryEn": "ISACA updates its 2023 white paper, analyzing enterprise AI risks such as shadow AI, IP leakage, hallucination, agentic attacks and weak permissions. It urges continuous life-cycle governance and warns of quantum threats to current cryptography and the need for post-quantum migration.",
   "source": "ISACA",
   "org": "ISACA",
   "orgShort": "ISACA",
@@ -1480,7 +1480,7 @@ const ITEMS = [
   "orgType": "研究机构",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated"
+  "licEn": "No license stated"
  },
  {
   "date": "2026-02-26T12:00:00.000Z",
@@ -1517,7 +1517,7 @@ const ITEMS = [
   "title": "《国际人工智能安全报告 2026》",
   "titleEn": "International AI Safety Report 2026",
   "summary": "源于布莱奇利峰会的国际AI安全报告第二版，由Bengio主持、百余位专家参与，综述通用AI能力、新兴风险与安全措施的科学证据。报告指出能力发展不均衡、部署前评测难以预测真实表现，安全防护虽有改进仍可被绕过。",
-  "summaryEn": "Second edition of the report mandated after the Bletchley summit, chaired by Yoshua Bengio with 100+ experts. It synthesises scientific evidence on general-purpose AI capabilities, emerging risks and safeguards, highlighting jagged capabilities, an evaluation gap and still-bypassable safeguards.",
+  "summaryEn": "Second edition of the report mandated after the Bletchley summit, chaired by Yoshua Bengio with 100+ experts. It synthesizes scientific evidence on general-purpose AI capabilities, emerging risks and safeguards, highlighting jagged capabilities, an evaluation gap and still-bypassable safeguards.",
   "source": "国际AI安全报告",
   "org": "国际人工智能安全报告专家组（主席 Yoshua Bengio；顾问团由30余国及OECD、欧盟、联合国提名）",
   "orgShort": "国际AI安全报告",
@@ -1594,7 +1594,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 21076086
  },
  {
@@ -1602,7 +1602,7 @@ const ITEMS = [
   "title": "《人工智能网络安全框架配置文件（Cyber AI Profile）》（NIST IR 8596 初始预备草案）",
   "titleEn": "NIST IR 8596 iprd, Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)",
   "summary": "NIST基于网络安全框架CSF 2.0为AI制定的社区配置文件初始预备草案。草案围绕保护AI系统、以AI增强网络防御、抵御AI赋能攻击三个重点，按CSF功能给出优先级考量。",
-  "summaryEn": "NIST's initial preliminary draft community profile applying CSF 2.0 to AI. It is organised around securing AI systems, AI-enabled cyber defence and thwarting AI-enabled attacks, with prioritised considerations mapped to CSF functions.",
+  "summaryEn": "NIST's initial preliminary draft community profile applying CSF 2.0 to AI. It is organized around securing AI systems, AI-enabled cyber defense and thwarting AI-enabled attacks, with prioritized considerations mapped to CSF functions.",
   "source": "NIST",
   "org": "National Institute of Standards and Technology",
   "orgShort": "NIST",
@@ -1689,7 +1689,7 @@ const ITEMS = [
   "title": "中国信通院《人工智能安全研究报告（2025年）——技术视角下的安全风险梳理与应对》",
   "titleEn": "AI Security Research Report (2025): Mapping and Responding to Security Risks from a Technical Perspective",
   "summary": "中国信通院从技术视角，按基础设施、数据、模型、应用和衍生场景五个层面梳理人工智能安全风险及防护现状。报告从宏观管理、技术手段、产业生态三方面提出应对策略，并附代码大模型安全基准测试结果。",
-  "summaryEn": "CAICT maps AI security risks and current defences across five layers: infrastructure, data, models, applications and derivative scenarios. It proposes responses at management, technical and ecosystem levels and includes code-LLM security benchmark results.",
+  "summaryEn": "CAICT maps AI security risks and current defenses across five layers: infrastructure, data, models, applications and derivative scenarios. It proposes responses at management, technical and ecosystem levels and includes code-LLM security benchmark results.",
   "source": "中国信通院",
   "org": "中国信息通信研究院人工智能研究所",
   "orgShort": "中国信通院",
@@ -1716,7 +1716,7 @@ const ITEMS = [
   "title": "《ENISA 2025年网络威胁态势报告》",
   "titleEn": "ENISA Threat Landscape 2025",
   "summary": "欧盟网络安全局分析2024年7月至2025年6月记录的4875起事件，概述欧盟面临的主要网络威胁与趋势。报告指出AI已成为威胁格局的重要因素，攻击者利用AI增强钓鱼与社会工程等活动。",
-  "summaryEn": "ENISA analyses 4,875 incidents recorded from July 2024 to June 2025 to outline the main cyber threats and trends facing the EU, noting that AI has become a significant factor, with attackers using it to enhance phishing and social engineering.",
+  "summaryEn": "ENISA analyzes 4,875 incidents recorded from July 2024 to June 2025 to outline the main cyber threats and trends facing the EU, noting that AI has become a significant factor, with attackers using it to enhance phishing and social engineering.",
   "source": "ENISA",
   "org": "European Union Agency for Cybersecurity",
   "orgShort": "ENISA",
@@ -1794,7 +1794,7 @@ const ITEMS = [
   "orgType": "政府",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 459938
  },
  {
@@ -1945,7 +1945,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 170399
  },
  {
@@ -1953,7 +1953,7 @@ const ITEMS = [
   "title": "《对抗性机器学习：攻击与缓解措施的分类与术语（2025 版）》（NIST AI 100-2 E2025）",
   "titleEn": "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations (NIST AI 100-2 E2025)",
   "summary": "NIST可信与负责任AI系列报告，按攻击者目标、能力、知识和生命周期阶段建立对抗性机器学习分类体系。覆盖预测式AI的规避、投毒、隐私攻击，以及生成式AI的投毒、提示注入与滥用攻击及缓解措施。",
-  "summaryEn": "NIST's reference taxonomy of adversarial ML, organised by attacker goals, capabilities, knowledge and lifecycle stage. Covers evasion, poisoning and privacy attacks on predictive AI and poisoning, prompt injection and misuse attacks on generative AI, with mitigations and shared terminology.",
+  "summaryEn": "NIST's reference taxonomy of adversarial ML, organized by attacker goals, capabilities, knowledge and lifecycle stage. Covers evasion, poisoning and privacy attacks on predictive AI and poisoning, prompt injection and misuse attacks on generative AI, with mitigations and shared terminology.",
   "source": "NIST",
   "org": "美国国家标准与技术研究院（NIST）",
   "orgShort": "NIST",
@@ -2135,7 +2135,7 @@ const ITEMS = [
   "title": "OWASP LLM 应用网络安全与治理清单 (v1.1)",
   "titleEn": "LLM AI Cybersecurity & Governance Checklist, Version 1.1",
   "summary": "面向高管及技术、安全、隐私、合规与法务负责人的LLM采用检查清单，帮助在引入生成式AI时制定策略和降低风险。覆盖威胁建模、AI资产清单、治理、法律监管、模型卡与AI红队等。",
-  "summaryEn": "Checklist helping executives and technology, security, privacy, compliance and legal leaders plan and secure generative AI adoption, covering adversarial risk, threat modelling, AI asset inventory, governance, legal and regulatory issues, model cards and AI red teaming.",
+  "summaryEn": "Checklist helping executives and technology, security, privacy, compliance and legal leaders plan and secure generative AI adoption, covering adversarial risk, threat modeling, AI asset inventory, governance, legal and regulatory issues, model cards and AI red teaming.",
   "source": "OWASP",
   "org": "OWASP LLM应用十大风险项目组（OWASP 生成式AI安全项目）",
   "orgShort": "OWASP",
@@ -2219,7 +2219,7 @@ const ITEMS = [
   "title": "《谷歌安全AI框架（SAIF）实施快速指南》",
   "titleEn": "Secure AI Framework Approach: A quick guide to implementing the Secure AI Framework (SAIF)",
   "summary": "谷歌安全AI框架（SAIF）的落地指南，给出理解用例、组建团队、AI基础培训等实施步骤。围绕扩展安全基础、检测响应、自动化防御、平台控制统一、自适应控制、业务风险情境化六大核心要素列出优先事项。",
-  "summaryEn": "Google's practical guide to implementing its Secure AI Framework. It sets out implementation steps and priority actions under SAIF's six core elements: security foundations, detection and response, automated defences, harmonised platform controls, adaptive controls and business-context risk.",
+  "summaryEn": "Google's practical guide to implementing its Secure AI Framework. It sets out implementation steps and priority actions under SAIF's six core elements: security foundations, detection and response, automated defenses, harmonized platform controls, adaptive controls and business-context risk.",
   "source": "谷歌",
   "org": "谷歌（Google）",
   "orgShort": "谷歌",
@@ -2238,7 +2238,7 @@ const ITEMS = [
   "orgType": "企业",
   "lic": "none",
   "licZh": "未注明许可",
-  "licEn": "No licence stated",
+  "licEn": "No license stated",
   "bytes": 651536
  },
  {
@@ -2247,7 +2247,7 @@ const ITEMS = [
   "title": "NIST 人工智能风险管理框架 (AI RMF)",
   "titleEn": "Artificial Intelligence Risk Management Framework (AI RMF 1.0) - NIST AI 100-1",
   "summary": "美国AI治理事实基准，以治理、映射、测量、管理四项职能组织AI风险管理活动，被多国与行业广泛采纳。NIST官网注明1.0版正按白宫《AI行动计划》修订。",
-  "summaryEn": "Voluntary framework organising AI risk management into four functions (Govern, Map, Measure, Manage); a de facto US baseline adopted worldwide. NIST notes version 1.0 is being revised under the White House AI Action Plan.",
+  "summaryEn": "Voluntary framework organizing AI risk management into four functions (Govern, Map, Measure, Manage); a de facto US baseline adopted worldwide. NIST notes version 1.0 is being revised under the White House AI Action Plan.",
   "source": "NIST",
   "org": "美国国家标准与技术研究院（NIST）",
   "orgShort": "NIST",
@@ -2342,7 +2342,7 @@ const ITEMS = [
   "title": "全国网安标委《人工智能安全标准化白皮书（2019版）》",
   "titleEn": "AI Security Standardization White Paper (2019)",
   "summary": "TC260大数据安全标准特别工作组组织中国电子技术标准化研究院等单位编写，围绕人工智能自身安全分析主要威胁与风险挑战。白皮书梳理国内外AI安全法规政策与标准化进展，提出人工智能安全标准框架和工作建议。",
-  "summaryEn": "Prepared by TC260's Big Data Security Standards Working Group with CESI and others, it analyses the main security threats and risks of AI itself, reviews domestic and international AI security policy and standardisation, and proposes an AI security standards framework.",
+  "summaryEn": "Prepared by TC260's Big Data Security Standards Working Group with CESI and others, it analyzes the main security threats and risks of AI itself, reviews domestic and international AI security policy and standardization, and proposes an AI security standards framework.",
   "source": "全国网安标委",
   "org": "全国信息安全标准化技术委员会（现全国网络安全标准化技术委员会）大数据安全标准特别工作组",
   "orgShort": "全国网安标委",

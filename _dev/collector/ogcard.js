@@ -40,11 +40,19 @@ function cardData(kind, it) {
   return { kicker: ['AI 安全大事记', it.d, IC_CAT[it.cat]].filter(Boolean).join(' · '), title: strip(it.t),
     sub: cut(strip(it.s), 90), path: '/incidents/' + it._id, tag: it.reg || '' };
 }
+/* 英文分享卡片（2027-01-01 EN0101）：E 同英文长图（人工英译，见 mobile.itemEn） */
+function cardEn(kind, it, E) {
+  const e = E.e, c = kind === 'law'
+    ? { kicker: ['AI security law', E.region, E.kind].filter(Boolean).join(' · '), title: strip(E.name), sub: cutW((p => p.length >= 60 ? p : strip(e.desc) || p)(strip((e.points || [])[0] || '')), 170), path: '/law/' + it.id, tag: cutW(strip(e.status), 44) }
+    : { kicker: ['AI security incident', require('./seo').dayEn(it.d), IC_CAT_EN[it.cat]].filter(Boolean).join(' · '), title: strip(e.t), sub: cutW(strip(e.s), 170), path: '/incidents/' + it._id, tag: E.region || '' };
+  return plainQ(Object.assign({ en: true }, c));
+}
 /* 缓存键里带画图脚本的指纹（scriptV）：改了版式不用记得加版本号，部署后自动重画（网址上的 ?v= 也跟着变） */
 const scriptV = src => crypto.createHash('sha1').update(src).digest('hex').slice(0, 8);
-const cardHash = (kind, it) => crypto.createHash('sha1').update(JSON.stringify([TEMPLATE_V, scriptV(PY), kind, cardData(kind, it)])).digest('hex').slice(0, 10);
+const cardOf = (kind, it, E) => E && kind !== 'qa' ? cardEn(kind, it, E) : cardData(kind, it);
+const cardHash = (kind, it, E) => crypto.createHash('sha1').update(JSON.stringify([TEMPLATE_V, scriptV(PY), kind, cardOf(kind, it, E)])).digest('hex').slice(0, 10);
 /** 页面 <head> 里写的分享图地址 */
-const cardUrl = (base, kind, it) => base + '/og/' + kind + '/' + (kind === 'qa' ? qaSlug(it.id) : kind === 'law' ? it.id : it._id) + '.png?v=' + cardHash(kind, it);
+const cardUrl = (base, kind, it, E) => base + '/og/' + kind + '/' + (kind === 'qa' ? qaSlug(it.id) : kind === 'law' ? it.id : it._id) + '.png?' + (E ? 'lang=en&v=' : 'v=') + cardHash(kind, it, E);
 
 /* ---------- 画图（Python Pillow 子进程；在空的临时目录里运行，避免当前目录被加进模块搜索路径） ---------- */
 /* 两种图共用：读参数、找中文字体、按词断行（wrap 用调用处的全局 d） */
@@ -114,7 +122,7 @@ except Exception:
     pass
 WHITE = (255, 255, 255); SOFT = (226, 242, 232); DIM = (196, 226, 208)
 d.text((160, 58), 'AISecSight', font=B(36), fill=WHITE)
-d.text((161, 100), 'AI 安全洞察', font=R(22), fill=SOFT)
+d.text((161, 100), 'AI Security Insight' if spec.get('en') else 'AI 安全洞察', font=R(22), fill=SOFT)
 X, TW = 80, W - 160
 # 类别：半透明小圆角条
 kf = R(24); kw = d.textlength(spec['kicker'], font=kf)
@@ -197,7 +205,7 @@ const idOf = (kind, it) => cardData(kind, it).path.split('/').pop();
  * 这一条的分享卡片文件路径；画不出返回 null（调用方改给 og.png）
  * @param kind 'law' | 'qa' | 'incidents'；it 该条数据（server.js items() 里的）
  */
-const render = (kind, it) => draw(kind, idOf(kind, it), cardHash(kind, it), PY, cardData(kind, it), '分享卡片');
+const render = (kind, it, E) => draw(kind + (E && kind !== 'qa' ? '-en' : ''), idOf(kind, it), cardHash(kind, it, E), PY, cardOf(kind, it, E), '分享卡片');
 
 /* ---------- 转发微信用的长图（1080×1440，带二维码）：/poster/<类别>/<编号>.png ----------
    参照 AIHOT 的海报（标题、摘要、来源、二维码），

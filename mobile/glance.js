@@ -34,14 +34,15 @@
       : -diff < 31 ? -diff + ' 天前' : -diff < 365 ? Math.floor(-diff / 30.4) + ' 个月前' : fmt(-diff / 365, 1) + ' 年前',
     date: d => d.length === 7 ? d.slice(0, 4) + ' 年 ' + (+d.slice(5, 7)) + ' 月' : d,
   };
+  const usD = d => { const m = /^(\d{4})-(\d\d)(?:-(\d\d))?$/.exec(d || ''); return m ? 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m[2] - 1] + (m[3] ? ' ' + (+m[3]) + ', ' : ' ') + m[1] : String(d || ''); };   // 英文日期（EN0101）
   const EN = Object.assign({}, ZH, {
     title: 'At a glance', today: 'Today', who: 'Who it covers', now: 'Where it stands', steps: ['In progress', 'Passed', 'In force'], lapsed: 'Lapsed / shelved',
     sum: (n, f) => n + ' key dates' + (f ? ' · ' + f + ' still to come' : ' · all passed'),
     all: n => 'List all ' + n + ' dates', prev: 'Previous date', next: 'Next date', axis: 'Key-date timeline; use the arrow keys',
-    eff: (st, d) => (st >= 2 ? 'In force ' : st === 1 ? 'Due ' : '') + d, one: 'Key date',
+    eff: (st, d) => (st >= 2 ? 'In force ' : st === 1 ? 'Due ' : '') + usD(d), one: 'Key date',
     rel: (diff, partial) => diff === 0 ? 'today' : diff > 0 ? (partial ? 'in about ' + Math.max(1, Math.round(diff / 30.4)) + ' months' : 'in ' + diff + (diff === 1 ? ' day' : ' days'))
       : -diff < 31 ? -diff + ' days ago' : -diff < 365 ? Math.floor(-diff / 30.4) + ' months ago' : fmt(-diff / 365, 1) + ' years ago',
-    date: d => d,
+    date: d => usD(d),
   });
   const ICON = {
     who: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/></svg>',

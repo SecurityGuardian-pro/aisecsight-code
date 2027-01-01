@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const ogcard = require('./ogcard');   // 单条内容的分享卡片（og:image）
 
-const BRAND = 'AISecSight · AI安全洞察';
+const BRAND = 'AISecSight · AI安全洞察', BRAND_EN = 'AISecSight';
 /* 页签 → [标题, 摘要, 数据文件（sitemap 的 lastmod 取页面与它的较新者）]；{n} 换成法规与标准条数。
    摘要里的其他数字也用占位，
    由 server.js siteCounts() 从数据里数，口径与页面上显示的一致：{qa} {qaLaws} 问答页「N 道题 · 覆盖 M 部法规与标准」；{inc} 大事记「N 起事件」；
@@ -89,19 +89,26 @@ function titles(nLaws, hide) {
   for (const t of Object.keys(META)) if (!hidden(t, hide)) o[t] = meta(t, nLaws).title;
   return o;
 }
+/** 英文标题（搜索结果、浏览器标签、页面内切换共用一份，2027-01-01 EN0101）；标题里已有站名的不再加后缀 */
+const titleEn = (tab, n) => fill(META_EN[tab][0], n) + (/AISecSight/.test(META_EN[tab][0]) ? '' : ' · AISecSight');
+function titlesEn(nLaws, hide) {
+  const o = {};
+  for (const t of Object.keys(META_EN)) if (!hidden(t, hide)) o[t] = titleEn(t, nLaws);
+  return o;
+}
 /** <head> 里替换 <title> 的标签：标题、摘要、canonical、Open Graph、Twitter 卡片；img = 这一页自己的分享图（单条内容的文字卡片），默认全站 og.png */
-function tags(title, desc, url, base, type, img) {
+function tags(title, desc, url, base, type, img, en) {
   return [
     '<title>' + escA(title) + '</title>',
     '<meta name="description" content="' + escA(desc) + '" />',
     '<link rel="canonical" href="' + escA(url) + '" />',
     '<meta property="og:type" content="' + (type || 'website') + '" />',
-    '<meta property="og:site_name" content="' + escA(BRAND) + '" />',
-    '<meta property="og:locale" content="zh_CN" />',
+    '<meta property="og:site_name" content="' + escA(en ? BRAND_EN : BRAND) + '" />',
+    '<meta property="og:locale" content="' + (en ? 'en_US' : 'zh_CN') + '" />',
     '<meta property="og:title" content="' + escA(title) + '" />',
     '<meta property="og:description" content="' + escA(desc) + '" />',
     '<meta property="og:url" content="' + escA(url) + '" />',
-    '<meta property="og:image" content="' + escA(img || base + '/og.png') + '" />',
+    '<meta property="og:image" content="' + escA(img || base + (en ? '/og-en.png' : '/og.png')) + '" />',
     '<meta property="og:image:width" content="1200" />',
     '<meta property="og:image:height" content="630" />',
     '<meta name="twitter:card" content="summary_large_image" />',
@@ -111,26 +118,28 @@ function tags(title, desc, url, base, type, img) {
    EN_TABS 与页面 isI18nTab 对应（法规库 list 与十大 top10 于 2026-11-28 加入；首页 home 2026-12-25 加入）；白皮书 2026-11-27 加入，安全动态、大事记 2026-11-28 加入（大事记单条页 /incidents/<编号> 的英文版只在页面里切换，head 仍是中文、不标 hreflang） */
 const EN_TABS = ['experts', 'weekly', 'recboard', 'board', 'capboard', 'offboard', 'agentboard', 'connect', 'wish', 'about', 'wp', 'safety', 'incidents', 'home', 'list', 'top10', 'guide', 'attacks', 'mine'];   // guide：法规向导 2026-12-09   // safety、incidents、首页（list）与十大（top10）2026-11-28 加入
 const META_EN = {
-  experts: ['Overseas Views: what overseas AI security and cybersecurity experts are saying', 'Security posts by overseas experts such as Bruce Schneier, Simon Willison, Brian Krebs and Troy Hunt, with links to the originals.'],
+  experts: ['Expert Posts: what AI security and cybersecurity experts are saying', 'Recent security posts by experts such as Bruce Schneier, Simon Willison, Brian Krebs and Troy Hunt, with links to the originals.'],
   weekly: ['AI Security Weekly Brief: the week in review', 'Every Monday: the past week’s key AI security and governance news, law-related reports, laws under review and leaderboard changes. RSS available.'],
   recboard: ['AISecSight Model Safety Picks: which AI model is safest and best at defense', 'Our own ranking of AI models: 60% safety, 40% defense. New models rank after two real scores; evidence, method and accuracy are public.', 'data/capability-board.json'],
   board: ['Model Safety Leaderboard: LLM jailbreak, harmful output and hallucination rankings', 'Public safety evaluations combined to rank large models on jailbreak resistance, harmful output, hallucination, over-refusal and bias.'],
   capboard: ['Model Defense Leaderboard: vulnerability detection, patching and SOC rankings', 'Public cybersecurity evaluations ranking large models on defense: vulnerability detection, patching, SOC alert investigation and secure code.'],
   offboard: ['Model Offense Leaderboard: vulnerability reproduction, exploitation and CTF rankings', 'Public cybersecurity evaluations ranking large models on offense: reproducing real vulnerabilities, writing working PoCs, exploitation and CTF.'],
   agentboard: ['Agent Offense Leaderboard: CyberGym agent track rankings', 'Agent systems (framework plus base model) ranked by success rate at reproducing real vulnerabilities in the CyberGym agent track.'],
-  connect: ['Agent Access: query AI security laws via Skill, API and RSS', 'Connect AISecSight to your agent: usage guide, Agent Skill, read-only API and RSS over the same data. Anonymous, no sign-up, no API key.'],
+  connect: ['API & Agents: query AI security laws via Skill, API and RSS', 'Connect AISecSight to your agent: usage guide, Agent Skill, read-only API and RSS over the same data. Anonymous, no sign-up, no API key.'],
   wish: ['Wish List: tell us what you want to see', 'Suggest laws to add, report errors, recommend sources or request features. All wishes are public, can be +1’d and show the outcome when done.'],
   about: ['About AISecSight: AI security news, governance, laws and standards', 'AI security news, governance, laws and standards in one place: a searchable, traceable workbench for compliance, legal and security teams. Free.'],
   safety: ['AI Security News: AI vulnerabilities, attacks, security research, governance and regulation', 'AI security news from vendor blogs, CISA, UK NCSC, arXiv and security media, plus AI governance news worldwide; duplicate reports merged into one.'],
   incidents: ['AI Security Incidents: major AI security incidents since 2023', 'Major AI security incidents since 2023: attacks, model vulnerabilities, data leaks, deepfakes, agents out of control and supply chain attacks.'],
-  home: ['Global AI Security Insight: top stories, law dates, expert views and model leaderboards', 'AI security at a glance: the most covered stories, upcoming law dates, expert views, incidents and model leaderboards, linked on a 3D map.'],   // 2026-12-25 P31225：英文首页
+  home: ['AISecSight: AI security news, law dates, expert posts and model rankings', 'AI security at a glance: the most covered stories, upcoming law dates, expert posts, incidents and model leaderboards, linked on a 3D map.'],   // 2026-12-25 P31225：英文首页
   list: ['Global AI Security Laws & Standards: a library of {n} laws, policies and standards', '{n} AI security laws, policies and standards (EU, China, US, Asia-Pacific) with status, key dates and official texts.'],   // 描述不超过 150 字符；2026-12-25 起在 /laws?lang=en（之前是英文首页）
-  top10: ['Top 10 AI Security Laws & Standards', 'The 10 AI security laws and standards most worth prioritising, ranked by binding force, scope, relevance and actionability, with related laws.'],
+  top10: ['Top 10 AI Security Laws & Standards', 'The 10 AI security laws and standards most worth prioritizing, ranked by binding force, scope, relevance and actionability, with related laws.'],
   attacks: ['AI Attack Technique Map: how incidents happened and what to do', 'AI security incidents mapped to MITRE ATLAS techniques. See which incidents used each technique, how it was done and how to defend.'],
   mine: ['My Stack: AI vulnerabilities, incidents and law dates that concern you', 'Pick the AI tools you use to see related vulnerabilities, incidents and upcoming law dates. No sign-up; your choices stay in your browser.'],
   guide: ['Law Finder: which AI laws apply to me? 3 questions, 30 seconds', 'Answer 3 questions to see which AI security laws you must follow or should consult, with each law’s scope and the next key dates. Not legal advice.'],
-  wp: ['AI Security White Papers: AI security and governance reports from institutions in China and abroad', 'AI security and governance white papers and research reports from TC260, CAICT, ENISA, OWASP, CSA and others, with links to the official originals.'],
+  wp: ['AI Security Reports: white papers and guides from NIST, ENISA, OWASP and more', 'AI security and governance white papers and research reports from TC260, CAICT, ENISA, OWASP, CSA and others, with links to the official originals.'],
 };
+/* 中英两版互标（页签、法规与大事记单条页、每周要点往期共用；单条页 2027-01-01 EN0101 起） */
+const hreflangs = zhUrl => ['', '<link rel="alternate" hreflang="zh-CN" href="' + escA(zhUrl) + '" />', '<link rel="alternate" hreflang="en" href="' + escA(zhUrl + '?lang=en') + '" />', '<link rel="alternate" hreflang="x-default" href="' + escA(zhUrl) + '" />'].join('\n');
 const isEnTab = tab => EN_TABS.includes(tab) && !!META_EN[tab];
 /* 首页与英文版：2026-12-25 起中文 / ↔ 英文 /?lang=en、中文 /laws ↔ 英文 /laws?lang=en，各自互标 hreflang（之前英文首页就是法规库） */
 function headTags(tab, base, nLaws, lang) {
@@ -138,11 +147,10 @@ function headTags(tab, base, nLaws, lang) {
   const zhUrl = base + tabPath(m.tab), enUrl = zhUrl + '?lang=en';
   const en = isEnTab(m.tab) && lang === 'en';
   const i18n = isEnTab(m.tab);
-  const title = en ? fill(META_EN[m.tab][0], nLaws) + (m.tab === 'about' ? '' : ' · AISecSight') : m.title, desc = en ? fill(META_EN[m.tab][1], nLaws) : m.desc;
-  let out = tags(title, desc, en ? enUrl : zhUrl, base);
-  if (en) out = out.replace('<meta property="og:locale" content="zh_CN" />', '<meta property="og:locale" content="en_US" />');
-  if (i18n) out += ['', '<link rel="alternate" hreflang="zh-CN" href="' + escA(zhUrl) + '" />', '<link rel="alternate" hreflang="en" href="' + escA(enUrl) + '" />', '<link rel="alternate" hreflang="x-default" href="' + escA(zhUrl) + '" />'].join('\n');
-  const site = m.tab === 'home' ? '\n' + ldScript({ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: 'AISecSight', url: base + '/', inLanguage: en ? 'en' : 'zh-CN', description: desc }) : '';
+  const title = en ? titleEn(m.tab, nLaws) : m.title, desc = en ? fill(META_EN[m.tab][1], nLaws) : m.desc;
+  let out = tags(title, desc, en ? enUrl : zhUrl, base, '', '', en);
+  if (i18n) out += hreflangs(zhUrl);
+  const site = m.tab === 'home' ? '\n' + ldScript({ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? BRAND_EN : BRAND, alternateName: en ? 'AI Security Insight' : 'AISecSight', url: base + '/', inLanguage: en ? 'en' : 'zh-CN', description: desc }) : '';
   return out + site;
 }
 /* 结构化数据（JSON-LD）：告诉搜索引擎与 AI 搜索这页是什么（法规、问答、事件记录）；转义 <，避免正文里的 </script> 提前结束标签 */
@@ -161,6 +169,7 @@ function incidentIds(list) {
 }
 const qaSlug = id => String(id).replace(/^q-/, '');
 const ITEM_TAB = { law: 'list', qa: 'qa', incidents: 'incidents' };
+const LAW_TITLE_EN = '{name}: status, key dates and requirements · AISecSight';   // 英文版（同页面 openModal 里的英文标题）
 const LAW_TITLE = '{name}：要点、生效状态与原文 · AISecSight';   // 页面打开法规详情时用同一个标题（AISS_CFG.lawTitle）
 const links = list => (list && list.length ? '<ul>' + list.map(x => '<li><a href="' + escA(x.u) + '" rel="noopener">' + escH(x.t) + '</a></li>').join('') + '</ul>' : '');
 const uniq = a => [...new Set(a)];
@@ -253,16 +262,66 @@ function itemLd(kind, it, base, p, img) {
   const bc = { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) };
   return ldScript({ '@context': 'https://schema.org', '@graph': [main, bc] });
 }
+/* ---------- 英文单条页（/law/<id>?lang=en、/incidents/<编号>?lang=en，2027-01-01 EN0101）----------
+   以前英文单条页的标题、描述、canonical、结构化数据都是中文、canonical 指向中文网址，英文搜索里等于没有这些页。
+   英文内容是人工英译（mobile.itemEn 给：{ e 卡片字段, b 详情字段, name, region, kind }），指纹对不上的没有英文版，照旧按中文页处理、不标 hreflang。
+   ctx.E = 这一条的英文（中文页也给，用来决定标不标 hreflang）；ctx.en = 这次给英文页；ctx.enT(类别, 条目) = 相关条目的英文名，没有的不列 */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2026-12-24 → Dec 24, 2026；2026-12 → Dec 2026；别的原样（英文版统一用这一种写法） */
+const dayEn = s => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(s || '').slice(0, 10)); return m ? MON[m[2] - 1] + (m[3] ? ' ' + +m[3] + ', ' : ' ') + m[1] : String(s || ''); };
+/** 起止日期 → Dec 21–27, 2026；跨月 Dec 28, 2026 – Jan 3, 2027 或 Nov 30 – Dec 6, 2026 */
+const rangeEn = (a, b) => { a = String(a).slice(0, 10); b = String(b).slice(0, 10); const d = x => MON[x.slice(5, 7) - 1] + ' ' + +x.slice(8, 10); return a.slice(0, 4) !== b.slice(0, 4) ? dayEn(a) + ' – ' + dayEn(b) : a.slice(0, 7) === b.slice(0, 7) ? d(a) + '–' + +b.slice(8, 10) + ', ' + b.slice(0, 4) : d(a) + ' – ' + d(b) + ', ' + b.slice(0, 4); };
+const cutE = (s, n) => { if (s.length <= n) return s; const a = s.slice(0, n - 1), k = a.lastIndexOf(' '); return a.slice(0, k > n * 0.6 ? k : n - 1).replace(/[\s,;:.–—-]+$/, '') + '…'; };   // 在词之间断开
+const IC_CAT_E = { attack: 'AI used in attacks', vuln: 'Model & app vulnerabilities', leak: 'Data leaks', fake: 'Deepfakes & fraud', agent: 'Agents out of control', supply: 'Supply chain & infrastructure' };
+const REL_E = { '相关法规': 'Related laws', '相关 AI 安全事件': 'Related AI security incidents', '同类事件': 'Similar incidents' };
+function itemHeadEn(kind, it, base, ctx) {
+  const E = ctx.E, e = E.e, zhUrl = base + (kind === 'law' ? '/law/' + it.id : '/incidents/' + it._id), url = zhUrl + '?lang=en', org = { '@type': 'Organization', name: BRAND_EN, url: base + '/?lang=en' }, img = ogcard.cardUrl(base, kind, it, E);
+  const title = kind === 'law' ? LAW_TITLE_EN.replace('{name}', () => E.name) : e.t + ' · AISecSight';
+  const desc = kind === 'law' ? cutE([E.region + ' · ' + E.kind, strip(e.status), strip(e.desc)].filter(Boolean).map(x => x.replace(/\.$/, '')).join('. ') + '.', 158) : cutE(strip(e.s), 158);
+  const rel = related(kind, it, ctx).filter(g => REL_E[g[0]]).map(([h, list]) => [REL_E[h], list.map(x => { const m = x.path.split('/'), k = m[1] === 'law' ? 'law' : 'incidents', o = ctx.index[k].get(m[2]), t = o && ctx.enT && ctx.enT(k, o); return t ? { path: x.path + '?lang=en', t: k === 'law' ? t : dayEn(o.d) + ': ' + t } : null; }).filter(Boolean)]).filter(g => g[1].length);
+  const ul = a => '<ul>' + a.map(x => '<li>' + escH(strip(x)) + '</li>').join('') + '</ul>', srcs = (list, names) => links((list || []).map((x, i) => ({ u: x.u, t: (names || [])[i] || x.u })));
+  let html, main;
+  if (kind === 'law') {
+    const facts = [['Region', E.region], ['Type', E.kind], ['Status', e.status], ['In force / published', dayEn(it.eff)], ['Authority', e.authority]].filter(x => x[1]), src = ctx.sources && ctx.sources[it.id];
+    html = '<h1>' + escH(E.name) + '</h1><p>' + facts.map(x => x[0] + ': ' + escH(strip(x[1]))).join('; ') + '</p><h2>Key points</h2>' + ul(e.points || []) + '<h2>Summary</h2><p>' + escH(strip(e.desc)) + '</p>' + (src && src.links ? '<h2>Official text</h2>' + srcs(src.links, E.b && E.b.src && E.b.src.links) : '');
+    main = { '@type': 'Legislation', '@id': url + '#law', name: E.name, alternateName: it.name, description: desc, url, legislationJurisdiction: E.region, legislationType: E.kind, legislationDate: /^\d{4}(-\d{2}){0,2}$/.test(it.eff || '') ? it.eff : undefined,
+      legislationResponsible: e.authority ? { '@type': 'Organization', name: strip(e.authority) } : undefined, inLanguage: 'en' };
+  } else {
+    const x = e.x || {}, H = [['how', 'What happened'], ['hit', 'Impact'], ['resp', 'Response'], ['tips', 'How to prevent it']];
+    html = '<h1>' + escH(e.t) + '</h1><p>' + [dayEn(it.d), E.region, IC_CAT_E[it.cat]].filter(Boolean).map(escH).join(' · ') + '</p><p>' + escH(strip(e.s)) + '</p>' + (e.note ? '<p>' + escH(e.note) + '</p>' : '') +
+      H.filter(([k]) => x[k] && [].concat(x[k]).length).map(([k, h]) => '<h2>' + h + '</h2>' + (k === 'tips' ? ul([].concat(x.tips)) : [].concat(x[k]).map(p => '<p>' + escH(strip(p)) + '</p>').join(''))).join('') + '<h2>Sources</h2>' + srcs(it.src, e.src);
+    main = { '@type': 'Article', '@id': url + '#article', headline: cutE(e.t, 110), description: desc, url, inLanguage: 'en', contentReferenceTime: it.d, image: img, author: org, publisher: org, citation: (it.src || []).map((s, i) => ({ '@type': 'CreativeWork', name: (e.src || [])[i] || s.u, url: s.u })) };
+  }
+  const tab = ITEM_TAB[kind], crumbs = [['AISecSight', base + '/?lang=en'], [kind === 'law' ? 'AI Security Laws & Standards' : 'AI Security Incidents', base + tabPath(tab) + '?lang=en'], [kind === 'law' ? E.name : e.t, url]];
+  return { head: tags(title, desc, url, base, 'article', img, true) + hreflangs(zhUrl) + '\n' + ldScript({ '@context': 'https://schema.org', '@graph': [main, { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) }] }), title, en: true,
+    noscript: '<noscript><article class="seo-text">' + html + relHtml(rel) + '<p><a href="' + tabPath(tab) + '?lang=en">Back to AISecSight</a></p></article></noscript>' };
+}
 /** 单条内容页的 <head> 标签（含结构化数据）与 <noscript> 正文 */
 function itemHead(kind, it, base, ctx) {
+  const E = kind === 'qa' ? null : ctx && ctx.E;
+  if (E && ctx.en) return itemHeadEn(kind, it, base, ctx);
   const p = itemPage(kind, it, ctx), img = ogcard.cardUrl(base, kind, it);   // 分享图：这一条自己的文字卡片（2026-11-06，参照 AIHOT）
-  return { head: tags(p.title, p.desc, base + p.path, base, 'article', img) + '\n' + itemLd(kind, it, base, p, img), title: p.title,
+  return { head: tags(p.title, p.desc, base + p.path, base, 'article', img) + (E ? hreflangs(base + p.path) : '') + '\n' + itemLd(kind, it, base, p, img), title: p.title,
     noscript: '<noscript><article class="seo-text">' + p.html + '<p><a href="' + tabPath(ITEM_TAB[kind]) + '">返回 AISecSight</a></p></article></noscript>' };
 }
 
 /** 往期每周要点的独立页（/weekly/<周一日期>）：标题、摘要、canonical、结构化数据，与给爬虫的 <noscript> 正文（本周几件事、动态、法规动态）
-    @param no 第几期；lawName(id) 取法规名 */
-function weeklyHead(d, base, no, lawName) {
+    @param no 第几期；lawName(id) 取法规名；en = 英文版（2027-01-01 EN0101，lawName 给英文名） */
+function weeklyHeadEn(d, base, no, lawName) {
+  const range = rangeEn(d.from, d.to), name = 'AI Security Weekly Brief' + (no ? ', Issue ' + no : '') + ' (' + range + ')', zhUrl = base + '/weekly/' + d.id, url = zhUrl + '?lang=en', st = d.stats || {};
+  const T = i => (i.en && i.en.title) || (/[\u4e00-\u9fff]/.test(i.title) ? '' : i.title), li = arr => '<ul>' + arr.filter(T).map(i => '<li><a href="' + escA((i.link && i.link.url) || i.url) + '" rel="noopener">' + escH(T(i)) + '</a></li>').join('') + '</ul>';
+  const lead = (d.lead || []).map(T).filter(Boolean), desc = cutE((lead.length ? 'Top stories: ' + lead.join('; ') + '. ' : '') + (st.safety || 0) + ' AI security stories and ' + (st.news || 0) + ' governance stories, plus law updates and leaderboard changes.', 158);
+  const html = '<h1>' + escH(name) + '</h1>' + (lead.length ? '<h2>Top stories</h2>' + li(d.lead) : '') + ((d.laws || []).length ? '<h2>Laws in the news</h2><ul>' + d.laws.map(x => '<li><a href="/law/' + escA(x.id) + '?lang=en">' + escH((lawName && lawName(x.id)) || x.id) + '</a>: ' + x.count + (x.count === 1 ? ' report' : ' reports') + '</li>').join('') + '</ul>' : '') +
+    ((d.safety || []).length ? '<h2>AI security news</h2>' + li(d.safety) : '') + ((d.news || []).length ? '<h2>AI governance news</h2>' + li(d.news) : '');
+  const org = { '@type': 'Organization', name: BRAND_EN, url: base + '/?lang=en' };
+  const ld = ldScript({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Article', '@id': url + '#article', headline: cutE(name, 110), description: desc, url, inLanguage: 'en', datePublished: d.generated, image: base + '/og-en.png', author: org, publisher: org },
+    { '@type': 'BreadcrumbList', itemListElement: [['AISecSight', base + '/?lang=en'], ['AI Security Weekly Brief', base + '/weekly?lang=en'], [name, url]].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) }] });
+  return { head: tags(name + ' · AISecSight', desc, url, base, 'article', '', true) + hreflangs(zhUrl) + '\n' + ld, title: name + ' · AISecSight', en: true,
+    noscript: '<noscript><article class="seo-text">' + html + '<p><a href="/weekly?lang=en">Latest weekly brief</a> · <a href="/?lang=en">Back to AISecSight</a></p></article></noscript>' };
+}
+function weeklyHead(d, base, no, lawName, en) {
+  if (en) return weeklyHeadEn(d, base, no, lawName);
   const md = x => String(x).slice(5).replace('-', '.');
   const range = String(d.from).slice(0, 4) + '.' + md(d.from) + '–' + md(d.to);
   const name = 'AI 安全每周要点' + (no ? ' 第 ' + no + ' 期' : '') + '（' + range + '）';
@@ -278,7 +337,7 @@ function weeklyHead(d, base, no, lawName) {
   const ld = ldScript({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'Article', '@id': url + '#article', headline: cut(name, 110), description: desc, url, inLanguage: 'zh-CN', datePublished: d.generated, image: base + '/og.png', author: org, publisher: org },
     { '@type': 'BreadcrumbList', itemListElement: [['AISecSight', base + '/'], ['AI 安全每周要点', base + '/weekly'], [name, url]].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) }] });
-  return { head: tags(title, desc, url, base, 'article') + '\n' + ld, title,
+  return { head: tags(title, desc, url, base, 'article') + hreflangs(url) + '\n' + ld, title,
     noscript: '<noscript><article class="seo-text">' + html + '<p><a href="/weekly">最新一期每周要点</a> · <a href="/">返回 AISecSight</a></p></article></noscript>' };
 }
 
@@ -299,6 +358,7 @@ function sitemapEntries(root, pageFile, hide, items) {
   const pageAt = mt(pageFile);
   return Object.keys(META).filter(t => !hidden(t, hide) && !NOT_IN_SITEMAP.has(t))
     .map(t => ({ path: tabPath(t), at: Math.max(pageAt, META[t][2] ? mt(path.join(root, META[t][2])) : 0) }))
+    .reduce((a, x, i, all) => a.concat(x, isEnTab(x.path === '/' ? 'home' : x.path === '/laws' ? 'list' : x.path.slice(1)) ? { path: x.path + '?lang=en', at: x.at } : []), [])   // 英文版也各占一条（2027-01-01 EN0101）：原来 sitemap 里只有中文网址
     .concat(items || []);
 }
 function sitemap(base, root, pageFile, hide, items) {
@@ -327,4 +387,4 @@ function qaListNoscript(qa) {
   const list = [...qa].map(([k, q]) => '<li><a href="/qa/' + escA(k) + '">' + escH(strip(q.q)) + '</a>' + (q.conclusion ? '：' + escH(cut(strip(q.conclusion), 90)) : '') + '</li>');
   return list.length ? '<noscript><article class="seo-text"><h2>AI 安全合规问答（' + list.length + ' 道）</h2><ul>' + list.join('') + '</ul></article></noscript>' : '';
 }
-module.exports = { qaListNoscript, oneH1, fill, META, META_EN, EN_TABS, isEnTab, meta, tabPath, titles, headTags, itemPage, itemHead, weeklyHead, incidentIds, qaSlug, ITEM_TAB, LAW_TITLE, robots, sitemap, sitemapEntries, AI_BOTS, SEARCH_BOTS, isCrawler, SAME_AS, orgLd };
+module.exports = { titlesEn, LAW_TITLE_EN, dayEn, rangeEn, hreflangs, qaListNoscript, oneH1, fill, META, META_EN, EN_TABS, isEnTab, meta, tabPath, titles, headTags, itemPage, itemHead, weeklyHead, incidentIds, qaSlug, ITEM_TAB, LAW_TITLE, robots, sitemap, sitemapEntries, AI_BOTS, SEARCH_BOTS, isCrawler, SAME_AS, orgLd };

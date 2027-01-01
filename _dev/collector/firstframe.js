@@ -23,8 +23,8 @@ function bodyClass(tab) {
   add('on-qa', tab === 'qa');
   return c.join(' ');
 }
-/* 侧栏收没收起存在读者浏览器里（问答页单独记），英文界面也是：都要在画出来之前定 */
-const BOOT = "<script>(function(b,h){try{var L=localStorage,q=h.dataset.ff==='qa';if(q?L.getItem('qaSideOpen')!=='1':L.getItem('sideCollapsed')==='1')b.classList.add('side-collapsed');if(/[?&]lang=en(&|$)/.test(location.search)||(!/[?&]lang=/.test(location.search)&&L.getItem('aiss-board-lang')==='en'))h.classList.add('ff-en')}catch(e){}})(document.body,document.documentElement)</script>";
+/* 侧栏收没收起存在读者浏览器里（问答页单独记），英文界面、法规库的地图收没收起（ff-mc）也是：都要在画出来之前定 */
+const BOOT = "<script>(function(b,h){try{var L=localStorage,q=h.dataset.ff==='qa';if(q?L.getItem('qaSideOpen')!=='1':L.getItem('sideCollapsed')==='1')b.classList.add('side-collapsed');if(/[?&]lang=en(&|$)/.test(location.search)||(!/[?&]lang=/.test(location.search)&&L.getItem('aiss-board-lang')==='en'))h.classList.add('ff-en');if(L.getItem('lawMapClosed')==='1')h.classList.add('ff-mc')}catch(e){}})(document.body,document.documentElement)</script>";
 /** head：到 <title> 为止的一段，mid：<title> 之后到 <body …>（含）。认不出来就原样返回，页面照旧能用 */
 function apply(head, mid, tab) {
   tab = String(tab || 'home');

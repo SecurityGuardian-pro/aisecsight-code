@@ -34,7 +34,8 @@ const ready = () => !!bin();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const web = u => /^https?:\/\//i.test(u || '') ? u : '';
 const lk = (u, html) => web(u) ? '<a href="' + esc(u) + '">' + html + '</a>' : html;
-const md = x => String(x || '').slice(5).replace('-', '.');
+const ED = require('./endate');
+const mdZ = x => String(x || '').slice(5).replace('-', '.');
 const bjDay = t => { const n = new Date(t).getTime(); return isNaN(n) ? '' : new Date(n + 288e5).toISOString().slice(0, 10); };
 /* 中文字体里弯引号占一个字宽，英文版换成直引号（同 ogcard.plainQ） */
 const plainQ = s => String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '&quot;');
@@ -76,7 +77,7 @@ ul{list-style:none}.two li{border-top:.25mm solid #dfe8e2;padding:1.6mm 0;font-s
  * o = { no 期号, en 英文版, base 站点根地址, law: Map(编号 → 法规), bt 榜单英文名词典（mobile.boardText） }
  */
 function html(d, o) {
-  const en = !!o.en, X = (z, e) => en ? e : z, law = o.law || new Map(), st = d.stats || {}, page = o.base + '/weekly/' + d.id + (en ? '?lang=en' : '');
+  const en = !!o.en, md = x => en ? ED.enMD(String(x || '')) : mdZ(x), X = (z, e) => en ? e : z, law = o.law || new Map(), st = d.stats || {}, page = o.base + '/weekly/' + d.id + (en ? '?lang=en' : '');
   const ttl = i => (en && i.en && i.en.title) || i.titleZh || i.title || '';
   const src = (s, u) => en ? M.srcT(s, u) : String(s || '');
   const lawNm = id => law.has(id) ? M.lawNm({ en }, law.get(id)) : id;
@@ -115,7 +116,7 @@ function html(d, o) {
   const rest = bd.filter(b => b !== rec).slice(0, 4).map(b => '<div class="bd"><div><h4>' + bn(b) + '</h4>' + b.top3.slice(0, 3).map(one).join('') + '</div></div>').join(''), boards = recRow + (rest ? '<div class="t">' + rest + '</div>' : '');
   const qs = QR.svg(page), qrBox = qs ? '<div class="qr"><div class="t"><div><img src="data:image/svg+xml;base64,' + Buffer.from(qs).toString('base64') + '" alt=""></div><div><b>' + X('扫码看本期网页版', 'Scan for the web version of this issue') + '</b><p>' + X('更多条目、名次变化和往期都在网页上，免费，不用注册。', 'More items, rank changes and past issues. Free, no sign-up.') + '</p><p>' + lk(page, esc(page.replace(/^https?:\/\//, '').split('?')[0])) + '</p></div></div></div>' : '';
   const num = (n, t) => '<div><b>' + (n == null ? '—' : n) + '</b>' + t + '</div>';
-  const name = X('AI 安全每周要点', 'AI Security Weekly Brief'), noT = o.no ? X('第 ' + o.no + ' 期', 'Issue ' + o.no) : '', span = String(d.from).replace(/-/g, '.') + ' – ' + md(d.to);
+  const name = X('AI 安全每周要点', 'AI Security Weekly Brief'), noT = o.no ? X('第 ' + o.no + ' 期', 'Issue ' + o.no) : '', span = X(String(d.from).replace(/-/g, '.') + ' – ' + mdZ(d.to), ED.enRg(d.from, d.to));
   const logo = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ROOT, 'favicon.svg')).toString('base64');
   const out = '<!doctype html><html lang="' + X('zh-CN', 'en') + '"><head><meta charset="utf-8"><title>' + esc([name, noT, span].filter(Boolean).join(' ') + ' · AISecSight') + '</title><meta name="author" content="AISecSight">' +
     (ai ? '<meta name="AIGC" content="' + esc(JSON.stringify(AIB.aigc(page, d.generated).AIGC)) + '">' : '') +   // GB 45438 附录 E 的隐式标识，写进 PDF 的文档信息（--custom-metadata）

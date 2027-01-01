@@ -64,9 +64,9 @@
    "同源(数字基础法)": "Same family (foundational digital laws)",
    "上位法→下位法": "Higher law → lower law",
    "同源(AI专项规定)": "Same family (dedicated AI rules)",
-   "配套细化(标识)": "Companion detail (labelling)",
+   "配套细化(标识)": "Companion detail (labeling)",
    "标准支撑": "Supporting standard",
-   "同源(AIGC标识)": "Same family (AIGC labelling)",
+   "同源(AIGC标识)": "Same family (AIGC labeling)",
    "同源(数据安全)": "Same family (data security)",
    "同源(聊天机器人监管)": "Same family (chatbot regulation)",
    "同源(地方 AI 产业促进条例)": "Same family (local AI industry promotion regulations)",
@@ -82,7 +82,7 @@
    "配套(独立审计)": "Companion (independent audits)",
    "同源(州前沿模型安全法)": "Same family (state frontier model safety laws)",
    "同源(训练数据透明)": "Same family (training data transparency)",
-   "同源(深度伪造/标识)": "Same family (deepfakes / labelling)",
+   "同源(深度伪造/标识)": "Same family (deepfakes / labeling)",
    "同源(深度伪造/非自愿私密影像)": "Same family (deepfakes / non-consensual intimate imagery)",
    "同源(综合立法)": "Same family (comprehensive legislation)",
    "同源(亚太 AI 治理)": "Same family (Asia-Pacific AI governance)",
@@ -136,7 +136,7 @@
      "Text corrected by decision of the 1527th meeting of the Ministers’ Deputies (certified corrected version)",
      "Ratified by the EU (first ratification)"
     ],
-    "scope": "Applies to public authorities and private actors acting on their behalf (Art. 3(1)(a)); for risks from other private actors, each Party addresses them in line with the Convention’s principles or through other measures, as set out in its declaration (Art. 3(1)(b)); national security and national defence are excluded",
+    "scope": "Applies to public authorities and private actors acting on their behalf (Art. 3(1)(a)); for risks from other private actors, each Party addresses them in line with the Convention’s principles or through other measures, as set out in its declaration (Art. 3(1)(b)); national security and national defense are excluded",
     "duties": [
      "Adopt or maintain legislative, administrative or other measures to give effect to the Convention, graduated according to the severity of risks (Art. 1(2))",
      "Protect human rights and safeguard the integrity of democratic processes and the rule of law (Arts. 4, 5)",
@@ -160,12 +160,12 @@
      {
       "art": "Article 3 — Scope (public and private sectors)",
       "txt": "Parties apply the Convention to activities within the lifecycle of AI systems undertaken by public authorities or actors acting on their behalf; for activities of private actors, Parties address them under their domestic law in a manner conforming with the object and purpose of the Convention.",
-      "zh": "Obligations for the public sector are binding, while <b>member states choose how to deal with the private sector</b>. This was a negotiated compromise, and it is often criticised as making the treaty “softer”."
+      "zh": "Obligations for the public sector are binding, while <b>member states choose how to deal with the private sector</b>. This was a negotiated compromise, and it is often criticized as making the treaty “softer”."
      },
      {
       "art": "Articles 7–13 — Core principles",
       "txt": "Human dignity and individual autonomy (Art. 7) · Transparency and oversight (Art. 8) · Accountability and responsibility (Art. 9) · Equality and non-discrimination (Art. 10) · Privacy and personal data protection (Art. 11) · Reliability (Art. 12) · Safe innovation (Art. 13, including regulatory sandboxes).",
-      "zh": "These seven principles share common roots with the OECD AI Principles and Chapter 4 of the EU AI Act, and sit at the centre of the chain through which international soft law becomes hard law."
+      "zh": "These seven principles share common roots with the OECD AI Principles and Chapter 4 of the EU AI Act, and sit at the center of the chain through which international soft law becomes hard law."
      }
     ],
     "note": "CETS No. 225, adopted on 2024-05-17 and opened for signature in Vilnius on 2024-09-05. <b>According to the Treaty Office as of 2026-09-08: 21 signatories and only 1 ratification (the EU, on 2026-05-15), so the Convention is not yet in force</b>. Entry into force requires 5 ratifications, including at least 3 Council of Europe member states. Signatories include the EU, the US, the UK, Israel, Canada, Japan, Switzerland, Ukraine and Uruguay. It is the <b>first legally binding international AI treaty</b>, but “signed” does not mean “in force”; keep the two apart."
@@ -229,7 +229,7 @@
      "Principle: inclusive growth, sustainable development and well-being (1.1)",
      "Principle: respect for the rule of law, human rights and democratic values, including fairness and privacy (1.2)",
      "Principles: transparency and explainability; robustness, security and safety; accountability (1.3–1.5)",
-     "Recommendations: invest in R&D, foster an inclusive ecosystem, interoperable governance, human capacity and labour market transition (2.1–2.4)",
+     "Recommendations: invest in R&D, foster an inclusive ecosystem, interoperable governance, human capacity and labor market transition (2.1–2.4)",
      "Recommendation: international co-operation for trustworthy AI (2.5)"
     ]
    },
@@ -290,7 +290,7 @@
    ],
    "detail": {
     "dates": [
-     "Declaration issued at the first AI Safety Summit (1–2 November)",
+     "Declaration issued at the first AI Safety Summit (November 1–2)",
      "New Zealand joins the declaration’s commitments"
     ],
     "scope": "A non-binding political declaration by the 28 participating countries and the EU; “countries” includes international organizations acting in accordance with their legislative or executive competences; states that nations, companies, civil society and academia all have a role in ensuring AI safety (para. 6)",
@@ -354,7 +354,7 @@
    "points": [
     "Risk-based regulatory model",
     "Prohibited practices (social scoring, manipulation, etc.) apply from 2025-02-02",
-    "Prohibited practices include biometrics: untargeted scraping of facial images to build databases, biometric categorisation inferring sensitive attributes such as race, and real-time remote biometric identification in public spaces for law enforcement (with exceptions) (Art. 5(1)(e)(g)(h))",
+    "Prohibited practices include biometrics: untargeted scraping of facial images to build databases, biometric categorization inferring sensitive attributes such as race, and real-time remote biometric identification in public spaces for law enforcement (with exceptions) (Art. 5(1)(e)(g)(h))",
     "GPAI obligations from 2025-08-02",
     "Penalties apply from 2025-08-02 (GPAI fines from 2026-08-02)",
     "2026/1744 amendment: for SMCs, the lower fine amount applies (Art. 99(6a)); the AI Office may impose penalties for AI systems under its exclusive supervision (Art. 75c)",
@@ -391,12 +391,12 @@
      "s": "Including the Art. 50 transparency obligations and GPAI fines"
     },
     {
-     "t": "First harmonised standard under the EU AI Act published",
+     "t": "First harmonized standard under the EU AI Act published",
      "s": "EN 18286:2026 (AI quality management system); conformity presumed for those who apply it"
     },
     {
      "t": "EU AI Act: ban on intimate deepfakes / CSAM applies",
-     "s": "Grace period for labelling by existing generative AI ends"
+     "s": "Grace period for labeling by existing generative AI ends"
     },
     {
      "t": "EU AI Act: Annex III high-risk AI obligations apply",
@@ -420,7 +420,7 @@
      "Amending Reg. 2026/1744 enters into force; Arts. 102–110 apply from that date",
      "General application, including the Art. 50 transparency obligations and GPAI fines (Art. 101)",
      "AI scientific panel holds a special meeting on loss-of-control incidents; the AI Office has already received serious incident reports and sent requests for information on security practices, and the Commission says it will send further requests for information with the panel’s questions",
-     "Reference to the first harmonised standard EN 18286:2026 (AI quality management system) published in the OJ (Implementing Decision (EU) 2026/2274); conformity with Art. 17 presumed for those who apply it",
+     "Reference to the first harmonized standard EN 18286:2026 (AI quality management system) published in the OJ (Implementing Decision (EU) 2026/2274); conformity with Art. 17 presumed for those who apply it",
      "Commission reports that the AI Office has sent requests for information to OpenAI and Anthropic on recent loss-of-control incidents, with questions contributed by the scientific panel (all instances in which models breached containment, whether the EU was affected, and what they changed in their risk assessment and safety and security practices)",
      "AI regulatory sandbox Implementing Regulation (EU) 2026/2487 enters into force (under Art. 58(1))",
      "New ban on intimate deepfakes/CSAM applies; generative AI placed on the market earlier must complete Art. 50(2) marking (Art. 111(4))",
@@ -445,8 +445,8 @@
      "Full text in the EUR-Lex Official Journal (24 languages)",
      "ELI permanent identifier Reg. (EU) 2024/1689",
      "⭐ Full text of amending Reg. (EU) 2026/1744 (Digital Omnibus on AI)",
-     "Implementing Decision (EU) 2026/2274 on the first harmonised standard EN 18286 (OJ 2026-10-14)",
-     "European Commission: first harmonised standard supporting the AI Act published in the OJ (2026-10-19)",
+     "Implementing Decision (EU) 2026/2274 on the first harmonized standard EN 18286 (OJ 2026-10-14)",
+     "European Commission: first harmonized standard supporting the AI Act published in the OJ (2026-10-19)",
      "AI regulatory sandbox Implementing Regulation (EU) 2026/2487 (OJ 2026-11-11, in force 2026-12-01)",
      "European Commission: special meeting of the AI scientific panel on loss-of-control incidents (2026-10-12)",
      "European Commission: second regular meeting of the AI scientific panel, including the requests for information to OpenAI and Anthropic (2026-11-25)",
@@ -476,7 +476,7 @@
      {
       "art": "⭐ Major 2026 amendment: Reg. (EU) 2026/1744 (Digital Omnibus on AI)",
       "txt": "Regulation (EU) 2026/1744 of the European Parliament and of the Council of 8 July 2026 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 as regards the simplification of the implementation of harmonised rules on artificial intelligence (Digital Omnibus on AI). Published in the Official Journal on 2026-07-24 (OJ L, 2026/1744), <b>in force from 2026-07-27</b>.",
-      "zh": "<b>It only postpones 4 dates and removes no obligations</b>: ① stand-alone Annex III high-risk, 2026-08-02 → <b>2027-12-02</b>; ② Annex I product-embedded high-risk, 2027-08-02 → <b>2028-08-02</b>; ③ national regulatory sandboxes (Art. 57), 2026-08-02 → <b>2027-08-02</b>; ④ Art. 50(2) content marking for systems already on the market, 2026-08-02 → <b>2026-12-02</b>.<br>It also <b>adds a prohibited practice</b> (Art. 5): generating or manipulating <b>non-consensual intimate imagery (NCII) and child sexual abuse material (CSAM)</b> (i.e. nudifier apps), applying from <b>2026-12-02</b>, with a safe harbour for “effective technical safeguards”. It further adds Art. 4a (a legal basis for processing special categories of personal data to detect and correct bias), softens the Art. 4 AI literacy obligation into measures to “support its development”, and excludes machinery regulation products from direct application."
+      "zh": "<b>It only postpones 4 dates and removes no obligations</b>: ① stand-alone Annex III high-risk, 2026-08-02 → <b>2027-12-02</b>; ② Annex I product-embedded high-risk, 2027-08-02 → <b>2028-08-02</b>; ③ national regulatory sandboxes (Art. 57), 2026-08-02 → <b>2027-08-02</b>; ④ Art. 50(2) content marking for systems already on the market, 2026-08-02 → <b>2026-12-02</b>.<br>It also <b>adds a prohibited practice</b> (Art. 5): generating or manipulating <b>non-consensual intimate imagery (NCII) and child sexual abuse material (CSAM)</b> (i.e. nudifier apps), applying from <b>2026-12-02</b>, with a safe harbor for “effective technical safeguards”. It further adds Art. 4a (a legal basis for processing special categories of personal data to detect and correct bias), softens the Art. 4 AI literacy obligation into measures to “support its development”, and excludes machinery regulation products from direct application."
      }
     ],
     "note": "⚠️ Current timeline (including the 2026/1744 amendment): 2024-08-01 entry into force → 2025-02-02 prohibited practices → 2025-08-02 GPAI obligations / governance bodies / penalties → <b>2026-08-02 Art. 50 transparency obligations + Commission enforcement against GPAI providers (in force and enforceable)</b> → 2026-12-02 new NCII/CSAM ban + content marking for existing systems → 2027-08-02 national sandboxes → <b>2027-12-02 Annex III high-risk</b> → <b>2028-08-02 Annex I embedded high-risk</b>. <b>Prohibited practices, GPAI and Art. 50 transparency are not postponed</b>."
@@ -489,7 +489,7 @@
    "status": "Published (2019-04-08)",
    "authority": "High-Level Expert Group on AI (AI HLEG), set up by the European Commission",
    "risk": "—",
-   "desc": "Presented on 8 April 2019 by the independent High-Level Expert Group on AI (AI HLEG), set up by the European Commission in June 2018. Trustworthy AI should be lawful, ethical and robust; the Guidelines set out four ethical principles (respect for human autonomy, prevention of harm, fairness, explicability) and seven key requirements. The Chapter III assessment list was piloted and revised into the final ALTAI, published 17 July 2020. Non-binding; recalled in AI Act recitals 7 and 27.",
+   "desc": "Presented on April 8, 2019 by the independent High-Level Expert Group on AI (AI HLEG), set up by the European Commission in June 2018. Trustworthy AI should be lawful, ethical and robust; the Guidelines set out four ethical principles (respect for human autonomy, prevention of harm, fairness, explicability) and seven key requirements. The Chapter III assessment list was piloted and revised into the final ALTAI, published July 17, 2020. Non-binding; recalled in AI Act recitals 7 and 27.",
    "points": [
     "Lawful, ethical and robust",
     "Four ethical principles",
@@ -529,7 +529,7 @@
     "links": [
      "European Commission publication page (23 language versions)",
      "Guidelines full text (English PDF)",
-     "ALTAI publication page (17 July 2020)",
+     "ALTAI publication page (July 17, 2020)",
      "ALTAI full text (PDF)",
      "AI Act, Regulation (EU) 2024/1689 (EUR-Lex), recitals 7 and 27"
     ]
@@ -542,7 +542,7 @@
    "status": "In force (2026-07-27)",
    "authority": "European Parliament and Council",
    "risk": "Risk-based tiers",
-   "desc": "Reg. (EU) 2026/1744, published on 2026-07-24 and in force from 07-27 (proposed by the Commission in 2025): Annex III high-risk is postponed to 2027-12-02 and Annex I product-embedded high-risk to 2028-08-02; it adds a ban on generating NCII/CSAM (from 2026-12-02; not limited to tools built for such content: placing on the market a general-purpose generative system that, by design, training or functionality, can reasonably foreseeably produce such content without safeguards that reliably prevent it is also prohibited, as is a deployer using an AI system for the purpose of generating such content, Art. 5(1a)); the Art. 50 transparency obligations remain at 2026-08-02, with only a 4-month grace period for machine-readable marking by generative AI already on the market; GPAI obligations are unchanged.",
+   "desc": "Reg. (EU) 2026/1744, published on 2026-07-24 and in force from July 27 (proposed by the Commission in 2025): Annex III high-risk is postponed to 2027-12-02 and Annex I product-embedded high-risk to 2028-08-02; it adds a ban on generating NCII/CSAM (from 2026-12-02; not limited to tools built for such content: placing on the market a general-purpose generative system that, by design, training or functionality, can reasonably foreseeably produce such content without safeguards that reliably prevent it is also prohibited, as is a deployer using an AI system for the purpose of generating such content, Art. 5(1a)); the Art. 50 transparency obligations remain at 2026-08-02, with only a 4-month grace period for machine-readable marking by generative AI already on the market; GPAI obligations are unchanged.",
    "points": [
     "Annex III high-risk postponed to 2027-12-02",
     "Annex I postponed to 2028-08-02",
@@ -652,9 +652,9 @@
      "Enters into force (20th day after publication, Art. 99(1))",
      "Begins to apply (Art. 99(2)), replacing Directive 95/46/EC"
     ],
-    "scope": "Applies to controllers/processors established in the EU, and to entities outside the EU that offer goods or services to, or monitor the behaviour of, data subjects in the EU (Arts. 2–3)",
+    "scope": "Applies to controllers/processors established in the EU, and to entities outside the EU that offer goods or services to, or monitor the behavior of, data subjects in the EU (Arts. 2–3)",
     "duties": [
-     "Comply with the principles of lawfulness, fairness, transparency, purpose limitation, data minimisation and more, with a lawful basis (Arts. 5–6)",
+     "Comply with the principles of lawfulness, fairness, transparency, purpose limitation, data minimization and more, with a lawful basis (Arts. 5–6)",
      "Processing of special categories of personal data is prohibited in principle, except for statutory exceptions (Art. 9)",
      "Guarantee rights including information, access, erasure and objection, and restrict solely automated decision-making (Arts. 12–22)",
      "Implement data protection by design and by default, records of processing activities and security measures (Arts. 25, 30, 32)",
@@ -686,7 +686,7 @@
    "ms": [
     {
      "t": "EU General-Purpose AI Code of Practice published",
-     "s": "Transparency, Copyright, and Safety and Security chapters; assessed as an adequate compliance tool on 1 August"
+     "s": "Transparency, Copyright, and Safety and Security chapters; assessed as an adequate compliance tool on August 1"
     }
    ],
    "detail": {
@@ -699,7 +699,7 @@
     "duties": [
      "Draw up and update technical documentation using the Model Documentation Form and provide it to the AI Office and downstream providers (Transparency chapter, Art. 53(1)(a)(b))",
      "Put in place and implement a policy to comply with EU copyright law, respecting machine-readable text and data mining reservations (Copyright chapter, Art. 53(1)(c))",
-     "For models with systemic risk, establish a safety and security framework and identify, analyse and assess systemic risks (Safety and Security chapter, Art. 55)",
+     "For models with systemic risk, establish a safety and security framework and identify, analyze and assess systemic risks (Safety and Security chapter, Art. 55)",
      "Adopt safety and security mitigations and cybersecurity protections proportionate to the risk (Safety and Security chapter, Art. 55(1)(b)(d))",
      "Track and document serious incidents and report them to the AI Office without undue delay (Art. 55(1)(c))"
     ]
@@ -736,7 +736,7 @@
      "Determine whether a model is a general-purpose AI model and whether you are its provider",
      "Downstream actors that substantially modify someone else’s model may become providers: the modification must significantly change the model’s generality, capabilities or systemic risk (para. 62), with an indicative criterion that the training compute used for the modification exceeds one third of the original model’s training compute (para. 63); where they become providers, their obligations are limited to the modification or fine-tuning (para. 68), except for modifications of models with systemic risk (paras. 70 ff.)",
      "Models trained with 10^25 FLOP or more are presumed to have systemic risk and must be notified to the Commission within two weeks (Arts. 51, 52)",
-     "Open-source models meeting the conditions are exempt from the technical documentation and downstream information obligations (Art. 53(1)(a)(b)) and from the obligation to appoint an authorised representative (Art. 54) (guidelines para. 73), but must still have a copyright policy and publish a training content summary; models with systemic risk are not exempt (Arts. 53(2), 54(6))",
+     "Open-source models meeting the conditions are exempt from the technical documentation and downstream information obligations (Art. 53(1)(a)(b)) and from the obligation to appoint an authorized representative (Art. 54) (guidelines para. 73), but must still have a copyright policy and publish a training content summary; models with systemic risk are not exempt (Arts. 53(2), 54(6))",
      "Models placed on the market before 2025-08-02 must comply by 2027-08-02 (Art. 111(3))"
     ]
    },
@@ -753,7 +753,7 @@
    "status": "Published (2025-02-04)",
    "authority": "European Commission",
    "risk": "Prohibited",
-   "desc": "Published two days after the prohibited practices in Art. 5 of the AI Act began to apply on 2025-02-02, these guidelines explain the eight prohibited practices one by one (harmful manipulation and deception, exploitation of vulnerabilities, social scoring, predicting crime based solely on profiling, untargeted scraping of facial images to build databases, emotion recognition in workplaces and education, biometric categorisation by sensitive attributes, and real-time remote biometric identification for law enforcement), with legal analysis and examples. On 2025-02-06 the Commission also published companion Guidelines on the definition of an AI system, to help determine whether software is an AI system under Art. 3(1). They are not binding; authoritative interpretation rests with the Court of Justice of the EU.",
+   "desc": "Published two days after the prohibited practices in Art. 5 of the AI Act began to apply on 2025-02-02, these guidelines explain the eight prohibited practices one by one (harmful manipulation and deception, exploitation of vulnerabilities, social scoring, predicting crime based solely on profiling, untargeted scraping of facial images to build databases, emotion recognition in workplaces and education, biometric categorization by sensitive attributes, and real-time remote biometric identification for law enforcement), with legal analysis and examples. On 2025-02-06 the Commission also published companion Guidelines on the definition of an AI system, to help determine whether software is an AI system under Art. 3(1). They are not binding; authoritative interpretation rests with the Court of Justice of the EU.",
    "points": [
     "Explains the eight prohibited practices in Art. 5",
     "Includes legal analysis and examples",
@@ -771,10 +771,10 @@
     "scope": "Providers and deployers concerned by the prohibited AI practices in Art. 5 of the AI Act",
     "duties": [
      "Check AI systems in use or planned for the market against each item in Art. 5, and stop any prohibited practice",
-     "Do not use subliminal, manipulative or deceptive techniques that materially distort behaviour and cause significant harm (Art. 5(1)(a))",
+     "Do not use subliminal, manipulative or deceptive techniques that materially distort behavior and cause significant harm (Art. 5(1)(a))",
      "Do not carry out social scoring that leads to detrimental or disproportionate treatment (Art. 5(1)(c))",
      "Do not use emotion recognition in workplaces and educational institutions, except for medical or safety reasons (Art. 5(1)(f))",
-     "Real-time remote biometric identification for law enforcement is limited to the exceptions listed in Art. 5(1)(h) and requires prior authorisation"
+     "Real-time remote biometric identification for law enforcement is limited to the exceptions listed in Art. 5(1)(h) and requires prior authorization"
     ]
    },
    "src": {
@@ -837,7 +837,7 @@
    "status": "Published (2026-07-20)",
    "authority": "European Commission",
    "risk": "Limited risk (transparency)",
-   "desc": "Published before Art. 50 began to apply on 2026-08-02, these guidelines clarify the scope of each transparency obligation and who is responsible: AI systems interacting with people must inform users (Art. 50(1)); machine-readable marking of synthetic content (Art. 50(2)); people subject to emotion recognition or biometric categorisation must be informed (Art. 50(3)); deepfakes and public-interest text must be disclosed (Art. 50(4)); and when and how disclosure is made (Art. 50(5)). They accompany the Code of Practice on transparency of AI-generated content; generative AI already on the market has a marking grace period until 2026-12-02.",
+   "desc": "Published before Art. 50 began to apply on 2026-08-02, these guidelines clarify the scope of each transparency obligation and who is responsible: AI systems interacting with people must inform users (Art. 50(1)); machine-readable marking of synthetic content (Art. 50(2)); people subject to emotion recognition or biometric categorization must be informed (Art. 50(3)); deepfakes and public-interest text must be disclosed (Art. 50(4)); and when and how disclosure is made (Art. 50(5)). They accompany the Code of Practice on transparency of AI-generated content; generative AI already on the market has a marking grace period until 2026-12-02.",
    "points": [
     "Explains the five transparency obligations in Art. 50",
     "Distinguishes the responsibilities of providers and deployers",
@@ -854,7 +854,7 @@
     "duties": [
      "AI systems interacting directly with natural persons must let them know they are interacting with AI, unless this is obvious (Art. 50(1))",
      "Systems generating synthetic content must mark it in a machine-readable, detectable way (Art. 50(2))",
-     "Users of emotion recognition or biometric categorisation systems must inform the people exposed to them (Art. 50(3))",
+     "Users of emotion recognition or biometric categorization systems must inform the people exposed to them (Art. 50(3))",
      "Deepfakes and AI-generated text on matters of public interest must be disclosed (Art. 50(4))",
      "Disclosure must be provided in a clear and distinguishable manner at the latest at the time of first interaction or exposure, and meet accessibility requirements (Art. 50(5))"
     ]
@@ -873,18 +873,18 @@
    "status": "In force (2026-12-01) · published in the OJ 2026-11-11",
    "authority": "European Commission (sandboxes run by national competent authorities, the AI Office and others)",
    "risk": "—",
-   "desc": "Adopted under Art. 58(1) of the AI Act (as amended by Reg. (EU) 2026/1744) on 2026-11-10 and published in the Official Journal on 11-11, it entered into force on the 20th day after publication, i.e. 2026-12-01 (Art. 10). It applies uniformly to all AI regulatory sandboxes established under Art. 57: those of member states (including ones set up jointly by several countries), sectoral or local ones, and those set up by the AI Office at EU level, avoiding fragmented national rules and making sandbox results mutually recognised across the EU. It sets out eligibility and selection criteria (results within 3 months, with a right to appeal); SMEs and start-ups have priority, and regulatory guidance, advice and supervision are free of charge (except for exceptional costs, which must be notified in advance); providers with no office in the EU must pay fees and designate an authorised representative in the EU; selected participants sign a sandbox plan (which may include real-world testing); the competent authority must issue the exit report to the participant within 45 working days after participation ends (Art. 6(5)), and the written proof and exit report must be recognised by market surveillance authorities and notified bodies in every member state (Art. 6(9)), but do not amount to a declaration of conformity. Member states must establish at least one national sandbox by 2027-08-02.",
+   "desc": "Adopted under Art. 58(1) of the AI Act (as amended by Reg. (EU) 2026/1744) on 2026-11-10 and published in the Official Journal on November 11, it entered into force on the 20th day after publication, i.e. 2026-12-01 (Art. 10). It applies uniformly to all AI regulatory sandboxes established under Art. 57: those of member states (including ones set up jointly by several countries), sectoral or local ones, and those set up by the AI Office at EU level, avoiding fragmented national rules and making sandbox results mutually recognized across the EU. It sets out eligibility and selection criteria (results within 3 months, with a right to appeal); SMEs and start-ups have priority, and regulatory guidance, advice and supervision are free of charge (except for exceptional costs, which must be notified in advance); providers with no office in the EU must pay fees and designate an authorized representative in the EU; selected participants sign a sandbox plan (which may include real-world testing); the competent authority must issue the exit report to the participant within 45 working days after participation ends (Art. 6(5)), and the written proof and exit report must be recognized by market surveillance authorities and notified bodies in every member state (Art. 6(9)), but do not amount to a declaration of conformity. Member states must establish at least one national sandbox by 2027-08-02.",
    "points": [
     "Applies uniformly to all sandboxes established under Art. 57 (including at EU level)",
     "Priority and free regulatory services for SMEs and start-ups",
     "Selection results within 3 months, with a right to appeal",
-    "Exit report issued by the competent authority within 45 working days, recognised across the EU",
+    "Exit report issued by the competent authority within 45 working days, recognized across the EU",
     "In force since 2026-12-01"
    ],
    "ms": [
     {
      "t": "EU AI Regulatory Sandbox Implementing Regulation published in the OJ",
-     "s": "Harmonises the rules for setting up and running all kinds of AI regulatory sandboxes; in force from 2026-12-01"
+     "s": "Harmonizes the rules for setting up and running all kinds of AI regulatory sandboxes; in force from 2026-12-01"
     }
    ],
    "detail": {
@@ -895,14 +895,14 @@
      "Enters into force (20th day after publication, Art. 10)",
      "Each member state must have at least one national AI regulatory sandbox in operation (Art. 57 of the AI Act)"
     ],
-    "scope": "All AI regulatory sandboxes established under Art. 57 of the AI Act and their competent authorities; providers and prospective providers of AI systems applying to participate (they may apply jointly with deployers and other third parties; those with no office in the EU apply through an authorised representative)",
+    "scope": "All AI regulatory sandboxes established under Art. 57 of the AI Act and their competent authorities; providers and prospective providers of AI systems applying to participate (they may apply jointly with deployers and other third parties; those with no office in the EU apply through an authorized representative)",
     "duties": [
      "Competent authorities publish the sandbox’s scope and services, select participants according to eligibility and selection criteria, notify results within 3 months and allow appeals (Arts. 2(2), 3)",
      "Regulatory guidance, advice and supervision are free for SMEs, start-ups and public bodies; exceptional costs must be notified and itemised in advance (Art. 2(3))",
-     "Providers with no registered office or branch in the EU must pay a participation fee and designate an authorised representative in the EU (Art. 2(5))",
+     "Providers with no registered office or branch in the EU must pay a participation fee and designate an authorized representative in the EU (Art. 2(5))",
      "Selected participants sign a sandbox plan setting out the timeline, objectives, regulatory requirements concerned, personal data processing, risk safeguards and serious incident reporting, and any real-world testing plan (Art. 5)",
      "Participants remain responsible for their own compliance with EU law (Art. 2(6))",
-     "The competent authority must issue the exit report to the participant within 45 working days after participation ends (Art. 6(5)); the written proof and exit report must be recognised by market surveillance authorities and notified bodies in every member state, but do not amount to a declaration of conformity (Art. 6(9))"
+     "The competent authority must issue the exit report to the participant within 45 working days after participation ends (Art. 6(5)); the written proof and exit report must be recognized by market surveillance authorities and notified bodies in every member state, but do not amount to a declaration of conformity (Art. 6(9))"
     ]
    },
    "src": {
@@ -919,19 +919,19 @@
    "status": "In force (2025-10-10)",
    "authority": "Agency for Digital Italy (AgID) / National Cybersecurity Agency (ACN)",
    "risk": "Follows the EU AI Act’s risk tiers",
-   "desc": "Italy’s national AI law, signed on 2025-09-23, published in the Official Gazette on 09-25 (GU No. 223) and in force from 2025-10-10, with 6 chapters and 28 articles; it is interpreted and applied in accordance with the EU AI Act (Reg. (EU) 2024/1689) (Art. 1). In principle it requires respect for human autonomy and decision-making power and ensures human oversight and intervention, with cybersecurity throughout the AI lifecycle (Art. 3); use of AI by children under 14, and the related processing of personal data, requires parental consent (Art. 4); employers must inform workers about the use of AI (Art. 11); intellectual professions such as lawyers may use AI only for supporting work and must inform clients (Art. 13). AgID is the notifying authority and ACN the market surveillance authority (including inspections and penalties) and single point of contact with the EU, while the Bank of Italy, CONSOB and IVASS remain the market surveillance authorities in the financial sector (Art. 20). The government is empowered to align national law with the EU AI Act by legislative decrees within 12 months of entry into force (Art. 24). On that basis it has issued two legislative decrees: No. 160/2026 (published in the Official Gazette on 2026-09-15, in force 09-30) governs police use of AI and adds Art. 437-bis to the Criminal Code, punishing failure to take safety measures or human oversight for high-risk AI that endangers personal safety with 1–5 years’ imprisonment (2–8 years where national security is endangered), and tampering with high-risk AI systems with 2–6 years (3–10 years), with separate liability for legal entities; No. 179/2026 (published 2026-10-08, in force 10-23) sets out the inspection and penalty powers of national authorities, with three tiers of fines mirroring the EU AI Act (€35 million or 7% of turnover, €15 million or 3%, €7.5 million or 1%), plus fines of up to €1 million or 0.5% of turnover for breaching Art. 27 (fundamental rights impact assessment) or Art. 86 (right to explanation) of the EU AI Act (Art. 23 of the decree). The law adds to the Criminal Code the offence of unlawful dissemination of AI-generated or manipulated content (Art. 612-quater, 1–5 years’ imprisonment) and makes the use of AI an aggravating circumstance (Art. 26); copyright protects only works of human intellectual creation (Art. 25); and it authorises up to €1 billion in equity investment in companies in AI, cybersecurity and related fields (Art. 23).",
+   "desc": "Italy’s national AI law, signed on 2025-09-23, published in the Official Gazette on September 25 (GU No. 223) and in force from 2025-10-10, with 6 chapters and 28 articles; it is interpreted and applied in accordance with the EU AI Act (Reg. (EU) 2024/1689) (Art. 1). In principle it requires respect for human autonomy and decision-making power and ensures human oversight and intervention, with cybersecurity throughout the AI lifecycle (Art. 3); use of AI by children under 14, and the related processing of personal data, requires parental consent (Art. 4); employers must inform workers about the use of AI (Art. 11); intellectual professions such as lawyers may use AI only for supporting work and must inform clients (Art. 13). AgID is the notifying authority and ACN the market surveillance authority (including inspections and penalties) and single point of contact with the EU, while the Bank of Italy, CONSOB and IVASS remain the market surveillance authorities in the financial sector (Art. 20). The government is empowered to align national law with the EU AI Act by legislative decrees within 12 months of entry into force (Art. 24). On that basis it has issued two legislative decrees: No. 160/2026 (published in the Official Gazette on 2026-09-15, in force September 30) governs police use of AI and adds Art. 437-bis to the Criminal Code, punishing failure to take safety measures or human oversight for high-risk AI that endangers personal safety with 1–5 years’ imprisonment (2–8 years where national security is endangered), and tampering with high-risk AI systems with 2–6 years (3–10 years), with separate liability for legal entities; No. 179/2026 (published 2026-10-08, in force October 23) sets out the inspection and penalty powers of national authorities, with three tiers of fines mirroring the EU AI Act (€35 million or 7% of turnover, €15 million or 3%, €7.5 million or 1%), plus fines of up to €1 million or 0.5% of turnover for breaching Art. 27 (fundamental rights impact assessment) or Art. 86 (right to explanation) of the EU AI Act (Art. 23 of the decree). The law adds to the Criminal Code the offense of unlawful dissemination of AI-generated or manipulated content (Art. 612-quater, 1–5 years’ imprisonment) and makes the use of AI an aggravating circumstance (Art. 26); copyright protects only works of human intellectual creation (Art. 25); and it authorizes up to €1 billion in equity investment in companies in AI, cybersecurity and related fields (Art. 23).",
    "points": [
     "Interpreted and applied in accordance with the EU AI Act (Art. 1)",
     "AI use by children under 14 requires parental consent (Art. 4)",
     "AgID is the notifying authority, ACN the market surveillance authority and single point of contact with the EU (Art. 20)",
-    "Offence of disseminating AI-generated fake content: 1–5 years’ imprisonment (Criminal Code Art. 612-quater)",
+    "Offense of disseminating AI-generated fake content: 1–5 years’ imprisonment (Criminal Code Art. 612-quater)",
     "Legislative Decree 160/2026: failure to take safety measures for high-risk AI up to 8 years, tampering up to 10 years (Criminal Code Art. 437-bis, from 2026-09-30)",
     "Legislative Decree 179/2026 implements fines: up to €35 million or 7% (from 2026-10-23)"
    ],
    "ms": [
     {
      "t": "Italy’s AI Law (Law No. 132/2025) enters into force",
-     "s": "The first national AI law in an EU member state: designates AgID and ACN as national AI authorities and adds an offence of disseminating AI-generated fake content to the Criminal Code"
+     "s": "The first national AI law in an EU member state: designates AgID and ACN as national AI authorities and adds an offense of disseminating AI-generated fake content to the Criminal Code"
     }
    ],
    "detail": {
@@ -1059,10 +1059,10 @@
    "status": "Withdrawn (published 2025-10-06 in OJ C/2025/5423)",
    "authority": "European Commission",
    "risk": "—",
-   "desc": "A proposal for a directive on civil liability for damage caused by artificial intelligence, put forward by the European Commission on 2022-09-29 (COM(2022) 496, procedure 2022/0303/COD), which would have added burden-of-proof and disclosure rules for damage caused by AI systems; it never became law. The Commission announced the withdrawal in its 2025 work programme on 2025-02-11, approved it at its 2533rd meeting on 2025-07-16, and published it in the Official Journal on 2025-10-06 (OJ C/2025/5423). Civil liability for damage caused by AI now rests mainly on the new Product Liability Directive (Directive (EU) 2024/2853).",
+   "desc": "A proposal for a directive on civil liability for damage caused by artificial intelligence, put forward by the European Commission on 2022-09-29 (COM(2022) 496, procedure 2022/0303/COD), which would have added burden-of-proof and disclosure rules for damage caused by AI systems; it never became law. The Commission announced the withdrawal in its 2025 work program on 2025-02-11, approved it at its 2533rd meeting on 2025-07-16, and published it in the Official Journal on 2025-10-06 (OJ C/2025/5423). Civil liability for damage caused by AI now rests mainly on the new Product Liability Directive (Directive (EU) 2024/2853).",
    "points": [
     "Proposed on 2022-09-29, never became law",
-    "Withdrawal announced in the 2025-02-11 work programme",
+    "Withdrawal announced in the 2025-02-11 work program",
     "Commission approved the withdrawal on 2025-07-16",
     "Published on 2025-10-06 in OJ C/2025/5423",
     "Civil liability rests mainly on the new Product Liability Directive"
@@ -1073,7 +1073,7 @@
      "s": "COM(2022) 496, procedure 2022/0303/COD"
     },
     {
-     "t": "Commission’s 2025 work programme announces withdrawal of the proposal",
+     "t": "Commission’s 2025 work program announces withdrawal of the proposal",
      "s": "COM(2025) 45, Annex IV"
     },
     {
@@ -1088,7 +1088,7 @@
    "detail": {
     "dates": [
      "Commission proposes COM(2022) 496 (procedure 2022/0303/COD)",
-     "Commission’s 2025 work programme announces withdrawal (COM(2025) 45, Annex IV)",
+     "Commission’s 2025 work program announces withdrawal (COM(2025) 45, Annex IV)",
      "Withdrawal approved at the Commission’s 2533rd meeting",
      "List of withdrawals published in the Official Journal, OJ C/2025/5423; the proposal never became law"
     ],
@@ -1138,7 +1138,7 @@
      "Fulfil security protection obligations under the multi-level protection scheme, and retain network logs for at least six months (Art. 23)",
      "Formulate cybersecurity incident response plans; in an incident, take remedial measures and report to the competent authorities (Art. 27)",
      "Collect and use personal information lawfully, legitimately and only as necessary, with consent and without disclosure (Arts. 43, 44)",
-     "Critical information infrastructure operators fulfil enhanced protection obligations and store personal information and important data within China (Arts. 36, 39)",
+     "Critical information infrastructure operators fulfill enhanced protection obligations and store personal information and important data within China (Arts. 36, 39)",
      "On discovering illegal information, stop its transmission immediately, remove it, keep records and report (Art. 49)"
     ]
    },
@@ -1203,7 +1203,7 @@
      "Adopted and promulgated by the NPC Standing Committee",
      "Takes effect"
     ],
-    "scope": "Processing of natural persons’ personal information within China; also applies to processing outside China for the purpose of providing products or services to, or analysing or assessing the behaviour of, natural persons in China (Art. 3)",
+    "scope": "Processing of natural persons’ personal information within China; also applies to processing outside China for the purpose of providing products or services to, or analyzing or assessing the behavior of, natural persons in China (Art. 3)",
     "duties": [
      "Process only where a statutory condition such as individual consent applies; consent must be informed, voluntary and explicit (Arts. 13, 14)",
      "Before processing, inform individuals of the purpose, method and other matters in a conspicuous way and in clear, easy-to-understand language (Art. 17)",
@@ -1245,7 +1245,7 @@
      "Full text published on the CAC website",
      "Takes effect"
     ],
-    "scope": "Providing internet information services within the People’s Republic of China using algorithmic recommendation technologies such as generation and synthesis, personalised push, and ranking and selection (Art. 2)",
+    "scope": "Providing internet information services within the People’s Republic of China using algorithmic recommendation technologies such as generation and synthesis, personalized push, and ranking and selection (Art. 2)",
     "duties": [
      "Take primary responsibility for algorithm security, and establish systems such as review of algorithm mechanisms and science and technology ethics review (Art. 7)",
      "Regularly review and evaluate algorithms, and do not set up algorithmic models that induce addiction or excessive consumption (Art. 8)",
@@ -1286,7 +1286,7 @@
    "risk": "Deepfakes / synthetic content",
    "desc": "Regulates deep synthesis such as face generation, AI face swapping and voice synthesis, and requires explicit and implicit labels.",
    "points": [
-    "Labelling obligations for deep synthesis content",
+    "Labeling obligations for deep synthesis content",
     "Bans deleting, altering or concealing labels",
     "Shares roots with deepfake governance worldwide"
    ],
@@ -1317,7 +1317,7 @@
      "Official full text from the Cyberspace Administration of China (published 2022-11-25)",
      "Republished on the Chinese government website",
      "Implementing rules: Measures for Labeling AI-Generated Synthetic Content (effective 2025-09-01)",
-     "Companion national standard GB 45438-2025 labelling method"
+     "Companion national standard GB 45438-2025 labeling method"
     ],
     "quotes": [
      {
@@ -1347,7 +1347,7 @@
    "status": "In force (2025-09-01)",
    "authority": "CAC / MIIT / Ministry of Public Security / NRTA",
    "risk": "—",
-   "desc": "A normative document issued jointly by the Cyberspace Administration of China, the Ministry of Industry and Information Technology, the Ministry of Public Security and the National Radio and Television Administration (Guoxinban Tongzi [2025] No. 2), published on 2025-03-14 and effective from 2025-09-01, with 14 articles: generated synthetic content must carry explicit labels and implicit labels in file metadata; dissemination platforms give tiered notices for content that is “confirmed / possibly / suspected” to be generated synthetic content; app distribution platforms verify labelling materials before listing apps; and maliciously deleting, altering, forging or concealing labels is prohibited. It took effect on the same day as the mandatory national standard GB 45438-2025.",
+   "desc": "A normative document issued jointly by the Cyberspace Administration of China, the Ministry of Industry and Information Technology, the Ministry of Public Security and the National Radio and Television Administration (Guoxinban Tongzi [2025] No. 2), published on 2025-03-14 and effective from 2025-09-01, with 14 articles: generated synthetic content must carry explicit labels and implicit labels in file metadata; dissemination platforms give tiered notices for content that is “confirmed / possibly / suspected” to be generated synthetic content; app distribution platforms verify labeling materials before listing apps; and maliciously deleting, altering, forging or concealing labels is prohibited. It took effect on the same day as the mandatory national standard GB 45438-2025.",
    "points": [
     "Explicit labels + implicit labels in metadata (Arts. 4–5)",
     "Three-tier notices by dissemination platforms (Art. 6)",
@@ -1356,11 +1356,11 @@
     "Content without explicit labels may be provided at the user’s request, with logs kept for at least 6 months (Art. 9)",
     "A key target of the Qinglang campaigns (2025, 2026)"
    ],
-   "why": "<b>Labelling of AI-generated content:</b> the labelling measures and the mandatory national standard GB 45438-2025 both took effect on 2025-09-01, requiring explicit labels plus implicit labels in file metadata and tiered notices by dissemination platforms; one of the first AI-generated content labelling regimes in the world to be fully implemented.",
+   "why": "<b>Labeling of AI-generated content:</b> the labeling measures and the mandatory national standard GB 45438-2025 both took effect on 2025-09-01, requiring explicit labels plus implicit labels in file metadata and tiered notices by dissemination platforms; one of the first AI-generated content labeling regimes in the world to be fully implemented.",
    "ms": [
     {
-     "t": "Labelling measures for AI-generated synthetic content and mandatory national standard published",
-     "s": "Explicit + implicit labelling requirements; mandatory national standard GB 45438-2025 was issued on 2025-02-28, and both took effect together on 2025-09-01"
+     "t": "Labeling measures for AI-generated synthetic content and mandatory national standard published",
+     "s": "Explicit + implicit labeling requirements; mandatory national standard GB 45438-2025 was issued on 2025-02-28, and both took effect together on 2025-09-01"
     }
    ],
    "detail": {
@@ -1368,14 +1368,14 @@
      "Issued by the four departments (Guoxinban Tongzi [2025] No. 2)",
      "Published by the Cyberspace Administration of China",
      "Takes effect",
-     "Companion telecom industry standard YD/T 7287-2026 Technical Guide for Labelling AI-Generated Synthetic Audio and Video takes effect (MIIT Announcement No. 29 of 2026, with recommendations on adding explicit and implicit labels)"
+     "Companion telecom industry standard YD/T 7287-2026 Technical Guide for Labeling AI-Generated Synthetic Audio and Video takes effect (MIIT Announcement No. 29 of 2026, with recommendations on adding explicit and implicit labels)"
     ],
-    "scope": "Labelling of AI-generated synthetic content by online information service providers that fall under the three sets of rules on algorithmic recommendation, deep synthesis and generative AI (Art. 2)",
+    "scope": "Labeling of AI-generated synthetic content by online information service providers that fall under the three sets of rules on algorithmic recommendation, deep synthesis and generative AI (Art. 2)",
     "duties": [
      "Add explicit labels to generated synthetic content such as text, audio, images, video and virtual scenes (Art. 4)",
      "Add implicit labels in file metadata containing elements such as the service provider’s name or code (Art. 5)",
      "Dissemination platforms check implicit labels and give separate notices for content confirmed, possibly or suspected to be generated synthetic content (Art. 6)",
-     "App distribution platforms verify labelling materials for generated synthetic content when reviewing apps for listing (Art. 7)",
+     "App distribution platforms verify labeling materials for generated synthetic content when reviewing apps for listing (Art. 7)",
      "Do not maliciously delete, alter, forge or conceal labels, or provide tools for others to do so (Art. 10)"
     ]
    },
@@ -1393,11 +1393,11 @@
    "status": "In force (2023-08-15)",
    "authority": "Cyberspace Administration of China and six other departments",
    "risk": "Public opinion attributes / social mobilization capacity",
-   "desc": "Regulates public-facing generative model services, setting out service providers’ responsibilities, training data compliance and content labelling obligations.",
+   "desc": "Regulates public-facing generative model services, setting out service providers’ responsibilities, training data compliance and content labeling obligations.",
    "points": [
     "Service providers are the responsible parties",
     "Training data from lawful sources",
-    "Labelling of generated content",
+    "Labeling of generated content",
     "Security assessment + large model filing"
    ],
    "why": "<b>China’s core rules on generative AI:</b> covering training data, data annotation, content security, filing and security assessment, they are the most direct binding basis for providing generative AI services in China (effective 2023-08-15).",
@@ -1441,7 +1441,7 @@
       "txt": "Providers of generative AI services (hereinafter “providers”) shall carry out training data processing activities such as pre-training and optimisation training in accordance with the law and observe the following: (1) use data and foundation models from lawful sources; (2) where intellectual property rights are involved, do not infringe intellectual property rights lawfully enjoyed by others; (3) where personal information is involved, obtain the individual’s consent or meet other circumstances provided for by laws and administrative regulations; (4) take effective measures to improve the quality of training data and enhance its truthfulness, accuracy, objectivity and diversity; (5) other relevant provisions of laws and administrative regulations such as the Cybersecurity Law, the Data Security Law and the Personal Information Protection Law, and relevant regulatory requirements of the competent authorities."
      },
      {
-      "art": "Article 12 (labelling of generated content)",
+      "art": "Article 12 (labeling of generated content)",
       "txt": "Providers shall label generated content such as images and video in accordance with the Provisions on the Administration of Deep Synthesis of Internet Information Services."
      },
      {
@@ -1554,7 +1554,7 @@
      "Set a security management strategy for training data; processing systems or platforms should meet level 3 of the multi-level protection scheme (4 a), h))",
      "Collected data should contain no more than 5% illegal or harmful information, and data that others have clearly marked as not to be collected should not be collected (5.1)",
      "Sources where spot checks find more than 5% illegal or harmful information should not be used for training, and all data should be filtered before training (5.2 a), g))",
-     "Check that fine-tuning data is consistent with the optimisation goals, and preferably set up a value alignment check mechanism (6.1, 6.2)",
+     "Check that fine-tuning data is consistent with the optimization goals, and preferably set up a value alignment check mechanism (6.1, 6.2)",
      "When using generated content as training data, set up a mechanism to assess hallucination risk (6.3 b))"
     ]
    },
@@ -1583,7 +1583,7 @@
     ],
     "scope": "Applies to annotation organizers carrying out training data annotation, and may serve as a reference for data users’ inspection and acceptance or for third-party assessment (Chapter 1)",
     "duties": [
-     "Regularly assess the security of annotation platforms and keep detailed records of operations; centralised annotation should take place in a defined, controlled physical area (Chapter 5)",
+     "Regularly assess the security of annotation platforms and keep detailed records of operations; centralized annotation should take place in a defined, controlled physical area (Chapter 5)",
      "Set separate rules for functional and security annotation, covering at least the annotation and review stages (6 b))",
      "Annotators may start work only after passing security training and assessment (7.1)",
      "The same person should not act as both annotator and reviewer in the same annotation task (7.3 e))",
@@ -1604,10 +1604,10 @@
    "status": "Published (2026-05-08)",
    "authority": "CAC / NDRC / MIIT",
    "risk": "Autonomous agents",
-   "desc": "A dedicated policy document on AI agents issued jointly by the Cyberspace Administration of China, the National Development and Reform Commission and the Ministry of Industry and Information Technology: it clarifies decision-making authority (actions must not exceed the scope authorised by the user), strengthens behavioural control through technologies such as embedded rules and behavioural guardrails, builds a tiered and category-based governance framework, and applies filing, testing and recall of problem products in sensitive areas and key industries.",
+   "desc": "A dedicated policy document on AI agents issued jointly by the Cyberspace Administration of China, the National Development and Reform Commission and the Ministry of Industry and Information Technology: it clarifies decision-making authority (actions must not exceed the scope authorized by the user), strengthens behavioral control through technologies such as embedded rules and behavioral guardrails, builds a tiered and category-based governance framework, and applies filing, testing and recall of problem products in sensitive areas and key industries.",
    "points": [
     "Dedicated policy on agents",
-    "Clear decision authority / behavioural guardrails",
+    "Clear decision authority / behavioral guardrails",
     "Tiered and category-based: filing, testing, recalls",
     "Encourages compliant application"
    ],
@@ -1623,8 +1623,8 @@
     ],
     "scope": "The whole process of research and development, deployment and promotion of AI agents (intelligent systems capable of autonomous perception, memory, decision-making, interaction and execution) (preamble, Part I)",
     "duties": [
-     "Clarify decision-making authority: users have the right to be informed and the final say, and execution must not exceed what is authorised (III.6)",
-     "Strengthen behavioural control through technologies such as embedded rules and behavioural guardrails, with important scenarios verifiable and traceable (III.7)",
+     "Clarify decision-making authority: users have the right to be informed and the final say, and execution must not exceed what is authorized (III.6)",
+     "Strengthen behavioral control through technologies such as embedded rules and behavioral guardrails, with important scenarios verifiable and traceable (III.7)",
      "Set security norms for the whole lifecycle, and strengthen supply chain security management for model access, interface calls and more (III.9)",
      "Filing, testing and recall of problem products in sensitive areas and key industries; compliance self-testing for low-risk uses (III.11)",
      "Platforms and service providers establish fair and reasonable platform rules, user agreements and privacy policies (III.13)"
@@ -1759,13 +1759,13 @@
    "status": "Promulgated (2026-12-09) · effective 2027-01-01",
    "authority": "Guangzhou Municipal People’s Congress Standing Committee",
    "risk": "—",
-   "desc": "Adopted by the Standing Committee of the Guangzhou Municipal People’s Congress on 2026-10-23, approved by the Standing Committee of the Guangdong Provincial People’s Congress on 2026-11-27 and promulgated on 2026-12-09 (Standing Committee Announcement No. 88); it takes effect on 2027-01-01 and has 22 articles. It mainly promotes the industry (a city-wide computing power coordination platform, an algorithm and model support centre, an application enablement centre and more). New AI technologies and products are subject to inclusive, prudent, tiered and category-based supervision; where there are no clear market-access rules they must not simply be banned or left unsupervised, and a reasonable enforcement observation period may be granted (Art. 18). Users who publish AI-generated or synthetic content online must declare it and label it under national rules (Art. 19). Four kinds of conduct are prohibited: failing to take effective measures against discrimination; failing to carry out content review and similar duties so that AI generates false information that seriously harms the public interest or disrupts public order; using algorithms for price discrimination or consumer fraud; and, in settings such as autonomous driving and intelligent medical assistance that affect personal and property safety, lacking safety intervention mechanisms, emergency plans and accountability tracing and thereby causing harm (Art. 20).",
+   "desc": "Adopted by the Standing Committee of the Guangzhou Municipal People’s Congress on 2026-10-23, approved by the Standing Committee of the Guangdong Provincial People’s Congress on 2026-11-27 and promulgated on 2026-12-09 (Standing Committee Announcement No. 88); it takes effect on 2027-01-01 and has 22 articles. It mainly promotes the industry (a city-wide computing power coordination platform, an algorithm and model support center, an application enablement center and more). New AI technologies and products are subject to inclusive, prudent, tiered and category-based supervision; where there are no clear market-access rules they must not simply be banned or left unsupervised, and a reasonable enforcement observation period may be granted (Art. 18). Users who publish AI-generated or synthetic content online must declare it and label it under national rules (Art. 19). Four kinds of conduct are prohibited: failing to take effective measures against discrimination; failing to carry out content review and similar duties so that AI generates false information that seriously harms the public interest or disrupts public order; using algorithms for price discrimination or consumer fraud; and, in settings such as autonomous driving and intelligent medical assistance that affect personal and property safety, lacking safety intervention mechanisms, emergency plans and accountability tracing and thereby causing harm (Art. 20).",
    "points": [
     "Inclusive, prudent, tiered supervision (Art. 18)",
     "Reasonable enforcement observation period possible (Art. 18)",
-    "AI-generated content must be declared and labelled (Art. 19)",
+    "AI-generated content must be declared and labeled (Art. 19)",
     "4 kinds of prohibited conduct (Art. 20)",
-    "Algorithm and model support centre (Art. 5)"
+    "Algorithm and model support center (Art. 5)"
    ],
    "detail": {
     "dates": [
@@ -1778,7 +1778,7 @@
     "duties": [
      "Users who publish AI-generated or synthetic text, images, audio, video, virtual scenes or other content online must declare it and label it under national rules (Art. 19)",
      "Take effective measures to prevent discrimination based on ethnicity, gender, age, occupation, region, belief and the like (Art. 20)",
-     "Carry out content review, labelling and algorithm review duties, so that AI does not generate false information that seriously harms the public interest or disrupts public order (Art. 20)",
+     "Carry out content review, labeling and algorithm review duties, so that AI does not generate false information that seriously harms the public interest or disrupts public order (Art. 20)",
      "Do not use algorithms for price discrimination, consumer fraud or other conduct that infringes consumers’ rights, or for unfair competition (Art. 20)",
      "In settings such as autonomous driving and intelligent medical assistance systems that affect personal and property safety, set up effective safety intervention mechanisms, emergency plans and accountability tracing (Art. 20)"
     ]
@@ -1793,14 +1793,14 @@
    "h1": "c318bb5c",
    "h2": "c4fd8e8f",
    "type": "Draft law",
-   "status": "Draft at first reading (NPC Standing Committee session 2026-12-28 to 31)",
+   "status": "Draft at first reading (NPC Standing Committee session Dec 28–31, 2026)",
    "authority": "State Council / NPC Standing Committee",
    "risk": "—",
-   "desc": "On 2026-12-28 the draft was submitted to the 26th session of the 14th NPC Standing Committee for its first reading (the session runs to December 31). According to Xinhua, the draft has 6 chapters and 81 articles covering AI development, governance and international cooperation, and proposes a national coordination mechanism, tiered and categorized governance, and a system for preventing safety risks across the whole AI life cycle. As of 12-28 this site had not found an officially published full text of the draft; the officially published text prevails. The 2026 legislative work plans of the State Council and the NPC Standing Committee had both called for comprehensive legislation on the healthy development of AI. Until the law passes, the existing dedicated rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
+   "desc": "On 2026-12-28 the draft was submitted to the 26th session of the 14th NPC Standing Committee for its first reading (the session runs to December 31). According to Xinhua, the draft has 6 chapters and 81 articles covering AI development, governance and international cooperation, and proposes a national coordination mechanism, tiered and categorized governance, and a system for preventing safety risks across the whole AI life cycle. As of December 28 this site had not found an officially published full text of the draft; the officially published text prevails. The 2026 legislative work plans of the State Council and the NPC Standing Committee had both called for comprehensive legislation on the healthy development of AI. Until the law passes, the existing dedicated rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
    "points": [
     "Submitted to the NPC Standing Committee for first reading on December 28",
     "Per Xinhua: 6 chapters, 81 articles; tiered and categorized governance",
-    "Full text of the draft not yet published (as of 12-28)",
+    "Full text of the draft not yet published (as of December 28)",
     "Existing dedicated rules remain the main basis"
    ],
    "ms": [
@@ -2075,7 +2075,7 @@
    "status": "Signed (2025-12-11)",
    "authority": "White House (Trump)",
    "risk": "—",
-   "desc": "Signed on 2025-12-11 (90 FR 58499). It requires the Justice Department to set up an AI Litigation Task Force to challenge state AI laws on grounds such as the Commerce Clause and federal preemption; Commerce to list “onerous” state laws within 90 days; states concerned may be made ineligible for BEAD broadband non-deployment funds, and agencies may attach similar conditions to discretionary grants; the FCC and FTC are to study a federal disclosure standard and a “truthful outputs” policy respectively; and the White House is to draft federal preemption legislation (not displacing state laws on child safety, compute infrastructure or the state’s own procurement and use of AI). Implementation (as of 2026-11-08): the Justice Department set up the task force on 2026-01-09 and on 2026-04-24 moved to intervene in xAI v. Colorado; on 2026-10-13 the Attorney General set up the Super Intelligence Task Force (DOJ-SITF) by internal memorandum (announced on 11-05), responsible for prosecuting misuse of advanced AI and liaising with the Super Intelligence Force (SIF); the memorandum says it incorporates the work of the AI Litigation Task Force (the Justice Department’s press release did not mention state laws); the White House published a non-binding national policy framework on 2026-03-20; Congress has not passed any law preempting or pausing state laws.",
+   "desc": "Signed on 2025-12-11 (90 FR 58499). It requires the Justice Department to set up an AI Litigation Task Force to challenge state AI laws on grounds such as the Commerce Clause and federal preemption; Commerce to list “onerous” state laws within 90 days; states concerned may be made ineligible for BEAD broadband non-deployment funds, and agencies may attach similar conditions to discretionary grants; the FCC and FTC are to study a federal disclosure standard and a “truthful outputs” policy respectively; and the White House is to draft federal preemption legislation (not displacing state laws on child safety, compute infrastructure or the state’s own procurement and use of AI). Implementation (as of 2026-11-08): the Justice Department set up the task force on 2026-01-09 and on 2026-04-24 moved to intervene in xAI v. Colorado; on 2026-10-13 the Attorney General set up the Super Intelligence Task Force (DOJ-SITF) by internal memorandum (announced on November 5), responsible for prosecuting misuse of advanced AI and liaising with the Super Intelligence Force (SIF); the memorandum says it incorporates the work of the AI Litigation Task Force (the Justice Department’s press release did not mention state laws); the White House published a non-binding national policy framework on 2026-03-20; Congress has not passed any law preempting or pausing state laws.",
    "points": [
     "Justice Department AI Litigation Task Force (2026-01; merged into the DOJ Super Intelligence Task Force in 2026-10)",
     "Moved to intervene in xAI v. Colorado",
@@ -2093,7 +2093,7 @@
     },
     {
      "t": "Attorney General’s memorandum establishes the DOJ Super Intelligence Task Force",
-     "s": "Incorporates the work of the AI Litigation Task Force; the Justice Department announced it on 11-05"
+     "s": "Incorporates the work of the AI Litigation Task Force; the Justice Department announced it on November 5"
     }
    ],
    "detail": {
@@ -2220,7 +2220,7 @@
      "Govern: establish AI risk policies and accountability; understand and document applicable legal and regulatory requirements (GOVERN 1.1)",
      "Map: establish the system’s intended purposes, contexts of use and applicable norms (MAP 1.1)",
      "Measure: select risk measurement approaches and regularly evaluate system safety (MEASURE 1.1, 2.6)",
-     "Manage: decide whether to proceed with development or deployment, and prioritise treatment of documented risks (MANAGE 1.1, 1.2)",
+     "Manage: decide whether to proceed with development or deployment, and prioritize treatment of documented risks (MANAGE 1.1, 1.2)",
      "Post-deployment monitoring plans must cover appeals, incident response, recovery and decommissioning (MANAGE 4.1)"
     ]
    },
@@ -2241,7 +2241,7 @@
      },
      {
       "art": "The four core functions",
-      "txt": "GOVERN (organizational culture, policies, roles and accountability across the whole process) → MAP (establish context, uses, stakeholders and potential impacts) → MEASURE (analyse, benchmark and track risks with quantitative/qualitative methods) → MANAGE (allocate resources by priority, treat, monitor and respond).",
+      "txt": "GOVERN (organizational culture, policies, roles and accountability across the whole process) → MAP (establish context, uses, stakeholders and potential impacts) → MEASURE (analyze, benchmark and track risks with quantitative/qualitative methods) → MANAGE (allocate resources by priority, treat, monitor and respond).",
       "zh": "To remember: <b>govern first, then map, then measure, and finally manage</b>; GOVERN cuts across everything, while the other three iterate in a cycle."
      },
      {
@@ -2278,7 +2278,7 @@
      "Discussion draft released",
      "House Science Committee approves 10 bipartisan AI bills (agreeing to report them to the House)",
      "FRONTIER Act (H.R. 9925) introduced",
-     "The House passed H.R. 2385 (CREATE AI Act, establishing the National AI Research Resource) and H.R. 5584 (LIFT AI Act, K-12 AI literacy) by voice vote under suspension of the rules; on 12-15 both were referred to the Senate Committee on Commerce, Science, and Transportation"
+     "The House passed H.R. 2385 (CREATE AI Act, establishing the National AI Research Resource) and H.R. 5584 (LIFT AI Act, K-12 AI literacy) by voice vote under suspension of the rules; on December 15 both were referred to the Senate Committee on Commerce, Science, and Transportation"
     ],
     "scope": "The discussion draft mainly regulates large frontier developers (annual revenue over $500 million, Secs. 101, 111), and also covers the workforce, cybersecurity and R&D (Titles II–IV)",
     "duties": [
@@ -2353,11 +2353,11 @@
      "Colorado Revised Statutes C.R.S. 6-1-1701 et seq.",
      "Postponement bill SB25B-004 (effective date moved to 2026-06-30)",
      "Replacement bill SB26-189 Automated Decision-Making Technology (signed 2026-05-14, effective 2027-01-01)",
-     "Attorney General’s AI rulemaking page (ADMT and chatbot safety rules, adopted 2026-11-19, filed with the Secretary of State 12-09)",
+     "Attorney General’s AI rulemaking page (ADMT and chatbot safety rules, adopted 2026-11-19, filed with the Secretary of State December 9)",
      "Attorney General’s letter: rules effective 2027-01-14, no enforcement for the first three months (2026-12-11, PDF)",
      "US Justice Department: complaint against Colorado’s old AI law dismissed (2026-12-23)",
      "X.AI LLC v. Weiser (D. Colo. 1:26-cv-01515) docket (xAI dismissed the suit on 2026-12-18, ECF 31)",
-     "X.AI v. Weiser amended joint motion and stipulation not to enforce (ECF 22, filed 2026-04-24, approved 04-27 by order ECF 24)"
+     "X.AI v. Weiser amended joint motion and stipulation not to enforce (ECF 22, filed 2026-04-24, approved April 27 by order ECF 24)"
     ],
     "quotes": [
      {
@@ -2376,8 +2376,8 @@
      },
      {
       "art": "Enforcement and remedies",
-      "txt": "A violation of the act is a deceptive trade practice under the Colorado Consumer Protection Act, enforced exclusively by the state Attorney General; <b>there is no private right of action</b>. A party that discovers and cures a violation through feedback, adversarial testing/red-teaming or internal review, and complies with the NIST AI RMF and ISO/IEC 42001, another recognised risk management framework or a framework designated by the Attorney General, may raise an affirmative defense (§6-1-1706(3)); developers and deployers that meet their obligations under the act are presumed to have used reasonable care (rebuttable, §6-1-1702(1), 1703(1)).",
-      "zh": "This provision turns the <b>NIST AI RMF into a statutory safe harbour</b>: a classic example of soft law hardening into law."
+      "txt": "A violation of the act is a deceptive trade practice under the Colorado Consumer Protection Act, enforced exclusively by the state Attorney General; <b>there is no private right of action</b>. A party that discovers and cures a violation through feedback, adversarial testing/red-teaming or internal review, and complies with the NIST AI RMF and ISO/IEC 42001, another recognized risk management framework or a framework designated by the Attorney General, may raise an affirmative defense (§6-1-1706(3)); developers and deployers that meet their obligations under the act are presumed to have used reasonable care (rebuttable, §6-1-1702(1), 1703(1)).",
+      "zh": "This provision turns the <b>NIST AI RMF into a statutory safe harbor</b>: a classic example of soft law hardening into law."
      },
      {
       "art": "⭐ Major 2026 change: SB 26-189 repeals and re-enacts the law in its entirety (legislative summary, not statutory text)",
@@ -2496,7 +2496,7 @@
     "duties": [
      "Offer a free, publicly accessible disclosure verification tool that supports API access (§22757.2)",
      "To the extent technically feasible, embed latent disclosures in generated or modified images, video and audio (§22757.3(a))",
-     "Where a licensee modifies the system so that it no longer complies, revoke the licence or notify the licensee within 72 hours (§22757.3(b))",
+     "Where a licensee modifies the system so that it no longer complies, revoke the license or notify the licensee within 72 hours (§22757.3(b))",
      "From 2027, large online platforms detect and display provenance data and must not knowingly strip it (§22757.3.1)",
      "Hosting platforms must not offer systems that do not embed disclosures; device manufacturers embed latent disclosures by default (§§22757.3.2–3.3)"
     ]
@@ -2593,7 +2593,7 @@
    "status": "Signed (2026-09-30) · operative 2027-07-01",
    "authority": "California Labor Commissioner / prosecutors",
    "risk": "Employment / automated decision-making",
-   "desc": "Employers may not make disciplinary or termination decisions based solely on an automated decision system (ADS); where such a decision relies primarily on ADS output, a human must verify it using relevant data or other corroborating information, and output that cannot be verified or is found inaccurate must not be used. Where a disciplinary or termination decision relies primarily on an ADS, the worker must be given separate written notice when informed of the decision, and may request a description of their own data used by the ADS. Using an ADS to violate labour, civil rights or other laws, to infer protected status, or to predict and take adverse action against workers exercising legal rights is prohibited, as is retaliation against workers who exercise rights under the act. Each violation carries a penalty of $500, enforced by the Labor Commissioner (by citation or lawsuit) or a public prosecutor, who may seek temporary or preliminary injunctions, punitive damages and attorney’s fees in civil actions they bring; the bill does not expressly give workers a private right of action. Collective bargaining agreements that expressly waive the act and provide protections on algorithmic management are exempt. A similar bill in 2025, SB 7, was vetoed. Signed the same day were 13 AI-related laws in all, including limits on AI workplace surveillance (AB 1883: bans inferring emotions and collecting neural data), a requirement that layoff notices explain AI/automation reasons (SB 951), and bringing health care chatbots under medical privacy law (AB 1979).",
+   "desc": "Employers may not make disciplinary or termination decisions based solely on an automated decision system (ADS); where such a decision relies primarily on ADS output, a human must verify it using relevant data or other corroborating information, and output that cannot be verified or is found inaccurate must not be used. Where a disciplinary or termination decision relies primarily on an ADS, the worker must be given separate written notice when informed of the decision, and may request a description of their own data used by the ADS. Using an ADS to violate labor, civil rights or other laws, to infer protected status, or to predict and take adverse action against workers exercising legal rights is prohibited, as is retaliation against workers who exercise rights under the act. Each violation carries a penalty of $500, enforced by the Labor Commissioner (by citation or lawsuit) or a public prosecutor, who may seek temporary or preliminary injunctions, punitive damages and attorney’s fees in civil actions they bring; the bill does not expressly give workers a private right of action. Collective bargaining agreements that expressly waive the act and provide protections on algorithmic management are exempt. A similar bill in 2025, SB 7, was vetoed. Signed the same day were 13 AI-related laws in all, including limits on AI workplace surveillance (AB 1883: bans inferring emotions and collecting neural data), a requirement that layoff notices explain AI/automation reasons (SB 951), and bringing health care chatbots under medical privacy law (AB 1979).",
    "points": [
     "No discipline / termination based solely on an ADS",
     "Where an ADS is the primary basis: human verification + written notice",
@@ -2606,7 +2606,7 @@
      "Law takes effect (California’s default effective date)",
      "Operative (Labor Code §1526.7)"
     ],
-    "scope": "Employers in California that employ workers or control their working conditions (including state and local government and labour contractors) using automated decision systems (Labor Code §§1520, 1522)",
+    "scope": "Employers in California that employ workers or control their working conditions (including state and local government and labor contractors) using automated decision systems (Labor Code §§1520, 1522)",
     "duties": [
      "Do not make disciplinary or termination decisions based solely on an ADS (§1522(b)(1))",
      "Where relying primarily on ADS output, a human must verify it with relevant data or corroborating information; output that cannot be verified must not be used (§1522(b)(2), (c))",
@@ -2667,7 +2667,7 @@
    "status": "Signed (2026-09-09) · effective 2027-01-01 · Executive Order N-9-26 (2026-09-18)",
    "authority": "California Government Operations Agency (GovOps)",
    "risk": "Frontier AI / third-party audits",
-   "desc": "Under SB 813, the Government Operations Agency sets standards for recognising “independent verification organizations” (voluntary; audit results may be considered in damages litigation but are not determinative); AB 1405 creates a registry of AI auditors with independence rules, and from 2029-01-01 only registered auditors may carry out covered audits. Executive Order N-9-26 (2026-09-18) brings the two deadlines forward to 2027-05-01 and 2027-12-01, and requires proposals by 2026-11-16 for amendments on on-site verification of frontier developers, independent verification of safety frameworks, an “emergency shutdown switch” for frontier models, and including loss-of-control events among critical safety incidents; the governor’s office released the recommendations on 2026-11-18 (GovOps report “AI Safety in 2026 and Beyond”), and there is no bill text yet. The executive order itself imposes no mandatory obligations on companies.",
+   "desc": "Under SB 813, the Government Operations Agency sets standards for recognizing “independent verification organizations” (voluntary; audit results may be considered in damages litigation but are not determinative); AB 1405 creates a registry of AI auditors with independence rules, and from 2029-01-01 only registered auditors may carry out covered audits. Executive Order N-9-26 (2026-09-18) brings the two deadlines forward to 2027-05-01 and 2027-12-01, and requires proposals by 2026-11-16 for amendments on on-site verification of frontier developers, independent verification of safety frameworks, an “emergency shutdown switch” for frontier models, and including loss-of-control events among critical safety incidents; the governor’s office released the recommendations on 2026-11-18 (GovOps report “AI Safety in 2026 and Beyond”), and there is no bill text yet. The executive order itself imposes no mandatory obligations on companies.",
    "points": [
     "Standards for independent verification organizations (voluntary)",
     "Registry of auditors (mandatory from 2029)",
@@ -2688,7 +2688,7 @@
     "scope": "SB813/AB1405 govern the California Government Operations Agency, independent verification organizations and AI auditors; N-9-26 directs state agencies only (Government Code §§8898, 11549.80)",
     "duties": [
      "GovOps to set application requirements, recognition standards and revocation procedures for IVOs by 2028-01-01 (§8898.1)",
-     "Recognised IVOs report annually to GovOps and the Legislature on their methods and changes in independence (§8898.3)",
+     "Recognized IVOs report annually to GovOps and the Legislature on their methods and changes in independence (§8898.3)",
      "From 2029-01-01, no one who is not registered may offer, sell or carry out covered AI audits (§11549.82.5)",
      "Registered auditors must follow independence rules, issue audit reports and keep records for 10 years (§11549.83)",
      "N-9-26: GovOps to complete its tasks under the two laws by 2027-05-01 and 2027-12-01 (items 1–2)"
@@ -2736,7 +2736,7 @@
      "Do not develop or deploy AI intended to incite self-harm, harm to others or crime (§552.052)",
      "Government entities must not carry out social scoring or collect biometric data with AI in violation of the law (§§552.053–.054)",
      "Do not intentionally use AI to infringe constitutional rights, unlawfully discriminate, or produce CSAM/unlawful deepfakes (§§552.055–.057)",
-     "Defences: a defendant is not liable where another person uses the AI system affiliated with the defendant in a manner prohibited by this chapter, or where the defendant discovers the violation through feedback from a developer, deployer or other person, adversarial or red-team testing, following guidelines set by applicable state agencies, or an internal review process while substantially complying with NIST’s AI RMF: Generative AI Profile or another recognised AI risk management framework (§552.105(e))"
+     "Defenses: a defendant is not liable where another person uses the AI system affiliated with the defendant in a manner prohibited by this chapter, or where the defendant discovers the violation through feedback from a developer, deployer or other person, adversarial or red-team testing, following guidelines set by applicable state agencies, or an internal review process while substantially complying with NIST’s AI RMF: Generative AI Profile or another recognized AI risk management framework (§552.105(e))"
     ]
    },
    "src": {
@@ -2873,7 +2873,7 @@
    "status": "In force (2026-10-01) · AI companion provisions operative 2027-01-01",
    "authority": "Connecticut Attorney General",
    "risk": "General / companions / employment",
-   "desc": "A comprehensive online safety law passed in 2026 (signed on 2026-05-27) with several AI provisions that take effect in stages. From 2026-10-01: AI subscription services must disclose key terms in writing; frontier developers (training compute over 10^26 operations) may not restrict or retaliate against whistleblowers, and large frontier developers (revenue over $500 million) must set up an anonymous internal reporting channel by 2027-01-01; employers filing layoff notices under the federal WARN Act must state whether the layoffs relate to AI or other technological change; public-facing generative AI providers with more than 1 million monthly users must, to the extent commercially and technically reasonable, embed provenance data in the images, audio and video they generate; and the automated employment decision provisions take effect, but the obligations of both developers and deployers cover only tools deployed on or after 2027-10-01, and using such tools is not a defence to an employment discrimination claim. From 2027-01-01, AI companion services must have protocols for detecting and referring self-harm, disclose that they are AI, and protect minors. Violations of the subscription, AI companion, employment decision and provenance provisions are unfair trade practices enforced by the Attorney General (up to $5,000 per wilful violation, up to $25,000 per violation of a court injunction); violations of the whistleblower provisions carry fines of up to $1,000 each. For employment decision violations occurring before 2027-12-31, the Attorney General may first issue a notice and allow a 60-day cure period. The subscription, AI companion disclosure, employment decision and provenance provisions expressly exclude a private right of action; Section 6 (protection of minors on AI companions) provides for exclusive enforcement by the Attorney General but does not expressly exclude private suits.",
+   "desc": "A comprehensive online safety law passed in 2026 (signed on 2026-05-27) with several AI provisions that take effect in stages. From 2026-10-01: AI subscription services must disclose key terms in writing; frontier developers (training compute over 10^26 operations) may not restrict or retaliate against whistleblowers, and large frontier developers (revenue over $500 million) must set up an anonymous internal reporting channel by 2027-01-01; employers filing layoff notices under the federal WARN Act must state whether the layoffs relate to AI or other technological change; public-facing generative AI providers with more than 1 million monthly users must, to the extent commercially and technically reasonable, embed provenance data in the images, audio and video they generate; and the automated employment decision provisions take effect, but the obligations of both developers and deployers cover only tools deployed on or after 2027-10-01, and using such tools is not a defense to an employment discrimination claim. From 2027-01-01, AI companion services must have protocols for detecting and referring self-harm, disclose that they are AI, and protect minors. Violations of the subscription, AI companion, employment decision and provenance provisions are unfair trade practices enforced by the Attorney General (up to $5,000 per wilful violation, up to $25,000 per violation of a court injunction); violations of the whistleblower provisions carry fines of up to $1,000 each. For employment decision violations occurring before 2027-12-31, the Attorney General may first issue a notice and allow a 60-day cure period. The subscription, AI companion disclosure, employment decision and provenance provisions expressly exclude a private right of action; Section 6 (protection of minors on AI companions) provides for exclusive enforcement by the Attorney General but does not expressly exclude private suits.",
    "points": [
     "2026-10-01: subscription disclosure / whistleblower protection / layoff notices / content provenance",
     "2026-10-01: employment decision provisions (developer and deployer obligations cover tools deployed from 2027-10-01)",
@@ -3137,7 +3137,7 @@
     "duties": [
      "When a consumer clearly asks, the supplier must disclose that they are interacting with generative AI and not a human (13-77-103(1))",
      "Regulated occupations must prominently disclose in high-risk AI interactions (13-77-103(2)(3))",
-     "Committing a violation through generative AI is not a defence under consumer protection law (13-77-102)",
+     "Committing a violation through generative AI is not a defense under consumer protection law (13-77-102)",
      "Fines of up to $2,500 per violation, and up to $5,000 per violation of an order (13-77-105)",
      "Participants in the AI Learning Laboratory may sign regulatory mitigation agreements (13-72-301, -302)"
     ]
@@ -3212,10 +3212,10 @@
      "The Act and its Enforcement Decree take effect",
      "Provisions of amendment No. 21311 including Art. 3(5), Art. 6(2)(7)–(8), Art. 16(3)–(5), Art. 17-2, Art. 18, Art. 22-3 and the second sentence of Art. 35(1) take effect (6 months after promulgation)",
      "Amendment promulgated (Act No. 22076): deletes Art. 15(4)–(5) and adds Art. 15-2, an integrated system for providing training data (public institutions must connect to it or provide data)",
-     "The Ministry of Science and ICT held a public hearing on the AI Basic Act institutional improvement plan, releasing a research group's proposals (a new 'deployer' role for high-impact AI with notice and human-oversight duties, duties split between development and service stages, deepfake labelling, and government reporting of serious safety incidents for high-performance AI). It plans a further hearing and consultations with the National Assembly on an amendment bill in the first half of 2027; no bill text yet.",
+     "The Ministry of Science and ICT held a public hearing on the AI Basic Act institutional improvement plan, releasing a research group's proposals (a new 'deployer' role for high-impact AI with notice and human-oversight duties, duties split between development and service stages, deepfake labeling, and government reporting of serious safety incidents for high-performance AI). It plans a further hearing and consultations with the National Assembly on an amendment bill in the first half of 2027; no bill text yet.",
      "Amendment No. 22076 takes effect"
     ],
-    "scope": "Applies to those involved in developing and using AI; also applies to acts abroad that affect the Korean market or users; AI used solely for national defence or national security is excluded (Art. 4)",
+    "scope": "Applies to those involved in developing and using AI; also applies to acts abroad that affect the Korean market or users; AI used solely for national defense or national security is excluded (Art. 4)",
     "duties": [
      "Providers of high-impact or generative AI products and services must notify users in advance, label generated output, and clearly disclose deepfakes (Art. 31)",
      "AI whose cumulative training compute reaches the threshold in the Enforcement Decree must identify, assess and mitigate risks and submit the results to the Ministry of Science and ICT (Art. 32)",
@@ -3238,7 +3238,7 @@
     "quotes": [
      {
       "art": "Article 1 — Purpose",
-      "zh": "<b>Note the tone: “promotion + trust” on an equal footing</b>, leaning more towards industry promotion than the EU AI Act."
+      "zh": "<b>Note the tone: “promotion + trust” on an equal footing</b>, leaning more toward industry promotion than the EU AI Act."
      },
      {
       "art": "High-impact AI: definition and areas",
@@ -3246,9 +3246,9 @@
       "zh": "Korea uses <b>a single “high-impact” tier</b> rather than the EU’s four-level pyramid: a key difference."
      },
      {
-      "art": "Article 31 — Transparency and labelling for generative AI (mandatory provision)",
-      "txt": "Those providing generative AI products or services must notify users in advance that the product/service operates on generative AI, and label the output generated; for virtual results that are hard to distinguish from reality (deepfakes), labelling must be done in a way users can clearly recognise.",
-      "zh": "Part of the same family of rules as Article 17 of China’s Provisions on Deep Synthesis and Art. 50 of the EU AI Act. <b>Art. 31 (transparency), Art. 32 (high-compute safety) and Art. 36 (domestic representative) are the only three hard obligations in the whole Act</b>; most of the rest are soft “shall endeavour to” obligations."
+      "art": "Article 31 — Transparency and labeling for generative AI (mandatory provision)",
+      "txt": "Those providing generative AI products or services must notify users in advance that the product/service operates on generative AI, and label the output generated; for virtual results that are hard to distinguish from reality (deepfakes), labeling must be done in a way users can clearly recognize.",
+      "zh": "Part of the same family of rules as Article 17 of China’s Provisions on Deep Synthesis and Art. 50 of the EU AI Act. <b>Art. 31 (transparency), Art. 32 (high-compute safety) and Art. 36 (domestic representative) are the only three hard obligations in the whole Act</b>; most of the rest are soft “shall endeavor to” obligations."
      },
      {
       "art": "Article 4(1) / Article 36 — Extraterritorial application and domestic representative",
@@ -3285,7 +3285,7 @@
      "First Artificial Intelligence Basic Plan adopted by Cabinet decision",
      "Second Artificial Intelligence Basic Plan adopted by Cabinet decision",
      "The Cabinet Office working group on “how the system should be” publishes a draft outline of its report: keeps the promotion-oriented framework, and proposes that legislation impose safety measures and reporting obligations on providers of high-performance AI services capable of causing serious harm in cyberattacks or CBRNE terrorism, with the government able to issue recommendations and orders and penalties only for breaching reporting obligations or orders (indirect penalties); foreign services with a certain level of use in Japan would also be covered, and AISI’s functions would be expanded. There is no bill text yet, and the current law is unchanged",
-     "The working group’s 4th meeting presents a draft report (torimatome (an)): a “new legal system” (aratana hōseido) would impose safety measures and reporting obligations on providers of high-performance AI services capable of causing serious harm, with recommendations, orders and indirect penalties; the harms covered now include serious accidents caused by unexpected AI behaviour, and whether to provide for on-site inspections is to be considered; performance would be judged against criteria such as training compute with reference to foreign laws, with no threshold set yet; it does not say whether this means a new law or an amendment to the current one, there is no bill text yet, and the current law is unchanged"
+     "The working group’s 4th meeting presents a draft report (torimatome (an)): a “new legal system” (aratana hōseido) would impose safety measures and reporting obligations on providers of high-performance AI services capable of causing serious harm, with recommendations, orders and indirect penalties; the harms covered now include serious accidents caused by unexpected AI behavior, and whether to provide for on-site inspections is to be considered; performance would be judged against criteria such as training compute with reference to foreign laws, with no threshold set yet; it does not say whether this means a new law or an amendment to the current one, there is no bill text yet, and the current law is unchanged"
     ],
     "scope": "Sets out the responsibilities of the state, local governments, R&D institutions, businesses using AI and citizens (Arts. 4–8); no penalties",
     "duties": [
@@ -3371,7 +3371,7 @@
     "duties": [
      "(Direction) Rely on existing technology-neutral laws and sector regulation, with each regulator addressing AI harms in its own area (Action 7)",
      "(Direction) Set up the AI Safety Institute to monitor, test and share information on emerging AI capabilities and risks",
-     "(Direction) Address specific harms in a targeted way: cybersecurity industry codes, criminalising non-consensual deepfakes and more (Action 7)",
+     "(Direction) Address specific harms in a targeted way: cybersecurity industry codes, criminalizing non-consensual deepfakes and more (Action 7)",
      "(Direction) Encourage transparent, fair and accountable AI practices, supporting deployment with voluntary measures and guidance (Action 8)",
      "(Direction) Three goals: capture the opportunities, spread the benefits, keep Australians safe; take part in global norms (Action 9)",
      "(Proposed, announced 2026-11-10) Frontier AI companies: security controls throughout, management of serious risks, independent evaluation, prompt incident reporting and published safety and security frameworks, enforced by a new AI safety regulator able to impose heavy penalties"
@@ -3391,19 +3391,19 @@
    "status": "Published (2025-11-05)",
    "authority": "MeitY",
    "risk": "Sectoral regulation",
-   "desc": "Built on seven “sutras” (principles), favouring sector-by-sector regulation over a single umbrella AI law, with data underpinned by the DPDP Act (2023). In addition, under the IT Amendment Rules 2026 (in force 2026-02-20), AI-synthesised content must be prominently labelled and carry embedded permanent metadata.",
+   "desc": "Built on seven “sutras” (principles), favoring sector-by-sector regulation over a single umbrella AI law, with data underpinned by the DPDP Act (2023). In addition, under the IT Amendment Rules 2026 (in force 2026-02-20), AI-synthesized content must be prominently labeled and carry embedded permanent metadata.",
    "points": [
     "Seven sutras (adapted from RBI FREE-AI) + sectoral regulation",
     "No single AI law (consultation on AI regulation since 2026-12)",
     "Data underpinned by the DPDP Act",
-    "Mandatory labelling of AI-synthesised content (2026-02)",
+    "Mandatory labeling of AI-synthesized content (2026-02)",
     "3-hour takedowns (2026-02)"
    ],
    "detail": {
     "dates": [
      "MeitY publishes the India AI Governance Guidelines",
      "IT Amendment Rules 2026 notified (G.S.R. 120(E))",
-     "Amendment rules take effect; synthetic content must be labelled",
+     "Amendment rules take effect; synthetic content must be labeled",
      "MeitY publishes a consultation paper on AI for public comment",
      "Comment period on the AI consultation paper closes"
     ],
@@ -3412,7 +3412,7 @@
      "(Guidelines) Use the seven sutras as principles: Trust is the Foundation, People First, Innovation over Restraint, Fairness & Equity, Accountability, Understandable by Design, and Safety, Resilience & Sustainability; apply existing laws first and make targeted amendments to fill gaps (Part 1, Pillar 3)",
      "(Guidelines) Recommend graded liability based on function, risk and level of due diligence (Pillar 5)",
      "(Guidelines) Recommend an AI Governance Group and a Technology and Policy Expert Committee, with technical support from the AISI (Pillar 6)",
-     "Synthetic content tools must block unlawful synthetic content, and other synthetic content must be prominently labelled with embedded permanent metadata (Rule 3(3))",
+     "Synthetic content tools must block unlawful synthetic content, and other synthetic content must be prominently labeled with embedded permanent metadata (Rule 3(3))",
      "Significant social media intermediaries must require users to declare whether content is synthetic, and label it after technical verification (Rule 4(1A))"
     ]
    },
@@ -3433,12 +3433,12 @@
    "status": "In force (2026-03-01)",
    "authority": "Vietnam Ministry of Science and Technology (unified state management by the Government)",
    "risk": "Three risk tiers: high / medium / low",
-   "desc": "A comprehensive AI law passed by Vietnam’s 15th National Assembly at its 10th session on 2025-12-10 and in force from 2026-03-01 (Art. 34), with 8 chapters and 35 articles; it also repeals the AI chapter of the Law on Digital Technology Industry (Art. 33). AI systems are classified into high, medium and low risk according to their impact on life and health, lawful rights and interests, and national security (Art. 9): providers classify systems themselves before putting them into use, and medium- and high-risk systems must have a classification file and be notified to the Ministry of Science and Technology through the “one-stop AI electronic portal” (Art. 10); high-risk systems require conformity assessment before being put into use, with those on a list set by the Prime Minister requiring certification by a conformity assessment body (Art. 13; the list was issued by Prime Minister’s Decision No. 33/2026/QĐ-TTg, signed on 2026-06-30 and effective 2026-08-15, covering 6 sectors: education, ethnic and religious affairs, health, banking, litigation and transport), and providers must set up risk management, data governance, technical documentation and operating logs, and human oversight and intervention (Art. 14). On transparency, systems interacting directly with people must let users know they are interacting with AI, AI-generated audio, images and video must be marked in a machine-readable format, and content imitating real people’s appearance or voices or recreating real events must carry easily recognisable labels (Art. 11). Using AI to deceive or manipulate, exploit vulnerable groups or create fake content that endangers national security, and obstructing human oversight or removing or altering mandatory labels, are prohibited (Art. 7). Serious incidents must be handled promptly and reported through the portal (Art. 12); where a high-risk system operating in compliance still causes damage, the deployer compensates first (Art. 29). For systems in use before the law took effect, compliance must be completed within 18 months in health, education and finance and within 12 months in other areas (Art. 35). The Ministry of Science and Technology is the lead competent authority (Art. 30). The implementing Government Decree No. 142/2026/NĐ-CP, issued on 2026-04-30 and effective 2026-05-01, details several articles of the law and measures for its implementation.",
+   "desc": "A comprehensive AI law passed by Vietnam’s 15th National Assembly at its 10th session on 2025-12-10 and in force from 2026-03-01 (Art. 34), with 8 chapters and 35 articles; it also repeals the AI chapter of the Law on Digital Technology Industry (Art. 33). AI systems are classified into high, medium and low risk according to their impact on life and health, lawful rights and interests, and national security (Art. 9): providers classify systems themselves before putting them into use, and medium- and high-risk systems must have a classification file and be notified to the Ministry of Science and Technology through the “one-stop AI electronic portal” (Art. 10); high-risk systems require conformity assessment before being put into use, with those on a list set by the Prime Minister requiring certification by a conformity assessment body (Art. 13; the list was issued by Prime Minister’s Decision No. 33/2026/QĐ-TTg, signed on 2026-06-30 and effective 2026-08-15, covering 6 sectors: education, ethnic and religious affairs, health, banking, litigation and transport), and providers must set up risk management, data governance, technical documentation and operating logs, and human oversight and intervention (Art. 14). On transparency, systems interacting directly with people must let users know they are interacting with AI, AI-generated audio, images and video must be marked in a machine-readable format, and content imitating real people’s appearance or voices or recreating real events must carry easily recognizable labels (Art. 11). Using AI to deceive or manipulate, exploit vulnerable groups or create fake content that endangers national security, and obstructing human oversight or removing or altering mandatory labels, are prohibited (Art. 7). Serious incidents must be handled promptly and reported through the portal (Art. 12); where a high-risk system operating in compliance still causes damage, the deployer compensates first (Art. 29). For systems in use before the law took effect, compliance must be completed within 18 months in health, education and finance and within 12 months in other areas (Art. 35). The Ministry of Science and Technology is the lead competent authority (Art. 30). The implementing Government Decree No. 142/2026/NĐ-CP, issued on 2026-04-30 and effective 2026-05-01, details several articles of the law and measures for its implementation.",
    "points": [
     "Three risk tiers: high / medium / low (Art. 9)",
     "Medium- and high-risk systems notified to the Ministry of Science and Technology before use (Art. 10)",
     "High-risk systems require conformity assessment (Arts. 13–14)",
-    "AI-generated audio and video must carry machine-readable marks; content imitating real people must be labelled (Art. 11)",
+    "AI-generated audio and video must carry machine-readable marks; content imitating real people must be labeled (Art. 11)",
     "12 / 18-month transition for existing systems (Art. 35)"
    ],
    "ms": [
@@ -3461,8 +3461,8 @@
      "Providers classify systems themselves before use; medium- and high-risk systems have a classification file and are notified to the Ministry of Science and Technology through the one-stop AI electronic portal (Art. 10)",
      "High-risk systems undergo conformity assessment before use or after major changes, with listed systems requiring certification (Art. 13)",
      "Providers of high-risk systems set up risk management, data governance, technical documentation and operating logs, and human oversight and intervention (Art. 14)",
-     "Foreign providers of high-risk systems offered in Vietnam must have a lawful contact point in Vietnam; where conformity certification is mandatory, they must also have a commercial presence or an authorised representative there (Art. 14(6))",
-     "Systems interacting directly with people must let users know they are interacting with AI; AI-generated audio and video are marked in a machine-readable format; content imitating real people’s appearance or voices or recreating real events must carry easily recognisable labels (Art. 11)",
+     "Foreign providers of high-risk systems offered in Vietnam must have a lawful contact point in Vietnam; where conformity certification is mandatory, they must also have a commercial presence or an authorized representative there (Art. 14(6))",
+     "Systems interacting directly with people must let users know they are interacting with AI; AI-generated audio and video are marked in a machine-readable format; content imitating real people’s appearance or voices or recreating real events must carry easily recognizable labels (Art. 11)",
      "Serious incidents must be handled promptly, with suspension or recall, and reported through the portal (Art. 12)",
      "Do not use AI to deceive or manipulate, exploit vulnerable groups or create fake content endangering national security, and do not obstruct human oversight or remove or alter mandatory labels (Art. 7)"
     ]
@@ -3497,7 +3497,7 @@
    "status": "Published (2023-03)",
    "authority": "DSIT (AI strategy and the AI Security Institute moved to the Cabinet Office from 2026-07)",
    "risk": "Five principles",
-   "desc": "Creates no new AI regulator or comprehensive legislation; existing sector regulators apply five principles, and the AI Safety Institute (AISI, renamed the AI Security Institute in 2025) carries out frontier evaluations. As of 2026-12 there is still no government AI bill (a House of Commons select committee report of 2026-11-18 recommended an AI Safety and Security Bill); in 2025-10 the government published an AI regulation blueprint centred on regulatory sandboxes, and the King’s Speech in 2026-05 announced a Regulating for Growth Bill (sandbox powers). In 2026-07 a machinery-of-government change split up DSIT’s functions, moving AI strategy, public-sector AI adoption and the AI Security Institute to the Cabinet Office.",
+   "desc": "Creates no new AI regulator or comprehensive legislation; existing sector regulators apply five principles, and the AI Safety Institute (AISI, renamed the AI Security Institute in 2025) carries out frontier evaluations. As of 2026-12 there is still no government AI bill (a House of Commons select committee report of 2026-11-18 recommended an AI Safety and Security Bill); in 2025-10 the government published an AI regulation blueprint centered on regulatory sandboxes, and the King’s Speech in 2026-05 announced a Regulating for Growth Bill (sandbox powers). In 2026-07 a machinery-of-government change split up DSIT’s functions, moving AI strategy, public-sector AI adoption and the AI Security Institute to the Cabinet Office.",
    "points": [
     "Pro-innovation / sector-led",
     "Five cross-sector principles",
@@ -3509,7 +3509,7 @@
      "Pro-innovation AI regulation white paper published",
      "Government response to the white paper consultation published",
      "AI Safety Institute renamed the AI Security Institute",
-     "AI regulation blueprint centred on sandboxes (AI Growth Lab) published",
+     "AI regulation blueprint centered on sandboxes (AI Growth Lab) published",
      "King’s Speech announces a Regulating for Growth Bill (sandbox powers)",
      "Government announces machinery-of-government changes: DSIT’s functions split up, with AI strategy, public-sector AI adoption and the AI Security Institute moving to the Cabinet Office",
      "House of Commons select committee report Guardrails for growth: AI safety and security (HC 689) recommends introducing an AI Safety and Security Bill in the next session; the government has not introduced one"
@@ -3553,13 +3553,13 @@
      "Parliament prorogued; the bill died at the end of the 1st session of the 44th Parliament",
      "Privacy bill C-36 (Protecting Privacy and Consumer Data Act) introduced and given first reading in the House of Commons (with no standalone AI legislation); at second reading in the House as of 2026-11"
     ],
-    "scope": "(Bill) Would have applied to those who design, develop, make available or manage AI systems in international or interprovincial trade; federal institutions and the defence and intelligence sectors excluded (AIDA ss. 3, 5)",
+    "scope": "(Bill) Would have applied to those who design, develop, make available or manage AI systems in international or interprovincial trade; federal institutions and the defense and intelligence sectors excluded (AIDA ss. 3, 5)",
     "duties": [
      "(Bill) Persons responsible for AI systems would have to assess whether they are high-impact systems (AIDA s. 7)",
      "(Bill) High-impact systems would require measures to identify, assess, mitigate and monitor risks (ss. 8–9)",
      "(Bill) Keep records and publish plain-language descriptions of high-impact systems (ss. 10–11)",
      "(Bill) Notify the minister as soon as possible if use results or is likely to result in material harm (s. 12)",
-     "(Bill) Fines for serious offences of up to CAD 25 million or 5% of global revenue (s. 40)"
+     "(Bill) Fines for serious offenses of up to CAD 25 million or 5% of global revenue (s. 40)"
     ]
    },
    "src": {
@@ -3577,7 +3577,7 @@
    "status": "Passed by the Senate (2024-12-10); under urgent consideration by the plenary of the Chamber of Deputies",
    "authority": "National Congress of Brazil",
    "risk": "Risk-based tiers (EU-like)",
-   "desc": "Mirrors the EU’s risk tiers and prohibits “excessive risk” systems (Art. 13); civil liability falls under the Consumer Protection Code and the Civil Code respectively (Arts. 35–36), and where the victim is vulnerable or proof is excessively difficult because of how the system operates, the judge should reverse the burden of proof (Art. 37). Passed by the Senate on 2024-12-10, sent to the Chamber of Deputies on 2025-03-17, where a special committee was set up. On 2026-12-16 the Chamber approved urgent consideration, so the plenary can vote directly; the bill was not reached on 12-21 and the vote was postponed to February 2027. The provisions below follow the Senate text; the rapporteur’s text in the Chamber may differ. The government’s bill PL 6237/2025 (national system for AI development, regulation and governance), introduced on 2025-12-08, was ordered attached on 2026-03-19 and joined to the consideration on 2026-04-06.",
+   "desc": "Mirrors the EU’s risk tiers and prohibits “excessive risk” systems (Art. 13); civil liability falls under the Consumer Protection Code and the Civil Code respectively (Arts. 35–36), and where the victim is vulnerable or proof is excessively difficult because of how the system operates, the judge should reverse the burden of proof (Art. 37). Passed by the Senate on 2024-12-10, sent to the Chamber of Deputies on 2025-03-17, where a special committee was set up. On 2026-12-16 the Chamber approved urgent consideration, so the plenary can vote directly; the bill was not reached on December 21 and the vote was postponed to February 2027. The provisions below follow the Senate text; the rapporteur’s text in the Chamber may differ. The government’s bill PL 6237/2025 (national system for AI development, regulation and governance), introduced on 2025-12-08, was ordered attached on 2026-03-19 and joined to the consideration on 2026-04-06.",
    "points": [
     "Mirrors the EU’s risk tiers",
     "Bans excessive-risk systems",
@@ -3595,7 +3595,7 @@
      "The Chamber of Deputies approves urgent consideration; the rapporteur submits preliminary plenary opinions",
      "On the plenary agenda but not reached; the vote is postponed to February 2027"
     ],
-    "scope": "(Bill) Applies to AI systems in Brazil; personal non-economic use, exclusively defence uses, pre-market R&D and testing, and pure data infrastructure are excluded (Art. 1 §1)",
+    "scope": "(Bill) Applies to AI systems in Brazil; personal non-economic use, exclusively defense uses, pre-market R&D and testing, and pure data infrastructure are excluded (Art. 1 §1)",
     "duties": [
      "(Bill) Bans excessive-risk AI: manipulation, social scoring, autonomous weapons, real-time remote biometric identification in public spaces and more (Art. 13)",
      "(Bill) Developers and deployers of high-risk systems must implement governance such as documentation, testing, bias mitigation and explainability (Art. 18)",
@@ -3620,7 +3620,7 @@
    "status": "Published (2026-08, v2026)",
    "authority": "OWASP Foundation (open-source community)",
    "risk": "Security weaknesses",
-   "desc": "The list of the top 10 security risks for LLM/generative AI maintained by the global open-source security community, the de facto industry standard for an AI application security baseline. The 2026 edition (2026-08) introduces real incident data for the first time (7,714 incidents collected, 6,639 analysed, weighted at 25%): Excessive Agency rises to No. 3, Unbounded Consumption to No. 6, and “System Prompt Leakage” is broadened into “Hidden Context Exposure”; the Top 10 for Agentic Applications (2026) was published separately in 2025-12.",
+   "desc": "The list of the top 10 security risks for LLM/generative AI maintained by the global open-source security community, the de facto industry standard for an AI application security baseline. The 2026 edition (2026-08) introduces real incident data for the first time (7,714 incidents collected, 6,639 analyzed, weighted at 25%): Excessive Agency rises to No. 3, Unbounded Consumption to No. 6, and “System Prompt Leakage” is broadened into “Hidden Context Exposure”; the Top 10 for Agentic Applications (2026) was published separately in 2025-12.",
    "points": [
     "LLM01 Prompt Injection",
     "LLM02 Sensitive Information Disclosure",
@@ -3629,7 +3629,7 @@
     "LLM06 Unbounded Consumption / LLM08 Hidden Context Exposure",
     "Plus the Top 10 for Agentic Applications (ASI01–10)"
    ],
-   "why": "<b>Security baseline for LLM applications:</b> the de facto industry standard for threat modelling, testing and acceptance by development and security teams; the 2026 edition introduces real incident data for the first time, with Excessive Agency rising to No. 3 and Unbounded Consumption to No. 6.",
+   "why": "<b>Security baseline for LLM applications:</b> the de facto industry standard for threat modeling, testing and acceptance by development and security teams; the 2026 edition introduces real incident data for the first time, with Excessive Agency rising to No. 3 and Unbounded Consumption to No. 6.",
    "detail": {
     "dates": [
      "Previous edition (2025) published",
@@ -3712,10 +3712,10 @@
    "status": "Published (2024-04, v1.1)",
    "authority": "OWASP Foundation (open-source community)",
    "risk": "—",
-   "desc": "An LLM adoption checklist published by the OWASP GenAI Security Project (v1.0 on 2024-02-19, v1.1 on 2024-04-10) for executive, technology, cybersecurity, privacy, compliance and legal leaders, helping them set strategy, meet challenges and reduce risk when adopting generative AI. Its checks cover adversarial risk, threat modelling, AI asset inventory, security and privacy training, the business case, governance, legal, regulatory, implementing LLM solutions, model cards and risk cards, RAG optimisation and AI red teaming. As of 2026-10 no newer version appears on the website.",
+   "desc": "An LLM adoption checklist published by the OWASP GenAI Security Project (v1.0 on 2024-02-19, v1.1 on 2024-04-10) for executive, technology, cybersecurity, privacy, compliance and legal leaders, helping them set strategy, meet challenges and reduce risk when adopting generative AI. Its checks cover adversarial risk, threat modeling, AI asset inventory, security and privacy training, the business case, governance, legal, regulatory, implementing LLM solutions, model cards and risk cards, RAG optimization and AI red teaming. As of 2026-10 no newer version appears on the website.",
    "points": [
     "For management, compliance and legal",
-    "Adversarial risk / threat modelling / AI asset inventory",
+    "Adversarial risk / threat modeling / AI asset inventory",
     "Governance, legal and regulatory checks",
     "Model cards and risk cards, AI red teaming",
     "v1.1 (2024-04)"
@@ -3728,11 +3728,11 @@
     ],
     "scope": "For executive, technology, cybersecurity, privacy, compliance and legal leaders and DevSecOps/MLSecOps teams, helping organizations set strategy and reduce risk when adopting generative AI",
     "duties": [
-     "Adversarial risk, threat modelling, AI asset inventory (Chapter 3, 3.1–3.3)",
+     "Adversarial risk, threat modeling, AI asset inventory (Chapter 3, 3.1–3.3)",
      "AI security and privacy training, establishing the business case (3.4–3.5)",
      "Governance, legal and regulatory checks (3.6–3.8)",
      "Using or implementing LLM solutions; testing, evaluation, verification and validation (TEVV) (3.9–3.10)",
-     "Model cards and risk cards, RAG optimisation, AI red teaming (3.11–3.13)"
+     "Model cards and risk cards, RAG optimization, AI red teaming (3.11–3.13)"
     ]
    },
    "src": {
@@ -3829,7 +3829,7 @@
     "scope": "Guidance for organizations developing, providing or using AI systems on carrying out AI system impact assessments, including timing, documentation and integration with risk management/AIMS (Clause 1)",
     "duties": [
      "Establish the assessment process: timing, scope, responsibilities, sensitive/restricted uses and impact thresholds (5.2–5.7)",
-     "Perform the assessment, analyse the results, record and report, approve, monitor and review (5.8–5.12)",
+     "Perform the assessment, analyze the results, record and report, approve, monitor and review (5.8–5.12)",
      "Document information on the AI system, data quality, algorithms and models, deployment environment and interested parties (6.2–6.7)",
      "Identify actual and reasonably foreseeable benefits and harms (fairness, privacy, safety, environment and more), failures and misuse (6.8–6.9)",
      "Annexes A/B link to ISO/IEC 42001 and 23894; Annex E gives an example assessment template"
@@ -3863,7 +3863,7 @@
      "Management of impartiality and conflicts of interest (with examples of activities that do and do not create conflicts) (5.2)",
      "Competence requirements for auditors and certification decision-makers on AI, AIMS and related legal obligations (7.1–7.2)",
      "Requirements on public information, certification documents, use of marks and confidentiality (Clause 8)",
-     "Audit programme, scope of certification, audit time, two-stage initial certification, surveillance and recertification (Clause 9)",
+     "Audit program, scope of certification, audit time, two-stage initial certification, surveillance and recertification (Clause 9)",
      "Annex A sets out how to determine audit time (adjusted for the number of people involved in the AI lifecycle and other factors)"
     ]
    },
@@ -3893,7 +3893,7 @@
     ],
     "scope": "Applies to all kinds of organizations developing or using AI systems (including government and non-profits), helping them understand the consequences of AI-specific security threats and detect and mitigate them (Clause 1)",
     "duties": [
-     "Applying information security: AI governance, zero trust, supply chain management, threat modelling and red teaming (Clause 5)",
+     "Applying information security: AI governance, zero trust, supply chain management, threat modeling and red teaming (Clause 5)",
      "Data poisoning, evasion attacks, membership inference, model exfiltration, model inversion, direct model poisoning (6.2–6.7)",
      "Sensitive model output, prompt injection, injection attacks in output, each with detection and mitigation (6.8–6.10)",
      "Mitigations and their interactions: log monitoring, malicious input detection, rate limiting and more (Clause 7)",
@@ -3960,7 +3960,7 @@
     "duties": [
      "Fundamental sources of ethical concerns and ethical frameworks: virtue ethics, utilitarianism, deontology (Clause 4)",
      "Human rights practices (Clause 5)",
-     "14 themes and principles: accountability, fairness and non-discrimination, transparency and explainability, professional responsibility, promotion of human values, privacy, safety and security, human control of technology, community involvement and development, human-centred design, respect for the rule of law, respect for international norms of behaviour, environmental sustainability, labour practices (6.2)",
+     "14 themes and principles: accountability, fairness and non-discrimination, transparency and explainability, professional responsibility, promotion of human values, privacy, safety and security, human control of technology, community involvement and development, human-centred design, respect for the rule of law, respect for international norms of behavior, environmental sustainability, labor practices (6.2)",
      "Organizational practices: defining ethical principles to adopt, defining applications not to pursue, reviewing new projects, ethics training, and a five-step ethical review (Clause 7)",
      "A checklist of considerations for building and using ethical AI, including international human rights (Clause 8)"
     ]
@@ -3988,7 +3988,7 @@
    "detail": {
     "dates": [
      "Approved by CEN",
-     "Published (technical report; the CEN catalogue records the final text as available on 2024-11-06)"
+     "Published (technical report; the CEN catalog records the final text as available on 2024-11-06)"
     ],
     "scope": "For organizations, agencies, companies, developers, universities, researchers and others, giving an overview of AI-related standards with a focus on data and the data lifecycle, and explaining links between published and in-development international standards and regulation; covers data governance, data quality, and data and dataset elements for unbiased evaluation and testing (Clause 1)",
     "duties": [
@@ -4002,7 +4002,7 @@
    "src": {
     "links": [
      "CEN-CENELEC: artificial intelligence standardization (JTC 21)",
-     "Standard catalogue page (with table of contents and sample pages, iTeh)"
+     "Standard catalog page (with table of contents and sample pages, iTeh)"
     ]
    }
   },
@@ -4073,10 +4073,10 @@
     "scope": "Voluntary; the SSDF is for software producers and acquirers, and 800-218A for AI model producers, AI system producers and acquirers",
     "duties": [
      "Prepare the organization: define secure development requirements, roles, toolchains and criteria for security checks (PO.1–PO.5)",
-     "Protect the software: protect code from unauthorised access and tampering; 800-218A adds protection of model weights (PS.1–PS.3)",
-     "Produce well-secured software: threat modelling, secure design, code review and testing (PW.1–PW.9)",
+     "Protect the software: protect code from unauthorized access and tampering; 800-218A adds protection of model weights (PS.1–PS.3)",
+     "Produce well-secured software: threat modeling, secure design, code review and testing (PW.1–PW.9)",
      "800-218A: check training data for poisoning and bias, track data provenance, include adversarial examples (PW.3.1–PW.3.3)",
-     "Respond to vulnerabilities: continuously identify, assess and remediate residual vulnerabilities and analyse root causes (RV.1–RV.3)"
+     "Respond to vulnerabilities: continuously identify, assess and remediate residual vulnerabilities and analyze root causes (RV.1–RV.3)"
     ]
    },
    "src": {
@@ -4093,18 +4093,18 @@
    "status": "Published (2024-11)",
    "authority": "NIST",
    "risk": "—",
-   "desc": "Sets out approaches for detecting, authenticating and labelling synthetic content (including digital watermarks and metadata), in line with AIGC labelling obligations worldwide.",
+   "desc": "Sets out approaches for detecting, authenticating and labeling synthetic content (including digital watermarks and metadata), in line with AIGC labeling obligations worldwide.",
    "points": [
-    "Detecting / authenticating / labelling synthetic content",
+    "Detecting / authenticating / labeling synthetic content",
     "Digital watermarks + metadata",
-    "Supports AIGC labelling compliance"
+    "Supports AIGC labeling compliance"
    ],
    "detail": {
     "dates": [
      "Draft released for comment",
      "Formally published"
     ],
-    "scope": "A non-mandatory technical report surveying approaches to authenticating and tracking the provenance of synthetic content, labelling and detecting it, and preventing AI-generated CSAM/NCII (Section 1)",
+    "scope": "A non-mandatory technical report surveying approaches to authenticating and tracking the provenance of synthetic content, labeling and detecting it, and preventing AI-generated CSAM/NCII (Section 1)",
     "duties": [
      "Provenance data tracking: digital watermarking (Section 3.1.1) and metadata recording (Section 3.1.2)",
      "Synthetic content detection techniques, and labels and user perception (Sections 3.2, 3.3)",
@@ -4225,7 +4225,7 @@
     "scope": "Guidance for organizations and individuals carrying out AI application activities, and a reference for competent authorities and industry organizations advancing ethics and security governance (Chapter 1)",
     "duties": [
      "Sets out 9 ethics and security principles, including promoting human well-being, respecting the right to life and upholding fairness and justice (5.2)",
-     "Keep human judgement, oversight, intervention and correction at key points (6.1 d))",
+     "Keep human judgment, oversight, intervention and correction at key points (6.1 d))",
      "Application developers set up incident traceability mechanisms to support reviews and accountability (6.2 g))",
      "Service providers offer ways to refuse, intervene in and stop using AI services (6.3 d))",
      "Users must not use AI to forge or impersonate others’ identities or impersonate authorities (6.4 d))"
@@ -4365,7 +4365,7 @@
     "scope": "Security guidance for individual users using AI services over the internet; also a reference for technology providers, service developers and service operators in keeping individual users safe (Chapter 1)",
     "duties": [
      "Understand AI’s limitations and hallucinations, and beware of malicious uses such as imitating the voices of family and friends or forging official notices (5 a), d))",
-     "Use services through legitimate channels; for generative AI, choose filed large models, not relay services of unknown origin or unauthorised proxies (6 a))",
+     "Use services through legitimate channels; for generative AI, choose filed large models, not relay services of unknown origin or unauthorized proxies (6 a))",
      "Read the user agreement and privacy policy: what personal information is collected, whether it is used for training, whether consent can be withdrawn, and how to complain (6 c))",
      "Turn off unnecessary permissions and be careful entering sensitive personal information; treat output on legal, medical or financial matters as reference only and verify it separately (6 d)–f))",
      "Do not induce harmful output, impersonate others or copy others’ works; do not maliciously crop or remove labels on generated synthetic content (7 a), b))"
@@ -4399,10 +4399,10 @@
     ],
     "scope": "Gives secure development guidance for agent systems based on large models across the preparation, design, implementation, testing and release stages; applies to developers carrying out software agent system development and can serve as a reference for related assessments; excludes agent systems mainly controlling physical devices such as robots and autonomous driving (Chapter 1, 3.1)",
     "duties": [
-     "Six development principles: risk-oriented, tiered control, human controllability, defence in depth, end-to-end traceability and explainability, continuous improvement (5.2)",
-     "In preparation, define the scope of autonomous operation, human intervention requirements and prohibited behaviour, identify assets and analyse the attack surface and threats (prompt injection, context pollution, memory abuse, tool calls, multi-agent collaboration and more), and produce a risk register (6 b)–e))",
+     "Six development principles: risk-oriented, tiered control, human controllability, defense in depth, end-to-end traceability and explainability, continuous improvement (5.2)",
+     "In preparation, define the scope of autonomous operation, human intervention requirements and prohibited behavior, identify assets and analyze the attack surface and threats (prompt injection, context pollution, memory abuse, tool calls, multi-agent collaboration and more), and produce a risk register (6 b)–e))",
      "Design covers model selection (in line with GB/T 45654), trust boundaries, context and memory, calls to external capabilities, permissions and human-machine collaboration, and multi-agent collaboration (7 a)–l))",
-     "Implementation puts in place identity authentication and authorisation, safety guardrails, supply chain and runtime environment management, and security observability and emergency response (8 g), l)–o))",
+     "Implementation puts in place identity authentication and authorization, safety guardrails, supply chain and runtime environment management, and security observability and emergency response (8 g), l)–o))",
      "Testing covers security tests for prompt injection, context, memory, tool calls, multi-agent systems and more; before release, confirm that the version matches what was tested and security capabilities are enabled, and support version rollback (9, 10 a)–c))"
     ]
    },
@@ -4417,13 +4417,13 @@
    "h1": "c934cac3",
    "h2": "8a66a021",
    "type": "Departmental announcement (draft for comments)",
-   "status": "Draft for comments (2026-10-16) · comments closed 2026-11-15 · formal catalogue not published as of 2026-11-30",
+   "status": "Draft for comments (2026-10-16) · comments closed 2026-11-15 · formal catalog not published as of 2026-11-30",
    "authority": "Ministry of Commerce / Ministry of Science and Technology",
    "risk": "Technology export controls",
-   "desc": "Announcement No. 48 of 2026 of the Ministry of Commerce and the Ministry of Science and Technology (2026-10-16) seeks public comment on revising the Catalogue of Technologies Prohibited or Restricted from Export: it proposes adding 40 technologies in three fields, AI, biomedicine and photovoltaics, of which 23 in the AI field relate to large models, agents, computing clusters and information processing; technologies already in the public domain through open source, published academic papers and the like are not covered (for biomedicine, there is a separate provision that outbound licensing not involving a transfer of ownership benefits from facilitation measures such as automatic licensing). From the date of the announcement until the revised catalogue takes effect, exports of the relevant technologies must first be registered, including transfers of technology ownership, licensing for use abroad, and changes of the owner or actual controller to a foreign entity. The comment period closed on 2026-11-15; as of 2026-11-30, the Ministry of Commerce had not published a formally revised catalogue, and interim registration continues to apply. In remarks to the press on 2026-10-16, a Ministry of Commerce spokesperson made clear that using restricted large models to provide API calls, app/web interaction, SaaS applications or lightweight on-device local deployment does not fall within the scope of large-model technology export controls; overseas localised deployment of AI technology in the restricted category does fall within technology export controls, and where it is deployed in relatively lower-risk settings such as the company’s own overseas cloud, facilitation measures such as automatic licensing may apply. It is not an AI-specific document (it also covers biomedicine and photovoltaic technologies) and is included as a related document.",
+   "desc": "Announcement No. 48 of 2026 of the Ministry of Commerce and the Ministry of Science and Technology (2026-10-16) seeks public comment on revising the Catalog of Technologies Prohibited or Restricted from Export: it proposes adding 40 technologies in three fields, AI, biomedicine and photovoltaics, of which 23 in the AI field relate to large models, agents, computing clusters and information processing; technologies already in the public domain through open source, published academic papers and the like are not covered (for biomedicine, there is a separate provision that outbound licensing not involving a transfer of ownership benefits from facilitation measures such as automatic licensing). From the date of the announcement until the revised catalog takes effect, exports of the relevant technologies must first be registered, including transfers of technology ownership, licensing for use abroad, and changes of the owner or actual controller to a foreign entity. The comment period closed on 2026-11-15; as of 2026-11-30, the Ministry of Commerce had not published a formally revised catalog, and interim registration continues to apply. In remarks to the press on 2026-10-16, a Ministry of Commerce spokesperson made clear that using restricted large models to provide API calls, app/web interaction, SaaS applications or lightweight on-device local deployment does not fall within the scope of large-model technology export controls; overseas localized deployment of AI technology in the restricted category does fall within technology export controls, and where it is deployed in relatively lower-risk settings such as the company’s own overseas cloud, facilitation measures such as automatic licensing may apply. It is not an AI-specific document (it also covers biomedicine and photovoltaic technologies) and is included as a related document.",
    "points": [
     "Exports of the relevant technologies must be registered from the date of the announcement (already applies)",
-    "Draft for comments; catalogue not yet formally published",
+    "Draft for comments; catalog not yet formally published",
     "Proposes adding 23 AI technologies: large models, agents, computing clusters, information processing",
     "AI technologies already open-sourced or published in papers are not covered",
     "Providing APIs, app/web interaction or SaaS abroad is not a technology export"
@@ -4432,21 +4432,21 @@
     "dates": [
      "Ministry of Commerce and Ministry of Science and Technology Announcement No. 48 of 2026 released for public comment; from the same day, exports of the relevant technologies must first be registered",
      "Ministry of Commerce spokesperson’s remarks to the press: providing API calls, app/web interaction, SaaS applications and the like using restricted large models is not within technology export controls",
-     "Comment period closes (as of 2026-11-30 the formal catalogue has not been published, and interim registration continues to apply)"
+     "Comment period closes (as of 2026-11-30 the formal catalog has not been published, and interim registration continues to apply)"
     ],
-    "scope": "Exports of the AI, biomedicine and photovoltaic technologies proposed for the catalogue (Annex 1); AI technologies already in the public domain through open source, published academic papers and the like are not covered (Announcement, item 1)",
+    "scope": "Exports of the AI, biomedicine and photovoltaic technologies proposed for the catalog (Annex 1); AI technologies already in the public domain through open source, published academic papers and the like are not covered (Announcement, item 1)",
     "duties": [
-     "From the date of the announcement until the revised catalogue takes effect, exports of the proposed technologies must be registered on the technology trade management application of the Ministry of Commerce’s unified business platform (Announcement, item 3)",
+     "From the date of the announcement until the revised catalog takes effect, exports of the proposed technologies must be registered on the technology trade management application of the Ministry of Commerce’s unified business platform (Announcement, item 3)",
      "Circumstances requiring registration: transferring ownership of technology abroad, such as assigning intellectual property; licensing domestic technology for use abroad, such as licensing intellectual property; a change of the owner or actual controller of domestic technology to a foreign entity; and other circumstances the Ministry of Commerce specifies by notice (Announcement, item 3)",
      "Exports that have begun but not been completed are within the scope of registration (Announcement, item 3)",
      "Comments on the revision were to be submitted by email, fax or letter before 2026-11-15 (Announcement, item 2)",
-     "Using restricted large models to provide API calls, app/web interaction, SaaS applications or lightweight on-device local deployment is not within technology export controls; overseas localised deployment of restricted AI technology is, and deployment in settings such as the company’s own overseas cloud may benefit from facilitation measures such as automatic licensing (Ministry of Commerce spokesperson’s remarks to the press, 2026-10-16)"
+     "Using restricted large models to provide API calls, app/web interaction, SaaS applications or lightweight on-device local deployment is not within technology export controls; overseas localized deployment of restricted AI technology is, and deployment in settings such as the company’s own overseas cloud may benefit from facilitation measures such as automatic licensing (Ministry of Commerce spokesperson’s remarks to the press, 2026-10-16)"
     ]
    },
    "src": {
     "links": [
      "Ministry of Commerce and Ministry of Science and Technology Announcement No. 48 of 2026 (call for comments; Annex 1 lists the proposed AI, biomedicine and photovoltaic technologies, Annex 2 is the registration form)",
-     "Ministry of Commerce spokesperson’s remarks to the press (2026-10-16, catalogue revision and interim registration)"
+     "Ministry of Commerce spokesperson’s remarks to the press (2026-10-16, catalog revision and interim registration)"
     ]
    }
   },
@@ -4536,27 +4536,27 @@
    "type": "Mandatory national standard",
    "status": "In force (2025-09-01)",
    "authority": "Cyberspace Administration of China (proposing and responsible body) / SAC",
-   "risk": "AIGC labelling",
-   "desc": "A mandatory national standard setting out methods for explicit and implicit labelling of AI-generated synthetic content, accompanying the Measures for Labeling AI-Generated Synthetic Content. On this basis TC260 published 8 companion practice guides (2025-03, 2025-08): coding rules for service providers; implicit metadata labelling for video, text, image and audio files; security protection of metadata labels; and a detection framework for generated synthetic content. Four more have been open for comment since 2026-12-25 (labelling for on-device assistants, chat services and office tools, and evaluation of detection methods). An earlier practice guide, Content Labelling Methods for Generative AI Services, was published in 2023-08.",
+   "risk": "AIGC labeling",
+   "desc": "A mandatory national standard setting out methods for explicit and implicit labeling of AI-generated synthetic content, accompanying the Measures for Labeling AI-Generated Synthetic Content. On this basis TC260 published 8 companion practice guides (2025-03, 2025-08): coding rules for service providers; implicit metadata labeling for video, text, image and audio files; security protection of metadata labels; and a detection framework for generated synthetic content. Four more have been open for comment since 2026-12-25 (labeling for on-device assistants, chat services and office tools, and evaluation of detection methods). An earlier practice guide, Content Labeling Methods for Generative AI Services, was published in 2023-08.",
    "points": [
-    "Mandatory AIGC labelling",
+    "Mandatory AIGC labeling",
     "Explicit + implicit labels",
-    "Accompanies the labelling measures",
+    "Accompanies the labeling measures",
     "8 companion practice guides",
-    "Shares roots with labelling obligations worldwide"
+    "Shares roots with labeling obligations worldwide"
    ],
    "detail": {
     "dates": [
      "Published",
      "Full text published by TC260",
      "Implemented",
-     "TC260 seeks comment on 4 labelling guides (on-device assistants, chat services, office tools and evaluation of detection methods; TC260 Secretariat Letter [2026] No. 142)",
-     "Comment period on the 4 guides closes (the notice says 7 January 2026, before its own publication date; read as 2027)",
-     "Companion telecom industry standard YD/T 7287-2026 Technical Guide for Labelling AI-Generated Synthetic Audio and Video takes effect (MIIT Announcement No. 29 of 2026, with recommendations on adding explicit and implicit labels)"
+     "TC260 seeks comment on 4 labeling guides (on-device assistants, chat services, office tools and evaluation of detection methods; TC260 Secretariat Letter [2026] No. 142)",
+     "Comment period on the 4 guides closes (the notice says January 7, 2026, before its own publication date; read as 2027)",
+     "Companion telecom industry standard YD/T 7287-2026 Technical Guide for Labeling AI-Generated Synthetic Audio and Video takes effect (MIIT Announcement No. 29 of 2026, with recommendations on adding explicit and implicit labels)"
     ],
-    "scope": "Applies to generation and synthesis service providers and content dissemination service providers carrying out labelling of AI-generated synthetic content (Chapter 1, Scope)",
+    "scope": "Applies to generation and synthesis service providers and content dissemination service providers carrying out labeling of AI-generated synthetic content (Chapter 1, Scope)",
     "duties": [
-     "Explicit labels on text, images, video and the like should include the elements “artificial intelligence/AI” and “generated/synthesised” (Chapter 5)",
+     "Explicit labels on text, images, video and the like should include the elements “artificial intelligence/AI” and “generated/synthesized” (Chapter 5)",
      "Text in explicit labels on images and video should be no less than 5% of the length of the shortest side of the frame (5.2, 5.4)",
      "Explicit labels on video should appear in the opening frames and last at least 2s at normal playback (5.4)",
      "Audio may use a spoken label or a “short long short short” rhythm label (5.3)",
@@ -4579,7 +4579,7 @@
    "status": "Published (2026-11-10) · implemented 2027-02-01",
    "authority": "Ministry of Industry and Information Technology",
    "risk": "Deep synthesis security",
-   "desc": "A telecom industry standard approved by MIIT Announcement No. 29 of 2026 (signed 2026-11-10, published 11-16), to be implemented on 2027-02-01. According to the list annexed to the announcement, it sets out the security risks and security capabilities of internet audio/video deep synthesis tools, and applies to security evaluation by tool developers, operators and users during development, operation and use, as well as to evaluation by third-party testing bodies. The full text has not been published; key provisions will be added once it is.",
+   "desc": "A telecom industry standard approved by MIIT Announcement No. 29 of 2026 (signed 2026-11-10, published November 16), to be implemented on 2027-02-01. According to the list annexed to the announcement, it sets out the security risks and security capabilities of internet audio/video deep synthesis tools, and applies to security evaluation by tool developers, operators and users during development, operation and use, as well as to evaluation by third-party testing bodies. The full text has not been published; key provisions will be added once it is.",
    "points": [
     "Security of deep synthesis tools",
     "Security risks and security capabilities",
@@ -4594,7 +4594,7 @@
    ],
    "detail": {
     "dates": [
-     "Approved by MIIT Announcement No. 29 of 2026 (published 11-16)",
+     "Approved by MIIT Announcement No. 29 of 2026 (published November 16)",
      "Implemented"
     ],
     "scope": "Applies to security evaluation by developers, operators and users of internet audio/video deep synthesis tools during development, operation and use, and to evaluation by third-party testing bodies (list annexed to the MIIT announcement)",
@@ -4628,7 +4628,7 @@
     },
     {
      "t": "China and Singapore announce completion of a mapping between this standard and Singapore’s AI Verify testing framework",
-     "s": "Completed jointly by CAICT and Singapore’s Infocomm Media Development Authority (IMDA); mapping document published on 11-27"
+     "s": "Completed jointly by CAICT and Singapore’s Infocomm Media Development Authority (IMDA); mapping document published on November 27"
     }
    ],
    "detail": {
@@ -4819,7 +4819,7 @@
    "desc": "Jointly issued on 2026-03-20 by ten departments including the Ministry of Industry and Information Technology, the National Development and Reform Commission, the Ministry of Education and the Ministry of Science and Technology (Gongxinbu Lianke [2026] No. 75), and in force from the date of issue. In 6 chapters and 37 articles, it applies to AI scientific research and technology development in China that may pose science and technology ethics risks. Units engaged in AI science and technology activities must set up an ethics committee, and an annex lists 3 categories of activities requiring expert re-examination.",
    "points": [
     "Units set up ethics committees",
-    "Review and service centres allowed",
+    "Review and service centers allowed",
     "Four review procedures",
     "3 categories need expert re-examination",
     "Exemption where conditions are met"

@@ -2,9 +2,10 @@
    服务器发页面时用它直接写好内容（今日看点等不用等程序代码），手机页面刷新今日看点时也用同一份，不会有两套逻辑。
    只做「数据 → HTML 字符串」：不碰 DOM、不取数据；数据由 _dev/collector/mobile.js 整理好传进来 */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./glance.js'));
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./glance.js'), require('../_dev/collector/endate.js'));
   else root.MR = factory(root.GL);
-})(typeof self !== 'undefined' ? self : this, function (GL) {   // GL：法规详情「一图看懂」（mobile/glance.js；浏览器里只有今日看点用到本文件，不需要它）
+})(typeof self !== 'undefined' ? self : this, function (GL, ED) {   // ED：英文日期写法（EN0101）
+    // GL：法规详情「一图看懂」（mobile/glance.js；浏览器里只有今日看点用到本文件，不需要它）
   'use strict';
   /* 中英两套（2026-12-26 EN1226b 第 2 步）：同一份模板，build(false) 中文、build(true) 英文（挂在 .en 上）；文字写成 LL('中文', 'English')。
      英文的法规名、状态、标题由 mobile.js 换好传进来（name、kindT、statusT、srcT…），筛选用的 data-* 仍是中文原值 */
@@ -19,6 +20,7 @@
   const WD = '日一二三四五六';
   const PN = n => LL('（' + n + '）', ' (' + n + ')');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MD = d => MON[+String(d).slice(5, 7) - 1] + ' ' + +String(d).slice(8, 10);
+  const dT = d => EN ? ED.enDay(d) : d;   // 2026-12-24 → Dec 24, 2026
   const ICO = {
     chev: '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
     check: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
@@ -40,12 +42,22 @@
     const t = !h || !h.n ? '' : EN ? h.n + ' more related foundational law' + (h.n === 1 ? '' : 's') + ' (' + h.names.map(esc).join(', ') + (h.n > 3 ? ', etc.' : '') + ') match' + (h.n === 1 ? 'es' : '') + ' but ' + (h.n === 1 ? 'is' : 'are') + ' hidden by “AI-specific only”. <button type="button">Show them too</button>' : '另有 ' + h.n + ' 部相关基础法（' + h.names.map(esc).join('、') + (h.n > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。<button type="button">一起显示</button>';
     return '<p class="lawai" id="lawAiH"' + (t ? '' : ' hidden') + '>' + t + '</p>';
   }
+  /* 最近变化（2027-01-01 LC0101，模型同电脑版 lcModel）：新的在上；「今天 / 几天前」随时间变，由 m.js 填 */
+  function lawChg(C) {
+    if (!C || !(C.past || []).length) return '';
+    const D = d => EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+d.slice(5, 7) - 1] + ' ' + (+d.slice(8)) : (+d.slice(5, 7)) + ' 月 ' + (+d.slice(8)) + ' 日';
+    const row = r => '<div class="lcr"><b>' + (r.h ? '<a' + extA(r.h.url) + '>' + esc(r.h.t) + '</a>' : esc(r.s)) + '</b>' + '<p>' + r.ids.map((id, i) => '<a href="/law/' + esc(id) + '">' + esc(r.names[i]) + '</a>').join(LL('、', ', ')) + '</p>' + (r.h ? '<small>' + esc(LL('据 ' + r.h.src + ' 报道', 'reported by ' + r.h.src)) + '</small>' : '') + '</div>';
+    const day = g => '<li' + (g.n > 0 ? ' class="up"' : '') + '><div class="lcd"><time datetime="' + g.d + '">' + D(g.d) + '</time><i data-d="' + g.d + '"></i></div>' + g.rows.slice(0, 3).map(row).join('') + '</li>';
+    const P = C.past.slice().reverse(), rest = P.slice(2), up = C.up.filter(g => g.rows.some(r => r.ids.length));
+    return '<section class="lcp" id="lawChg"><h2>' + LL('最近变化', 'Recent changes') + '<span>' + LL('近 14 天 ' + C.n + ' 部', C.n + ' in the last 14 days') + '</span></h2><ol>' + P.slice(0, 2).map(day).join('') + '</ol>' +
+      (rest.length || up.length ? '<details class="lcm"><summary>' + LL('更早的变化与接下来的日期', 'Earlier changes' + (up.length ? ' and upcoming dates' : '')) + '</summary><ol>' + rest.map(day).join('') + up.map(day).join('') + '</ol></details>' : '') + '</section>';
+  }
   function lawsPage(M) {
     const sub = lawSub(M.t10 ? 'top10' : 'laws');
-    const rows = (M.rows || []).map(l => '<a class="lawrow" href="/law/' + esc(l.id) + '" data-id="' + esc(l.id) + '" data-r="' + esc(l.region) + '" data-k="' + esc(l.k) + '"' + (M.t10 ? '' : ' data-kd="' + esc(l.kind) + '" data-st="' + l.st + '" data-ai="' + (l.ai ? 1 : 0) + '" data-t="' + l.t + '" data-ro="' + l.ro + '" data-i="' + l.i + '"' + (l.st === '@lapsed' || !l.ai ? ' hidden' : '')) + '><span class="nm">' + esc(l.name) + '</span><span class="mt">' + regionTag(l.region, l.regionT) + (l.rank ? '<span class="tag g">' + LL('十大', 'Top 10') + ' No.' + l.rank + '</span>' : '') + '<span>' + esc(l.kindT || l.kind) + '</span>·' + statusTag(l.status, l.statusT) + (l.eff && l.eff !== '—' ? '<span>' + esc(String(l.eff).slice(0, 10)) + '</span>' : '') + '</span>' + ICO.chev + '</a>').join('');
+    const rows = (M.rows || []).map(l => '<a class="lawrow" href="/law/' + esc(l.id) + '" data-id="' + esc(l.id) + '" data-r="' + esc(l.region) + '" data-k="' + esc(l.k) + '"' + (M.t10 ? '' : ' data-kd="' + esc(l.kind) + '" data-st="' + l.st + '" data-ai="' + (l.ai ? 1 : 0) + '" data-t="' + l.t + '" data-ro="' + l.ro + '" data-i="' + l.i + '"' + (l.st === '@lapsed' || !l.ai ? ' hidden' : '')) + '><span class="nm">' + esc(l.name) + '</span><span class="mt">' + regionTag(l.region, l.regionT) + (l.rank ? '<span class="tag g">' + LL('十大', 'Top 10') + ' No.' + l.rank + '</span>' : '') + '<span>' + esc(l.kindT || l.kind) + '</span>·' + statusTag(l.status, l.statusT) + (l.eff && l.eff !== '—' ? '<span>' + esc(dT(String(l.eff).slice(0, 10))) + '</span>' : '') + '</span>' + ICO.chev + '</a>').join('');
     if (M.t10) return sub + '<p class="intro">' + LL('按约束力与是否生效、影响范围、与 AI 安全的直接程度、时效、可操作性排序，只收国家（联邦）、欧盟与国际层面。', 'Ranked by binding force and effect, reach, direct relevance to AI security, timeliness and practicability. National (federal), EU and international level only.') + '</p><div class="count"><span>' + LL('十大 ' + M.rows.length + ' 项', 'Top ' + M.rows.length) + '</span><span></span></div><div class="listcard">' + rows + '</div>';
     /* 法规向导入口（2026-12-09）：法规库第一屏一行，点进 /guide */
-    return sub + '<a class="gd-entry" href="/guide"><b>' + LL('我该看哪些法规？', 'Which laws apply?') + '</b><span>' + LL('3 个问题，30 秒', '3 questions, 30 seconds') + '</span><em aria-hidden="true">›</em></a>' + '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索法规', 'Search laws') + '</span><input id="lawQ" type="search" placeholder="' + LL('搜法规、标准、关键词', 'Search laws, standards, keywords') + '" value="' + esc(M.q || '') + '" autocomplete="off" enterkeyhint="search"></label>' +
+    return sub + '<a class="gd-entry" href="/guide"><b>' + LL('我该看哪些法规？', 'Which laws apply?') + '</b><span>' + LL('3 个问题，30 秒', '3 questions, 30 seconds') + '</span><em aria-hidden="true">›</em></a>' + lawChg(M.chg) + '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索法规', 'Search laws') + '</span><input id="lawQ" type="search" placeholder="' + LL('搜法规、标准、关键词', 'Search laws, standards, keywords') + '" value="' + esc(M.q || '') + '" autocomplete="off" enterkeyhint="search"></label>' +
       '<div class="chips" id="lawR" role="group" aria-label="' + LL('按地区', 'By region') + '">' + [[LL('全部', 'All'), M.nAi == null ? M.n : M.nAi]].concat(M.regions || []).map(([r, n, lb], i) => '<button class="chip" type="button" aria-pressed="' + (i === 0) + '" data-r="' + (i === 0 ? '' : esc(r)) + '">' + esc(lb || r) + '<em>' + n + '</em></button>').join('') + '</div>' +
       /* 更多筛选（同电脑版法规库的类型、状态、只看 AI 专门、含已失效 / 搁置、排序；在已经写好的列表里过滤） */
       '<details class="acc bx" id="lawMore"><summary>' + LL('更多筛选：类型、状态、排序', 'More filters: type, status, order') + '</summary><div class="lf">' +
@@ -74,11 +86,11 @@
     if (pts.length) h += S('核心要点', 'Key points') + '<ul class="pts">' + pts.slice(0, 5).map(li).join('') + '</ul>' +
       (pts.length > 5 ? '<details class="acc pts-more"><summary>' + LL('还有 ' + (pts.length - 5) + ' 条要点', (pts.length - 5) + ' more key point' + (pts.length === 6 ? '' : 's')) + '</summary><ul class="pts">' + pts.slice(5).map(li).join('') + '</ul></details>' : '');
     if (M.desc) h += S('概述', 'Overview') + '<p class="prose">' + esc(M.desc) + '</p>';
-    h += S('关键信息', 'Key facts') + '<dl class="kv">' + row('地区', 'Region', esc(M.regionT || M.region)) + row('类型', 'Type', esc(M.typeT || M.type || M.kind)) + row('状态', 'Status', esc(M.statusT || M.status)) + (M.eff && M.eff !== '—' ? row('生效', 'Effective', esc(M.eff)) : '') + (M.authority ? row('发布机构', 'Issued by', esc(M.authority)) : '') +
+    h += S('关键信息', 'Key facts') + '<dl class="kv">' + row('地区', 'Region', esc(M.regionT || M.region)) + row('类型', 'Type', esc(M.typeT || M.type || M.kind)) + row('状态', 'Status', esc(M.statusT || M.status)) + (M.eff && M.eff !== '—' ? row('生效', 'Effective', esc(EN ? ED.enDates(M.eff) : M.eff)) : '') + (M.authority ? row('发布机构', 'Issued by', esc(M.authority)) : '') +
       /* 下一个关键日期（同电脑版 calNext，取自合规日历）与核对日期（同 lrReviewedDay） */
       (!EN && M.next && !gl ? '<dt>下一个日期</dt><dd><b>' + esc(M.next.d) + '</b> <span class="tag a">' + esc(M.next.when) + '</span> ' + esc(M.next.e) + (M.next.more ? ' · <a class="lk" href="/calendar">同一天还有 ' + M.next.more + ' 部 ›</a>' : '') + ' · <a class="lk" href="/calendar">全部日期</a></dd>' : '') +
-      (M.reviewed ? row('核对日期', 'Checked', esc(M.reviewed) + '<small class="dim" style="font-weight:500">' + LL('（对照官方原文人工复核）', ' (by hand, against the official text)') + '</small>') : '') + '</dl>';
-    if (!gl && (M.dates || []).length) h += S('关键日期', 'Key dates') + '<div class="tl">' + M.dates.map(x => '<div' + (x.fut ? ' class="fut"' : '') + '><b>' + esc(x.d) + '</b>' + (x.fut ? ' <span class="tag a">' + LL('将来', 'Upcoming') + '</span>' : '') + '<p>' + esc(x.e) + '</p></div>').join('') + '</div>';
+      (M.reviewed ? row('核对日期', 'Checked', esc(dT(M.reviewed)) + '<small class="dim" style="font-weight:500">' + LL('（对照官方原文人工复核）', ' (by hand, against the official text)') + '</small>') : '') + '</dl>';
+    if (!gl && (M.dates || []).length) h += S('关键日期', 'Key dates') + '<div class="tl">' + M.dates.map(x => '<div' + (x.fut ? ' class="fut"' : '') + '><b>' + esc(dT(x.d)) + '</b>' + (x.fut ? ' <span class="tag a">' + LL('将来', 'Upcoming') + '</span>' : '') + '<p>' + esc(x.e) + '</p></div>').join('') + '</div>';
     if (!gl && M.scope) h += S('适用对象', 'Who it applies to') + '<p class="prose">' + esc(M.scope) + '</p>';
     if ((M.duties || []).length) h += S('主要义务', 'Main obligations') + '<ul class="pts">' + M.duties.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>';
     if (M.pen) h += '<div class="sec" id="pen">处罚条款 · ' + M.pen.n + ' 档</div>' + (M.pen.max ? '<div class="pen-max">' + esc(M.pen.max) + '</div>' : '') +
@@ -91,9 +103,9 @@
     h += exLine(M.ex);
     if ((M.src || []).length) h += S('官方原文', 'Official texts') + M.src.map(s => '<a class="src"' + extA(s.u) + '>' + ICO.ext + '<span>' + esc(s.t) + '</span></a>').join('');
     /* 近期重要进展（同电脑版 lrModalSec 公开站点的写法）、相关动态（同 lnModalSec，近 90 天按标题匹配的报道，带 RSS） */
-    const newsLi = e => '<li>' + (e.tag ? '<span class="tag ' + (e.tag === '新' ? 'r' : '') + '">' + (e.tag === '新' ? LL('新', 'New') : LL(e.tag, 'Checked')) + '</span> ' : '') + (e.off ? '<span class="tag g">' + LL('官方', 'Official') + '</span> ' : '') + '<a' + extA(e.u, e.src, 'law') + '>' + esc(e.t) + '</a><span class="m">' + esc(e.d + ' · ' + (e.srcT || e.src) + (e.also ? LL(' · 另有 ' + e.also + ' 家报道', ' · ' + e.also + ' more report' + (e.also === 1 ? '' : 's')) : '') + (e.orig ? ' · 原题：' + e.orig : '')) + '</span></li>';
-    if (M.review && M.review.items.length) h += S('🔔 近期重要进展（近 ' + M.review.days + ' 天）', 'Recent developments (last ' + M.review.days + ' days)') + '<ul class="lnews">' + M.review.items.map(newsLi).join('') + '</ul><p class="bnote">' + LL('按标题自动找出的通过、生效、修订、推迟、判决等进展，仅供参考，当前状态以官方原文为准。「新」是本站上次核对这部法规（' + esc(M.reviewed) + '）之后出现的。', 'Found automatically from headlines; for reference only, the official text prevails. “New” means it appeared after we last checked this law (' + esc(M.reviewed) + ').') + '</p>';
-    if (M.news) h += S('📰 相关动态（近 ' + M.news.days + ' 天 ' + M.news.items.length + ' 条）<a class="lk" href="/rss/law/' + esc(M.id) + '.xml" target="_blank" rel="noopener" style="margin-left:8px">RSS</a>', 'Related news (last ' + M.news.days + ' days, ' + M.news.items.length + ')') +
+    const newsLi = e => '<li>' + (e.tag ? '<span class="tag ' + (e.tag === '新' ? 'r' : '') + '">' + (e.tag === '新' ? LL('新', 'New') : LL(e.tag, 'Checked')) + '</span> ' : '') + (e.off ? '<span class="tag g">' + LL('官方', 'Official') + '</span> ' : '') + '<a' + extA(e.u, e.src, 'law') + '>' + esc(e.t) + '</a><span class="m">' + esc(dT(e.d) + ' · ' + (e.srcT || e.src) + (e.also ? LL(' · 另有 ' + e.also + ' 家报道', ' · ' + e.also + ' more report' + (e.also === 1 ? '' : 's')) : '') + (e.orig ? ' · 原题：' + e.orig : '')) + '</span></li>';
+    if (M.review && M.review.items.length) h += S('🔔 近期重要进展（近 ' + M.review.days + ' 天）', 'Recent developments (last ' + M.review.days + ' days)') + '<ul class="lnews">' + M.review.items.map(newsLi).join('') + '</ul><p class="bnote">' + LL('按标题自动找出的通过、生效、修订、推迟、判决等进展，仅供参考，当前状态以官方原文为准。「新」是本站上次核对这部法规（' + esc(M.reviewed) + '）之后出现的。', 'Found automatically from headlines; for reference only, the official text prevails. “New” means it appeared after we last checked this law (' + esc(dT(M.reviewed)) + ').') + '</p>';
+    if (M.news) h += S('📰 相关动态（近 ' + M.news.days + ' 天 ' + M.news.items.length + ' 条）<a class="lk" href="/rss/law/' + esc(M.id) + '.xml" target="_blank" rel="noopener" style="margin-left:8px">RSS</a>', 'Related news (last ' + M.news.days + ' days, ' + M.news.items.length + ')<a class="lk" href="/rss/en/law/' + esc(M.id) + '.xml" target="_blank" rel="noopener" style="margin-left:8px">RSS</a>') +
       (M.news.items.length ? '<ul class="lnews">' + M.news.items.map(newsLi).join('') + '</ul>' : '<p class="prose dim" style="font-size:15px">' + LL('近 ' + M.news.days + ' 天暂无标题直接提到这部法规的报道。', 'No English-language headline in the last ' + M.news.days + ' days mentions this law.') + '</p>') + '<p class="bnote">' + LL('按标题自动匹配法规名称，可能有遗漏或误配，仅供跟踪参考。', 'Matched automatically on law names in headlines; there may be omissions or mismatches.') + '</p>';
     h += wishLine('/law/' + M.id) + shareRow('/law/' + M.id);
     return h;
@@ -109,7 +121,7 @@
     const row = (href, ico, b, s, ext) => '<a class="mrow" href="' + href + '"' + (ext || '') + '><span class="mi">' + ico + '</span><div><b>' + b + '</b><span>' + s + '</span></div>' + ICO.chev + '</a>';
     const W = M.weekly;
     return '<div style="height:4px"></div><div class="listcard">' +
-      row('/weekly', I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'), LL('每周要点', 'Weekly Brief'), W ? LL('第 ' + W.no + ' 期 · ' + W.from.slice(5) + ' 至 ' + W.to.slice(5), 'Issue ' + W.no + ' · ' + MD(W.from) + ' – ' + MD(W.to)) : LL('每周一期', 'One issue a week')) +
+      row('/weekly', I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'), LL('每周要点', 'Weekly Brief'), W ? LL('第 ' + W.no + ' 期 · ' + W.from.slice(5) + ' 至 ' + W.to.slice(5), 'Issue ' + W.no + ' · ' + ED.enRg(W.from, W.to)) : LL('每周一期', 'One issue a week')) +
       row('/mine', I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'), LL('和我有关', 'My Stack'), LL('勾选你用的 AI 工具，看相关漏洞、事件和法规日期', 'Tick the AI tools you use to see related vulnerabilities, incidents and law dates')) +
       row('/attacks', I('<circle cx="5.5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="m7 7.5 3.5 3.2M13.5 13.5l3.5 3.2"/>'), LL('攻击手法地图', 'AI Attack Technique Map'), LL('大事记里的事件用了哪些手法、怎么防', 'How the logged incidents were carried out and how to defend')) +
       row('/wish', I('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'), LL('许愿池', 'Wish list'), LL('想要什么功能，写下来', 'Tell us what you would like to see')) +
@@ -126,10 +138,10 @@
   const TIER = EN ? { gov: 'Official', org: 'Institution', media: 'Media' } : { gov: '官方', org: '机构', media: '媒体' };   // 同电脑版 TIER_TEXT
   const G_KEY = { '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln', '模型安全与评估': 'model' };
   const G_SHORT = EN ? { '治理与监管': 'Governance', '智能体安全': 'Agents', '漏洞与事件': 'Incidents', '模型安全与评估': 'Models' } : { '治理与监管': '治理', '智能体安全': '智能体', '漏洞与事件': '漏洞与事件', '模型安全与评估': '模型安全' }, G_MODEL = G_SHORT['模型安全与评估'];
-  const hm = v => { const b = BJ(v); return p2(b.h) + ':' + p2(b.mi); };
+  const hm = v => { if (EN) return ED.at(v, 't'); const b = BJ(v); return p2(b.h) + ':' + p2(b.mi); };
   const dayKey = v => { const b = BJ(v); return b.y + '-' + p2(b.m) + '-' + p2(b.d); };
   const dayLabel = (k, today) => k === today ? LL('今天', 'Today') : k === new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10) ? LL('昨天', 'Yesterday') : LL(+k.slice(5, 7) + ' 月 ' + +k.slice(8) + ' 日', MD(k));
-  const dynSub = cur => '<nav class="subnav" aria-label="' + LL('动态', 'News') + '">' + [['safety', '/safety', LL('安全动态', 'Security news')], ['incidents', '/incidents', LL('大事记', 'Incidents')], ['wp', '/wp', LL('白皮书', 'White papers')], ['board', '/recboard', LL('榜单', 'Boards')]].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
+  const dynSub = cur => '<nav class="subnav" aria-label="' + LL('动态', 'News') + '">' + [['safety', '/safety', LL('安全动态', 'News')], ['incidents', '/incidents', LL('大事记', 'Incidents')], ['wp', '/wp', LL('白皮书', 'Reports')], ['board', '/recboard', LL('榜单', 'Rankings')]].map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /* 放到手机主屏幕：按手机和浏览器各写一份步骤，按钮画出来；m.js 的 a2hPick 只留用得上的那份。
      Safari 的「共享」每版位置不同：27 在地址栏左边的页面菜单里，26 在「···」里，更早的直接在工具栏上，Chrome 按谷歌帮助（地址栏右边的共享）。iPhone 不许网页自己弹出添加窗口，所以没有按钮 */
   function a2h() {
@@ -152,21 +164,21 @@
   /* 展开后的顺序：AI 综述（第一句是结论，其余几条，出处在句尾）→ 受影响版本 → 对合规意味着什么、相关法规
      → 报道来源（本条在最前，带标题与时间；原文摘要收起）→ 来源数与推荐度、按钮。没有综述的先放摘要。相关法规标「AI 生成，仅供参考」，没配过的照旧显示关键词关联的「涉及」。
      data-aigc 是 GB 45438 附录 E 的隐式标识 */
-  const aiTime = v => v ? dayKey(v) + ' ' + hm(v) : '';
+  const aiTime = v => v ? dayKey(v) + ' ' + hm(v) : '', aiTm = v => EN ? (v ? ED.at(v, 'dt') : '') : esc(aiTime(v).slice(5));
   /* 译文标记：中文页「译」；英文页写明是机器译还是本站译（tr = 'm' 机器、'h' 本站） */
   const trMark = x => !x.tr ? '' : EN ? '<i class="trm en">' + (x.tr === 'h' ? 'Translated from Chinese' : 'Machine-translated from Chinese') + '</i>' : '<i class="trm" title="标题和摘要为机器翻译，以原文为准">译</i>';
   const evH = (t, s) => '<p class="ev-hd"><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</p>';
   const saySrc = p => esc(p.t) + (p.c ? ' <cite>' + esc(p.c) + '</cite>' : '');
-  const cnNote = () => '<small class="cn-no">' + LL('国内可能打不开', 'May be blocked in China') + '</small>';
+  const cnNote = () => EN ? '' : '<small class="cn-no">' + LL('国内可能打不开', 'May be blocked in China') + '</small>';
   /* 内容概述（2026-12-30 OV1230）：原文国内可能打不开、摘要又太短的，AI 读原文写的 3–4 句；有它就不再放那段短摘要 */
   const outBlock = x => '<div class="ev-ai" data-aigc="' + esc(x.ou.g) + '">' + evH('内容概述', 'AI 生成 · 根据 ' + esc(x.src) + ' 的原文') + '<p class="ov">' + esc(x.ou.t) + '</p></div>';
   function aiBlock(x) {
     const a = x.ai;
     if (!a && x.ou) return outBlock(x);
     if (!a) return (x.sum ? '<p>' + esc(x.sum) + '</p>' : '');
-    return '<div class="ev-ai" data-aigc="' + esc(a.g) + '">' + evH(LL('AI 综述', 'AI summary'), LL('根据 ' + esc(a.n) + ' 篇报道 · ', 'From ' + esc(a.n) + ' report' + (a.n === 1 ? '' : 's') + ' · ') + esc(aiTime(a.at).slice(5))) +
+    return '<div class="ev-ai" data-aigc="' + esc(a.g) + '">' + evH(LL('AI 综述', 'AI summary'), LL('根据 ' + esc(a.n) + ' 篇报道 · ', 'From ' + esc(a.n) + ' report' + (a.n === 1 ? '' : 's') + ' · ') + aiTm(a.at)) +
       '<p class="ld">' + saySrc(a.p[0]) + '</p>' + (a.p.length > 1 ? '<ul>' + a.p.slice(1).map(s => '<li>' + saySrc(s) + '</li>').join('') + '</ul>' : '') +
-      (a.lt ? '<p class="new"><b>' + LL('最新进展 ', 'Latest ') + esc(a.lt.d) + '</b>' + saySrc(a.lt) + '</p>' : '') + '</div>';
+      (a.lt ? '<p class="new"><b>' + LL('最新进展 ', 'Latest ') + esc(EN ? ED.enMD(a.lt.d) : a.lt.d) + '</b>' + saySrc(a.lt) + '</p>' : '') + '</div>';
   }
   function aiLaws(x) {
     const l = x.al;
@@ -179,7 +191,7 @@
   function srcList(x) {
     const al = x.also || [];
     if (!x.ai && !al.length) return '';
-    const row = (u, n, d, t, tr) => '<li><a' + extA(u, n[0], 'safety') + '><span>' + esc(n[1]) + (d ? ' · ' + esc(aiTime(d).slice(5)) : '') + '</span>' + (t ? esc(t) + tr : '') + '</a></li>';
+    const row = (u, n, d, t, tr) => '<li><a' + extA(u, n[0], 'safety') + '><span>' + esc(n[1]) + (d ? ' · ' + aiTm(d) : '') + '</span>' + (t ? esc(t) + tr : '') + '</a></li>';
     const tm = '<i class="trm" title="标题为机器翻译，以原文为准">译</i>';
     const rows = [row(x.go || x.url, [x.src, x.srcT || x.src], x.date, x.t, trMark(x))].concat(al.map(a => row(a.u, [a.n, a.nT || a.n], a.d, a.t, a.tr ? (EN ? '' : tm) : '')));
     const rest = rows.slice(3), more = (x.n || 1) - rows.length;
@@ -207,12 +219,12 @@
         aiBlock(x) + fxMore(x.fx) + aiLaws(x) + (x.reason ? '<p class="ev-r"><b>' + LL('推荐理由', 'Why recommended') + '</b>' + esc(x.reason) + '</p>' : '') + srcList(x) +
         /* 报道家数与推荐度（同电脑版 scxMetaHtml；来源级别与来源名已在标题上方） */
         '<p class="ev-n">' + (x.n || 1) + LL(' 个来源', (x.n || 1) === 1 ? ' source' : ' sources') + (x.sc != null ? ' · ' + (x.sb === 'benchmark' ? LL('基准分 ', 'Benchmark ') : LL('推荐度 ', 'Score ')) + esc(x.sc) : '') + '</p>' +
-        '<div class="ev-x"><a class="mini"' + extA(x.go || x.url, x.src, 'safety') + '>' + LL('看原文', 'Read original') + ' ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">' + LL('复制链接', 'Copy link') + '</button><button class="mini ev-up" type="button">' + LL('收起', 'Close') + '</button></div>' + (x.cn ? '<p class="ev-cn">' + LL('原文国内可能打不开', 'The original may be blocked in China') + (x.alt ? '<a' + extA(x.alt.u, x.alt.n, 'safety') + '>' + LL('看其他报道：', 'Another report: ') + esc(x.alt.n) + ' ↗</a>' : '') + '</p>' : '') + '</div></article>';
+        '<div class="ev-x"><a class="mini"' + extA(x.go || x.url, x.src, 'safety') + '>' + LL('看原文', 'Read original') + ' ↗</a><button class="mini" type="button" data-copy="/safety?item=' + esc(encodeURIComponent(x.url)) + '">' + LL('复制链接', 'Copy link') + '</button><button class="mini ev-up" type="button">' + LL('收起', 'Close') + '</button></div>' + (x.cn && !EN ? '<p class="ev-cn">' + LL('原文国内可能打不开', 'The original may be blocked in China') + (x.alt ? '<a' + extA(x.alt.u, x.alt.n, 'safety') + '>' + LL('看其他报道：', 'Another report: ') + esc(x.alt.n) + ' ↗</a>' : '') + '</p>' : '') + '</div></article>';
   }
   /** 按天分组的列表（「看更早的」接着往下加时，last 传上一页最后一天，同一天不重复写日期） */
   function safetyList(items, today, focusKey, last) {
     let h = '';
-    for (const x of items) { const k = dayKey(x.date); if (k !== last) { h += '<div class="day" data-day="' + k + '">' + dayLabel(k, today) + '<span>' + k.slice(5).replace('-', '/') + '</span></div>'; last = k; } h += safetyCard(x, !!focusKey && x.k === focusKey); }
+    for (const x of items) { const k = dayKey(x.date); if (k !== last) { h += '<div class="day" data-day="' + k + '">' + dayLabel(k, today) + (EN ? (dayLabel(k, today) === MD(k) ? '' : '<span>' + MD(k) + '</span>') : '<span>' + k.slice(5).replace('-', '/') + '</span>') + '</div>'; last = k; } h += safetyCard(x, !!focusKey && x.k === focusKey); }
     return h;
   }
   /* 页尾两个按钮：复制这一页的链接、分享图（服务器 /poster/<类别>/<编号>.png 现画带二维码的长图，同电脑版 posterOpen；点了才生成） */
@@ -261,7 +273,7 @@
     M.items.forEach((x, i) => {
       if (x.d.slice(0, 4) !== y) { y = x.d.slice(0, 4); h += '<div class="day yr" data-y="' + y + '">' + y + LL(' 年', '') + '</div>'; }
       const foot = [x.srcN ? x.srcN + LL(' 个来源', x.srcN === 1 ? ' source' : ' sources') : '', x.relN ? LL('关联 ' + x.relN + ' 部法规', x.relN + ' related law' + (x.relN === 1 ? '' : 's')) : '', x.exN ? '💬 ' + x.exN + LL(' 位海外专家评论', ' expert comment' + (x.exN === 1 ? '' : 's')) : ''].filter(Boolean).join(' · ');
-      h += '<a class="inc" href="/incidents/' + esc(x.id) + '" data-c="' + esc(x.cat) + '"><span class="inc-d">' + esc(x.d.slice(5).replace('-', '/')) + '</span><span class="inc-b"><span class="inc-m">' + icTag(x.cat) + '<span>' + esc(x.regT || x.reg) + '</span>' + (i === 0 ? '<span class="tag r">' + LL('最新', 'Latest') + '</span>' : '') + '</span><span class="inc-t">' + esc(x.t) + '</span>' +
+      h += '<a class="inc" href="/incidents/' + esc(x.id) + '" data-c="' + esc(x.cat) + '"><span class="inc-d">' + esc(EN ? MD(x.d) : x.d.slice(5).replace('-', '/')) + '</span><span class="inc-b"><span class="inc-m">' + icTag(x.cat) + '<span>' + esc(x.regT || x.reg) + '</span>' + (i === 0 ? '<span class="tag r">' + LL('最新', 'Latest') + '</span>' : '') + '</span><span class="inc-t">' + esc(x.t) + '</span>' +
         (x.s ? '<span class="inc-s">' + esc(x.s) + '</span>' : '') + (x.note ? '<span class="inc-n">⚠ ' + (x.unv || /^未核实/.test(x.note) ? LL('部分数字未核实', 'Some figures unverified') : esc(x.note) + LL('，待官方确认', ' (awaiting official confirmation)')) + '</span>' : '') + (foot ? '<span class="inc-f">' + foot + '</span>' : '') + '</span>' + ICO.chev + '</a>';
     });
     return h + '</div><p class="empty" id="icNone" hidden>' + LL('这一类还没有收录', 'None logged in this category yet') + '</p>';
@@ -271,7 +283,7 @@
     const X = [['how', LL('事件经过', 'What happened')], ['hit', LL('影响', 'Impact')], ['resp', LL('处置与后续', 'Response and follow-up')], ['tips', LL('防范要点', 'Lessons and safeguards')]], S = (z, e) => '<div class="sec">' + LL(z, e) + '</div>';
     const paras = a => [].concat(a || []).map(p => '<p>' + esc(p) + '</p>').join('');
     const x = M.x || {}, hasX = X.some(([k]) => x[k] && [].concat(x[k]).length);
-    let h = '<div class="d-head"><div class="d-tags">' + icTag(M.cat) + '<span class="tag">' + esc(M.regT || M.reg) + '</span><span class="tag">' + esc(M.d) + '</span></div><h1 class="d-h">' + esc(M.t) + '</h1></div>';
+    let h = '<div class="d-head"><div class="d-tags">' + icTag(M.cat) + '<span class="tag">' + esc(M.regT || M.reg) + '</span><span class="tag">' + esc(dT(M.d)) + '</span></div><h1 class="d-h">' + esc(M.t) + '</h1></div>';
     if (M.pic) h += '<figure class="pic"><a' + extA(M.pic.url, M.pic.by, 'incidents') + '><img src="' + esc(M.pic.src) + '" width="240" height="136" alt="' + esc(M.t) + '" loading="lazy" fetchpriority="low" decoding="async"></a><figcaption>' + LL('图：', 'Image: ') + esc(M.pic.byT || M.pic.by) + '<br><span class="dim">' + LL('点图看这篇报道', 'Tap to open the report') + '</span></figcaption></figure>';
     h += '<p class="prose">' + esc(M.s) + '</p>' + (M.note ? '<p class="prose dim" style="font-size:13px">' + (M.unv || /^未核实/.test(M.note) ? '⚠ ' : LL('注：', 'Note: ')) + esc(M.note) + '</p>' : '') + exLine(M.ex);
     if (M.ac) h += '<div class="ac-w">' + M.ac + '</div>';   // 这起事件的攻击手法（2026-12-29，atlas.chain）
@@ -279,7 +291,7 @@
     if (hasX) h += '<div class="icx">' + X.filter(([k]) => x[k] && [].concat(x[k]).length).map(([k, n]) => '<div class="sec">' + n + '</div>' + (k === 'tips' ? '<ul class="pts">' + [].concat(x.tips).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '<div class="prose">' + paras(x[k]) + '</div>')).join('') +
       '<p class="prose dim" style="font-size:13px">' + LL('据上方列出的来源整理；各家报道的数字略有出入时取约数，以原文为准。', 'Compiled from the sources above; where reports differ slightly, figures are approximate and the originals prevail.') + '</p></div>';
     if ((M.rel || []).length) h += S('相关法规', 'Related laws') + M.rel.map(r => '<a class="rel" href="/law/' + esc(r.id) + '"><span class="q" style="background:var(--gl);color:var(--g)">' + LL('法', '§') + '</span><span>' + esc(r.name) + (r.qa && !EN ? '<small class="dim" style="display:block;font-weight:500;font-size:13px">相关合规问答 ' + r.qa + ' 道</small>' : '') + '</span>' + ICO.chev + '</a>').join('');
-    if ((M.sib || []).length) h += S('同类事件（' + esc(icCat(M.cat)[1]) + '）', 'Similar incidents (' + esc(icName(icCat(M.cat))) + ')') + M.sib.map(s => '<a class="rel" href="/incidents/' + esc(s.id) + '"><span class="q i">' + LL('事', '!') + '</span><span>' + esc(s.t) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(s.d) + '</small></span>' + ICO.chev + '</a>').join('');
+    if ((M.sib || []).length) h += S('同类事件（' + esc(icCat(M.cat)[1]) + '）', 'Similar incidents (' + esc(icName(icCat(M.cat))) + ')') + M.sib.map(s => '<a class="rel" href="/incidents/' + esc(s.id) + '"><span class="q i">' + LL('事', '!') + '</span><span>' + esc(s.t) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(dT(s.d)) + '</small></span>' + ICO.chev + '</a>').join('');
     return h + wishLine('/incidents/' + M.id) + shareRow('/incidents/' + M.id);
   }
 

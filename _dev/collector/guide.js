@@ -19,7 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROLES = [['dev', 'dev', '做大模型', 'Building AI models'], ['app', 'provider', '做 AI 产品或服务', 'Offering AI products or services'], ['use', 'deployer', '企业内部使用 AI', 'Using AI inside my organisation']];
+const ROLES = [['dev', 'dev', '做大模型', 'Building AI models'], ['app', 'provider', '做 AI 产品或服务', 'Offering AI products or services'], ['use', 'deployer', '企业内部使用 AI', 'Using AI inside my organization']];
 const ROLE_WHO = Object.fromEntries(ROLES.map(r => [r[0], r[1]]));
 const REGIONS = [['cn', '中国', 'China'], ['eu', '欧盟', 'EU'], ['us', '美国', 'US'], ['apac', '亚太', 'Asia-Pacific'], ['other', '其他', 'Other']];
 const REGION_NAME = Object.fromEntries(REGIONS.map(r => [r[0], [r[1], r[2]]]).concat([['intl', ['国际', 'International']]]));
@@ -201,7 +201,7 @@ function dates(q, ctx, shown) {
 function noscript(head, en) {
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ex = [['r=app&g=cn,eu&t=pi,gen', en ? 'AI product or service · China, EU · personal data, generated content' : '做 AI 产品或服务 · 中国、欧盟 · 个人信息、生成内容'],
-    ['r=dev&g=cn,us,eu', en ? 'Building AI models · China, US, EU' : '做大模型 · 中国、美国、欧盟'], ['r=use&g=cn&t=pi', en ? 'Using AI inside my organisation · China · personal data' : '企业内部使用 AI · 中国 · 个人信息']];
+    ['r=dev&g=cn,us,eu', en ? 'Building AI models · China, US, EU' : '做大模型 · 中国、美国、欧盟'], ['r=use&g=cn&t=pi', en ? 'Using AI inside my organization · China · personal data' : '企业内部使用 AI · 中国 · 个人信息']];
   return '<noscript><article class="seo-text"><h2>' + esc(head.name) + '</h2><p>' + esc(head.desc) + '</p><ul>' +
     ex.map(([q, t]) => '<li><a href="/guide?' + esc(q + (en ? '&lang=en' : '')) + '">' + esc(t) + '</a></li>').join('') + '</ul></article></noscript>';
 }

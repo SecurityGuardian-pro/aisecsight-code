@@ -7,6 +7,7 @@
  *   /rss/weekly.xml      每周要点
  *   /rss/wp.xml          AI 安全白皮书（按收录时间排序，pubDate 为收录时间：白皮书常在发布后很久才收录）
  * 条目链接指向原文；每周要点指向网站对应一期。
+ *   /rss/en/<同上>.xml   英文版（2027-01-01 EN0101）：同一份数据，标题与摘要用英文原文或英译；没有英文标题的条目不列
  */
 'use strict';
 const path = require('path');
@@ -19,11 +20,11 @@ const esc = s => String(s == null ? '' : s).replace(/[<>&'"]/g, c => ({ '<': '&l
 const rfc822 = d => { const t = new Date(d); return isNaN(t) ? new Date().toUTCString() : t.toUTCString(); };
 const rd = f => store.readJSON(path.join(store.DATA_DIR, f), null);
 
-function channel(base, self, title, desc, link, items, updated) {
+function channel(base, self, title, desc, link, items, updated, lang) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n' +
     '<title>' + esc(title) + '</title>\n<link>' + esc(base + link) + '</link>\n<description>' + esc(desc) + '</description>\n' +
-    '<language>zh-cn</language>\n<lastBuildDate>' + rfc822(updated || Date.now()) + '</lastBuildDate>\n' +
+    '<language>' + (lang || 'zh-cn') + '</language>\n<lastBuildDate>' + rfc822(updated || Date.now()) + '</lastBuildDate>\n' +
     '<atom:link href="' + esc(base + self) + '" rel="self" type="application/rss+xml"/>\n' +
     items.slice(0, MAX).map(i =>
       '<item>\n<title>' + esc(i.title) + '</title>\n<link>' + esc(i.link) + '</link>\n<guid isPermaLink="' + (i.guidLink ? 'true' : 'false') + '">' + esc(i.guid || i.link) + '</guid>\n' +
@@ -50,8 +51,58 @@ function dynItem(it, lawName) {
  * @param {object} lawNames { id: 名称 }（法规名来自页面 LAWS，由 server.js 解析后传入）
  * @returns {string|null} XML；路径不认识或数据缺失时返回 null
  */
-function build(p, base, lawNames) {
+/* ---------- 英文版（EN0101）---------- */
+const zhIn = s => /[\u4e00-\u9fff]/.test(String(s || ''));
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const srcE = (s, u) => { const n = require('./aigen').srcEn(s) || String(s || ''); return zhIn(n) ? hostOf(u) || 'Chinese source' : n; };   // 同 mobile.srcT：来源表 → 英文名照用 → 网站域名
+const titleE = it => it.titleEn || (it.en && it.en.title) || (zhIn(it.title) ? '' : it.title);
+function dynItemE(it, lawName) {
+  const zh = zhIn(it.title), sum = it.summaryEn || (zhIn(it.summary) ? '' : it.summary) || '', rel = (it.related || []).map(lawName).filter(Boolean), also = (it.also || []).filter(a => a.url);
+  return { title: titleE(it), link: it.url, guid: it.url, guidLink: true, date: it.date, source: srcE(it.source, it.url),
+    html: (sum ? '<p>' + esc(sum) + '</p>' : '') + '<p>Source: ' + esc(srcE(it.source, it.url)) + (zh ? ' (in Chinese; headline and summary translated by AISecSight)' : '') + '</p>' + (rel.length ? '<p>Related laws: ' + rel.map(esc).join('; ') + '</p>' : '') +
+      (also.length ? '<p>Also covered by: ' + also.map(a => '<a href="' + esc(a.url) + '">' + esc(srcE(a.source, a.url)) + '</a>').join(', ') + '</p>' : '') };
+}
+function buildEn(p, base, names) {
+  const k = p.replace(/^\/rss\/en\//, '').replace(/\.xml$/, ''), lawName = id => names[id] || '', L = 'en-us', by = f => (a, b) => String(f(b)).localeCompare(String(f(a))), q = '?lang=en';
+  const chan = (title, desc, link, items, at) => channel(base, p, 'AISecSight · ' + title, desc, link, items.filter(i => i.title), at, L);
+  if (k === 'safety' || k === 'news' || k === 'wp') {
+    const j = rd({ safety: 'model-safety-data.json', news: 'ai-news-data.json', wp: 'white-paper-data.json' }[k]); if (!j || !Array.isArray(j.items)) return null;
+    const at = k === 'wp' ? i => i.added || i.date : i => i.date, items = j.items.slice().sort(by(at)).map(it => Object.assign(dynItemE(it, lawName), { date: at(it) }));
+    const T = { safety: ['AI Security News', 'Vulnerabilities, attacks, research and evaluations concerning AI models and agents. Duplicate reports are merged.', '/safety' + q], news: ['AI Governance News', 'AI policy, regulation, legislation and standards worldwide. Duplicate reports are merged.', '/safety?tag=gov&lang=en'],
+      wp: ['AI Security Reports', 'White papers, research reports and technical guidance on AI security, newest additions first.', '/wp' + q] }[k];
+    return chan(T[0], T[1], T[2], items, j.updated);
+  }
+  if (k === 'law-review') {
+    const j = rd('law-review.json'); if (!j || !j.laws) return null;
+    const items = [];
+    Object.entries(j.laws).forEach(([id, arr]) => arr.filter(e => !e.lowSite).forEach(e => { const t = titleE(e); items.push({ title: t && (id === '_unlisted' ? 'Possibly not yet listed: ' : (lawName(id) || id) + ': ') + t, link: e.url, guid: id + '|' + e.url, date: e.date, source: srcE(e.source, e.url),
+      html: '<p>' + (e.official ? 'Official release' : 'Media report') + ': ' + esc(srcE(e.source, e.url)) + '</p><p>This law has had recent significant developments (passage, entry into force, amendment, delay or ruling). The official text prevails.</p>' }); }));
+    return chan('Law Status Alerts', 'News from the last ' + (j.windowDays || 14) + ' days that may change the status of an AI law: passage, entry into force, amendment, delay or litigation', '/laws' + q, items.sort(by(i => i.date)), j.updated);
+  }
+  const m = k.match(/^law\/([a-z0-9_]+)$/);
+  if (m) {
+    const id = m[1], j = rd('law-news.json'); if (!lawName(id)) return null;
+    return chan(lawName(id) + ': related news', 'News about ' + lawName(id) + ' from the last ' + ((j && j.windowDays) || 90) + ' days', '/law/' + id + q, ((j && j.laws && j.laws[id]) || []).map(e => ({ title: titleE(e), link: e.url, guid: e.url, guidLink: true, date: e.date, source: srcE(e.source, e.url),
+      html: '<p>' + (e.official ? 'Official release' : 'Media report') + ': ' + esc(srcE(e.source, e.url)) + '</p>' })), j && j.updated);
+  }
+  if (k === 'weekly') {
+    const idx = rd('digest/index.json'), T = ['Weekly Brief', 'Every Monday: the past week’s key AI security and governance news, law updates and leaderboard changes', '/weekly' + q];
+    if (!idx || !Array.isArray(idx.weeks)) return chan(T[0], T[1], T[2], [], Date.now());
+    const WAI = require('./weekly-ai'), { rangeEn } = require('./seo'), srcN = r => srcE(r.source, r.url);
+    return chan(T[0], T[1], T[2], idx.weeks.slice(0, 20).map(w => {
+      const d = rd('digest/' + w.id + '.json') || {}, A = i => '<a href="' + esc(i.url) + '">' + esc(titleE(i)) + '</a> (' + esc(srcE(i.source, i.url)) + ')', has = a => (a || []).filter(titleE), li = a => '<ul>' + a.map(i => '<li>' + A(i) + '</li>').join('') + '</ul>';
+      const pt = i => { const ab = WAI.aiOf(d, i); return ab ? '<br>' + esc(WAI.textOf(ab, 'en', srcN)) + ' (AI-generated)' : i.en && i.en.point ? '<br>' + esc(i.en.point) : ''; }, lead = has(d.lead), S = has(d.safety), N = has(d.news), st = w.stats || {};
+      return { title: 'AI Security Weekly Brief: ' + rangeEn(w.from, w.to), link: base + '/weekly/' + w.id + q, guid: 'weekly-en-' + w.id, date: w.generated,
+        html: (lead.length ? '<h3>Top stories</h3><ol>' + lead.map(i => '<li>' + A(i) + pt(i) + '</li>').join('') + '</ol>' : '') + '<p>' + (st.safety || 0) + ' AI security stories, ' + (st.news || 0) + ' governance stories and ' + (st.lawNews || 0) + ' law-related reports this week.</p>' +
+          ((d.laws || []).length ? '<h3>Laws in the news</h3><ul>' + d.laws.map(x => '<li><a href="' + esc(base + '/law/' + x.id + q) + '">' + esc(lawName(x.id) || x.id) + '</a>: ' + x.count + (x.count === 1 ? ' report' : ' reports') + '</li>').join('') + '</ul>' : '') +
+          (S.length ? '<h3>AI security news</h3>' + li(S) : '') + (N.length ? '<h3>AI governance news</h3>' + li(N) : '') + '<p><a href="' + esc(base + '/weekly/' + w.id + q) + '">Read this issue on AISecSight</a></p>' };
+    }), idx.updated);
+  }
+  return null;
+}
+function build(p, base, lawNames, lawNamesEn) {
   lawNames = lawNames || {};
+  if (/^\/rss\/en\//.test(p)) return buildEn(p, base, lawNamesEn || {});
   const lawName = id => lawNames[id] || '';
   const page = base + PAGE;
   let m;

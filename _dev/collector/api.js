@@ -18,6 +18,7 @@
  * 不提供：榜单数据（授权未完成）、动态原文全文（只给标题、摘要和原文链接）。
  */
 'use strict';
+const enDate = require('./endate');   // 英文日期写法（EN0101）
 const fs = require('fs');
 const path = require('path');
 const store = require('./store');
@@ -548,7 +549,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- Items with `titleOriginal` or `machineTranslated` are machine-translated; for exact wording, rely on the original.\n' +
     '- Vulnerability news items (and the matching weekly lead item) carry `vulnFix`: for each vulnerability, the CVE ID, the CVE record, the vendor advisory link (`advisory`), whether it is known to be exploited (`exploited`, with the CISA KEV date added), and affected ranges and fixed versions per product (`versions`, as given in the CVE record or GitHub Security Advisory). A program takes these from the three primary sources; no AI is involved. Where a range has no `fixed`, rely on the vendor advisory for the fixed version.\n' +
     '- On safety items, `aiBrief` is an AI-generated event summary built from several reports (only events with many sources have one), and `aiRelatedLaws` lists laws from this site\'s library that an AI judged relevant, with a compliance note (empty `laws` means the AI found no directly relevant law). Both carry `label: "AI生成"` (AI-generated) and an `AIGC` object in the GB 45438 Appendix E format. When you pass them on, say they are AI-generated and rely on the original reports in each point\'s `sources` for facts; related laws are for reference only and are not legal advice.\n' +
-    '- `mayBeBlockedInChina: true` means the original site may not open in mainland China; when the summary is too short, `aiOutline` gives an AI-written overview in Chinese based on the original article, labelled in the same way.\n' +
+    '- `mayBeBlockedInChina: true` means the original site may not open in mainland China; when the summary is too short, `aiOutline` gives an AI-written overview in Chinese based on the original article, labeled in the same way.\n' +
     '- Take ids only from API responses; do not guess. If nothing is indexed, say so.\n' +
     '- Close with this reminder: ' + NOTICE_EN + '\n\n' +
     '## Use the API lightly\n\n' +
@@ -556,7 +557,7 @@ function agentGuideEn(base, nLaws, reviewedAt, avail) {
     '- News updates about once an hour; the law library updates after a human review; the weekly brief is generated on Mondays.\n' +
     '- At most 60 requests per IP per minute. 429 means wait for Retry-After; do not retry in parallel.\n\n' +
     '## Not provided\n\n' +
-    '- Data endpoints for the model and agent leaderboards and overseas views; point the user to the web pages instead (listed in ' + base + '/llms.txt).\n- Full text of news items: only the title, a summary, and a link to the original, whose copyright stays with each source.\n- Writes, push, or MCP.\n';
+    '- Data endpoints for the model and agent leaderboards and expert posts; point the user to the web pages instead (listed in ' + base + '/llms.txt).\n- Full text of news items: only the title, a summary, and a link to the original, whose copyright stays with each source.\n- Writes, push, or MCP.\n';
 }
 
 function skillMdEn(base, nLaws, reviewedAt, avail) {
@@ -635,5 +636,11 @@ function llmsTxt(base, nLaws, reviewedAt, avail) {
 }
 
 /* 英文译文（laws-en.json 读进来的对象）里的状态同一规则换；重复执行不变 */
-function lawsEnAt(j) { const at = LAWS_CACHE.statusAt; if (j && j.items && at) Object.values(j.items).forEach(e => { if (e && e.status) e.status = at(e.status, Date.now()); }); return j; }
+const ENRAW = new WeakMap();   // 每部英文状态的原文（2026-12-24 写法）：换过日期以后 LAW_STATUS_AT 认不出来，所以每次从原文算
+function lawsEnAt(j) {
+  const at = LAWS_CACHE.statusAt || (s => s); if (!j || !j.items) return j;
+  if (!ENRAW.has(j)) { const raw = {}; for (const k of Object.keys(j.items)) raw[k] = j.items[k] && j.items[k].status; enDate.enWalk(j.items); ENRAW.set(j, raw); }
+  const raw = ENRAW.get(j); for (const k of Object.keys(raw)) if (raw[k]) j.items[k].status = enDate.enDates(at(raw[k], Date.now()));
+  return j;
+}
 module.exports = { handle, loadLaws, lawsEnAt, activeLawCount, VERSION, crc32, urlKey };   // urlKey：安全洞察图谱的动态 id 用同一套（graph.js，2026-12-12）

@@ -28,7 +28,7 @@ const AV_RE = /^\/data\/avatars\/[a-z0-9]+\.(jpg|png|webp|gif)(\?v=[a-f0-9]+)?$/
 const noParen = s => { let x = String(s || ''), y; do { y = x; x = x.replace(/\s*\([^()]*\)/g, ''); } while (x !== y); return x.trim(); };
 /* 名字里看不出是哪国的，前面补国名（「Law on AI」→「Vietnam: Law on AI」） */
 const EN_LAND = [[/^cn|^gb|^ydt|^tc260/, 'China', /China|Chinese|Guangzhou|Shenzhen|Shanghai|Hong Kong/], [/^vn/, 'Vietnam', /Viet/], [/^kr/, 'South Korea', /Korea/], [/^jp/, 'Japan', /Japan/], [/^sg/, 'Singapore', /Singapore/], [/^in$|^in_/, 'India', /India/], [/^au/, 'Australia', /Australia/]];
-const EN_SHORT = { gb45438: 'China: AI labelling standard', tc260_apppg_sector: 'China: AI application security guides' };   // 原名太长的（2026-12-27 CC1227）
+const EN_SHORT = { gb45438: 'China: AI labeling standard', tc260_apppg_sector: 'China: AI application security guides' };   // 原名太长的（2026-12-27 CC1227）
 function lawNameEn(l) {
   if (!l) return '';
   if (EN_SHORT[l.id]) return EN_SHORT[l.id];

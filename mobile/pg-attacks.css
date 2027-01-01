@@ -41,6 +41,7 @@ html[lang^=en] .at-cn span{transform:rotate(180deg);text-align:left;font-size:14
 .at-hl{position:absolute;top:0;bottom:0;width:min(var(--u),30px);left:calc(var(--u)*var(--c) + var(--g)*var(--s));transform:translateX(-50%);background:var(--st)}.at-zero{background:none;border:solid #8fa598;border-width:0 1px;border-image:repeating-linear-gradient(#8fa598 0 5px,transparent 5px 10px) 1}
 .at .at-yr{position:relative;font-size:16px;font-weight:700;line-height:24px;padding:14px 0 2px}
 .at .at-r{position:relative;width:100%;height:25px;grid-template-columns:54px minmax(0,1fr) var(--tw);align-items:center;font-size:14px;border-radius:5px;color:var(--mut)}
+.at-dt{white-space:nowrap}html[lang^=en] .at .at-r{grid-template-columns:62px minmax(0,1fr) var(--tw)}
 .at-r{scroll-margin:calc(var(--at-off) + 330px) 0 76px}.at-mob button,.at-mob a,.at-ft a{scroll-margin:calc(var(--at-off) + 44px) 0 calc(var(--at-dock) + 12px)}
 .at-dt{font-size:13px;font-variant-numeric:tabular-nums}.at .at-dt[class*=at-k-]{justify-self:start;display:inline-block;padding:0 7px;line-height:21px;border-radius:4px;background:var(--kc);color:var(--kf,#fff)}
 .at .at-kt{width:fit-content;margin-top:6px;padding:0 9px;font-size:14px;font-weight:600;line-height:24px;border-radius:4px;background:var(--kc);color:var(--kf,#fff)}.at-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:14px}
