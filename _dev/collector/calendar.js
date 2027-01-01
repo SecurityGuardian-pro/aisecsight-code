@@ -118,6 +118,26 @@ function build(laws, detail, today, opts) {
   return { today, pastDays: PAST_DAYS, catNames: CAT_NAME, futureKeys, events };
 }
 
+/* ---------- 英文（2027-01-01 EN0103）：同一批日期，法规名、事项、地区换成英文。事项取 laws-en.json 里同一天的译文，对不上的写类别，不出中文 ---------- */
+const GROUP_EN = { cn: 'China', us: 'United States', eu: 'European Union', intl: 'International', apac: 'Asia-Pacific', other: 'Other' };
+const CAT_EN = { report: 'Report or audit', deadline: 'Deadline', expire: 'Expires', apply: 'Obligations apply', effect: 'Takes effect', other: 'Other date' };
+const CATS_EN = { report: 'reports due', deadline: 'deadlines', expire: 'expirations', apply: 'new obligations', effect: 'effective dates', other: 'updates' };   // 同一天几部法规各不相同时
+const LAND_EN = { 越南: 'Vietnam', 韩国: 'South Korea', 日本: 'Japan', 新加坡: 'Singapore', 印度: 'India', 澳大利亚: 'Australia', 英国: 'United Kingdom', 巴西: 'Brazil', 加拿大: 'Canada', 意大利: 'Italy', 阿联酋: 'UAE' };
+/** cal：build() 的结果；o = { detail: 中文详情, en: laws-en.json 的 items, name: id → 英文短名, tx: 日期写法换成英文的函数 } */
+function english(cal, o) {
+  const tx = o.tx || (s => s), zh = s => /[\u3400-\u9fff]/.test(s), cut = s => unparen(s).split(';')[0].replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+  const text = (d, i) => { const D = ((o.detail || {})[i.id] || {}).dates || [], E = (((o.en || {})[i.id] || {}).detail || {}).dates || [], k = D.findIndex(x => x.d === d && (x.e === i.e)); const s = k >= 0 && E.length === D.length ? String(E[k] || '') : ''; return s && !zh(s) ? tx(s) : CAT_EN[i.cat]; };
+  return Object.assign({}, cal, { lang: 'en', catNames: CAT_EN, events: cal.events.map(e => {
+    const land = /^(apac|other|intl)$/.test(e.group) && Object.keys(LAND_EN).find(k => e.items.some(i => i.name.includes(k))), region = land ? LAND_EN[land] : GROUP_EN[e.group] || GROUP_EN.other;
+    const items = e.items.map(i => ({ id: i.id, name: o.name(i.id), e: text(e.d, i), cat: i.cat })), n = items.length, lead = e.items.findIndex(i => i.ms), same = new Set(items.map(i => i.e)).size === 1;
+    const one = n === 1 || lead >= 0 || same ? items[Math.max(0, lead)] : null, cnt = {}; items.forEach(i => { cnt[i.cat] = (cnt[i.cat] || 0) + 1; });
+    const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), what = one && !/^(Takes effect|Deadline|Expires)$/.test(one.e) || n === 1 ? cut(one.e) : cats.length === 1 && cats[0] === 'effect' ? 'take effect' : cats.slice(0, 3).map(k => CATS_EN[k]).join(', ');
+    const who = n === 1 ? items[0].name : n + ' ' + (e.group === 'us' ? 'US' : e.group === 'eu' ? 'EU' : e.group === 'cn' ? 'Chinese' : region) + ' laws';
+    const many = who + (what === 'take effect' ? ' ' : ': ') + what;
+    return Object.assign({}, e, { region, title: n === 1 || lead >= 0 ? cut(one.e) + ' · ' + one.name + (n > 1 ? ' (' + n + ' laws)' : '') : many, brief: many, nw: [who, what], items });
+  }) });
+}
+
 /* ---------- 日历订阅（iCalendar，RFC 5545）：每条一个全天事件；标题「事项 · 法规名」，备注逐部列出并附网站链接 ---------- */
 const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 /** 按 75 字节折行（不拆开 UTF-8 多字节字符） */
@@ -139,24 +159,25 @@ function monthEnd(d) { const [y, m] = d.split('-').map(Number); return new Date(
 function ics(cal, base, region, now) {
   const stamp = new Date(now || Date.now()).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const evs = cal.events.filter(e => !region || e.group === region);
-  const name = 'AISecSight 合规日历' + (region ? ' · ' + (GROUP_NAME[region] || region) : '');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AISecSight//Compliance Calendar//ZH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+  const en = cal.lang === 'en', X = (zh, e) => (en ? e : zh), q = en ? '?lang=en' : '';
+  const name = X('AISecSight 合规日历', 'AISecSight AI law calendar') + (region ? ' · ' + ((en ? GROUP_EN : GROUP_NAME)[region] || region) : '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AISecSight//Compliance Calendar//' + X('ZH', 'EN'), 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:' + icsEsc(name), 'X-WR-TIMEZONE:Asia/Shanghai',
-    'X-WR-CALDESC:' + icsEsc('AI 安全法规与标准的生效、适用、截止与报告日期，来自 AISecSight 法规库；日期有更新会自动同步。' + base + '/calendar'),
+    'X-WR-CALDESC:' + icsEsc(X('AI 安全法规与标准的生效、适用、截止与报告日期，来自 AISecSight 法规库；日期有更新会自动同步。', 'Effective dates, deadlines and reporting dates of AI security laws and standards, from the AISecSight law library. Changes sync automatically. ') + base + '/calendar' + q),
     'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
   for (const e of evs) {
     const d0 = e.partial ? monthEnd(e.d) : e.d;
     const uid = crypto.createHash('sha1').update(e.id).digest('hex').slice(0, 16) + '@aisecsight.com';
-    const desc = (e.partial ? '日期只到月份（' + e.d + '），排在当月最后一天。\n' : '') +
-      e.items.map(i => '· ' + i.name + '：' + i.e + '（' + cal.catNames[i.cat] + '）\n  ' + base + '/law/' + i.id).join('\n') +
-      '\n\n全部日期：' + base + '/calendar';
+    const desc = (e.partial ? X('日期只到月份（' + e.d + '），排在当月最后一天。\n', 'Only the month has been announced, so this is shown on its last day.\n') : '') +
+      e.items.map(i => X('· ' + i.name + '：' + i.e + '（' + cal.catNames[i.cat] + '）\n  ', '· ' + i.name + ': ' + i.e + '\n  ') + base + '/law/' + i.id + q).join('\n') +
+      X('\n\n全部日期：', '\n\nAll dates: ') + base + '/calendar' + q;
     L.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(nextDay(d0)),
-      'SUMMARY:' + icsEsc((e.partial ? '（' + e.d.replace('-', ' 年 ') + ' 月内）' : '') + e.title), 'DESCRIPTION:' + icsEsc(desc),
-      'URL:' + (e.items.length === 1 ? base + '/law/' + e.items[0].id : base + '/calendar'), 'CATEGORIES:' + icsEsc(e.cats.map(c => cal.catNames[c]).join(',')),
+      'SUMMARY:' + icsEsc((e.partial ? X('（' + e.d.replace('-', ' 年 ') + ' 月内）', '(Some time this month) ') : '') + e.title), 'DESCRIPTION:' + icsEsc(desc),
+      'URL:' + (e.items.length === 1 ? base + '/law/' + e.items[0].id : base + '/calendar') + q, 'CATEGORIES:' + icsEsc(e.cats.map(c => cal.catNames[c]).join(',')),
       'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
   L.push('END:VCALENDAR');
   return L.map(fold).join('\r\n') + '\r\n';
 }
 
-module.exports = { build, ics, catOf, CAT_NAME, GROUP_NAME, PAST_DAYS, bjDay };
+module.exports = { build, english, ics, catOf, CAT_NAME, GROUP_NAME, PAST_DAYS, bjDay };

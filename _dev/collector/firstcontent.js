@@ -9,7 +9,7 @@
 const vm = require('vm');
 const GL = require('../../mobile/glance.js');   // 法规详情的「一图看懂」：页面里内嵌的就是这一份（glance-sync.js 同步）
 const ROOTS = ['scxBentoModel', 'scxBentoHtml', 'scxDockHtml', 'scxStatText', 'safetyMerged', 'dynHotTake', 'secText', 'boardPageName', 'isI18nTab', 'QA_KBD', 'BOARD_I18N',
-  'lawBodyHtml', 'lawTitleUi', 'lawSubUi', 'LAW_STATUS_AT', 'LAW_EN', 'IC_EN', 'PN_D', 'ivKey', 'ivBar', 'ivWishHtml', 'ivLawMore', 'ivIncMore', 'incHead', 'incBodyHtml', 'icPicHtml', 't', 'lcModel', 'lcHtml', 'LR',
+  'lawBodyHtml', 'lawTitleUi', 'lawSubUi', 'LAW_STATUS_AT', 'LAW_EN', 'IC_EN', 'PN_D', 'PN_E', 'ivKey', 'ivBar', 'ivWishHtml', 'ivLawMore', 'ivIncMore', 'incHead', 'incBodyHtml', 'icPicHtml', 't', 'lcModel', 'lcHtml', 'LR',
   'qaTreeHtml', 'qaListHtml', 'qaArticle', 'qaRowsNow', 'qaCrumbHtml', 'qaSelName', 'qaOpenSet', 'icIdMap'];
 /* 只在浏览器里用得着的几个（数据到了再重画）：不跟着取，换成空函数 */
 const SKIP = ['lawModalRedraw', 'icEnLoad'];
@@ -98,7 +98,7 @@ function create(code, parts, log, opt) {
       return withData(d, `(() => {
         const now = __d.now, h = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         LAWS.forEach(l => { const o = l.status0 || l.status, s = LAW_STATUS_AT(o, now); if(s !== o) l.status0 = o; else delete l.status0; l.status = s; });   // 状态按现在算：到生效日当天就变
-        LAW_EN.data = __en ? __d.lawsEn : null; LAW_EN.ok1 = {}; IC_EN.data = __en ? __d.incEn : null; IC_EN.ok = new WeakMap(); PN_D = __d.pen || null;
+        LAW_EN.data = __en ? __d.lawsEn : null; LAW_EN.ok1 = {}; IC_EN.data = __en ? __d.incEn : null; IC_EN.ok = new WeakMap(); PN_D = __en ? null : __d.pen || null; PN_E = __en ? __d.pen || null : null;
         try{
           let r;
           if(__k === 'law'){ const l = byId[__i]; if(!l || !LAW_DETAIL) return null;
@@ -107,7 +107,7 @@ function create(code, parts, log, opt) {
             r = { title: h(t0.title), sub: h(t0.sub), tl: t0.lang, sl: '', bar: ivBar('incidents', ivIncMore()), body: incBodyHtml(v, icPicHtml(v, __d.thumb), __d.chain) };
           }
           return Object.assign(r, { kind: __k, key: ivKey(__k, __i, __en, now, false), wish: ivWishHtml(__k, __i), crumb: h(t(__k === 'law' ? 'page.list' : 'page.incidents')) });
-        } finally { LAW_EN.data = null; IC_EN.data = null; PN_D = null; }
+        } finally { LAW_EN.data = null; IC_EN.data = null; PN_D = null; PN_E = null; }
       })()`);
     }),
     /** 法规库「最近变化」日期轴（2027-01-01 LC0101）：{ m: 模型（手机版用）, html: 电脑版的 HTML }；没有可写的返回 null。d = { now, lr: law-review.json, cal: calendar.json } */

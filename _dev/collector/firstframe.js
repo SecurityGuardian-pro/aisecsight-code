@@ -7,7 +7,7 @@
  * bodyClass 与页面 syncSection 里的那几行 toggle 一致（测试 FF1230 逐页核对）。
  */
 const FULL = ['home', 'attacks', 'mine', 'oversea'];
-const LANGHEAD = ['experts', 'weekly', 'wp', 'safety', 'incidents', 'list', 'top10', 'guide', 'attacks', 'mine'];
+const LANGHEAD = ['experts', 'weekly', 'wp', 'safety', 'incidents', 'list', 'top10', 'guide', 'attacks', 'mine', 'calendar', 'penalty'];
 function bodyClass(tab) {
   const c = [], add = (n, on) => { if (on) c.push(n); };
   add('on-langpage', /^(about|connect|wish)$/.test(tab));
@@ -36,5 +36,7 @@ function apply(head, mid, tab) {
 /* 侧栏里没有自己位置的页，高亮它的上级（同页面 TAB_PARENT；测试逐页核对） */
 const PARENT = { board: 'recboard', capboard: 'recboard', offboard: 'recboard', agentboard: 'recboard', top10: 'list', guide: 'list', attacks: 'incidents', health: 'about', wish: 'about', calendar: 'timeline', penalty: 'analysis' };
 /** <noscript> 之后的那一段：先放 BOOT（<noscript> 要紧跟 <body> 给爬虫看，所以不放在 <body> 后面），侧栏先高亮这一页（只管第一帧的样子，class ffa；真正的当前页仍由程序切） */
-const side = (tail, tab) => tab === 'home' ? tail : BOOT + tail.replace('<div class="tab" data-tab="' + (PARENT[tab] || tab) + '"', m => m.replace('"tab"', '"tab ffa"'));
+const OWN_EN = ['calendar', 'penalty'];   // 英文侧栏里有自己的位置（上级只有中文，EN0103）
+const side = (tail, tab, en) => { if (tab === 'home') return tail; const own = en && OWN_EN.includes(tab);
+  return BOOT + tail.replace(own ? '<div class="tab tab-hidden" data-tab="' + tab + '"' : '<div class="tab" data-tab="' + (PARENT[tab] || tab) + '"', m => m.replace('"tab', '"tab ffa')); };
 module.exports = { apply, bodyClass, side, PARENT };

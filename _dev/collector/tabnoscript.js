@@ -55,11 +55,11 @@ function timelineTab(D) {
   ev.sort((a, b) => b.d.localeCompare(a.d));
   return h3('最近的里程碑（' + Math.min(ev.length, 60) + ' 个）') + list(ev.slice(0, 60).map(e => li(escH(e.d) + ' ' + link('/law/' + e.id, strip(e.t) || by.get(e.id).name))));
 }
-function calendarTab(D) {
-  const ev = (D.cal || []).filter(e => !e.past).slice(0, 40);
+function calendarTab(D, en) {
+  const ev = ((en ? D.calEn : D.cal) || []).filter(e => !e.past).slice(0, 40);
   return list(ev.map(e => {
     const laws = (e.items || []).filter(x => x && x.id && D.lawIds.has(x.id));
-    return li(escH(e.d) + ' ' + escH(strip(e.brief || e.title || '')) + (laws.length ? '：' + laws.map(x => link('/law/' + x.id, x.name)).join('、') : ''));
+    return li(escH(e.d) + ' ' + escH(strip(e.brief || e.title || '')) + (laws.length ? (en ? ': ' : '：') + laws.map(x => link('/law/' + x.id, x.name)).join(en ? ', ' : '、') : ''));
   }));
 }
 function relationsTab(D) {
@@ -118,7 +118,7 @@ function homeTabEn(D) { return h3('Sections') + list(HOME_LINKS_EN.map(([u, t]) 
 const ZH = { home: homeTab, list: lawsTab, top10: top10Tab, timeline: timelineTab, calendar: calendarTab, analysis: relationsTab, graph: relationsTab, penalty: penaltyTab,
   safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab, wp: wpTab,
   recboard: null, board: null, capboard: null, offboard: null, agentboard: null, health: null, connect: null, wish: null, about: null };
-const EN = { home: homeTabEn, list: lawsTab, top10: top10Tab, safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab,
+const EN = { home: homeTabEn, list: lawsTab, top10: top10Tab, calendar: calendarTab, penalty: null, safety: safetyTab, incidents: incidentsTab, weekly: weeklyTab, experts: expertsTab,
   recboard: null, board: null, capboard: null, offboard: null, agentboard: null, connect: null, wish: null, about: null };
 
 /**

@@ -12,7 +12,7 @@ const crypto = require('crypto');
 const ED = require('./endate');
 const AIB = require('./ai-brief'), aigen = require('./aigen');
 const { hlUrlKey } = require('./daily');
-const atlas = require('./atlas'), mine = require('./mine'), oversea = require('./oversea');
+const atlas = require('./atlas'), mine = require('./mine'), oversea = require('./oversea'), penEn = require('./pen-en');
 
 const bjDay = t => new Date((t == null ? Date.now() : new Date(t).getTime()) + 8 * 36e5).toISOString().slice(0, 10);
 const strip = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '');
@@ -122,6 +122,10 @@ function home(o) {
 const minePage = (feed, now) => withV(Object.assign({ today: bjDay(now), tools: mine.TOOLS.map(t => ({ id: t[0], zh: t[1], en: t[2], group: t[3] })), groups: mine.GROUPS, regions: mine.REGIONS }, feed));
 const attacksPage = (incidents, en, now) => withV(Object.assign({ today: bjDay(now) }, atlas.data(incidents, en)));
 
+/* 英文处罚页（EN0103）：短名和首页日期条同一套写法 */
+const PEN_SHORT = { omnibus: 'EU Digital Omnibus on AI', it_ai: 'Italy: AI Law', csl: 'China: Cybersecurity Law', usca_cppa: 'California: CCPA rules on automated decisions', usny_s6954: 'New York Stop Deepfakes Act', usny_s9051: 'New York: AI companions and minors', usny_art47: 'New York: AI companion safeguards', usct: 'Connecticut SB 5', ca: 'Canada: AI and Data Act', br: 'Brazil: AI bill (PL 2338/2023)', eu_cra: 'EU Cyber Resilience Act', gdpr: 'EU GDPR' };
+const penaltyPage = (pen, en, byId, now) => { const M = penEn.model(pen, en, byId); M.laws.forEach(p => { p.short = PEN_SHORT[p.id] || lawNameEn(byId.get(p.id)); }); return withV(Object.assign({ today: bjDay(now) }, M)); };
+
 const overseaPage = (fx, now) => withV(Object.assign({ today: bjDay(now) }, oversea.data(fx)));
 
-module.exports = { home, mine: minePage, attacks: attacksPage, oversea: overseaPage, catOf, regionOf, BOARD_EN };
+module.exports = { home, mine: minePage, attacks: attacksPage, oversea: overseaPage, penalty: penaltyPage, lawNameEn, catOf, regionOf, BOARD_EN };

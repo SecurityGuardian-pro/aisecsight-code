@@ -1,0 +1,1052 @@
+{
+ "note": "处罚条款的英文（2027-01-01 EN0103，人工对照 penalties.json 与官方原文写）。h 是中文那一部的指纹：中文改了，这一部英文就先不显示，直到重新对照。改法见 README「英文罚则」。",
+ "laws": {
+  "euact": {
+   "h": "7b9ba59f",
+   "g": "cap",
+   "max": "€35 million",
+   "or": "or 7% of worldwide annual turnover, whichever is higher",
+   "per": "",
+   "sum": "Up to €35 million or 7% of worldwide annual turnover, whichever is higher, for prohibited AI practices. For small and medium-sized companies the lower of the two applies.",
+   "enf": "National market surveillance authorities; the European Commission (AI Office) for general-purpose AI models; the European Data Protection Supervisor for EU institutions",
+   "t": [
+    {
+     "v": "Using an AI practice banned by Article 5",
+     "f": "Up to €35 million or 7% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Breaching the obligations of providers, authorized representatives, importers, distributors, deployers or notified bodies, or the Article 50 transparency rules",
+     "f": "Up to €15 million or 3% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Giving incorrect, incomplete or misleading information to notified bodies or national authorities in reply to a request",
+     "f": "Up to €7.5 million or 1% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Special rule for small and medium-sized companies, including start-ups",
+     "f": "The lower of the fixed amount and the percentage applies to each fine above"
+    },
+    {
+     "v": "Penalties and other enforcement measures set by member states",
+     "f": "Administrative fines, warnings and non-monetary measures under national law",
+     "art": "Art. 99(1), as amended by Reg. (EU) 2026/1744"
+    },
+    {
+     "v": "EU institutions, bodies, offices and agencies using a banned practice",
+     "f": "Up to €1.5 million, imposed by the European Data Protection Supervisor"
+    },
+    {
+     "v": "AI systems of EU institutions that breach other requirements",
+     "f": "Up to €750,000, imposed by the European Data Protection Supervisor"
+    },
+    {
+     "v": "Providers of general-purpose AI models that, intentionally or negligently, infringe the Act, withhold information, ignore a measure or refuse an evaluation",
+     "f": "Up to 3% of worldwide annual turnover or €15 million, whichever is higher, imposed by the Commission"
+    }
+   ]
+  },
+  "omnibus": {
+   "h": "5d4a6f86",
+   "g": "cap",
+   "skip": 1,
+   "max": "€35 million",
+   "or": "or 7% of worldwide annual turnover (ceiling unchanged)",
+   "per": "",
+   "sum": "Leaves the AI Act’s ceiling at €35 million or 7% of turnover. It adds a ban on non-consensual intimate deepfakes and child sexual abuse material from December 2, 2026, and lets the AI Office impose fines directly, including periodic payments of up to 5% of daily income.",
+   "enf": "National market surveillance authorities; the AI Office (European Commission) for the AI systems listed in Art. 75(1)",
+   "t": [
+    {
+     "v": "New ban: generating or manipulating non-consensual intimate images or child sexual abuse material",
+     "f": "Art. 99(3) applies: up to €35 million or 7% of worldwide annual turnover, whichever is higher",
+     "art": "Reg. 2026/1744 Art. 1(7) → AI Act Art. 5(1)(ba)(bb)"
+    },
+    {
+     "v": "Value-chain duties under Art. 25(2) and (4) added to the 3% tier",
+     "f": "Art. 99(4) applies: up to €15 million or 3% of worldwide annual turnover, whichever is higher",
+     "art": "Reg. 2026/1744 Art. 1(38)(b) → AI Act Art. 99(4)(da)"
+    },
+    {
+     "v": "Small mid-cap companies",
+     "f": "The lower of the fixed amount and the percentage applies to the Art. 99(4) and (5) tiers (not to banned practices)",
+     "art": "Reg. 2026/1744 Art. 1(38)(c) → AI Act Art. 99(6a)"
+    },
+    {
+     "v": "Breaches by AI systems under the AI Office’s exclusive supervision",
+     "f": "Same tiers as Art. 99(3)–(7), imposed by the AI Office",
+     "art": "Reg. 2026/1744 Art. 1(32) → AI Act Art. 75c(4)"
+    },
+    {
+     "v": "Failing to cooperate with an AI Office investigation, inspection or decision",
+     "f": "Periodic penalty payments of up to 5% of average daily income or worldwide annual turnover, per day",
+     "art": "Reg. 2026/1744 Art. 1(32) → AI Act Art. 75c(5)"
+    }
+   ]
+  },
+  "gdpr": {
+   "h": "8773ec30",
+   "g": "cap",
+   "max": "€20 million",
+   "or": "or 4% of worldwide annual turnover, whichever is higher",
+   "per": "",
+   "sum": "Up to €20 million or 4% of worldwide annual turnover, whichever is higher.",
+   "enf": "National data protection authorities; a lead authority handles cross-border cases, with the European Data Protection Board’s consistency mechanism",
+   "t": [
+    {
+     "v": "Breaching the duties of controllers and processors (Arts. 8, 11, 25–39, 42, 43) and similar",
+     "f": "Up to €10 million or 2% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Breaching the processing principles and consent rules, data subjects’ rights (including Art. 22 on automated decisions) or the rules on international transfers",
+     "f": "Up to €20 million or 4% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Ignoring an order of a supervisory authority under Art. 58(2)",
+     "f": "Up to €20 million or 4% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Several infringements in the same or linked processing",
+     "f": "The total may not exceed the amount set for the gravest infringement"
+    },
+    {
+     "v": "Infringements not covered by administrative fines",
+     "f": "Other penalties set by member states",
+     "ind": "Set by national law; may include criminal penalties"
+    }
+   ]
+  },
+  "it_ai": {
+   "h": "cb8763cd",
+   "g": "cap",
+   "max": "€35 million",
+   "or": "or 7% of worldwide annual turnover, whichever is higher",
+   "per": "",
+   "sum": "Administrative fines of up to €35 million or 7% of worldwide annual turnover, whichever is higher. Italy also adds prison terms: up to 10 years for tampering with high-risk AI that endangers national security, and 1–5 years for spreading harmful deepfakes without consent.",
+   "enf": "Criminal courts; ACN (market surveillance) and AgID (notifying authority) for administrative fines; the Bank of Italy, CONSOB and IVASS in finance; the data protection authority for Art. 74(8) matters",
+   "t": [
+    {
+     "v": "Spreading images, video or voices falsified or altered with AI, without the person’s consent, causing unjust harm",
+     "f": "—",
+     "ind": "1–5 years in prison",
+     "art": "L. 132/2025 Art. 26(1)(c) → Criminal Code Art. 612-quater"
+    },
+    {
+     "v": "Market manipulation using AI (financial instruments)",
+     "f": "€25,000 to €6 million",
+     "ind": "2–7 years in prison, plus the fine",
+     "art": "L. 132/2025 Art. 26(4) → Legislative Decree 58/1998 Art. 185(1)"
+    },
+    {
+     "v": "Use of AI as an aggravating factor: in general, in deceiving voters, and in manipulating prices of unlisted instruments",
+     "f": "—",
+     "ind": "Criminal Code Art. 294: 2–6 years; Civil Code Art. 2637: 2–7 years; otherwise a general aggravating circumstance",
+     "art": "L. 132/2025 Art. 26(1)(a)(b), 26(2)"
+    },
+    {
+     "v": "Copying or extracting text or data from online works or databases, including through AI, in breach of Arts. 70-ter and 70-quater of Law 633/1941",
+     "f": "€51 to €2,065",
+     "ind": "Same fine",
+     "art": "L. 132/2025 Art. 26(3) → Law 633/1941 Art. 171(1)(a-ter)"
+    },
+    {
+     "v": "Using an AI practice banned by Article 5 of the EU AI Act",
+     "f": "Up to €35 million or 7% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Breaching Arts. 16, 22–26, 31, 33(1)(3)(4), 34, 50, 73 or 80 of the EU AI Act",
+     "f": "Up to €15 million or 3% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Giving incorrect, incomplete or misleading information to notified bodies or authorities in reply to a request",
+     "f": "Up to €7.5 million or 1% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Breaching Art. 27 (fundamental rights impact assessment) or Art. 86 (right to an explanation) of the EU AI Act; a tier Italy added",
+     "f": "Up to €1 million or 0.5% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Minor infringements",
+     "f": "Non-monetary measures instead: an order to stop and correct, or a public statement"
+    },
+    {
+     "v": "Failing to take the required technical safety or human oversight measures for high-risk AI, endangering life or public or personal safety",
+     "f": "—",
+     "ind": "1–5 years in prison; 2–8 years if national security is endangered",
+     "art": "D.Lgs. 160/2026 Art. 12 → Criminal Code Art. 437-bis(1), (3), (4)"
+    },
+    {
+     "v": "Tampering with high-risk AI, endangering life or public or personal safety",
+     "f": "—",
+     "ind": "2–6 years in prison; 3–10 years if national security is endangered",
+     "art": "D.Lgs. 160/2026 Art. 12 → Criminal Code Art. 437-bis(2)"
+    },
+    {
+     "v": "Liability of a company for the Art. 437-bis or 612-quater offenses committed by its people",
+     "f": "600–1,000 quotas for Art. 437-bis, 200–700 for Art. 612-quater (about €258–€1,549 per quota), plus bans such as losing licenses or public contracts",
+     "art": "D.Lgs. 160/2026 Art. 15 → Legislative Decree 231/2001 Art. 25-vicies"
+    }
+   ]
+  },
+  "eu_cra": {
+   "h": "3bed2bd2",
+   "g": "cap",
+   "max": "€15 million",
+   "or": "or 2.5% of worldwide annual turnover, whichever is higher",
+   "per": "",
+   "sum": "Up to €15 million or 2.5% of worldwide annual turnover, whichever is higher, for missing the essential cybersecurity requirements or manufacturers’ duties. Applies from December 11, 2027.",
+   "enf": "National market surveillance authorities; national courts may also impose the fines (Art. 64(8))",
+   "t": [
+    {
+     "v": "Missing the essential cybersecurity requirements of Annex I, or the duties of manufacturers in Arts. 13 and 14",
+     "f": "Up to €15 million or 2.5% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Breaching Arts. 18–23, 28, 30(1)–(4), 31(1)–(4), 32(1)–(3), 33(5), 39, 41, 47, 49 or 53",
+     "f": "Up to €10 million or 2% of worldwide annual turnover, whichever is higher"
+    },
+    {
+     "v": "Giving incorrect, incomplete or misleading information to notified bodies or market surveillance authorities in reply to a request",
+     "f": "Up to €5 million or 1% of worldwide annual turnover, whichever is higher"
+    }
+   ]
+  },
+  "csl": {
+   "h": "3ddafc30",
+   "g": "cap",
+   "max": "CNY 10 million",
+   "or": "plus possible suspension or loss of license",
+   "per": "",
+   "sum": "Companies face up to CNY 10 million where consequences are especially serious, and may be ordered to suspend business, shut a website or app, or lose their license. Responsible individuals face up to CNY 1 million.",
+   "enf": "Cyberspace, telecom and public security authorities, each within its remit",
+   "t": [
+    {
+     "v": "Network operators failing to meet cybersecurity protection duties (Arts. 23, 27)",
+     "f": "CNY 10,000–50,000; CNY 50,000–500,000 if they refuse to correct it or harm results",
+     "ind": "CNY 10,000–100,000 if they refuse to correct it or harm results",
+     "art": "Art. 61(1)"
+    },
+    {
+     "v": "Critical infrastructure operators failing to meet protection duties (Arts. 35, 36, 38, 40)",
+     "f": "CNY 50,000–100,000; CNY 100,000–1 million if they refuse to correct it or harm results",
+     "ind": "CNY 10,000–100,000 if they refuse to correct it or harm results",
+     "art": "Art. 61(2)"
+    },
+    {
+     "v": "Either of the above causing a large data leak or a critical system losing functions",
+     "f": "Serious harm: CNY 500,000–2 million. Especially serious harm: CNY 2–10 million",
+     "ind": "Serious: CNY 50,000–200,000. Especially serious: CNY 200,000–1 million",
+     "art": "Art. 61(3)"
+    },
+    {
+     "v": "Installing malicious programs, failing to fix or disclose vulnerabilities in time, or ending security maintenance without permission",
+     "f": "CNY 50,000–500,000 if they refuse to correct it or harm results; the first two can reach the Art. 61(3) amounts (up to CNY 10 million)",
+     "ind": "CNY 10,000–100,000 for the person in charge",
+     "art": "Art. 62"
+    },
+    {
+     "v": "Selling or supplying critical network equipment or security products without the required certification or testing",
+     "f": "CNY 20,000–100,000; if illegal gains are CNY 100,000 or more, 1–5 times those gains",
+     "art": "Art. 63"
+    },
+    {
+     "v": "Not verifying users’ real identity",
+     "f": "CNY 50,000–500,000 if they refuse to correct it or the case is serious",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 64"
+    },
+    {
+     "v": "Improper security certification, testing or risk assessment, or improper release of security information such as vulnerabilities",
+     "f": "CNY 10,000–100,000; CNY 100,000–1 million in serious cases; up to CNY 10 million with Art. 61(3) consequences",
+     "ind": "CNY 10,000–100,000 in serious cases",
+     "art": "Art. 65"
+    },
+    {
+     "v": "Activities that endanger cybersecurity, or supplying tools or help for them",
+     "f": "Companies: CNY 100,000–1 million. Individuals: CNY 50,000–500,000, or CNY 100,000–1 million in more serious cases",
+     "ind": "Detention of up to 15 days; bans from key cybersecurity jobs for five years, or for life after a criminal penalty",
+     "art": "Art. 66"
+    },
+    {
+     "v": "Critical infrastructure operators using products or services that have not passed a security review",
+     "f": "1–10 times the purchase price",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 67"
+    },
+    {
+     "v": "Running websites or chat groups for illegal activity, or posting related information",
+     "f": "Companies: CNY 100,000–500,000. Individuals: CNY 10,000–100,000, or CNY 50,000–500,000 in more serious cases",
+     "ind": "Detention of up to 15 days",
+     "art": "Art. 68"
+    },
+    {
+     "v": "Not handling or reporting information that the law forbids publishing or transmitting",
+     "f": "CNY 50,000–500,000; CNY 500,000–2 million in serious cases; CNY 2–10 million where the impact is especially serious",
+     "ind": "Serious: CNY 50,000–200,000. Especially serious: CNY 200,000–1 million",
+     "art": "Art. 69"
+    },
+    {
+     "v": "Obstructing inspections, or refusing technical support to public or state security authorities",
+     "f": "CNY 50,000–500,000 if they refuse to correct it or the case is serious",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 70"
+    },
+    {
+     "v": "Publishing illegal information, infringing personal information rights, or storing or sending critical infrastructure data abroad unlawfully",
+     "f": "No amount in this law; other laws apply, such as the Personal Information Protection Law and the Data Security Law",
+     "art": "Art. 71"
+    },
+    {
+     "v": "Causing harm to others, or conduct that is a public security offense or a crime",
+     "f": "Civil liability, public security penalties or criminal liability",
+     "art": "Art. 76"
+    }
+   ]
+  },
+  "dsl": {
+   "h": "7a42e7cf",
+   "g": "cap",
+   "max": "CNY 10 million",
+   "or": "plus possible suspension or loss of license",
+   "per": "",
+   "sum": "Up to CNY 10 million for breaching the rules on core state data or, in serious cases, for sending important data abroad unlawfully. Business may be suspended or licenses revoked; responsible individuals face up to CNY 1 million.",
+   "enf": "The authority for each industry; public security and state security authorities; coordinated by the cyberspace authorities",
+   "t": [
+    {
+     "v": "Failing in data security duties: management systems, risk monitoring, risk assessments of important data (Arts. 27, 29, 30)",
+     "f": "CNY 50,000–500,000; CNY 500,000–2 million if they refuse to correct it or a large leak results",
+     "ind": "CNY 10,000–100,000; serious: CNY 50,000–200,000",
+     "art": "Art. 45(1)"
+    },
+    {
+     "v": "Breaching the rules on core state data and harming national sovereignty, security or development interests",
+     "f": "CNY 2–10 million; may lead to criminal liability",
+     "art": "Art. 45(2)"
+    },
+    {
+     "v": "Sending important data abroad in breach of Art. 31",
+     "f": "CNY 100,000–1 million; serious: CNY 1–10 million",
+     "ind": "CNY 10,000–100,000; serious: CNY 100,000–1 million",
+     "art": "Art. 46"
+    },
+    {
+     "v": "Data brokers failing to check data sources and identities and keep records",
+     "f": "1–10 times the illegal gains; CNY 100,000–1 million if gains are nil or under CNY 100,000",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 47"
+    },
+    {
+     "v": "Refusing a lawful data request from public or state security authorities",
+     "f": "CNY 50,000–500,000",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 48(1)"
+    },
+    {
+     "v": "Giving data to a foreign court or law enforcement agency without approval",
+     "f": "CNY 100,000–1 million; serious: CNY 1–5 million",
+     "ind": "CNY 10,000–100,000; serious: CNY 50,000–500,000",
+     "art": "Art. 48(2)"
+    },
+    {
+     "v": "Stealing or illegally obtaining data, or using data to restrict competition or harm others",
+     "f": "No amount in this law; other laws and regulations apply",
+     "art": "Art. 51"
+    },
+    {
+     "v": "Causing harm to others, or conduct that is a public security offense or a crime",
+     "f": "Civil liability, public security penalties or criminal liability",
+     "art": "Art. 52"
+    }
+   ]
+  },
+  "pipl": {
+   "h": "26937792",
+   "g": "cap",
+   "max": "CNY 50 million",
+   "or": "or 5% of the previous year’s turnover",
+   "per": "",
+   "sum": "In serious cases, up to CNY 50 million or 5% of the previous year’s turnover, and business may be suspended or licenses revoked. Responsible individuals face CNY 100,000–1 million and may be barred from senior posts.",
+   "enf": "The Cyberspace Administration of China coordinates; national ministries and local authorities act within their remit; serious cases go to provincial level or above",
+   "t": [
+    {
+     "v": "Processing personal information unlawfully or failing in protection duties",
+     "f": "Up to CNY 1 million if they refuse to correct it",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 66(1)"
+    },
+    {
+     "v": "The same, in serious cases",
+     "f": "Up to CNY 50 million or 5% of the previous year’s turnover",
+     "ind": "CNY 100,000–1 million, and a possible ban from serving as director, supervisor, senior manager or personal information officer",
+     "art": "Art. 66(2)"
+    },
+    {
+     "v": "Harming someone’s personal information rights (the company must prove it was not at fault)",
+     "f": "No fine; damages based on the loss suffered or the gain made",
+     "art": "Art. 69"
+    },
+    {
+     "v": "Harming the rights of many people",
+     "f": "No fine; public-interest lawsuits by prosecutors or designated organizations",
+     "art": "Art. 70"
+    },
+    {
+     "v": "Conduct that is a public security offense or a crime",
+     "f": "Public security penalties or criminal liability",
+     "art": "Art. 71"
+    }
+   ]
+  },
+  "algo": {
+   "h": "8d1710ae",
+   "g": "cap",
+   "max": "CNY 100,000",
+   "or": "plus suspension of content updates",
+   "per": "",
+   "sum": "CNY 10,000–100,000 and an order to suspend content updates, unless a higher law such as the Cybersecurity Law or the Personal Information Protection Law applies.",
+   "enf": "Cyberspace, telecom, public security and market regulation authorities; filing breaches go to national and provincial cyberspace authorities",
+   "t": [
+    {
+     "v": "Breaching core duties: content management, user tags, disclosure of algorithms, opt-out option, filing and similar",
+     "f": "Higher laws apply first; otherwise CNY 10,000–100,000 and suspension of content updates if they refuse to correct it or the case is serious",
+     "art": "Art. 31"
+    },
+    {
+     "v": "Breaching other provisions, such as unfair differential treatment or protection of workers and minors",
+     "f": "Handled under the applicable laws, regulations and rules",
+     "art": "Art. 32"
+    },
+    {
+     "v": "Obtaining an algorithm filing by hiding facts or giving false material",
+     "f": "CNY 10,000–100,000 and suspension of content updates in serious cases",
+     "art": "Art. 33(1)"
+    }
+   ]
+  },
+  "deep": {
+   "h": "34114562",
+   "g": "none",
+   "max": "No fine of its own",
+   "or": "other laws apply",
+   "per": "",
+   "sum": "No fine of its own. Breaches are punished under higher laws, such as the Cybersecurity Law, the Data Security Law and the Personal Information Protection Law, and more heavily if the consequences are serious.",
+   "enf": "Cyberspace, telecom and public security authorities; public security penalties are imposed by the police",
+   "t": [
+    {
+     "v": "A deep synthesis service with significant information security risks",
+     "f": "No fine; may be told to suspend content updates, new accounts or other services",
+     "art": "Art. 21(2)"
+    },
+    {
+     "v": "Providers or technical supporters breaching the rules, including labeling, review and filing",
+     "f": "No amount here; punished under other laws and regulations, more heavily if consequences are serious",
+     "art": "Art. 22"
+    }
+   ]
+  },
+  "cnlabel": {
+   "h": "bc715e00",
+   "g": "none",
+   "max": "No fine of its own",
+   "or": "other laws apply",
+   "per": "",
+   "sum": "No fine of its own. Breaches are handled under the applicable laws, administrative regulations and departmental rules.",
+   "enf": "Cyberspace, telecom, public security, and radio and television authorities",
+   "t": [
+    {
+     "v": "Not adding the required visible or hidden labels, or maliciously deleting, altering, forging or hiding them",
+     "f": "No amount here; other rules apply, such as Art. 22 of the deep synthesis provisions and Art. 21 of the generative AI measures",
+     "art": "Art. 13"
+    }
+   ]
+  },
+  "genai": {
+   "h": "5f37d05d",
+   "g": "none",
+   "max": "No fine of its own",
+   "or": "service may be suspended",
+   "per": "",
+   "sum": "No fine of its own. The heaviest measure is an order to suspend the service; fines come from higher laws such as the Cybersecurity Law, the Data Security Law and the Personal Information Protection Law.",
+   "enf": "Cyberspace, development and reform, education, science, industry, public security, and radio and television authorities",
+   "t": [
+    {
+     "v": "Providers breaching the measures",
+     "f": "No amount here; higher laws apply. Otherwise a warning and an order to correct, then suspension of the service",
+     "art": "Art. 21"
+    },
+    {
+     "v": "Generative AI services offered into China from abroad that do not comply",
+     "f": "The Cyberspace Administration of China tells the relevant bodies to take technical and other measures",
+     "art": "Art. 20"
+    }
+   ]
+  },
+  "ndsr": {
+   "h": "c681e1fa",
+   "g": "cap",
+   "max": "CNY 10 million",
+   "or": "plus possible suspension or loss of license",
+   "per": "",
+   "sum": "CNY 1–10 million for skipping a required national security review when the company refuses to correct it or the case is serious. Business may be suspended or licenses revoked; responsible individuals face up to CNY 1 million.",
+   "enf": "Cyberspace, telecom and public security authorities (also state security authorities for Art. 56)",
+   "t": [
+    {
+     "v": "Breaching duties on outsourced data, automated collection, generative AI training data, consent or platform rules",
+     "f": "Up to CNY 1 million if they refuse to correct it or the case is serious",
+     "ind": "CNY 10,000–100,000",
+     "art": "Art. 55"
+    },
+    {
+     "v": "Skipping the required national security review",
+     "f": "CNY 100,000–1 million; CNY 1–10 million if they refuse to correct it or the case is serious",
+     "ind": "CNY 10,000–100,000; serious: CNY 100,000–1 million",
+     "art": "Art. 56"
+    },
+    {
+     "v": "Handlers of important data failing to identify and report it, name a person in charge or assess risks",
+     "f": "CNY 50,000–500,000; CNY 500,000–2 million if they refuse to correct it or a large leak results",
+     "ind": "CNY 10,000–100,000; serious: CNY 50,000–200,000",
+     "art": "Art. 57"
+    },
+    {
+     "v": "Breaching other provisions",
+     "f": "Handled under the Cybersecurity Law, the Data Security Law and the Personal Information Protection Law",
+     "art": "Art. 58"
+    },
+    {
+     "v": "Causing harm to others, or conduct that is a public security offense or a crime",
+     "f": "Civil liability, public security penalties or criminal liability",
+     "art": "Art. 61"
+    }
+   ]
+  },
+  "anthro": {
+   "h": "6b3a8b06",
+   "g": "cap",
+   "max": "CNY 200,000",
+   "or": "plus an order to stop the service",
+   "per": "",
+   "sum": "CNY 100,000–200,000 where people’s life, health or safety is endangered and harm results, with an order to stop the service. Where a higher law sets a penalty, that law applies.",
+   "enf": "Cyberspace, development and reform, industry and public security authorities (fines by the cyberspace, industry and public security authorities)",
+   "t": [
+    {
+     "v": "Providers breaching the measures",
+     "f": "If no higher law applies and they refuse to correct it or the case is serious: an order to stop the service, and possibly CNY 10,000–100,000",
+     "art": "Art. 30"
+    },
+    {
+     "v": "Breaches that endanger people’s life, health or safety and cause harm",
+     "f": "CNY 100,000–200,000",
+     "art": "Art. 30"
+    },
+    {
+     "v": "Not carrying out the required security assessment",
+     "f": "No fine; must redo the assessment by a deadline",
+     "art": "Art. 27"
+    }
+   ]
+  },
+  "usco": {
+   "h": "d3538848",
+   "g": "per",
+   "max": "$20,000",
+   "or": "up to $50,000 if the victim is elderly",
+   "per": "per violation",
+   "sum": "Up to $20,000 per violation under the Colorado Consumer Protection Act ($50,000 if committed against an elderly person), counted per consumer or transaction with no overall cap. Only the Attorney General can enforce it.",
+   "enf": "Colorado Attorney General only; no private right of action",
+   "t": [
+    {
+     "v": "Breaching the ADMT law (documentation, notices, correction and human review), which counts as a deceptive trade practice",
+     "f": "Up to $20,000 per violation, counted for each consumer or transaction; the former $500,000 cap on a related series was removed in 2019",
+     "art": "C.R.S. §6-1-1706(1)–(2), §6-1-105(1)(uuuu); §6-1-112(1)(a)"
+    },
+    {
+     "v": "Violations committed against an elderly person",
+     "f": "Up to $50,000 per violation",
+     "art": "C.R.S. §6-1-112(1)(c), via §6-1-1706(2)"
+    },
+    {
+     "v": "Chance to cure first",
+     "f": "The Attorney General gives notice of a curable violation and may sue if it is not fixed within 60 days; not for knowing or repeated violations"
+    }
+   ]
+  },
+  "usca_tfaia": {
+   "h": "c1a27a24",
+   "g": "per",
+   "max": "$1 million",
+   "or": "large frontier developers",
+   "per": "per violation",
+   "sum": "Large frontier developers face up to $1 million per violation, depending on severity, recovered in a civil action by the Attorney General.",
+   "enf": "California Attorney General (civil penalties); protected employees can sue under the whistleblower provisions",
+   "t": [
+    {
+     "v": "Large frontier developers that do not publish or send required documents, make false statements, do not report critical safety incidents or do not follow their own framework",
+     "f": "Up to $1 million per violation, depending on severity"
+    },
+    {
+     "v": "Blocking or retaliating against protected employees who report catastrophic risks or violations",
+     "f": "No fixed fine; courts may award attorney’s fees and order temporary or preliminary injunctions"
+    }
+   ]
+  },
+  "usca_ab2013": {
+   "h": "169425be",
+   "g": "none",
+   "max": "No penalty stated",
+   "or": "enforcement route unclear",
+   "per": "",
+   "sum": "The law sets no penalty and names no enforcement route.",
+   "enf": "None named; the legislative analysis suggests the Unfair Competition Law could be used",
+   "t": [
+    {
+     "v": "Not posting documentation about the data used to train a generative AI system",
+     "f": "No penalty in this law"
+    }
+   ]
+  },
+  "usca_sb942": {
+   "h": "0fc593a4",
+   "g": "per",
+   "max": "$50,000",
+   "or": "for falsely claiming to be assistive technology; otherwise $5,000",
+   "per": "per violation, per day",
+   "sum": "$5,000 per violation, with each day counted separately. Falsely claiming that a system is mainly assistive technology costs $50,000 per violation, per day (until 2029).",
+   "enf": "California Attorney General, city attorneys and county counsels, in civil actions",
+   "t": [
+    {
+     "v": "Breaching the act: no detection tool, no hidden disclosures, platform or device provenance duties not met",
+     "f": "$5,000 per violation; each day is a separate violation"
+    },
+    {
+     "v": "Falsely claiming that a generative AI system is mainly used as assistive technology",
+     "f": "$50,000 per violation; each day is a separate violation"
+    }
+   ]
+  },
+  "usca_sb243": {
+   "h": "cf44b021",
+   "g": "per",
+   "max": "$15,000",
+   "or": "intentional violations, from July 1, 2027",
+   "per": "per affected child",
+   "sum": "Under SB 243, injured users can sue for actual damages or $1,000 per violation, whichever is greater. Under SB 1119, intentional violations cost up to $15,000 per affected child from July 1, 2027.",
+   "enf": "SB 243: injured users, in private lawsuits. SB 1119: public prosecutors, including the Attorney General, plus a limited right for harmed children and parents",
+   "t": [
+    {
+     "v": "Operators breaching the companion chatbot rules (AI disclosure, self-harm protocol and others) and injuring someone",
+     "f": "Actual damages or $1,000 per violation, whichever is greater, plus injunctions and reasonable attorney’s fees"
+    },
+    {
+     "v": "Breaching the child safety chapter (risk assessment, default settings for children, crisis response, independent audit)",
+     "f": "Up to $5,000 per affected child for negligent violations; up to $15,000 for intentional ones",
+     "art": "Bus. & Prof. Code §21816(a), added by SB 1119"
+    },
+    {
+     "v": "Actual harm to a child from breaching §21812(d)(1)–(5)",
+     "f": "Actual damages, attorney’s fees and injunctions; economic harm must exceed $1,000 per child, and emotional harm must be severe",
+     "art": "Bus. & Prof. Code §21816(b), added by SB 1119"
+    }
+   ]
+  },
+  "usca_ab1609": {
+   "h": "b83039e2",
+   "g": "per",
+   "max": "$10,000",
+   "or": "up to $5,000 for the first",
+   "per": "per later violation",
+   "sum": "Up to $5,000 for the first violation and $10,000 for each one after that.",
+   "enf": "California public prosecutors; consumers cannot sue",
+   "t": [
+    {
+     "v": "Large private businesses breaching the customer service chatbot rules: passing a bot off as a person, not telling customers, not offering a human, not publishing a phone number",
+     "f": "Up to $5,000 for an initial violation, and $10,000 for each subsequent one"
+    }
+   ]
+  },
+  "usca_sb947": {
+   "h": "f68b1b09",
+   "g": "per",
+   "max": "$500",
+   "or": "plus possible damages and attorney’s fees",
+   "per": "per violation",
+   "sum": "$500 per violation. In lawsuits, courts may also order injunctions, punitive damages and attorney’s fees.",
+   "enf": "California Labor Commissioner; public prosecutors",
+   "t": [
+    {
+     "v": "Employers breaching the rules on automated decision systems: firing or disciplining on the system’s output alone, not giving notice, retaliation",
+     "f": "$500 per violation"
+    },
+    {
+     "v": "Civil actions by the Labor Commissioner or a public prosecutor",
+     "f": "Temporary or preliminary injunctions, punitive damages, and reasonable attorney’s fees and costs"
+    }
+   ]
+  },
+  "usca_cppa": {
+   "h": "374e45f2",
+   "g": "per",
+   "max": "$7,988",
+   "or": "intentional or involving minors; otherwise $2,663",
+   "per": "per violation",
+   "sum": "Up to $2,663 per violation, or $7,988 if it is intentional or involves minors (amounts adjusted for inflation in 2025).",
+   "enf": "California Privacy Protection Agency (administrative); California Attorney General (civil actions)",
+   "t": [
+    {
+     "v": "Breaching the CCPA and its rules on automated decisions, risk assessments and cybersecurity audits",
+     "f": "Up to $2,663 per violation; up to $7,988 if intentional or involving consumers known to be under 16 (inflation-adjusted from $2,500 and $7,500)"
+    },
+    {
+     "v": "Breaching the CCPA, in a civil action by the Attorney General",
+     "f": "Up to $2,663 per violation; up to $7,988 if intentional or involving minors, plus an injunction"
+    }
+   ]
+  },
+  "ustx": {
+   "h": "f1611e2e",
+   "g": "per",
+   "max": "$200,000",
+   "or": "if it cannot be cured",
+   "per": "per violation",
+   "sum": "$80,000–$200,000 for each violation that cannot be cured, and $2,000–$40,000 for each day a violation continues. Licensed professionals can also be fined up to $100,000 and lose their license.",
+   "enf": "Texas Attorney General only; licensing agencies can add sanctions on the Attorney General’s recommendation",
+   "t": [
+    {
+     "v": "A violation the court finds curable, or breaking a written statement given to the Attorney General",
+     "f": "$10,000–$12,000 per violation"
+    },
+    {
+     "v": "A violation the court finds cannot be cured",
+     "f": "$80,000–$200,000 per violation"
+    },
+    {
+     "v": "A continued violation",
+     "f": "$2,000–$40,000 per day"
+    },
+    {
+     "v": "Lawsuits by the Attorney General",
+     "f": "Penalties, injunctions, attorney’s fees and investigation costs, after written notice and 60 days to cure"
+    },
+    {
+     "v": "Licensed, registered or certified people found in violation",
+     "f": "Up to $100,000, and suspension, probation or loss of the license, on the Attorney General’s recommendation"
+    }
+   ]
+  },
+  "usil": {
+   "h": "9430357b",
+   "g": "per",
+   "max": "$100,000",
+   "or": "for repeated pattern-and-practice violations",
+   "per": "per violation",
+   "sum": "In cases before the Human Rights Commission, up to $70,000 per violation for each victim (for repeat offenders). In pattern-and-practice lawsuits by the Attorney General, up to $100,000 per violation. Damages, back pay and attorney’s fees come on top.",
+   "enf": "Illinois Department of Human Rights (investigates) and Human Rights Commission (decides); circuit courts; the Attorney General",
+   "t": [
+    {
+     "v": "Employers using AI that discriminates, using ZIP codes as a proxy for protected classes, or not giving notice",
+     "f": "Actual damages, back pay, reinstatement and fees, plus up to $16,000 per violation; $42,500 with one earlier violation in 5 years; $70,000 with two or more in 7 years"
+    },
+    {
+     "v": "Lawsuits by employees who opt out of, or have completed, the Department’s process",
+     "f": "Civil action in circuit court; the remedies are for the court to decide"
+    },
+    {
+     "v": "Pattern-and-practice lawsuits by the Attorney General",
+     "f": "Up to $50,000 per violation; $75,000 with one earlier violation in 5 years; $100,000 with two or more in 5 years; plus restitution"
+    }
+   ]
+  },
+  "usil_sb315": {
+   "h": "292a2a0c",
+   "g": "per",
+   "max": "$3 million",
+   "or": "up to $1 million for the first",
+   "per": "per later violation",
+   "sum": "Up to $1 million for the first violation and $3 million for each one after that, depending on severity. Not filing a disclosure statement costs $1,000 a day.",
+   "enf": "Illinois Attorney General; the Illinois emergency management agency (IEMA-OHS) for disclosure statements",
+   "t": [
+    {
+     "v": "Large frontier developers that do not publish required documents, make false statements, skip audits, do not report incidents or do not follow their framework",
+     "f": "Up to $1 million for the first violation; up to $3 million for each later one, depending on severity"
+    },
+    {
+     "v": "Not filing a current disclosure statement, filing false information or not paying the assessment on time",
+     "f": "$1,000 per day, after notice and a hearing, plus the assessment owed"
+    }
+   ]
+  },
+  "usny": {
+   "h": "5013993a",
+   "g": "per",
+   "max": "$3 million",
+   "or": "up to $1 million for the first",
+   "per": "per later violation",
+   "sum": "Up to $1 million for the first violation and $3 million for each one after that, depending on severity. Not filing a disclosure statement costs $1,000 a day.",
+   "enf": "New York Attorney General; an office in the Department of Financial Services for disclosure statements",
+   "t": [
+    {
+     "v": "Large frontier developers that do not publish required documents, make false statements, do not report safety incidents or do not follow their own framework",
+     "f": "Up to $1 million for a first violation; up to $3 million for each later one, depending on severity"
+    },
+    {
+     "v": "Not filing a current disclosure statement, filing false information or not paying the assessment on time",
+     "f": "$1,000 per day, after notice and a hearing, plus the assessment owed"
+    }
+   ]
+  },
+  "usct": {
+   "h": "f071cbab",
+   "g": "per",
+   "max": "$25,000",
+   "or": "for defying a court order; otherwise up to $5,000",
+   "per": "per violation",
+   "sum": "Under the Connecticut Unfair Trade Practices Act, up to $5,000 per willful violation and $25,000 per violation of a court order. Breaching frontier developers’ whistleblower duties costs up to $1,000 per violation.",
+   "enf": "Connecticut Attorney General only",
+   "t": [
+    {
+     "v": "Frontier developers breaching whistleblower protections",
+     "f": "Up to $1,000 per violation, plus injunctions; the state can recover its costs and attorney’s fees if it wins"
+    },
+    {
+     "v": "Breaching the rules on subscriptions, AI companions, employment decisions or content provenance, which counts as an unfair trade practice",
+     "f": "Up to $5,000 per willful violation; up to $25,000 for violating a restraining order or injunction; plus injunctions and restitution"
+    },
+    {
+     "v": "Employment decision rules: notice before a lawsuit, until the end of 2027",
+     "f": "The Attorney General may give notice first and sue if the violation is not cured within 60 days"
+    }
+   ]
+  },
+  "ushi": {
+   "h": "0b58aa26",
+   "g": "per",
+   "max": "$10,000",
+   "or": "at least $500",
+   "per": "per violation, per day",
+   "sum": "$500–$10,000 per violation, with each day counted separately. There is no private right of action.",
+   "enf": "Hawaii Attorney General or the director of the Office of Consumer Protection",
+   "t": [
+    {
+     "v": "AI companion operators breaching the rules on disclosure, crisis protocols, protection of minors or reporting",
+     "f": "$500–$10,000 per violation; each day is a separate violation",
+     "art": "HRS Ch. 481B, new section (Act 248 §3) (f); HRS §480-2, §480-3.1"
+    }
+   ]
+  },
+  "usny_s6954": {
+   "h": "844b09f8",
+   "g": "per",
+   "max": "$25,000",
+   "or": "",
+   "per": "per violation",
+   "sum": "Up to $25,000 per violation, enforced by the Attorney General.",
+   "enf": "New York Attorney General",
+   "t": [
+    {
+     "v": "Not adding provenance data to AI-generated content, or platforms removing or not showing it",
+     "f": "Up to $25,000 per violation, plus injunctions",
+     "art": "GBL §1551, §1552, §1554 (S6954-B, Ch. 573 of 2026)"
+    }
+   ]
+  },
+  "usny_s9051": {
+   "h": "63c44fdc",
+   "g": "per",
+   "max": "$25,000",
+   "or": "",
+   "per": "per violation",
+   "sum": "Up to $25,000 per violation, enforced by the Attorney General. There is no private right of action.",
+   "enf": "New York Attorney General",
+   "t": [
+    {
+     "v": "Offering unsafe AI companion features without establishing that the user is not a minor, or breaching the rules on age checks and deleting data",
+     "f": "Up to $25,000 per violation, plus injunctions, restitution, disgorgement and damages",
+     "art": "GBL §1801, §1802, §1804 (S9051-B, Ch. 368 of 2026)"
+    }
+   ]
+  },
+  "usny_art47": {
+   "h": "cb3a7f77",
+   "g": "per",
+   "max": "$15,000",
+   "or": "",
+   "per": "per day",
+   "sum": "Up to $15,000 per day, enforced by the Attorney General.",
+   "enf": "New York Attorney General",
+   "t": [
+    {
+     "v": "AI companions without a protocol for suicidal thoughts and self-harm (§1701), or without the required reminders that the user is not talking to a human (§1702)",
+     "f": "Up to $15,000 per day, plus injunctions and other relief the court finds proper",
+     "art": "GBL §1701, §1702, §1703 (Ch. 58 of 2025, Part U)"
+    }
+   ]
+  },
+  "usut": {
+   "h": "ff21ab1f",
+   "g": "per",
+   "max": "$5,000",
+   "or": "for defying an order; otherwise up to $2,500",
+   "per": "per violation",
+   "sum": "Up to $2,500 per violation, and up to $5,000 for violating an administrative or court order. Courts can also order disgorgement, injunctions and attorney’s fees.",
+   "enf": "Utah Division of Consumer Protection, represented by the Attorney General",
+   "t": [
+    {
+     "v": "Breaching the generative AI disclosure duties: when asked, and up front in high-risk dealings with regulated professionals",
+     "f": "Up to $2,500 per violation, imposed by the division’s director"
+    },
+    {
+     "v": "Violations the division takes to court",
+     "f": "Up to $2,500 per violation, plus injunctions, disgorgement repaid to victims, attorney’s fees and costs"
+    },
+    {
+     "v": "Violating an administrative or court order",
+     "f": "Up to $5,000 per violation"
+    },
+    {
+     "v": "Violations that are also deceptive acts under the Consumer Sales Practices Act",
+     "f": "Harmed consumers can seek a declaration, an injunction, actual damages and costs; class actions only as §13-11-19 allows"
+    }
+   ]
+  },
+  "usmn_nudify": {
+   "h": "913ceb79",
+   "g": "per",
+   "max": "$500,000",
+   "or": "each access, download or use",
+   "per": "per unlawful use",
+   "sum": "Up to $500,000 for each unlawful access, download or use. Victims can also sue for up to three times their actual damages, plus punitive damages.",
+   "enf": "Minnesota Attorney General; people depicted can sue",
+   "t": [
+    {
+     "v": "Letting users “nudify” images or video of identifiable people, doing it for them, or advertising such a service",
+     "f": "Up to $500,000 for each unlawful access, download or use"
+    },
+    {
+     "v": "Lawsuits by the person depicted",
+     "f": "Up to three times actual damages, including mental anguish, plus punitive damages, injunctions and attorney’s fees"
+    }
+   ]
+  },
+  "kr": {
+   "h": "1d962471",
+   "g": "cap",
+   "max": "KRW 30 million",
+   "or": "not imposed in principle for at least a year",
+   "per": "",
+   "sum": "Administrative fines of up to KRW 30 million. In principle they are not imposed during a grace period of at least one year from January 22, 2026.",
+   "enf": "Ministry of Science and ICT",
+   "t": [
+    {
+     "v": "Not telling users in advance that a high-impact or generative AI is in use (Art. 31(1))",
+     "f": "Up to KRW 30 million; under the enforcement decree KRW 5 million the first time, 10 million the second, 15 million from the third",
+     "art": "Art. 43(1)1"
+    },
+    {
+     "v": "Foreign AI businesses not naming a local agent (Art. 36(1))",
+     "f": "Up to KRW 30 million; under the enforcement decree KRW 20 million each time",
+     "art": "Art. 43(1)2"
+    },
+    {
+     "v": "Ignoring an order to stop or correct (Art. 40(3))",
+     "f": "Up to KRW 30 million; under the enforcement decree KRW 10 million the first time, 20 million the second, 30 million from the third",
+     "art": "Art. 43(1)3"
+    },
+    {
+     "v": "Leaking secrets learned on the job or using them for other purposes (Art. 7(9))",
+     "f": "Criminal fine of up to KRW 30 million",
+     "ind": "Up to 3 years in prison or the fine",
+     "art": "Art. 42"
+    }
+   ]
+  },
+  "vn_ai": {
+   "h": "98399723",
+   "g": "none",
+   "max": "No amount set yet",
+   "or": "left to a government decree",
+   "per": "",
+   "sum": "The law sets no amounts. It leaves administrative fines to a government decree, which was not out when we last checked. Serious cases can be criminal, and deployers must compensate for damage caused by high-risk systems even when run correctly.",
+   "enf": "The government, led by the Ministry of Science and Technology (Art. 30)",
+   "t": [
+    {
+     "v": "Breaching this law or other AI-related rules",
+     "f": "No amount in this law; administrative fines are left to a government decree (Art. 29(5)); serious cases can be criminal",
+     "art": "Art. 29(1), (5)"
+    },
+    {
+     "v": "Damage caused by a high-risk AI system even though it was run correctly",
+     "f": "The deployer must compensate the injured person",
+     "art": "Art. 29(2)–(4)"
+    }
+   ]
+  },
+  "ca": {
+   "h": "1d58b1d8",
+   "g": "cap",
+   "max": "CAD 25 million",
+   "or": "or 5% of gross global revenues, whichever is greater",
+   "per": "",
+   "sum": "A bill that lapsed in January 2025: it would have set fines of up to CAD 25 million or 5% of gross global revenues, whichever is greater, and prison terms of up to five years less a day.",
+   "enf": "The Minister of Innovation, Science and Industry, with a proposed AI and Data Commissioner; courts for offenses",
+   "t": [
+    {
+     "v": "A “violation” under the regulations",
+     "f": "Administrative penalty to be set by regulation; the bill gave no amount"
+    },
+    {
+     "v": "Breaching the high-impact system duties in ss. 6–12, obstruction or false information",
+     "f": "Companies: up to CAD 10 million or 3% of gross global revenues, whichever is greater; on summary conviction, CAD 5 million or 2%",
+     "ind": "Fine set by the court; on summary conviction, up to CAD 50,000"
+    },
+    {
+     "v": "Building AI with unlawfully obtained personal information, or recklessly or fraudulently making a harmful AI system available",
+     "f": "Companies: up to CAD 25 million or 5% of gross global revenues, whichever is greater; on summary conviction, CAD 20 million or 4%",
+     "ind": "Fine set by the court and up to 5 years less a day in prison; on summary conviction, up to CAD 100,000 and 2 years less a day"
+    }
+   ]
+  },
+  "br": {
+   "h": "fa27b618",
+   "g": "cap",
+   "max": "BRL 50 million",
+   "or": "per infringement; for companies, up to 2% of turnover in Brazil",
+   "per": "",
+   "sum": "A bill, not yet law: fines of up to BRL 50 million in total per infringement and, for companies, up to 2% of their group’s turnover in Brazil. AI systems could also be suspended or banned.",
+   "enf": "The data protection authority (ANPD), coordinating with sector regulators",
+   "t": [
+    {
+     "v": "Breaching the law",
+     "f": "Up to BRL 50 million in total per infringement; for private companies, up to 2% of the group’s gross turnover in Brazil in the last financial year, excluding taxes",
+     "art": "Art. 50, II"
+    },
+    {
+     "v": "Non-monetary sanctions",
+     "f": "Warning, publication of the infringement, exclusion from the regulatory sandbox for up to 5 years, suspension of the AI system, or a ban on processing certain databases"
+    },
+    {
+     "v": "Developing, supplying or using AI with “excessive risk”",
+     "f": "At least a fine within the limits above and, for companies, partial or full suspension of activities",
+     "art": "Art. 50, §4"
+    },
+    {
+     "v": "Damage caused by an AI system",
+     "f": "Full compensation is still due"
+    }
+   ]
+  },
+  "gb45438": {
+   "h": "35962990",
+   "g": "none",
+   "max": "No penalty of its own",
+   "or": "other laws apply",
+   "per": "",
+   "sum": "The standard has no penalties of its own. Breaches are handled under Article 13 of the labeling measures, which points to other laws and rules.",
+   "enf": "Cyberspace, telecom, public security, and radio and television authorities",
+   "t": [
+    {
+     "v": "Labeling that does not meet this mandatory standard",
+     "f": "No amount here; other rules apply, such as Art. 22 of the deep synthesis provisions and Art. 21 of the generative AI measures",
+     "art": "Labeling Measures, Arts. 11, 13"
+    }
+   ]
+  }
+ }
+}

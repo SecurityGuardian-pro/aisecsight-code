@@ -121,7 +121,7 @@ const MO = (() => {
   /* 手机版每一页都是整页打开：进站与站内跳转都已算「页面打开」（访问日志）；栏目浏览照电脑版另记一次。首页记 list（电脑版首页的页签名），法规库 laws，十大 top10 */
   /* 问答的答案页、观点详情与作者主页在电脑版是同一个页签（qa、experts），照电脑版记；日历在电脑版记 calendar */
   const TABK = { today: 'list', laws: B.dataset.t10 ? 'top10' : 'laws', more: 'more', safety: 'safety', incidents: 'incidents', wp: 'wp', board: location.pathname.split('/')[1],
-    qa: 'qa', qaa: 'qa', calendar: 'calendar', weekly: 'weekly', experts: 'experts', xp: 'experts', about: 'about', wish: 'wish', connect: 'connect', guide: 'guide', attacks: 'attacks', mine: 'mine', oversea: 'oversea' };
+    qa: 'qa', qaa: 'qa', calendar: 'calendar', weekly: 'weekly', experts: 'experts', xp: 'experts', about: 'about', wish: 'wish', connect: 'connect', guide: 'guide', attacks: 'attacks', mine: 'mine', oversea: 'oversea', penalty: 'penalty' };
   if (TABK[PAGE]) ev('tab', TABK[PAGE]);
   if (PAGE === 'law' && sameSite(document.referrer)) ev('law', B.dataset.id);   // 站内点进来的法规详情（直接打开的只算页面打开，同电脑版）
   if (PAGE === 'law' && window.GL) GL.bind(document);   // 法规详情「一图看懂」：点圆点、‹ › 换日期（/m/glance.js，在本文件之前载入）
@@ -632,11 +632,15 @@ const MO = (() => {
   chipFilter({ list: '#calList', chips: '#calF', item: '.cev', attr: 'data-g', key: 'g', none: '#calNone', onPick: g => {
     const fut = $$('#calList .cev').filter(x => !x.hidden && !x.classList.contains('past')), ids = new Set();
     fut.forEach(x => x.dataset.ids.split(' ').forEach(i => { if (i) ids.add(i); }));
-    $('#calN').textContent = fut.length + ' 个日期 · ' + ids.size + ' 部法规';
-    const p = '/calendar.ics' + (g ? '?region=' + g : ''), b = $('#calF .chip[aria-pressed="true"]'), name = b ? b.firstChild.textContent : '';
+    const ps = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    $('#calN').textContent = LL(fut.length + ' 个日期 · ' + ids.size + ' 部法规', ps(fut.length, 'date') + ' · ' + ps(ids.size, 'law'));
+    const q = [LL('', 'lang=en'), g ? 'region=' + g : ''].filter(Boolean).join('&'), p = '/calendar.ics' + (q ? '?' + q : ''), b = $('#calF .chip[aria-pressed="true"]'), name = b ? b.firstChild.textContent : '';
     $('#calCopy').setAttribute('data-copy', p); $('#calIcs').textContent = location.origin + p; $('#calOpen').href = location.origin.replace(/^https?:/, 'webcal:') + p;
-    $('#calRgNote').textContent = g ? '当前只订阅' + name + '的日期，切到「全部」可订阅所有地区。' : '可先在上面选地区，只订阅某一地区。';
+    $('#calRgNote').textContent = g ? LL('当前只订阅' + name + '的日期，切到「全部」可订阅所有地区。', 'This address covers ' + name + ' only. Choose All for every region.') : LL('可先在上面选地区，只订阅某一地区。', 'Pick a region above to subscribe to that region only.');
   } });
+  /* 英文：还有几天按读者自己的日期算（EN0103） */
+  $$('.cal-when[data-rel]').forEach(x => { const t = new Date(), n = Math.round((Date.parse(x.dataset.rel + 'T00:00:00Z') - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    x.textContent = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? -n + (n === -1 ? ' day ago' : ' days ago') : 'In ' + n + ' days'; x.classList.toggle('soon', n >= 0 && n <= 3); });
 
   /* ---------- 海外观点：先列 30 条，其余点「显示更多」时每次取 30 条（服务器用同一份生成函数写好；2026-12-02 起分批，见 mobile.js expertsMore） ---------- */
   const xm = $('#xpMore');

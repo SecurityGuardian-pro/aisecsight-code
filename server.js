@@ -455,8 +455,9 @@ const PRE_DATA = { recboard: ['data/capability-board.json'], board: ['data/model
   /* 安全动态、白皮书、海外观点（2026-12-26 PF1226）：列表数据与程序同时下载，不等程序跑起来才请求 */
   safety: ['data/model-safety-data.json', 'data/ai-news-data.json', 'data/daily.json', 'data/arch-week.json', 'data/safety-thumbs.json'], wp: ['data/white-paper-data.json'], experts: ['data/experts-data.json'],
   mine: ['/pg/mine.json'], attacks: ['/pg/attacks.json'], oversea: ['/pg/oversea.json'], weekly: ['data/digest/index.json'], calendar: ['/calendar.json'], penalty: ['data/penalties.json'] };
-const preData = tab => {
-  const fs_ = PRE_DATA[tab || 'home'];
+const PRE_EN = { '/calendar.json': '/calendar.json?lang=en', 'data/penalties.json': '/pg/penalty.json' };   // 英文页用的是这两份（EN0103）
+const preData = (tab, en) => {
+  let fs_ = PRE_DATA[tab || 'home']; if (fs_ && en) fs_ = fs_.map(f => PRE_EN[f] || f);
   return fs_ ? '<script>window.AISS_PRE={' + fs_.map(f => JSON.stringify(f) + ':fetch(' + JSON.stringify(f.startsWith('/') ? f : '/' + f) + ',{cache:"no-cache"})').join(',') + '};</script>\n' : '';
 };
 /* 预加载：程序代码（各页都要）+ 进入的页面要的那几份数据。首页的地图数据只在电脑宽度预加载（手机上地图默认收起，展开时再取） */
@@ -539,7 +540,7 @@ function tabNsData() {
   const D = { today: calendar.bjDay(Date.now()), laws, lawIds: new Set(laws.map(l => l.id)), top10: L.top10 || [], rels: L.rels || [],
     lawEn: api.lawsEnAt(rd('laws-en.json')), pen: (penalties() || {}).laws || [], inc: [...I.incidents.values()].map(v => ({ id: v._id, d: v.d, t: v.t })), incEn: enDate.incEn(rd('incidents-en.json')),
     weekly: weeklyIssues(), experts: HIDE_TABS.includes('experts') ? {} : ((rd('experts-data.json') || {}).people || {}), wp: (rd('white-paper-data.json') || {}).items || [], cal: [], safety: [] };
-  if (!HIDE_TABS.includes('timeline')) { try { D.cal = calData().events || []; } catch (e) { D.cal = []; } }
+  if (!HIDE_TABS.includes('timeline')) { try { D.cal = calData().events || []; D.calEn = calEn(calData()).events || []; } catch (e) { D.cal = D.cal || []; } }
   if (!HIDE_TABS.includes('safety')) {   // 安全动态：同手机版 / 电脑版的列表（含并入的治理动态，同样的门槛），取原文标题给英文版
     const S = rd('model-safety-data.json'), N = rd('ai-news-data.json'), raw = new Map();
     for (const i of ((S && S.items) || []).concat((N && N.items) || [])) if (i && i.url && !raw.has(i.url)) raw.set(i.url, i);
@@ -571,6 +572,7 @@ function tabNoscript(tab, en) {
   if (tab === 'qa') return en ? '' : '\n' + qaNoscript();   // 问答沿用原来那份
   if (tab === 'attacks') { try { return '\n<noscript>' + pgHtml('attacks', en).replace(/<(\/?)h1\b/g, '<$1h2') + '</noscript>'; } catch (e) { return ''; } }   // 攻击手法地图：整块内容（2026-12-24）
   if (tab === 'oversea') { try { return '\n<noscript>' + pgHtml('oversea').replace(/<(\/?)h1\b/g, '<$1h2').replace(/ hidden>/g, '>') + '</noscript>'; } catch (e) { return ''; } }   // 出海合规：整块内容，两个视图和依据都展开（2026-12-26）
+  if (tab === 'penalty' && en) { try { return '\n<noscript>' + pgHtml('penalty', true).replace(/ hidden>/g, '>') + '</noscript>'; } catch (e) { return ''; } }   // 英文处罚页（EN0103）
   if (tab === 'mine') { const m = (en ? seo.META_EN : seo.META).mine; return m ? '\n<noscript><h2>' + m[0] + '</h2><p>' + m[1] + '</p></noscript>' : ''; }   // 和我有关：结果在读者浏览器里算，这里只有说明
   if (tab === 'guide') { const m = (en ? seo.META_EN : seo.META).guide; return m ? '\n' + guide.noscript({ name: m[0], desc: m[1] }, en) : ''; }   // 法规向导：说明 + 三个示例链接（结果随选项变，不直出清单）
   try {
@@ -617,14 +619,16 @@ function firstFill(tail, tab, en, plain, slug) {
 /* 法规库的「最近变化」日期轴（2027-01-01 LC0101），电脑版、手机版同一份；每次现算，跨过零点就变 */
 function lawChg(en) {
   const lib = firstLib(), rd = f => mobile.jsonCached(path.join(ROOT, 'data', f)); if (!lib || !mobile) return null;
-  let cal = null; if (!en && !HIDE_TABS.includes('timeline')) try { cal = calData(); } catch (e) { /* 没有日历就只写最近变化 */ }
+  let cal = null; if (!HIDE_TABS.includes('timeline')) try { cal = en ? calEn(calData()) : calData(); } catch (e) { /* 没有日历就只写最近变化 */ }
   return lib.lawChg({ now: Date.now(), lr: rd('law-review.json'), cal, lawsEn: en ? (api.lawsEnAt(rd('laws-en.json')) || {}).items || {} : {} }, en);
 }
 /* 法规、大事记的单条页也先写好（2027-01-01 IT0101）：原来要等 1 MB 左右的程序跑完才有标题。每次现算（几毫秒），状态、译文、图片都是当下的 */
+/** 法规详情的英文罚则：{ laws: [...] }；没有就是 null（EN0103） */
+const penEnOf = () => { try { return HIDE_TABS.includes('penalty') ? null : pgData('penalty'); } catch (e) { log('英文罚则没有取到：' + e.message); return null; } };
 function itemFill(tail, item, en) {
   const lib = firstLib(); if (!lib || !/^(law|incidents)$/.test(item.kind)) return { tail, ok: false };
   const law = item.kind === 'law', id = law ? item.it.id : item.it._id, rd = f => mobile.jsonCached(path.join(ROOT, 'data', f));
-  return firstContent.intoItem(tail, lib.item(item.kind, id, en, { now: Date.now(), pen: law && !en ? penalties() : null, lawsEn: en && law ? (api.lawsEnAt(rd('laws-en.json')) || {}).items || {} : {}, incEn: en ? incEnItems() : {},
+  return firstContent.intoItem(tail, lib.item(item.kind, id, en, { now: Date.now(), pen: law ? (en ? penEnOf() : penalties()) : null, lawsEn: en && law ? (api.lawsEnAt(rd('laws-en.json')) || {}).items || {} : {}, incEn: en ? incEnItems() : {},
     thumb: law ? null : ((rd('incident-thumbs.json') || {}).items || {})[id], chain: law ? '' : incChain(id)[en ? 'en' : 'zh'] }));
 }
 /* 内容已经写好的单条页：先让浏览器把内容画出来，再跑程序（IT0101）。程序放在 <body> 末尾时会抢在第一帧前面执行，标题早就到了也要等它跑完才看得见。
@@ -661,9 +665,9 @@ function servePage(req, res, tab, item) {
         const t = tab || 'home', en = /[?&]lang=en(?:&|$)/i.test(req.url || '') && seo.isEnTab(t);
         /* 网址带筛选（?tag= ?item= ?region= …）时内容因人而异，第一屏只写标题，其余照旧等程序 */
         const plain = [...new URL(req.url || '/', 'http://x').searchParams.keys()].every(k => k === 'lang' || /^utm_/.test(k));
-        const F = t === 'home' ? { tail: pgHomeInto(P.tail, en) } : firstFill(firstFrame.side(oneH1Tail(P, t), t), t, en, plain);
+        const F = t === 'home' ? { tail: pgHomeInto(P.tail, en) } : firstFill(firstFrame.side(oneH1Tail(P, t), t, en), t, en, plain);
         const head = F.ok ? P.head.replace(' data-ff="', ' data-fft="' + (en ? 'en' : 'zh') + '" data-ff="') : P.head;
-        body = (en ? enHead(head) : head) + (F.img ? '<link rel="preload" as="image" href="' + F.img + '" fetchpriority="high">\n' : '') + pre + preData(t) + seo.headTags(t, base, siteCounts(), en ? 'en' : 'zh') + P.mid + tabNoscript(t, en) + F.tail;   // <noscript> 紧跟 <body>（2026-12-07：页面 h1 在 35 万字节之后，只读前一段的爬虫也能看到）
+        body = (en ? enHead(head) : head) + (F.img ? '<link rel="preload" as="image" href="' + F.img + '" fetchpriority="high">\n' : '') + pre + preData(t, en) + seo.headTags(t, base, siteCounts(), en ? 'en' : 'zh') + P.mid + tabNoscript(t, en) + F.tail;   // <noscript> 紧跟 <body>（2026-12-07：页面 h1 在 35 万字节之后，只读前一段的爬虫也能看到）
       }   // 每页一个 h1（2026-11-20）
     }
     if (body.slice(0, 300).includes('<html lang="en"')) { const k = body.indexOf('</head>'); body = enRss(body.slice(0, k)) + body.slice(k); }
@@ -677,6 +681,11 @@ function servePage(req, res, tab, item) {
    ?asof=YYYY-MM-DD 只能往后模拟某一天（验收「已过」用），这时不写 seen */
 const CAL_SEEN_FILE = path.join(ROOT, 'state', 'calendar-seen.json');
 let CAL_SEEN = null;
+/** 英文的合规日历（EN0103）：同一份日期，名字和事项换成英文 */
+function calEn(c) {
+  const L = api.loadLaws(PAGE_FILE), by = items().law;
+  return calendar.english(c, { detail: L.detail || {}, en: (api.lawsEnAt(mobile.jsonCached(path.join(ROOT, 'data', 'laws-en.json'))) || {}).items || {}, name: id => pages.lawNameEn(by.get(id)), tx: enDate.enDates });
+}
 function calData(asof) {
   const L = api.loadLaws(PAGE_FILE), real = calendar.bjDay(Date.now());
   const today = /^\d{4}-\d{2}-\d{2}$/.test(asof || '') && asof > real ? asof : real;
@@ -705,7 +714,7 @@ function guideModel(sp, lang) {
 /* 首页「夜空一体」、和我有关「时间泳道」、攻击手法地图「逐案对照」（2026-12-25 P31225）：数据由 _dev/collector/pages.js 整理，页面由 mobile/pg-<页>.js 的 render() 画；
    首页电脑版、手机版都由服务器直出，另两页手机版直出、电脑版切到时再取 /pg/<页>.json。人人一样，读者在「和我有关」选了什么只在浏览器里 */
 const incEnItems = () => (enDate.incEn(mobile.jsonCached(path.join(ROOT, 'data', 'incidents-en.json'))) || {}).items || {};
-const pgHidden = tab => tab !== 'home' && (tab === 'oversea' ? HIDE_TABS.includes(tab) : HIDE_TABS.includes(tab) || HIDE_TABS.includes(tab === 'attacks' ? 'incidents' : 'safety'));
+const pgHidden = tab => tab !== 'home' && (tab === 'oversea' || tab === 'penalty' ? HIDE_TABS.includes(tab) : HIDE_TABS.includes(tab) || HIDE_TABS.includes(tab === 'attacks' ? 'incidents' : 'safety'));
 /* 单起事件的攻击手法（大事记详情页，2026-12-29）：单条页随页面给，站内点开时取 /pg/chain/<编号>.json */
 const incChain = id => { const ids = [...items().incidents.keys()]; return { id, zh: atlas.chain(id, false, ids), en: atlas.chain(id, true, ids) }; };
 const statMs = f => { try { return fs.statSync(path.join(ROOT, f)).mtimeMs; } catch (e) { return 0; } };
@@ -721,11 +730,12 @@ function graphFiles() {   // 图谱模块与静态图的网址（带内容版本
 const PG_C = {};
 function pgData(tab) {
   const I = items(), day = calendar.bjDay(Date.now()), rd = f => store.readJSON(path.join(ROOT, 'data', f), null), list = f => { const j = rd(f); return Array.isArray(j) ? j : (j && j.items) || []; };
-  const key = tab === 'oversea' ? day + '|' + statMs('data/penalties.json') : [I.key, day, statMs('data/incidents-en.json')].concat(tab === 'attacks' ? [] : ['model-safety-data.json', 'model-safety-archive.json'].map(f => statMs('data/' + f)))
+  const key = tab === 'penalty' ? [I.key, day, statMs('data/penalties.json'), statMs('data/penalties-en.json')].join('|') : tab === 'oversea' ? day + '|' + statMs('data/penalties.json') : [I.key, day, statMs('data/incidents-en.json')].concat(tab === 'attacks' ? [] : ['model-safety-data.json', 'model-safety-archive.json'].map(f => statMs('data/' + f)))
     .concat(tab === 'home' ? ['daily.json', 'laws-en.json', 'ai-news-data.json', 'ai-news-archive.json', 'capability-board.json'].map(f => statMs('data/' + f)).concat(Object.values(graphFiles().poster)) : []).join('|');
   if (PG_C[tab] && PG_C[tab].key === key) return PG_C[tab].v;
   let v;
-  if (tab === 'oversea') v = pages.oversea((rd('penalties.json') || {}).fx);
+  if (tab === 'penalty') v = pages.penalty(rd('penalties.json'), rd('penalties-en.json'), I.law);
+  else if (tab === 'oversea') v = pages.oversea((rd('penalties.json') || {}).fx);
   else if (tab === 'attacks') v = pages.attacks([...I.incidents.values()], incEnItems());
   else if (tab === 'mine') v = Object.assign(pages.mine(JSON.parse(mineFeed())), { logos: mobile.fileUrl('mine-logos.svg') });
   else {
@@ -792,6 +802,7 @@ function serveCalendar(req, res, urlPath) {
   if (HIDE_TABS.includes('timeline')) return send(res, 404, 'Not Found');
   const sp = new URL(req.url || '/', 'http://x').searchParams;
   let c; try { c = calData(sp.get('asof')); } catch (e) { log('合规日历生成失败：' + e.message); return send(res, 503, '合规日历暂时生成不了', null, { 'Cache-Control': 'no-store' }); }
+  if (sp.get('lang') === 'en') c = calEn(c);
   if (urlPath === '/calendar.json') return sendGenerated(req, res, JSON.stringify(c), MIME['.json'], 'cal');
   const rg = sp.get('region');
   if (rg && !calendar.GROUP_NAME[rg]) return send(res, 400, 'region 只接受 cn、us、eu 等地区代码');
@@ -922,14 +933,14 @@ function mobileCtx(req, kind) {
     c.lawsEn = api.lawsEnAt(rd('laws-en.json')); c.incEn = enDate.incEn(rd('incidents-en.json'));
   }
   if (kind === 'more') c.week = latestWeek();
-  if (kind === 'today' || kind === 'mine' || kind === 'attacks' || kind === 'oversea') { const t = kind === 'today' ? 'home' : kind; c.pg = pgHtml(t, c.en); c.pgv = pgData(t).v; }   // 2026-12-25 P31225
+  if (kind === 'today' || kind === 'mine' || kind === 'attacks' || kind === 'oversea' || kind === 'penalty') { const t = kind === 'today' ? 'home' : kind; c.pg = pgHtml(t, c.en); c.pgv = pgData(t).v; }   // 2026-12-25 P31225
   if (kind === 'laws') c.chg = (lawChg(c.en) || {}).m || null;   // 「最近变化」（LC0101）
-  if (kind === 'law') c.pen = penalties();
+  if (kind === 'law') c.pen = c.en ? penEnOf() : penalties();
   if (kind === 'incident') c.ict = mobile.jsonCached(path.join(ROOT, 'data', 'incident-thumbs.json'));   // 大事记详情的新闻小图（同电脑版 icThumb）
   /* 法规详情补的几块（2026-12-02 逐页对照）：下一个关键日期（合规日历）、近期重要进展（law-review.json）、相关动态（law-news.json）；
      法规详情与大事记的「海外观点」（experts-data.json）。对应的页签隐藏时不给 */
   if (kind === 'law') {
-    if (!HIDE_TABS.includes('timeline')) { try { c.cal = calData(); } catch (e) { c.cal = null; } }
+    if (!HIDE_TABS.includes('timeline')) { try { c.cal = c.en ? calEn(calData()) : calData(); } catch (e) { c.cal = null; } }
     c.ln = mobile.jsonCached(path.join(ROOT, 'data', 'law-news.json')); c.lrv = mobile.jsonCached(path.join(ROOT, 'data', 'law-review.json'));
   }
   if ((kind === 'law' || kind === 'incident' || kind === 'incidents') && !HIDE_TABS.includes('experts')) c.ex = mobile.jsonCached(path.join(ROOT, 'data', 'experts-data.json'));
@@ -947,7 +958,7 @@ function mobileCtx(req, kind) {
     c.mb = rd('model-board.json'); c.cb = rd('capability-board.json'); c.ab = rd('agent-board.json');
   }   // 白皮书（人工核实的那份，同电脑版）
   if (kind === 'qa' || kind === 'qaa') c.qaShort = (mobile.jsonCached(path.join(ROOT, 'data', 'qa-data.json')) || {}).short || {};   // 法规简称（同电脑版 qaShort）
-  if (kind === 'calendar') c.cal = calData();
+  if (kind === 'calendar') c.cal = c.en ? calEn(calData()) : calData();
   if (kind === 'analysis') c.an = ogcard.analysisCards(PAGE_FILE);   // 法规关系四大板块（页面里的 clusters，2026-12-24）
   if (kind === 'guide') c.guide = guideModel(c.sp, c.en ? 'en' : 'zh');   // 法规向导（2026-12-09）；英文 2026-12-27 EN1227
   if (kind === 'weekly') { c.pdf = weeklyPdf.ready(); c.issues = weeklyIssues(); c.bt = mobile.boardText(PAGE_FILE); }   // 榜单前三名的厂商 logo（WL1229）；英文的榜单名也取这里的词典
@@ -1105,7 +1116,7 @@ const server = http.createServer((req, res) => {
   { const pm = urlPath.match(/^\/page-data-([a-z]+)\.js$/); if (pm && PD_PARTS[pm[1]]) return servePageData(req, res, pm[1]); }   // 分份的页面数据（见 PD_PARTS）
   if (urlPath === '/calendar.json' || urlPath === '/calendar.ics') return serveCalendar(req, res, urlPath);   // 从页面拆出的大数据（见 splitPageData）
   { const ch = urlPath.match(/^\/pg\/chain\/([\w-]{4,40})\.json$/); if (ch) return HIDE_TABS.includes('incidents') || !items().incidents.has(ch[1]) ? send(res, 404, 'Not Found') : sendGenerated(req, res, JSON.stringify(incChain(ch[1])), MIME['.json'], 'chain', { br: 'item' }); }
-  { const pj = urlPath.match(/^\/pg\/(home|mine|attacks|oversea)\.json$/); if (pj) return servePgJson(req, res, pj[1]); }   // 首页、和我有关、攻击手法地图（2026-12-25）
+  { const pj = urlPath.match(/^\/pg\/(home|mine|attacks|oversea|penalty)\.json$/); if (pj) return servePgJson(req, res, pj[1]); }   // 首页、和我有关、攻击手法地图（2026-12-25）
   { const sl = urlPath.match(/^\/data\/(arch-week|experts-ref)\.json$/); if (sl) return serveSlim(req, res, sl[1]); }   // 页面打开时用的小数据（2026-12-26）
   if (urlPath === '/guide.json') return serveGuideJson(req, res, qsp);   // 法规向导的结果（2026-12-09）
   if (INDEXNOW_KEY && urlPath === '/' + INDEXNOW_KEY + '.txt') return send(res, 200, req.method === 'HEAD' ? '' : INDEXNOW_KEY, null, { 'Cache-Control': 'no-cache' });
@@ -1269,6 +1280,7 @@ const server = http.createServer((req, res) => {
     if (wantM && /^(qa|calendar|experts|about|wish|connect)$/.test(tabM[1])) return serveMobile(req, res, tabM[1]);   // 手机版的问答、日历、海外观点、关于、许愿池（2026-12-01）、Agent 接入（2026-12-04）
     if (wantM && tabM[1] === 'top10') return serveMobile(req, res, 'laws', 'top10');   // 十大 = 手机版法规库的子页
     if (wantM && tabM[1] === 'analysis' && qsp.get('s') !== 'rel' && !HIDE_TABS.includes('analysis') && ogcard.analysisCards(PAGE_FILE).length) return serveMobile(req, res, 'analysis');   // 法规关系手机版（2026-12-24）；关系对照表 ?s=rel 仍是电脑版
+    if (wantM && tabM[1] === 'penalty' && qsp.get('lang') === 'en') return serveMobile(req, res, 'penalty');   // 英文处罚页（EN0103）；中文仍是电脑版
     if (wantM && /^(attacks|mine|oversea)$/.test(tabM[1])) return serveMobile(req, res, tabM[1]);   // 2026-12-24
     if (wantM && tabM[1] === 'guide') return serveMobile(req, res, 'guide');   // 法规向导（2026-12-09）：选项是链接，服务器按网址参数直出结果
     return servePage(req, res, tabM[1]);

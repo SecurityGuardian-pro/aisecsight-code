@@ -855,6 +855,11 @@
 .gl.m .gl-pen .gl-v{font-size:18px}
 .gl.m .gl-c small{font-size:13px}
 .gl.m .gl-go{font-size:14px;padding:4px 0}
+/* 英文罚则正文（GL.penEn）与中国法规的背景说明（GL.bgEn），2027-01-01 EN0103 */
+.pe-s,.pe-v,.pe-f,.pe-i,.pe-a,.pe-e{margin:0;font-size:15px;line-height:1.5;color:#14201a}.pe-s{text-wrap:pretty}
+:is(ul,.sec ul).pe-t{list-style:none;margin:10px 0 0;padding:0}:is(li,.sec ul li):is(.pe-t li){margin:0;padding:10px 0;border-top:1px solid #e2e9e5}.pe-v{font-weight:600}
+.pe-i,.pe-a,.pe-e{font-size:13px;color:#46554c}.pe-i,.pe-a{margin-top:2px}.pe-a a{color:#176b3b}.pe-e{padding-top:10px;border-top:1px solid #e2e9e5}
+.gl-bg{margin:14px 0;padding:12px 14px;border-radius:12px;background:#f4f6f5;font-size:13px;line-height:1.55;color:#374151}.gl-bg b{display:block;color:#14201a}
 /* @@glance-css 结束 */
   /* 图解与手机版共用一份样式；电脑版的字号在这里归到七级（FS1230） */
   .gl .gl-yr{font-size:12px}.gl .gl-now em{font-size:12px}.gl .gl-ix{font-size:12px}.gl .gl-tag{font-size:12px}.gl .gl-v{font-size:18px}.gl .gl-st li{font-size:12px}.gl .gl-pen .gl-v{font-size:18px}
@@ -1860,6 +1865,8 @@
   .tab.has-en > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tab.active.has-en{font-weight:500}
   .tab.active.has-en > span{-webkit-text-stroke:.35px currentColor}
+  html[data-board-lang="en"] .tabs .tab.has-en:is([data-tab="calendar"],[data-tab="penalty"]),html.ff-en .tabs .tab.ffa{display:flex}
+  html[data-board-lang="en"] .ab-en{display:block} .ab-en,html[data-board-lang="en"] .ab-zh{display:none}
   html[data-board-lang="en"] .tabs .tab:not(.has-en):not(.active){display:none}   /* 英文模式：没有英文版的页面不出现在侧栏（当前所在页除外，2026-11-28） */
   html[data-board-lang="en"] .tabs .tab[data-tab=list] span{white-space:normal}   /* 英文首页的侧栏名放不下时折行，不出省略号（2026-12-15 EC1215）；选择器不带引号：测试按页面里第一处带引号的 list 页签属性认侧栏顺序 */
   /* 中文 / English 切换：侧栏 logo 下方（全站唯一入口，2026-11-28）；侧栏收起时只剩一个圆按钮显示另一种语言；手机放顶栏右侧 */
@@ -3018,6 +3025,7 @@
   .cal-subd{margin:0 0 14px}
   .cal-subd>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:10px 14px;border:1px solid #dcebe1;border-radius:12px;background:#f6fbf8;font-weight:800;color:#1f8a4c}
   .cal-subd>summary::-webkit-details-marker{display:none}
+  html[data-board-lang="en"] .cal-subd>summary::after{content:'Show ▾'} html[data-board-lang="en"] .cal-subd[open]>summary::after{content:'Hide ▴'}
   .cal-subd>summary::after{content:'展开 ▾';margin-left:auto;font-size:12px;font-weight:700}
   .cal-subd[open]>summary::after{content:'收起 ▴'}
   .cal-subd>summary small{font-weight:600;color:#56655d;font-size:12px}
@@ -4062,6 +4070,9 @@
   .wkn-s h3{margin:3px 0 0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.005em;text-wrap:pretty} .wkn-s:first-of-type h3{font-size:28px;line-height:1.25;text-wrap:balance}
   .wkn :is(h3 a,.t){color:#14201a;text-decoration:none} .wkn :is(h3 a,.t):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
   .wkn p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#3b4842;text-wrap:pretty} .wkn-s:first-of-type>p{font-size:18px;line-height:1.5}
+  .wk-fx{margin:8px 0 0;font-size:15px;line-height:1.55;color:#14201a} .wk-fx>b{margin-right:8px;color:#b42318} .wk-fx a{color:#166534} .wk-fx i{margin:0 5px;font-style:normal;color:#9aa8a0} .wk-fx span{font-size:13px}
+  .wk-fxs{padding:4px 22px} .wk-fxs>div{padding:16px 0} .wk-fxs>div+div{border-top:1px solid #e6ebe8} .wk-fxs h4{margin:0;font-size:15px;line-height:1.45} .wk-fxs h4 a{color:#14201a;text-decoration:none} .wk-fxs h4 a:hover{text-decoration:underline}
+  .cal-en{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:#5f6d65}
   .wkn .m{margin-top:8px;font-size:13px;line-height:1.5;color:#5f6e66} .wkn .m a{color:#166534}
   .wkn-s details{margin-top:4px} .wkn-s summary{display:inline-block;cursor:pointer;font-size:13px;color:#166534;list-style:none} .wkn-s summary::-webkit-details-marker{display:none} .wkn-s summary::after{content:" +"} .wkn-s details[open] summary::after{content:" –"} .wkn-s details p{margin-top:2px}
   .wkn-l{margin:0;padding:0;list-style:none} .wkn-l li{padding:14px 0;border-bottom:1px solid #e6ebe8} .wkn-l .t{font-size:15px;line-height:1.4;font-weight:600} .wkn-l p{margin-top:3px;font-size:13px;color:#4b5852} .wkn-l .m{margin-top:5px;font-size:12px}
@@ -4245,7 +4256,7 @@
   </div>
 
   <!-- 安全处罚量化（data/penalties.json：主要 AI 相关法规的处罚条款，逐条核对官方原文） -->
-  <div id="panel-penalty" style="display:none">
+  <div id="panel-penalty" style="display:none"><div class="pe" id="pnEn" lang="en" style="display:none"></div><div id="pnZh">
     <div class="mb-meta must"><span><span class="pm"><b>按营业额计罚的，实际罚款可能远高于图中金额</b></span><span class="pm">点任一行看条款原文与执法机构</span></span><span class="r" id="pnStat"></span></div>
     <div id="pnAlert"></div>
     <div class="mb-box" id="pnChartBox"><div class="mb-box-h"><h3>最高罚款对比</h3><small id="pnChartSub"></small></div>
@@ -4266,7 +4277,7 @@
     <div class="mb-box"><div class="mb-box-h"><h3>未单列的条目</h3></div><div class="mb-note" id="pnNone"></div></div>
     <div class="mb-note pg-foot"><b>说明：</b>每一行是一档罚则（同一部法规按违法行为分档，如欧盟 AI 法的 7% / 3% / 1%）。最高罚款对比只比固定金额上限，统一按页面注明的汇率折算成人民币，仅供量级参考；按营业额比例计罚的另标「或营业额 X%」。
       <br><b>注意：</b>仅供参考，不构成法律意见；具体适用以官方原文与执法实践为准。标「待核实」的条目未能在官方原文中逐字确认。</div>
-  </div>
+  </div></div>
 
   <!-- AI 安全合规问答 -->
   <div id="panel-qa" style="display:none" data-page-node-id="qapanel">
@@ -4664,6 +4675,40 @@
       </div>
     </section>
 
+<!-- 隐私说明（2027-01-01 EN0103）：中英文各一份，一边改了另一边也要改。内容照代码写：_dev/collector/ev.js、deploy/Caddyfile、wishes.js、wishtr.js；那几处改了这里要跟着改 -->
+    <section class="ab-card" id="abPriv">
+      <div class="ab-zh">
+      <div class="ab-h"><div><div class="ab-eyebrow">隐私</div><h2>这个网站记录什么</h2></div><p>不用注册，没有广告，不用第三方统计。</p></div>
+      <div class="ab-scope">
+        <div class="ab-sc ab-sc-in"><div class="ab-sc-h"><b>会记录</b></div><ol>
+          <li><b>服务器日志</b><span>IP 地址、打开的页面、时间、浏览器类型、从哪个网站过来。用来保障安全、统计每天的访问量、估算大致地区。保留约两周，之后被新日志覆盖。</span></li>
+          <li><b>页面使用情况</b><span>打开了哪些栏目、法规和原文链接，页面打开得快不快。随附一个每天更换的随机编号，和「近 14 天来没来过」的标记，不带姓名和账号。</span></li>
+          <li><b>许愿池留言</b><span>公开显示，并由外部翻译服务译成英文。为防刷屏，会保存加密处理过的 IP。请不要写个人信息。</span></li>
+        </ol></div>
+        <div class="ab-sc ab-sc-out"><div class="ab-sc-h"><b>不记录</b></div><ul>
+          <li><b>姓名、邮箱、注册信息</b></li>
+          <li><b>跟踪用的 Cookie</b><span>只有两个 Cookie，记住你选的语言，以及手机版还是电脑版。</span></li>
+          <li><b>「和我有关」里的选择</b><span>只存在你自己的浏览器里。</span></li>
+        </ul></div>
+      </div>
+      </div><!--/ab-zh-->
+      <div class="ab-en" lang="en">
+      <div class="ab-h"><div><div class="ab-eyebrow">Privacy</div><h2>What this site records</h2></div><p>No account, no ads, no third-party analytics.</p></div>
+      <div class="ab-scope">
+        <div class="ab-sc ab-sc-in"><div class="ab-sc-h"><b>Recorded</b></div><ol>
+          <li><b>Server log</b><span>IP address, page, time, browser type and referring site. Used for security, daily visit counts and a rough country estimate. Kept for about two weeks, then overwritten.</span></li>
+          <li><b>Page use</b><span>Which sections, laws and source links are opened, and how fast pages load. Sent with a random number that changes every day and a flag for a visit in the past 14 days. No name or account is attached.</span></li>
+          <li><b>Wish List posts</b><span>Public, and machine-translated by an outside service. We keep a scrambled form of your IP address to limit spam. Please leave out personal details.</span></li>
+        </ol></div>
+        <div class="ab-sc ab-sc-out"><div class="ab-sc-h"><b>Not recorded</b></div><ul>
+          <li><b>Names, emails or sign-ups</b></li>
+          <li><b>Tracking cookies</b><span>Two cookies remember your language and your choice of phone or desktop version.</span></li>
+          <li><b>Your My Stack choices</b><span>They stay in your browser.</span></li>
+        </ul></div>
+      </div>
+      </div><!--/ab-en-->
+    </section>
+
     <section class="ab-card" id="abPress">
       <div class="ab-h">
         <div><div class="ab-eyebrow" data-i18n="ab.press.eye">媒体报道</div><h2 data-i18n="ab.press.h2">关于这个站的文章</h2></div>
@@ -5029,8 +5074,9 @@ function pageData(need){
 const PD_TAB = AISS_CFG.pdTab || {}, PD_ITEM = AISS_CFG.pdItem || {};   // PD_ITEM：单条内容（law / qa / incidents）各要的几份
 const pdNeedTab = t=>PD_TAB[t];   // 没列的页签：undefined = 全部
 /* 进站地址要的几份：单条内容页 pdItem；/calendar 等别名按所在页签 */
+const hashInPage = ()=>ROUTES && (location.pathname==='/penalty' && !!byId[location.hash.slice(1)] || /^\/law\/./.test(location.pathname) && location.hash==='#pen');   // # 后面是页内位置、不是页签：英文处罚页的某部法规、法规详情的罚则
 function pdNeedRoute(){
-  const p = decodeURIComponent((ROUTES && !location.hash ? location.pathname.slice(1) : location.hash.slice(1)) || '');
+  const p = decodeURIComponent((ROUTES && (!location.hash || hashInPage()) ? location.pathname.slice(1) : location.hash.slice(1)) || '');
   const im = p.match(/^(law|qa|incidents)\/./); if(im) return PD_ITEM[im[1]];
   if(!/^qa(\/|$)/.test(p) && new URLSearchParams(location.search).get('law')) return PD_ITEM.law;   // 旧链接 ?law=<id>：打开法规详情（/qa?law= 是问答按法规筛选，不算，2026-12-02）
   const n = /^graph(=|$)/.test(p) ? 'home' : p.split(/[\/:?]/)[0] || 'home';   // 首页（2026-12-12）：/ 与 /#graph=<点>、/#graph（2026-12-14 短链 /graph）；法规库 /laws
@@ -7871,28 +7917,30 @@ function lcModel(now, cal){
   const today = bjDay(now), days = [], at = d=>{ let g = days.find(x=>x.d===d); if(!g) days.push(g = {d, rows:[]}); return g; }, n = d=>Math.round((Date.parse(d+'T00:00:00Z') - Date.parse(today+'T00:00:00Z'))/864e5), ids = new Set();
   lrLines(now).forEach(r=>{ r.laws.forEach(l=>{ if(n(r.d)<=0) ids.add(l.id); });
     at(r.d).rows.push({ids:r.laws.map(l=>l.id), names:r.laws.map(lrShort), s:r.s || '', end:r.end || '', h:r.h ? {url:r.h.url, t:uiEn() ? r.h.title : (r.h.titleZh||r.h.title), src:lawSrcUi(r.h)} : null}); });
-  if(!uiEn()) ((cal && cal.events) || []).forEach(e=>{   // 合规日历只有中文
+  ((cal && cal.events) || []).forEach(e=>{
     if(e.partial || e.d.length!==10 || n(e.d)<=0 || n(e.d)>LC_DAYS) return;
-    const g = at(e.d), id = e.items.map(x=>x.id), b = String(e.brief || e.title), k = b.indexOf('：');
+    const g = at(e.d), id = e.items.map(x=>x.id), b = String(e.brief || e.title), k = e.nw ? e.nw[0].length : b.indexOf('：');   // nw：英文的 [法规名, 事项]（EN0103）
     if(g.rows.some(r=>id.every(x=>r.ids.includes(x)))) return;
-    g.rows.push(id.length===1 && k>0 ? {ids:id, names:[b.slice(0, k)], s:b.slice(k+1), end:'', h:null} : {ids:[], names:[], s:b, end:'', h:null, cal:e.id}); });
+    g.rows.push(id.length===1 && k>0 ? {ids:id, names:[b.slice(0, k)], s:e.nw ? e.nw[1] : b.slice(k+1), end:'', h:null} : {ids:[], names:[], s:b, end:'', h:null, cal:e.id}); });
   days.sort((a,b)=>a.d.localeCompare(b.d)).forEach(g=>{ const end = g.rows.map(r=>r.end).filter(Boolean).sort().pop(); g.n = n(g.d); g.w = lrWhen(g.d, end, today); });
   const past = days.filter(g=>g.n<=0), up = days.filter(g=>g.n>0).slice(0, LC_UP);
   return past.length || up.length ? {today, n:ids.size, past:past.slice(-LC_PAST), up} : null;
 }
 function lcHtml(M){
   if(!M) return '';
-  const row = r=>'<div class="lc-r"><b>'+(r.h ? '<a href="'+escH(r.h.url)+'" target="_blank" rel="noopener">'+escH(r.h.t)+'</a>' : r.cal ? '<a href="/calendar" data-cal="'+escH(r.cal)+'">'+escH(r.s)+'</a>' : escH(r.s))+'</b>'+
+  const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);   // 英文的一句以大写开头
+  const row = r=>'<div class="lc-r"><b>'+(r.h ? '<a href="'+escH(r.h.url)+'" target="_blank" rel="noopener">'+escH(r.h.t)+'</a>' : r.cal ? '<a href="/calendar'+LL('', '?lang=en')+'" data-cal="'+escH(r.cal)+'">'+escH(cap(r.s))+'</a>' : escH(cap(r.s)))+'</b>'+
       r.ids.slice(0, LC_NAMES).map((id, i)=>'<a class="lc-l" data-id="'+id+'" href="/law/'+id+'" title="'+escH(r.names[i])+'">'+escH(r.names[i])+'</a>').join('')+
       (r.ids.length>LC_NAMES ? '<small>'+LL('等 '+r.ids.length+' 部', 'and '+(r.ids.length-LC_NAMES)+' more')+'</small>' : '')+(r.h ? '<small>'+escH(LL('据 '+r.h.src+' 报道', 'reported by '+r.h.src))+'</small>' : '')+'</div>',
     col = g=>'<li class="'+(g.n===0 ? 'now' : g.n>0 ? 'up' : '')+'"><div class="lc-d"><time datetime="'+g.d+'">'+lrMd(g.d)+'</time><i class="'+g.w[0]+'">'+g.w[1]+'</i></div>'+g.rows.slice(0, 3).map(row).join('')+'</li>';
   return '<div class="lc-h"><h3>'+LL('最近变化', 'Recent changes')+'</h3><span>'+LL('近 14 天 '+M.n+' 部法规', M.n+(M.n===1 ? ' law' : ' laws')+' in the last 14 days')+'</span>'+
-      (M.n ? '<button type="button" data-lc-go>'+LL('看这 '+M.n+' 部 ›', 'See '+(M.n===1 ? 'it' : 'all '+M.n)+' ›')+'</button>' : '')+(uiEn() ? '' : '<a href="/calendar" data-cal="" data-cal-all="1">全部日期 ›</a>')+'</div>'+
+      (M.n ? '<button type="button" data-lc-go>'+LL('看这 '+M.n+' 部 ›', 'See '+(M.n===1 ? 'it' : 'all '+M.n)+' ›')+'</button>' : '')+'<a href="/calendar'+LL('', '?lang=en')+'" data-cal="" data-cal-all="1">'+LL('全部日期 ›', 'All dates ›')+'</a>'+'</div>'+
     '<ol class="lc-x">'+M.past.map(col).join('')+(M.past.some(g=>g.n===0) ? '' : '<li class="td">'+LL('今天', 'Today')+'</li>')+M.up.map(col).join('')+'</ol>';
 }
 let LC_CAL = false, LC_LR = false;   // 合规日历、近期报道都取过了（取不到也算）
 function renderLawChg(){
   const box = $('#lawChg'); if(!box || !AISS_CFG.public) return;
+  if(CAL.lang && CAL.lang!==LL('zh', 'en')){ calLoad().then(()=>{ if(CAL.lang===LL('zh', 'en')) renderLawChg(); }); return; }   // 换了语言：先取那种语言的日历
   if(!LC_CAL || !LC_LR) return;   // 两份数据都到了再画：服务器写好的先留着，不画一半又变
   box.innerHTML = lcHtml(lcModel(Date.now(), CAL.data));
 }
@@ -8041,7 +8089,7 @@ let HL_AT = 0;   // 首页内容上次读取的时间（见 refreshStale）
 let IV = null;   // 单条内容独立页（见 ivEnter）：{kind, id}；法规详情此时不弹窗，内容区放在页面里
 /* 法规详情的内容（2027-01-01 IT0101 拆出来）：只算不画。从网址直接打开 /law/<编号> 时，服务器用同一份代码先写好（_dev/collector/firstcontent.js），所以这几个函数里不能碰页面元素。
    o = { now: 毫秒, tight: 窄屏 } */
-const lawGl = (l, now)=>{ const en = uiEn(); return GL.build({ law: l, detail: LAW_DETAIL[l.id], pen: en ? null : PN_D, today: new Date(now + 8*36e5).toISOString().slice(0, 10), en, enDetail: (lawE2(l.id) || {}).detail, statusUi: en ? lawF(l, 'status') : '' }); };
+const lawGl = (l, now)=>{ const en = uiEn(); return GL.build({ law: l, detail: LAW_DETAIL[l.id], pen: en ? PN_E : PN_D, today: new Date(now + 8*36e5).toISOString().slice(0, 10), en, enDetail: (lawE2(l.id) || {}).detail, statusUi: en ? lawF(l, 'status') : '' }); };
 const lawGlOpt = tight=>({ tight, penHref: '#mdPen' });
 function lawBodyHtml(l, o){
   const id = l.id, en = uiEn();
@@ -8049,7 +8097,7 @@ function lawBodyHtml(l, o){
   const pts = lawF(l, 'points') || [], ptLi = p=>`<li>${p}</li>`;
   /* 一图看懂（2026-12-03，与手机版同一份 GL）：十大理由下面放关键日期时间线 + 管谁 / 现在 / 最高罚；原来的「关键日期」「适用对象」两节、
      状态表里的「下一个关键日期」并进这里（时间线默认选中下一个日期，「同一天还有 N 部」在说明下面，见 calNext）。罚则数据到了再补「最高罚」那格 */
-  return `${mdT10Sec(l)}${GL.html(lawGl(l, o.now), lawGlOpt(o.tight))}
+  return `${mdT10Sec(l)}${GL.html(lawGl(l, o.now), lawGlOpt(o.tight))}${en ? GL.bgEn(l) : ''}
     <div class="kv">
       <div class="k">${LL('法域', 'Jurisdiction')}</div><div>${lawEnum('region', l.region)}</div>
       <div class="k">${LL('类型', 'Type')}</div><div>${lawEnum('kind', l.kind)}${l.type!==l.kind?LL('（'+l.type+'）', ' ('+lawF(l, 'type')+')'):''}</div>
@@ -8059,7 +8107,7 @@ function lawBodyHtml(l, o){
       <div class="k">${LL('核对日期', 'Checked on')}</div><div>${dTx(lrReviewedDay(l))}${LL('（对照官方原文人工复核）', ' (checked by hand against the official text)')}</div>
     </div>
     <div class="sec"><h4>${LL('核心要点', 'Key points')}</h4><ul>${pts.slice(0, 5).map(ptLi).join("")}</ul>${pts.length > 5 ? '<ul class="pts-rest" hidden>'+pts.slice(5).map(ptLi).join('')+'</ul><button type="button" class="pts-more" data-n="'+(pts.length - 5)+'" aria-expanded="false">'+LL('▸ 还有 '+(pts.length - 5)+' 条要点', '▸ '+(pts.length - 5)+' more key points')+'</button>' : ''}</div>
-    <div class="sec"><h4>${LL('概述', 'Overview')}</h4><div style="font-size:13px;color:#374151">${lawF(l, 'desc')}</div></div>${mdDetailSec(id)}${SOURCES[id] ? '<div class="sec md-src">'+srcBlock(id, 'mq_')+'</div>' : ''}${en ? '' : PN_D ? mdPenaltySec(l, PN_D) : '<div id="mPn"></div>'}${pdHas(['qa','inc']) ? mdQaSec(l)+mdIcSec(l) : '<div id="mQaIc"></div>'}
+    <div class="sec"><h4>${LL('概述', 'Overview')}</h4><div style="font-size:13px;color:#374151">${lawF(l, 'desc')}</div></div>${mdDetailSec(id)}${SOURCES[id] ? '<div class="sec md-src">'+srcBlock(id, 'mq_')+'</div>' : ''}${en ? (PN_E ? mdPenaltyEn(l) : '<div id="mPn"></div>') : PN_D ? mdPenaltySec(l, PN_D) : '<div id="mPn"></div>'}${pdHas(['qa','inc']) ? mdQaSec(l)+mdIcSec(l) : '<div id="mQaIc"></div>'}
     <div class="sec"><h4>${LL('关联法规（点击跳转）', 'Related laws (click to open)')}</h4><div>${relHtml}</div>${mdRelIn(l)}</div><div class="ex-on md-ex" data-exref="law:${id}"></div><div id="mLr">${lrModalSec(l)}${lnModalSec(l)}</div>${wishLine('/law/'+id, 'md-wish')}`;
 }
 function openModal(id){
@@ -8076,8 +8124,8 @@ function openModal(id){
   mdBind($('#mBody'), id);
   GL.bind($('#mBody'));
   const t10a = $('#mBody').querySelector('.t10-all'); if(t10a) t10a.onclick = e=>{ if(!plainClick(e)) return; e.preventDefault(); closeModal(); switchTab('top10'); };
-  /* 处罚条款只有中文，英文模式不放（处罚量化页也只有中文，2026-11-28）；一图看懂的「最高罚」同样 */
-  if(!en) pnAllLoad().then(D=>{ PN_D = D; const box = $('#mPn'); if(MODAL_ID!==id || !box) return; box.outerHTML = mdPenaltySec(l, D); const gc = $('#mBody .gl-cells'); if(gc) gc.outerHTML = GL.cells(lawGl(l, now), lawGlOpt(tight)); mdBind($('#mBody'), id); });
+  /* 处罚条款：中文、英文各一份数据（英文 2027-01-01 EN0103，_dev/collector/pen-en.js）；「一图看懂」的「最高罚」同样 */
+  (en ? pnEnLoad() : pnAllLoad()).then(D=>{ if(en) PN_E = D; else PN_D = D; const box = $('#mPn'); if(MODAL_ID!==id || !box || uiEn()!==en) return; box.outerHTML = en ? mdPenaltyEn(l) : mdPenaltySec(l, D); const gc = $('#mBody .gl-cells'); if(gc) gc.outerHTML = GL.cells(lawGl(l, now), lawGlOpt(tight)); mdBind($('#mBody'), id); });
   /* 相关问答、相关大事记：数据按需加载时法规详情只等法规数据（2026-11-15 首次打开提速），这两节等问答、大事记数据到了再补上 */
   if($('#mQaIc')) pageData(['qa','inc']).then(()=>{ const box = $('#mQaIc'); if(MODAL_ID!==id || !box) return; box.outerHTML = mdQaSec(l)+mdIcSec(l); mdBind($('#mBody'), id); }, ()=>{});
   calNext(id);   // 合规日历：下一个关键日期
@@ -8285,10 +8333,35 @@ function lawIncoming(id){
     sum: (n, f) => n + ' key dates' + (f ? ' · ' + f + ' still to come' : ' · all passed'),
     all: n => 'List all ' + n + ' dates', prev: 'Previous date', next: 'Next date', axis: 'Key-date timeline; use the arrow keys',
     eff: (st, d) => (st >= 2 ? 'In force ' : st === 1 ? 'Due ' : '') + usD(d), one: 'Key date',
+    pen: 'Maximum penalty', proposed: 'Bill', penAll: n => n > 1 ? 'See all ' + n + ' penalty levels ›' : 'See the penalty ›',
+    rank: (r, n) => 'No. ' + r + ' of ' + n + ' capped fines', rankTip: 'Laws with an overall cap on fines, ranked in US dollars. Bills and per-violation fines are left out.',
     rel: (diff, partial) => diff === 0 ? 'today' : diff > 0 ? (partial ? 'in about ' + Math.max(1, Math.round(diff / 30.4)) + ' months' : 'in ' + diff + (diff === 1 ? ' day' : ' days'))
       : -diff < 31 ? -diff + ' days ago' : -diff < 365 ? Math.floor(-diff / 30.4) + ' months ago' : fmt(-diff / 365, 1) + ' years ago',
     date: d => usD(d),
   });
+  /* 英文罚则正文：法规详情（电脑版、手机版）和英文处罚页的展开部分共用。p = pen-en.js model 里的一部 */
+  const penEn = p => '<p class="pe-s">' + esc(p.sum) + '</p><ul class="pe-t">' + p.t.map(t => '<li><p class="pe-v">' + esc(t.v) + '</p><p class="pe-f">' + esc(t.f) + '</p>' + (t.ind ? '<p class="pe-i"><b>Individuals:</b> ' + esc(t.ind) + '</p>' : '') +
+    (t.art || t.u ? '<p class="pe-a">' + (t.u ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener">' + esc(t.art || 'Official text') + '</a>' : esc(t.art)) + (t.from ? ' · from ' + usD(t.from) : '') + '</p>' : '') + '</li>').join('') + '</ul><p class="pe-e"><b>Enforced by:</b> ' + esc(p.enf) + '</p>';
+  /* 中国法规的一句背景（英文版，EN0103）：给不熟悉中国法律体系的读者讲清这份文件是哪一级、管不管罚。按文件种类写，不逐部写。
+     依据：《立法法》（2023）第 32、99、101 条；《行政处罚法》（2021）第 16 条；国发〔2021〕26 号（部门规章罚款上限）；《标准化法》（2017）第 2、25 条 */
+  const BG = [
+    [/^法律草案/, 'A bill before the National People’s Congress Standing Committee. Bills there normally go through three readings before a vote, so the text can still change.'],
+    [/^基础性法律|^法律$/, 'A national law, passed by the National People’s Congress Standing Committee. Laws rank above State Council regulations, department rules and local regulations.'],
+    [/^行政法规/, 'An administrative regulation from the State Council, China’s cabinet. It ranks below national laws and above department rules and local regulations.'],
+    [/^部门规章/, 'Departmental rules: binding rules from national ministries and regulators. They rank below laws and State Council regulations, and their own fines are normally limited to CNY 100,000, or CNY 200,000 where lives, health or financial security are harmed.'],
+    [/经济特区法规/, 'A local regulation from Shenzhen’s legislature, made under its special economic zone powers. It applies only in Shenzhen and may depart from national law where authorized.'],
+    [/^地方性法规/, 'A local regulation from a city legislature. It applies only in that city and ranks below national laws and State Council regulations.'],
+    [/^部门公告/, 'A draft list from two ministries. Technology listed as “prohibited” may not be exported; technology listed as “restricted” needs a license first.'],
+    [/^规范性文件/, 'A “normative document” from ministries. It ranks below laws and rules and cannot create penalties of its own; breaches are punished under other laws.'],
+    [/^政策文件/, 'A policy document. It sets out what the government wants to promote and creates no penalties.'],
+    [/^强制性国家标准/, 'A mandatory national standard (“GB”). Products and services that do not meet it may not be made, sold or provided in China.'],
+    [/^推荐性国家标准/, 'A recommended national standard: the “/T” in “GB/T” means following it is encouraged, not required.'],
+    [/^推荐性通信行业标准/, 'A recommended telecom-industry standard: the “/T” in “YD/T” means following it is encouraged, not required.'],
+    [/征求意见稿/, 'A draft guide from TC260, China’s national cybersecurity standards committee. Such guides are voluntary, and the text can still change.'],
+    [/^(治理框架|技术文件|网络安全标准实践指南)/, 'Guidance from TC260, China’s national cybersecurity standards committee. It is voluntary and is not a law.'],
+    [/^伦理规范/, 'Ethical guidelines from a national expert committee. They are not a law and carry no penalties.'],
+  ];
+  const bgEn = l => { const x = l && l.group === 'cn' && BG.find(b => b[0].test(l.type || '')); return x ? '<p class="gl-bg"><b>How this fits in China’s legal system</b>' + esc(x[1]) + '</p>' : ''; };
   const ICON = {
     who: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/></svg>',
     now: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -8306,7 +8379,13 @@ function lawIncoming(id){
     const dates = (D.dates || []).map((x, i) => ({ d: String(x.d || ''), e: E && E.dates && E.dates[i] ? E.dates[i] : x.e }))
       .filter(x => /^\d{4}-\d{2}/.test(x.d)).map(x => Object.assign(x, { fut: x.d > today })).sort((a, b) => tOf(a.d) - tOf(b.d));
     let pen = null;
-    const P = !o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id);   // 处罚条款只有中文：英文模式不放（同电脑版）
+    const Q = o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id && x.t);   // 英文罚则（2027-01-01 EN0103，_dev/collector/pen-en.js 的 model）
+    if (Q) {
+      const cap = (o.pen.laws || []).filter(x => x.g === 'cap' && !x.prop && !x.skip && x.usd).map(x => ({ id: x.id, v: x.usd })).sort((a, b) => b.v - a.v), me = cap.find(x => x.id === l.id);
+      pen = { head: Q.max, sub: [Q.per, Q.or].filter(Boolean).join(' · '), text: Q.sum, amt: Q.g !== 'none', cny: Q.usdT ? 'about ' + Q.usdT : '', n: Q.t.length, proposed: Q.prop,
+        rank: me ? cap.filter(x => x.v > me.v).length + 1 : 0, of: cap.length, vals: me ? cap.map(x => x.v) : [] };
+    }
+    const P = !o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id);
     if (P) {
       const m = P.max_summary || {}, text = String(m.text || ''), rates = (o.pen.fx || {}).rates || {};
       const ranked = (o.pen.laws || []).filter(x => !x.proposed && x.max_summary && x.max_summary.max_amount != null && rates[x.max_summary.currency])
@@ -8476,7 +8555,7 @@ function lawIncoming(id){
     });
   }
 
-  return { build, html, cells, bind, extra, layout };
+  return { build, html, cells, bind, extra, layout, penEn, bgEn };
 });
 /* @@glance-js 结束 */
 /* 详情顶部：入选十大的排名与理由（不在十大里的法规没有这一块） */
@@ -8488,7 +8567,7 @@ function mdT10Sec(l){
 function mdRelIn(l){
   const {lower, upper, revs, refer} = lawIncoming(l.id);
   const sec = (title, ids) => ids.length ? '<div class="md-relin">'+title+'</div><div>'+ids.map(t=>`<a class="relchip in" href="/law/${t}" data-id="${t}">${escH(lawTitleUi(byId[t]))}</a>`).join('')+'</div>' : '';
-  return sec(LL('⬇️ 以其为上位的法规（下位法 / 配套标准）', '⬇️ Laws with this as their higher law (lower laws / supporting standards)'), lower) + sec(LL('📎 参照该法的法规', '📎 Laws that refer to this law'), refer) + sec(LL('⬆️ 该法的上位法（引用了该法）', '⬆️ Higher laws of this law (cited by it)'), upper) + sec(LL('🔄 修订版本', '🔄 Revised versions'), revs);
+  return sec(LL('⬇️ 以其为上位的法规（下位法 / 配套标准）', '⬇️ Laws with this as their higher law (lower laws / supporting standards)'), lower) + sec(LL('📎 参照该法的法规', '📎 Laws that refer to this law'), refer) + sec(LL('⬆️ 该法的上位法（引用了该法）', '⬆️ Higher laws it cites'), upper) + sec(LL('🔄 修订版本', '🔄 Revised versions'), revs);
 }
 
 /* ---------- 法规详情的补充区块：处罚条款（data/penalties.json，首次打开详情时加载一次）、相关问答；点击跳到对应页面并选中 ---------- */
@@ -8534,6 +8613,17 @@ function mdDetailSec(id){
 }
 let PN_ALL = null;
 var PN_D = null;   // 罚则数据到了以后留一份：再打开法规详情时「一图看懂」的「最高罚」不用等
+var PN_E = null, PN_EP = null;   // 英文罚则（/pg/penalty.json，EN0103）
+function pnEnLoad(){ if(!PN_EP) PN_EP = ROUTES ? getData('/pg/penalty.json').then(r=>r.ok ? r.json() : null).then(j=>j && j.data).catch(()=>null) : Promise.resolve(null); return PN_EP; }
+function mdPenaltyEn(l){
+  const p = PN_E && (PN_E.laws||[]).find(x=>x.id===l.id); if(!p) return '';
+  return '<div class="sec" id="mdPen"><h4>⚖️ Penalties'+(p.prop ? '<span class="md-tag">Bill, not in force</span>' : '')+'</h4>'+GL.penEn(p)+'<a class="md-go" href="/penalty?lang=en#'+l.id+'" data-pn-en="'+l.id+'">Compare with other laws →</a></div>';
+}
+document.addEventListener('click', e=>{
+  const a = e.target.closest ? e.target.closest('a[data-pn-en]') : null; if(!a || !plainClick(e)) return;
+  e.preventDefault(); if($('#overlay').classList.contains('show')) closeModal(); switchTab('penalty');
+  try{ history.replaceState(null, '', routeUrl('penalty')+'#'+a.dataset.pnEn); }catch(_){} const H = PG.penalty.H; if(H && H.go) H.go();   // 不能用 location.hash：页面有 <base href="/">，会跳去首页
+});
 function pnAllLoad(){ if(!PN_ALL) PN_ALL = getData('data/penalties.json').then(r=>r.ok ? r.json() : null).catch(()=>null); return PN_ALL; }
 function mdPenaltySec(l, D){
   const p = D && (D.laws||[]).find(x=>x.id===l.id); if(!p || !(p.tiers||[]).length) return '';
@@ -8925,7 +9015,7 @@ async function showWeek(id){
     let share = bi(p).some(w => tb.has(w) && !WK_GEN.test(w)); const lat = s => (String(s).match(/[A-Za-z][A-Za-z0-9-]{2,}|\d+/g) || []).map(w => w.toLowerCase());
     if(!share){ const a = new Set(lat(title)); share = lat(p).some(w => a.has(w)); } if(!share && /\d/.test(p)) share = true; return share || !WK_GEN.test(p); };
   const wkPt = i => { const pt = ptOf(i); if(!pt || (d.leadRule||0) < 5) return pt; const zh = i.point || (/[一-鿿]/.test(i.summaryZh||'') ? String(i.summaryZh) : '').replace(/\s+/g, ' ').split(/[。！？]/)[0].slice(0, 70); return wkPtOk(zh, i.titleZh || i.title) ? pt : ''; };
-  /* 漏洞「怎么办」（2026-12-23）：电脑版每周要点卡片高度放不下（最长一行加进去 1280×800 下 15 张里 11–12 张溢出），只在手机版每周要点（第 13 期起）和安全动态显示 */
+  /* 漏洞「怎么办」（2026-12-23）：卡片高度放不下（最长一行加进去 1280×800 下 15 张里 11–12 张溢出），电脑版写在卡片区下面（wkFix，2027-01-01） */
   const wkxCards = [{t:'cover', g:'cover'}].concat(lead.map((i, k)=>({t:'item', g:wkxTone(i), i, n:k+1})), [{t:'end', g:'end'}]);
   /* 每张停留：封面、结束卡 3 秒；要点卡按标题加看点的字数（中文每秒约 16 字、英文 35 个字符）加 2 秒，4–8 秒 */
   const wkxDur = c => { if(c.t!=='item') return 3; const ab = wkAi(c.i), n = (ttl(c.i)+(ab ? wkAiText(ab) : wkPt(c.i))).length; return Math.round(Math.min(ab ? 11 : 8, Math.max(4, 2 + n/(E ? 35 : 16)))); };   // AI 摘要（2–3 句）的卡最长 11 秒
@@ -8987,6 +9077,9 @@ async function showWeek(id){
   const sumTxt = E ? 'This week we tracked '+st.safety+' AI security and '+st.news+' governance stories; '+st.lawNews+' report'+(st.lawNews===1 ? '' : 's')+' mentioned '+st.laws+' law'+(st.laws===1 ? '' : 's')+' in the library, and '+st.review+' law'+(st.review===1 ? '' : 's')+' had major developments. Each section below lists the most-followed items (ranked by recommendation score and number of outlets). Items marked “Translated from Chinese” come from Chinese-language sources and were machine-translated.'
     : '本周共 '+st.safety+' 条 AI 安全动态、'+st.news+' 条治理动态，'+st.lawNews+' 条报道涉及 '+st.laws+' 部已收录法规，'+st.review+' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。';
   /* 新版页面下半部分（2026-11-28）：概览、法规动态、安全与治理动态、榜单变化、本站本周更新，与首屏卡片同一风格 */
+  /* 漏洞「怎么办」（2027-01-01 EN0103）：英文版写在那条下面；中文版卡片放不下，写在卡片区下面单独一段 */
+  const wkFix = i => { const x = fixSide(i); if(!x || !x.s) return ''; const ln = fixLinks(x); return '<p class="wk-fx"><b>'+(E ? 'What to do' : '怎么办')+'</b>'+escH(x.s)+(ln ? ' <span>'+ln+'</span>' : '')+'</p>'; };
+  const wkFixed = lead.filter(i => wkFix(i));
   const wkxSec = (eb, h, lede, inner) => '<section class="wkx-sec"><div class="wkx-eb">'+eb+'</div><h3>'+h+'</h3>'+(lede ? '<p class="wkx-lede">'+lede+'</p>' : '')+inner+'</section>';
   const wkxTile = (c, n, tx) => '<div class="wkx-tile" style="--c:'+c+'"><b>'+n+'</b><span>'+tx+'</span></div>';
   const wkxRows = arr => arr.length ? '<ol class="wkx-rows">'+arr.map((i, k)=>{ const pt = ptOf(i);
@@ -9006,7 +9099,7 @@ async function showWeek(id){
     const by = (i, n) => '<div class="m">'+escH(wkSrc(i.source||''))+(n ? ' and '+n+(n>1 ? ' others' : ' other') : '')+' · '+escH(md(lrDay(i.date)));
     const big = (i, k) => { const ab = wkAi(i), pt = ab ? ab.points[0].en : one(wkPt(i)), t = ttl(i), rest = ab ? ab.points.slice(1).map(p => p.en).join(' ') : '', n = i.alsoCount || 0;
       return '<article class="wkn-s" style="--c:'+TN[wkxTone(i)]+'"><span class="k">'+escH([wkxKind(i), wkxSev(i)].filter(Boolean).join(' · '))+'</span><h3><a href="'+escH(wkHref(i))+'" target="_blank" rel="noopener" data-osrc="'+escH(wkOsrc(i))+'">'+escH(t)+'</a></h3>'+
-        (pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+(rest ? '<details><summary>More</summary><p>'+escH(rest)+'</p></details>' : '')+
+        (pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+wkFix(i)+(rest ? '<details><summary>More</summary><p>'+escH(rest)+'</p></details>' : '')+
         by(i, n)+(ab ? ' · <span data-aigc="'+escH(aiAigc(i.url, ab.at))+'" title="Summary AI-generated from '+ab.n+(ab.n===1 ? ' report' : ' reports')+'; the original reports prevail">AI-written summary</span>' : '')+trt(i)+(wkxAb(i) ? ' · '+wkxAb(i) : '')+'</div></article>'; };
     const row = i => { const pt = one(ptOf(i)), t = ttl(i); return '<li><a class="t" href="'+escH(i.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(i.source||'')+'">'+escH(t)+'</a>'+(pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+
       by(i, i.alsoCount||0)+trt(i)+((i.related||[]).length ? ' · Related: '+i.related.map(lawLink).join(', ') : '')+'</div></li>'; };
@@ -9022,6 +9115,7 @@ async function showWeek(id){
       '<section><h4>Get the brief</h4><p>A new issue every Monday. Free, no sign-up.</p><a class="sne-go" href="/rss/en/weekly.xml" target="_blank" rel="noopener">Follow by RSS</a></section></aside></div>';
   };
   $('#wkBody').innerHTML = E ? wknBody() : heroHtml + pressHtml +
+    (wkFixed.length ? wkxSec('要不要动手', '遇到这几件事，现在怎么办。', '', '<div class="wkx-panel wk-fxs">'+wkFixed.map(i => '<div><h4><a href="'+escH(wkHref(i))+'" target="_blank" rel="noopener" data-osrc="'+escH(wkOsrc(i))+'">'+escH(ttl(i))+'</a></h4>'+wkFix(i)+'</div>').join('')+'</div>') : '')+
     wkxSec((E ? 'At a glance · ' : '本周概览 · ')+md(d.from)+'–'+md(d.to), E ? 'What happened this week.' : '一周里发生了什么。', escH(sumTxt),
       '<div class="wkx-tiles">'+wkxTile('#b42318', st.safety, E ? 'AI security items' : '条 AI 安全动态')+wkxTile('#15803d', st.news, E ? 'AI governance items' : '条 AI 治理动态')+
       wkxTile('#1d4ed8', st.laws, E ? (st.laws===1 ? 'law' : 'laws')+' in the library in the news ('+st.lawNews+' report'+(st.lawNews===1 ? '' : 's')+')' : '部已收录法规有新报道（'+st.lawNews+' 条）')+wkxTile('#b45309', st.review, E ? (st.review===1 ? 'law with a major development' : 'laws with major developments') : '部法规有重要进展')+'</div>')+
@@ -9217,6 +9311,7 @@ function pnMoney(v, cur){
   return yi+' '+(PN_CUR[cur]||cur||'');
 }
 async function loadPenalty(){
+  { const en = boardLangIsEn(); $('#pnZh').style.display = en ? 'none' : ''; $('#pnEn').style.display = en ? '' : 'none'; if(en){ pgOpen('penalty'); return; } }   // 英文是另一页（mobile/pg-penalty.js，EN0103）
   if(!PN.bound){
     PN.bound = true;
     $('#pnSearch').addEventListener('input', ()=>{ PN.page=1; PN.open=null; renderPenalty(); });
@@ -9908,6 +10003,7 @@ function routeUrl(tab){
   if(tab==='home') return '/'+boardLangQuery('home')+(/^#graph(=|$)/.test(location.hash) ? location.hash : '');   // 图谱分享链接 /#graph=<点>：留着给图谱加载后选中；/#graph（短链 /graph 跳来的，2026-12-14）也留着
   if(tab==='list' && homeTab()!=='list') return '/laws'+boardLangQuery('list');   // 法规与标准库（英文 2026-12-25 从 /?lang=en 搬来）
   if(tab==='experts' && typeof xpPath==='function') return xpPath();
+  if(tab==='penalty' && boardLangQuery(tab)) return '/penalty'+boardLangQuery(tab)+(location.pathname==='/penalty' && /^#\w+$/.test(location.hash) ? location.hash : '');   // 英文处罚页的分享链接 /penalty?lang=en#euact
   if(tab==='attacks') return '/attacks'+boardLangQuery(tab)+(location.pathname==='/attacks' && /^#T\d{4}$/.test(location.hash) ? location.hash : '');   // 手法的分享链接 /attacks#T0051（2026-12-24）
   if(tab==='oversea') return '/oversea'+boardLangQuery(tab)+(location.pathname==='/oversea' && /^#(\w{2}|biz-\w+|q-go-\d+)$/.test(location.hash) ? location.hash : '');   // 出海合规的分享链接 /oversea#vn、#biz-chat、#q-go-3（2026-12-26）
   if(tab==='guide' && typeof gdPath==='function') return gdPath();   // 法规向导：/guide?r=&g=&s=&t=（分享链接）
@@ -9916,7 +10012,7 @@ function routeUrl(tab){
 }
 function setRoute(tab){
   MODAL_BACK = null;   // 换了页签，弹窗关闭时不再回到打开前的地址
-  if(isI18nTab(tab) && typeof boardPageName==='function') document.title = i18nDocTitle(tab);
+  if(isI18nTab(tlKey(tab)) && typeof boardPageName==='function') document.title = i18nDocTitle(tab);
   else { const ttl = AISS_CFG.titles && AISS_CFG.titles[tlKey(tab)]; if(ttl) document.title = ttl; }   // 各页签标题由 server.js 注入；四张模型榜随中/EN 切换
   const u = routeUrl(tab), cur = ROUTES ? location.pathname+location.search+location.hash : (location.hash || location.pathname+location.search);
   const rep = ROUTE_REPLACE || MODAL_NAV; MODAL_NAV = false;
@@ -9964,7 +10060,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   }
   if(tab==='about') pimg($('#panel-about'));   // 「关于」页的头像、二维码这时才下载
   renderBdViews(t.dataset.tab);   // 同组页面的切换卡片；合规日历的 tab 在上面换成了 timeline，这里认它自己
-  { const pn = TAB_PARENT[t.dataset.tab], p = pn && document.querySelector('.tabs .tab[data-tab="'+pn+'"]'); if(p) p.classList.add('active'); }   // 隐藏页签：侧栏高亮上级入口
+  { const pn = TAB_PARENT[t.dataset.tab], p = pn && !(boardLang==='en' && EN_OWN_TABS.includes(t.dataset.tab)) && document.querySelector('.tabs .tab[data-tab="'+pn+'"]'); if(p) p.classList.add('active'); }   // 隐藏页签：侧栏高亮上级入口
   $('#panel-analysis').style.display = tab==='analysis'?'block':'none';
   $('#panel-guide').style.display = tab==='guide'?'block':'none';
   $('#panel-attacks').style.display = tab==='attacks'?'block':'none'; $('#panel-mine').style.display = tab==='mine'?'block':'none'; $('#panel-oversea').style.display = tab==='oversea'?'block':'none';
@@ -10072,7 +10168,7 @@ function syncSection(tabEl){
   document.body.classList.toggle('on-list', tab==='list');
   document.body.classList.toggle('on-board', onBoard);   // 四个榜单页：页头右上角显示中/EN 切换
   document.body.classList.toggle('on-experts', onExperts);   // 海外观点页：同一枚切换（2026-11-21）
-  document.body.classList.toggle('on-langhead', onExperts || tab==='weekly' || tab==='wp' || tab==='safety' || tab==='incidents' || tab==='list' || tab==='top10' || tab==='guide' || tab==='attacks' || tab==='mine');   // list、top10：法规与标准库中 / EN（2026-11-28）   // incidents：大事记中 / EN（2026-11-28）   // wp：白皮书中 / EN（2026-11-27）   // 页头右上角的中/EN：海外观点、每周要点（2026-11-22）
+  document.body.classList.toggle('on-langhead', onExperts || tab==='weekly' || tab==='wp' || tab==='safety' || tab==='incidents' || tab==='list' || tab==='top10' || tab==='guide' || tab==='attacks' || tab==='mine' || tab==='calendar' || tab==='penalty');   // list、top10：法规与标准库中 / EN（2026-11-28）   // incidents：大事记中 / EN（2026-11-28）   // wp：白皮书中 / EN（2026-11-27）   // 页头右上角的中/EN：海外观点、每周要点（2026-11-22）
   try{ zhOnlySync(tab); }catch(e){}
   document.body.classList.toggle('on-about', /^(about|connect|wish|health)$/.test(tab));   // Agent 接入、许愿池、源健康沿用关于页的整页版式（绿色横幅 + 白卡片）
   document.body.classList.toggle('on-home', isHomeTab(tab));   // 首页（中文全球安全洞察、英文法规库）：大标题、页脚媒体报道小字
@@ -10571,6 +10667,8 @@ zh: {
 'page.safety':'AI 安全动态','short.safety':'安全动态','sub.safety':'· 近 7 天 · 含 AI 治理、政策与监管动态','hint.safety':'多源聚合 · 同一事件合并',
 'nav.incidents':'安全大事记','page.incidents':'AI 安全大事记','short.incidents':'大事记','sub.incidents':'· 2023 年以来已发生的重大 AI 安全事件','hint.incidents':'人工确认 · 附一手来源',
 'ft.disc':'仅供研究与合规参考，不构成法律意见 · <a class="ft-about" data-tab="about" href="/about">说明与信源 →</a>','mn.law':'法规','mn.dyn':'动态','mn.home':'今日','mn.views':'观点','mn.more':'更多','mn.boards':'榜单','mn.find':'搜索法规','mn.s.weekly':'每周一期','mn.s.mine':'勾选你用的 AI 工具，看相关漏洞、事件和法规日期','mn.s.attacks':'大事记里的事件用了哪些手法、怎么防','mn.s.wish':'想要什么功能，写下来','mn.s.connect':'给 AI 助手用的提示词、接口和订阅地址','mn.s.about':'收录口径、核对方法、订阅与免责声明',
+'nav.calendar':'合规日历','page.calendar':'AI 合规日历','short.calendar':'合规日历','sub.calendar':'· 接下来的生效、适用、截止与报告日期','hint.calendar':'按日期排 · 可订阅到日历','card.title.calendar':'合规日历','card.sub.calendar':'接下来的生效与截止日期',
+'nav.penalty':'处罚量化','page.penalty':'AI 安全处罚量化','short.penalty':'处罚量化','sub.penalty':'· 主要 AI 相关法规的处罚条款','hint.penalty':'逐条核对官方原文 · 不构成法律意见','card.title.penalty':'处罚量化','card.sub.penalty':'罚多少、谁来罚',
 'nav.home':'全球安全洞察','page.home':'全球安全洞察','short.home':'安全洞察','sub.home':'','nav.list':'法规与标准库','page.list':'AI 安全法规与标准库','crumb.list':'AI 安全法规与标准库','short.list':'法规库','sub.list':'· {n} 部法规与标准（AI 专门 {m} 部）','hint.list':'国际 — 中国 — 美国 — 欧盟 — 亚太 — 其他国家','nav.top10':'十大法规与标准','page.top10':'AI 安全十大法规与标准','short.top10':'十大','sub.top10':'· 10 项重点法规/标准','hint.top10':'按全球影响力排序','lw.t10intro':'<span class="pm"><b>只收国家（联邦）、欧盟与国际层面</b>，不含州与地方立法</span><span class="pm">点开任一项看入选理由与关键条款</span>','lw.mapH':'全球覆盖','lw.selX':'清除国家筛选','lw.mapAria':'AI 安全法规全球覆盖地图','lw.search':'🔍 搜索法规名称或关键词','lw.allRegion':'全部法域','lw.allType':'全部类型','lw.allStatus':'全部状态','lw.t10Tip':'只看 AI 安全十大法规与标准，按排名排序（网址 /top10）','lw.t10':'🏆 只看十大','lw.aiTip':'不看《网络安全法》、GDPR 等因在 AI 场景中被直接援引而收录的通用数据、网络安全与产品法规','lw.ai':'只看 AI 专门','lw.lapsedTip':'已失效、已撤销或已搁置的文件默认不显示，也不计入统计与地图','lw.lapsed':'含已失效 / 搁置','lw.sortDef':'有变化的在前','lw.sortNew':'最新发布在前','nav.attacks':'攻击手法地图','page.attacks':'AI 攻击手法地图','short.attacks':'攻击手法','sub.attacks':'· 大事记里的事件用了哪些手法','hint.attacks':'手法定义出自 MITRE ATLAS','nav.mine':'和我有关','page.mine':'和我有关','short.mine':'和我有关','sub.mine':'· 只看你在用的工具和关心的地区','hint.mine':'不用注册，选择只存在浏览器里','pl.atH':'攻击手法地图','pl.atS':'这些事件用了哪些手法、怎么防','pl.go':'打开 ›','nav.guide':'法规向导','page.guide':'法规向导','short.guide':'向导','sub.guide':'· 3 个问题，看要遵守和参考的法规','hint.guide':'按「适用对象」筛选 · 不构成法律意见','gd.entryH':'我该看哪些法规？','gd.entryS':'3 个问题，30 秒','gd.entryGo':'开始 ›',
 'ic.meta':'<span class="pm"><b>尚待官方确认或没有一手来源的细节已在卡片上注明</b></span><span class="pm">每天的安全新闻见「<a data-tab="safety" href="/safety">安全动态</a>」</span>',
 'ic.explain':'<b>收录标准：</b>满足任一条：造成实际损失或影响面大；首次出现的攻击方式；有厂商、政府或研究机构的一手来源；引发监管或行业反应。跑分、产品发布和研究论文不收；尚待官方确认或没有一手来源的细节在卡片上注明。<br><b>和其他页的分工：</b>每天的安全新闻见「AI 安全动态」（保留 90 天），这里只留经得起时间检验的大事；立法与标准的里程碑见「AI 安全法规演进」。','sf.meta':'<span class="pm"><b>多源自动采集、自动归类</b>，细节以原文为准</span><span class="pm">标「译」的标题和摘要为机器翻译</span>','sf.rssTip':'订阅 AI 安全动态','sf.explain':'<b>收录说明：</b>汇聚 AIHOT、厂商与机构安全博客、CISA / UK NCSC、arXiv cs.CR 与安全媒体，只收与 AI 相关的安全条目。同一事件多家报道合并为一条，优先保留官方或机构原文；近 48 小时内 3 家以上来源跟进的标「↑ 上升」。类型（智能体安全、漏洞与事件等）按关键词自动归类；每条标注信源级别：官方（政府、监管与标准机构原文）、机构（企业与研究机构自家发布）、媒体（新闻与转载），入选门槛依次提高。英文条目的标题和摘要为机器翻译（标题后标「译」），以原文为准。推荐度综合来源、时效与关键词，仅供参考；「精选」是 AIHOT 编辑精选的条目。模型评测成绩见各榜单页。各信源按自身节奏持续采集，抓取情况见<a href="/health">「源健康」</a>。 <br><b>「治理与监管」标签：</b>原来的「AI 治理动态」（2026-11-20 并入）。官方来源（网信办、网安标委、美国联邦公报、NIST、欧盟委员会等）全部收录，新闻检索只收标题涉及政策、监管、立法、标准或治理的条目；同样只显示近 7 天，且只显示官方来源、推荐度较高（≥ 65 分；标题点名监管机构、法院或政府具体动作的 ≥ 55 分）或 AIHOT 精选的报道，和安全条目讲同一件事的只留一条；全部治理条目仍可通过搜索往期、RSS 与接口查到。单独订阅治理动态仍可用 <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>。','sf.tl':'时间线','sf.tlSub':'最新在前 · 点卡片看详情','sf.ariaType':'按类型筛选','sf.ariaSort':'排序','sf.byTime':'按时间','sf.byScore':'推荐度','sf.byScoreTip':'按推荐度（高→低），同一天之内排序','sf.byHeat':'热度','sf.byHeatTip':'按热度（多家报道），同一天之内排序','sf.ariaTier':'信源级别','sf.tierTip':'信源分级：官方＝政府、监管与标准机构原文；机构＝企业与研究机构自家发布；媒体＝新闻媒体、个人与转载','sf.tierAll':'全部级别','sf.tierGov':'官方','sf.tierOrg':'机构','sf.tierMedia':'媒体','sf.search':'搜索标题 / 摘要（如：越狱、智能体、漏洞、对齐、合规）','sf.searchAria':'搜索安全动态','sf.srcAria':'来源','sf.empty':'暂时没有条目，请稍后重试。',
@@ -10853,6 +10951,8 @@ en: {
 'nav.safety':'News','page.safety':'AI Security News','short.safety':'News','sub.safety':'· What happened this week in AI security and policy','hint.safety':'',
 'nav.incidents':'Incidents','page.incidents':'AI Security Incidents','short.incidents':'Incidents','sub.incidents':'· Major AI safety incidents since 2023','hint.incidents':'Human-verified · first-hand sources',
 'ft.disc':'For research and compliance reference only, not legal advice · <a class="ft-about" data-tab="about" href="/about?lang=en">About &amp; sources →</a>','mn.law':'Laws','mn.dyn':'News','mn.home':'Today','mn.views':'Views','mn.more':'More','mn.boards':'Boards','mn.find':'Search laws','mn.s.weekly':'One issue a week','mn.s.mine':'Tick the AI tools you use to see related vulnerabilities, incidents and law dates','mn.s.attacks':'How the logged incidents were carried out and how to defend','mn.s.wish':'Tell us what you would like to see','mn.s.connect':'Prompts, API and feeds for AI assistants','mn.s.about':'What we cover, how we check it, feeds and disclaimer',
+'nav.calendar':'Law Calendar','page.calendar':'AI Law Calendar','short.calendar':'Calendar','sub.calendar':'· Upcoming effective dates and deadlines','hint.calendar':'','card.title.calendar':'Law Calendar','card.sub.calendar':'Effective dates and deadlines',
+'nav.penalty':'Penalties','page.penalty':'AI Law Penalties','short.penalty':'Penalties','sub.penalty':'· Maximum fines compared','hint.penalty':'','card.title.penalty':'Penalties','card.sub.penalty':'Maximum fines compared',
 'nav.home':'Home','page.home':'AI Security, Worldwide','short.home':'Home','sub.home':'','nav.list':'Laws & Standards','page.list':'AI Security Laws & Standards','crumb.list':'AI Security Laws & Standards','short.list':'Laws','sub.list':'· {n} laws and standards ({m} AI-specific)','hint.list':'International — China — United States — EU — Asia-Pacific — Other countries','nav.top10':'Top 10 Laws & Standards','page.top10':'Top 10 AI Security Laws & Standards','short.top10':'Top 10','sub.top10':'· 10 key laws/standards','hint.top10':'Ranked by global influence','lw.t10intro':'<span class="pm"><b>National (federal), EU and international instruments only</b>; no state or local laws</span><span class="pm">Open one to see why it was picked and its key provisions</span>','lw.mapH':'Global coverage','lw.selX':'Clear country filter','lw.mapAria':'Map of global coverage of AI security laws','lw.search':'🔍 Search laws or keywords','lw.allRegion':'All jurisdictions','lw.allType':'All types','lw.allStatus':'All statuses','lw.t10Tip':'Show only the Top 10 AI security laws and standards, sorted by rank (URL /top10)','lw.t10':'🏆 Top 10 only','lw.aiTip':'Hide general data, cybersecurity and product laws (such as China’s Cybersecurity Law and the GDPR) that are included because they are directly cited in AI contexts','lw.ai':'AI-specific only','lw.lapsedTip':'Lapsed, repealed or shelved documents are hidden by default and not counted in statistics or the map','lw.lapsed':'Include lapsed / shelved','lw.sortDef':'Recently changed first','lw.sortNew':'Newest first','nav.attacks':'Attack Map','page.attacks':'AI Attack Technique Map','short.attacks':'Attack map','sub.attacks':'· Techniques behind real incidents','hint.attacks':'Definitions from MITRE ATLAS','nav.mine':'My Stack','page.mine':'My Stack','short.mine':'My stack','sub.mine':'· Only the tools you use and the regions you follow','hint.mine':'No sign-up. Choices stay in your browser','pl.atH':'Attack technique map','pl.atS':'How these incidents were carried out and what to do','pl.go':'Open ›','nav.guide':'Law Finder','page.guide':'Law Finder','short.guide':'Finder','sub.guide':'· 3 questions to see which laws to follow and consult','hint.guide':'Filtered by each law’s scope · not legal advice','gd.entryH':'Which laws apply to me?','gd.entryS':'3 questions, 30 seconds','gd.entryGo':'Start ›',
 'ic.meta':'<span class="pm"><b>Details not yet officially confirmed or without a primary source are flagged on the card</b></span><span class="pm">For daily security news, see <a data-tab="safety" href="/safety">AI Security News</a></span>',
 'ic.explain':'<b>Inclusion criteria:</b> any one of the following: caused actual losses or had wide impact; the first appearance of an attack method; first-hand sources from a vendor, government or research institution; prompted a regulatory or industry response. Benchmark results, product launches and research papers are not included; details still awaiting official confirmation or without a primary source are noted on the card.<br><b>How this page relates to others:</b> daily security news is in “AI Security News” (kept for 90 days), and only major events that stand the test of time are kept here; legislative and standards milestones are in “AI Security Law Timeline” (Chinese only).','sf.meta':'<span class="pm">Duplicate coverage is merged. Select a story for the full summary and every source.</span>','sf.rssTip':'Subscribe to AI Security News','sf.explain':'<b>What is included:</b> AI-related security items from AIHOT, vendor and institutional security blogs, CISA / UK NCSC, arXiv cs.CR and security media. Multiple reports of the same event are merged into one, keeping the official or institutional original first; events followed by 3 or more sources within 48 hours are marked "↑ Rising". Categories (Agent security, Vulnerabilities & incidents, etc.) are assigned automatically by keywords. Each item is marked with its source level: Official (original text from government, regulatory and standards bodies), Institution (companies’ and research institutions’ own publications) and Media (news and reposts), with a higher bar for each step down. In English mode, items published in English are shown in their original wording; titles and summaries of Chinese items are machine-translated and marked as such, and the original prevails. The score combines source, recency and keywords and is for reference only; "Featured" items are picked by AIHOT editors. Model evaluation results are on the leaderboard pages. Each source is collected on its own schedule.<br><b>"Governance & regulation" tag:</b> formerly the separate "AI Governance News" page (merged in on 20 November 2026). Official sources (CAC, TC260, the US Federal Register, NIST, the European Commission, etc.) are all included; news searches only include items whose titles concern policy, regulation, legislation, standards or governance. Only the last 7 days are shown, and only items from official sources, with a high score (≥ 65; ≥ 55 when the title names a specific action by a regulator, court or government) or picked by AIHOT editors; when a governance item covers the same event as a security item, only one is kept. All governance items remain available through archive search, RSS and the API. Governance news alone is still available as <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>.','sf.tl':'Timeline','sf.tlSub':'Newest first · click a card for details','sf.ariaType':'Filter by category','sf.ariaSort':'Sort','sf.byTime':'By time','sf.byScore':'Score','sf.byScoreTip':'By score (high to low), within each day','sf.byHeat':'Heat','sf.byHeatTip':'By heat (number of reports), within each day','sf.ariaTier':'Source level','sf.tierTip':'Source levels: Official = original text from government, regulatory and standards bodies; Institution = companies’ and research institutions’ own publications; Media = news outlets, individuals and reposts','sf.tierAll':'All levels','sf.tierGov':'Official','sf.tierOrg':'Institution','sf.tierMedia':'Media','sf.search':'Search this week’s news','sf.searchAria':'Search AI safety news','sf.srcAria':'Source','sf.empty':'No items right now. Please try again later.',
@@ -10875,7 +10975,7 @@ en: {
 'ab.t1.h':'Checked line by line against official texts','ab.t1.p':'Status, effective dates, and penalty clauses are checked against the official text, with a review date: <b data-ab="reviewed">—</b>.',
 'ab.t2.h':'Every figure has a source','ab.t2.p':'Figures in the main text come from primary sources; any without one go into a note marked “Unverified.” Foreign-currency fines use the CFETS central parity rate (<b data-ab="fx">—</b>), with the original amount kept.',
 'ab.t3.h':'Sources are labeled by type','ab.t3.p':'Every news item is labeled <b title="Original texts from governments, regulators, legislatures, and standards bodies">Official</b>, <b title="Published by companies and research institutions themselves">Organization</b>, or <b title="News and reprints">Media</b>.',
-'ab.t4.h':'Translations and AI-generated text do not replace the original','ab.t4.p':'Machine-translated titles are marked “译”. For safety news covered by many sources, the title and summary are generated by AI from those reports, and related laws are picked by AI from this site’s library; both are labeled “AI-generated”, and each summary sentence names its sources. The original title and link are always kept and are authoritative.',
+'ab.t4.h':'Translations and AI-generated text do not replace the original','ab.t4.p':'Machine-translated items are marked “Translated”. For safety news covered by many sources, the title and summary are generated by AI from those reports, and related laws are picked by AI from this site’s library; both are labeled “AI-generated”, and each summary sentence names its sources. The original title and link are always kept and are authoritative.',
 'ab.t5.h':'Methods and collection are public','ab.t5.p':'Leaderboards only aggregate public benchmarks, with vendor-run benchmarks and vendor-submitted scores labeled; how each source is being fetched is public too.',
 'ab.sc.in':'Included','ab.sc.in.n':'5 kinds','ab.sc.out':'Not included','ab.sc.more':'Full scope wording','ab.sc.rv':'Legal status reviewed as of <b data-ab="reviewed">—</b> · For reference only, not legal advice',
 'ab.sc.i1':'AI-specific laws and policies','ab.sc.i1d':'China down to provinces plus sub-provincial cities and special economic zones, the US down to states','ab.sc.i2':'Foundational data and cybersecurity laws','ab.sc.i2d':'Those often cited for AI, such as China’s PIPL and the GDPR',
@@ -10887,7 +10987,7 @@ en: {
 'ab.press.p':'We list titles and links only; copyright stays with each author. Introductions written on our own official account are marked “Author’s note.”','ab.press.self':'Author’s note',
 'ab.me.eye':'Who built this','ab.me.h2':'Hi, we are <em>你的名字</em>',
 'ab.me.lead':'We hope this small site can help colleagues in AI compliance, legal, and security spend less time hunting for information.','ab.me.p1':'Every day we follow official, organization, and media sources, filter out duplicates and noise, and keep new rules, official texts, and the few items that are genuinely worth reading. Legal status is periodically rechecked by hand against the original texts, and on Monday we gather the week into the “Weekly brief.”',
-'ab.me.p2':'If something is wrong, you want to suggest a law or a source, or you want a new feature, please post it in the <a href="/wish" data-ab-go="wish" class="ab-inl">“Wish pool”</a> (posts are public, can be +1’d, and we record the outcome when done), or leave a message on our WeChat official account.','ab.qr.t':'If you find this useful, you are welcome to follow us',
+'ab.me.p2':'If something is wrong, you want to suggest a law or a source, or you want a new feature, please post it in the <a href="/wish" data-ab-go="wish" class="ab-inl">Wish List</a> (posts are public, can be +1’d, and we record the outcome when done), or leave a message on our WeChat official account.','ab.qr.t':'If you find this useful, you are welcome to follow us',
 'ab.qr.k':'WeChat official account','ab.qr.d':'“你的名字” (Digital Security Guardians) works on digital safety in the age of AI. We try to be realistic idealists — “aim for the stars, keep our feet on the ground” — and to help hold the security line of this era.',
 'ab.sub':'Subscribe and connect','ab.rss.weekly':'Weekly brief',
 'ab.rss.safety':'AI safety news','ab.rss.news':'AI governance news',
@@ -10943,7 +11043,7 @@ en: {
 'cn.tab.qa':'Compliance Q&A','cn.tab.weekly':'Weekly brief',
 'cn.tab.news':'AI governance news','cn.tab.safety':'AI safety news',
 'cn.tab.wp':'AI security white papers','cn.tab.health':'Source health',
-'cn.tab.wish':'Wish pool','cn.api.agent':'Usage guide for agents',
+'cn.tab.wish':'Wish List','cn.api.agent':'Usage guide for agents',
 'cn.api.agent.d':'For a question, lists the request URLs and answering requirements (Markdown)','cn.api.laws':'Law search',
 'cn.api.laws.d':'q: keywords (space-separated; all must match); region: jurisdiction (intl international, eu EU, cn China, us United States, apac Asia-Pacific, other; standards are grouped by the issuing body); kind: type (法律, 法规与规章, 政策与行政令, 标准, 框架与指南, 国际文件); stage: status (inforce in force, signed signed but not yet in force, pending in the legislative process, lapsed no longer in force); limit','cn.api.law':'Single law',
 'cn.api.law.d':'Key points, related laws (with relationship type), penalty clauses, and related coverage from the last 90 days; take id from the law-search response','cn.api.rel.d':'The same relationship data as the “Law relationships” page (relationship table); law filters by law, type filters by relationship (der hierarchy/companion, con conflict, inf influence, co co-signature, fam same family)',
@@ -11093,11 +11193,11 @@ function boardTitleOf(V, bd){
   return t('title.named',{name:tp(bd.name)});
 }
 function isI18nTab(tab){
-  return /^(recboard|board|capboard|offboard|agentboard|experts|about|connect|weekly|wish|wp|safety|incidents|home|list|top10|guide|attacks|mine)$/.test(tab||'');   // guide：法规向导（2026-12-09）   // wish：许愿池中 / EN（2026-11-27）
+  return /^(recboard|board|capboard|offboard|agentboard|experts|about|connect|weekly|wish|wp|safety|incidents|home|list|top10|guide|attacks|mine|calendar|penalty)$/.test(tab||'');   // guide：法规向导（2026-12-09）   // wish：许愿池中 / EN（2026-11-27）
 }
 /* 英文模式只链有英文版的页面。
    站内地址（/x 或本站域名的 https 地址）按进站时的规则换成页签名再查 isI18nTab；站外链接、相对地址照常算能去。新加的英文页加进 isI18nTab 就自动放行 */
-const EN_LINK_ALIAS = {'':'home', laws:'list', law:'list', news:'safety', agent:'safety', vuln:'safety', 'cyber-agent':'agentboard', 'cyber-model':'offboard', calendar:'timeline', graph:'home'};   // /graph：2026-12-14 起是首页图谱，原来是关系对照表
+const EN_LINK_ALIAS = {'':'home', laws:'list', law:'list', news:'safety', agent:'safety', vuln:'safety', 'cyber-agent':'agentboard', 'cyber-model':'offboard', graph:'home'};   // /graph：2026-12-14 起是首页图谱，原来是关系对照表
 function enLinkOk(href){
   let p = String(href||'');
   const u = p.match(/^https?:\/\/([^\/?#]+)(.*)$/i);
@@ -11108,9 +11208,13 @@ function enLinkOk(href){
   return isI18nTab(Object.prototype.hasOwnProperty.call(EN_LINK_ALIAS, n) ? EN_LINK_ALIAS[n] : n);
 }
 /* 侧栏「EN」小标（2026-11-22）：有英文版的入口（isI18nTab 里在侧栏露出来的）带小标；英文模式下名称换英文（nav.*），中文名记在 data-zh */
-const EN_SIDE_TABS = ['home','mine','experts','weekly','recboard','board','connect','about','wish','wp','safety','incidents','list'];
+const EN_SIDE_TABS = ['home','mine','experts','weekly','recboard','board','connect','about','wish','wp','safety','incidents','list','calendar','penalty'];
+/* 合规日历、处罚（2027-01-01 EN0103）：中文并在「法规时间线」「法规对比」里，那两页只有中文，所以英文侧栏单列这两项，打开时也不高亮只有中文的上级 */
+const EN_OWN_TABS = ['calendar','penalty'];
 function sideEnSync(){
   const en = boardLang==='en';
+  EN_OWN_TABS.forEach(function(tab){ const el = document.querySelector('.tabs .tab[data-tab="'+tab+'"]'), up = document.querySelector('.tabs .tab[data-tab="'+TAB_PARENT[tab]+'"]');
+    if(el && up && el.classList.contains('active')) up.classList.toggle('active', !en); });
   EN_SIDE_TABS.forEach(function(tab){
     const el = document.querySelector('.tabs .tab[data-tab="'+tab+'"]'); if(!el) return;
     const sp = el.querySelector('span'); if(!sp) return;
@@ -11151,7 +11255,7 @@ function boardLangFromLocation(){
   return '';
 }
 function boardLangQuery(tab){
-  return isI18nTab(tab) && boardLang==='en' ? '?lang=en' : '';
+  return boardLang==='en' && isI18nTab(tlKey(tab)) ? '?lang=en' : '';
 }
 /* 英文模式的 RSS 是英文那几份（/rss/en/…，EN0101）；写死在页面里的链接换语言时一起换 */
 const rssU = u => boardLang==='en' ? u.replace(/^(\/?)rss\/(?!en\/)/, '$1rss/en/') : u.replace(/^(\/?)rss\/en\//, '$1rss/');
@@ -11183,7 +11287,8 @@ function boardShortName(tab){   // 手机子页签短名：英文模式下榜单
 function renderBdViews(tab){   // tab：当前页；不传就看侧栏（切语言时）
   const box = $('#bdViews'); if(!box || typeof VIEW_GROUPS==='undefined') return;
   if(!tab){ const cur = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active'); tab = cur && cur.dataset.tab; }
-  const g = viewGroup(tab); box.style.display = g ? '' : 'none'; if(!g) return;
+  let g = viewGroup(tab); if(g && boardLangIsEn()){ g = g.filter(isI18nTab); if(g.length < 2) g = null; }   // 英文模式只列有英文版的
+  box.style.display = g ? '' : 'none'; if(!g) return;
   const key = g.join()+(boardLangIsEn() ? '|en' : '|zh');
   if(box.dataset.k!==key){
     box.dataset.k = key; box.classList.toggle('n2', g.length===2); box.classList.toggle('n5', g.length===5);
@@ -11232,6 +11337,7 @@ function applyBoardStaticI18n(){
   try{ if(typeof renderExperts==='function' && typeof EX!=='undefined' && EX.data) renderExperts(); }catch(e){}
   try{ if(typeof icLangChanged==='function') icLangChanged(); }catch(e){}   // 大事记：时间线、单条页随语言重画（2026-11-28）
   try{ pgLang(); }catch(e){ /* 进站时还没声明 */ }
+  try{ if(CAL.view==='cal' && document.querySelector('.tabs .tab.active[data-tab="calendar"]') && $('#calA')) tlView(); }catch(e){}   // 合规日历（EN0103）
   try{ if(typeof GD!=='undefined' && GD.q && document.querySelector('.tabs .tab.active[data-tab="guide"]')) gdLoad(); }catch(e){}   // 法规向导（2026-12-09）：按新语言重取
   try{ if(typeof lawLangChanged==='function') lawLangChanged(); }catch(e){}   // 法规与标准库：卡片、筛选、地图、详情随语言重画（2026-11-28）
   document.querySelectorAll('#panel-experts .mfilter, #panel-wp .mfilter, #panel-safety .mfilter, #panel-list .mfilter').forEach(function(btn){
@@ -15407,7 +15513,9 @@ function renderDensity(){}
 /* ---------- 合规日历（2026-11-13） ---------- */
 function calLoad(){
   if(!ROUTES) return Promise.resolve(null);   // 直接打开本地文件：没有 /calendar.json，日历相关的都不显示
-  if(!CAL.p) CAL.p = (CAL.asof ? fetch('/calendar.json?asof='+CAL.asof, {cache:'no-cache'}) : getData('/calendar.json')).then(r=>r.ok ? r.json() : null).then(d=>(CAL.data = d && Array.isArray(d.events) ? d : null)).catch(()=>{ CAL.p = null; return null; });   // 不带 asof 时走 getData：首页 <head> 里已提前请求（AISS_PRE）
+  const L = LL('zh', 'en'), q = [L==='en' ? 'lang=en' : '', CAL.asof ? 'asof='+CAL.asof : ''].filter(Boolean).join('&'), u = '/calendar.json'+(q ? '?'+q : '');
+  if(CAL.lang!==L){ CAL.lang = L; CAL.p = null; CAL.data = null; }   // 中英文各一份（EN0103）
+  if(!CAL.p) CAL.p = (CAL.asof ? fetch(u, {cache:'no-cache'}) : getData(u)).then(r=>r.ok ? r.json() : null).then(d=>{ d = d && Array.isArray(d.events) ? d : null; if(CAL.lang===L) CAL.data = d; return d; }).catch(()=>{ if(CAL.lang===L) CAL.p = null; return null; });   // 不带 asof 时走 getData：首页 <head> 里已提前请求（AISS_PRE）
   return CAL.p;
 }
 const calMD = d=>d.length===7 ? d.slice(0,4)+' 年 '+(+d.slice(5,7))+' 月' : (+d.slice(5,7))+' 月 '+(+d.slice(8,10))+' 日';
@@ -15421,11 +15529,11 @@ function tlView(){
   $('#tlViews').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===CAL.view));
   $('#tlMsView').style.display = cal ? 'none' : ''; $('#tlCalView').style.display = cal ? '' : 'none';
   if(cal) renderCal(); else { renderTimeline(); renderDensity(); }
-  const m = SEC_META.timeline; secSubSet(m.sub()); $('#secHint').textContent = m.hint();   // 页头说明跟着视图换
+  const k = tlKey('timeline'), m = secText(k, isI18nTab(k)); secSubSet(m.sub); $('#secHint').textContent = m.hint;   // 页头说明跟着视图换
   /* 侧栏高亮与页面大标题跟着视图换：「即将到来」= 合规日历（2026-11-20 用户体验走查 3），浏览器标签由 setRoute 换 */
   const tt = document.querySelector('.tabs .tab[data-tab="timeline"]'), tc = document.querySelector('.tabs .tab[data-tab="calendar"]');
   if(tt && tc && (tt.classList.contains('active') || tc.classList.contains('active'))){
-    tt.classList.toggle('active', !cal || TAB_PARENT.calendar==='timeline'); tc.classList.toggle('active', cal);   // 合规日历打开时侧栏「法规时间线」也高亮（2026-12-25 MG1225）
+    tt.classList.toggle('active', !cal || (TAB_PARENT.calendar==='timeline' && boardLang!=='en')); tc.classList.toggle('active', cal);   // 合规日历打开时侧栏「法规时间线」也高亮（2026-12-25 MG1225）
     renderBdViews(cal ? 'calendar' : 'timeline');
     syncSection(cal ? tc : tt);
     try{ mnavSync(cal ? 'calendar' : 'timeline'); }catch(e){ /* 手机导航还没建好（进站时） */ }
@@ -15450,13 +15558,12 @@ document.addEventListener('click', e=>{
   calOpen(a.dataset.cal);
 });
 /* 法规详情：这部法规最近的未来日期同一天还有别的法规时，在「一图看懂」选中那个日期的说明下面给合规日历的入口。
-   2026-12-03 起：原来状态表里的「下一个关键日期」一行（日期、倒计时、说明）并进时间线——时间线默认就选中下一个日期。合规日历只有中文，英文模式不放 */
+   2026-12-03 起：原来状态表里的「下一个关键日期」一行（日期、倒计时、说明）并进时间线——时间线默认就选中下一个日期 */
 function calNext(id){
-  if(uiEn()) return;
   calLoad().then(c=>{
     const box = $('#mBody'); if(!c || !box || MODAL_ID!==id) return;
     const e = c.events.find(x=>!x.past && x.items.some(i=>i.id===id)), more = e ? e.items.length - 1 : 0;
-    GL.extra(box, e ? e.d : '', more ? '<a href="/calendar" data-cal="'+escH(e.id)+'" data-cal-all="1">同一天还有 '+more+' 部 ›</a>' : '');
+    GL.extra(box, e ? e.d : '', more ? '<a href="/calendar'+LL('', '?lang=en')+'" data-cal="'+escH(e.id)+'" data-cal-all="1">'+LL('同一天还有 '+more+' 部 ›', more+' more law'+(more===1 ? '' : 's')+' that day ›')+'</a>' : '');
   });
 }
 /* ---------- 合规日历「即将到来」月历网格（2026-11-26，设计交付方案 A；样式见 .cga）----------
@@ -15465,19 +15572,20 @@ function calNext(id){
    不算进计数与「下一个日期」；只有年月的日期（partial）在那个月的月历上方单列；轨道用圆点。
    设计参考实现的两处问题已改：快速连续翻月时旧标题残留、旧月份页叠加（最多保留两页）。 */
 const CGA = (()=>{
-  const DAY = 864e5, ORDER = ['eu','us','cn','apac','other'], RNAME = {eu:'欧盟', us:'美国', cn:'中国', apac:'亚太', other:'其他'};
-  const KINDS = {eff:'生效', app:'适用', ddl:'截止', rep:'报告与审计', exp:'到期', oth:'其他'}, KMAP = {effect:'eff', apply:'app', deadline:'ddl', report:'rep', expire:'exp', other:'oth'};
+  const DAY = 864e5, ORDER = ['eu','us','cn','apac','other'], RN2 = {eu:['欧盟','EU'], us:['美国','US'], cn:['中国','China'], apac:['亚太','Asia-Pacific'], other:['其他','Other']}, RNAME = r=>LL(RN2[r][0], RN2[r][1]);
+  const KIND2 = {eff:['生效','Takes effect'], app:['适用','Applies'], ddl:['截止','Deadline'], rep:['报告与审计','Report'], exp:['到期','Expires'], oth:['其他','Other']}, KINDS = k=>LL(KIND2[k][0], KIND2[k][1]), KMAP = {effect:'eff', apply:'app', deadline:'ddl', report:'rep', expire:'exp', other:'oth'};
   const COUNTRY = ['越南','韩国','日本','新加坡','印度','澳大利亚','英国','巴西','加拿大','意大利','阿联酋'];
-  const WD = ['周日','周一','周二','周三','周四','周五','周六'];
+  const WD = ['周日','周一','周二','周三','周四','周五','周六'], WDE = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MONE = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ymT = (y, m)=>LL(y+' 年 '+m+' 月', MONE[m-1]+' '+y), nIt = n=>LL(n+' 项', n+(n===1 ? ' item' : ' items'));   // 英文（2027-01-01 EN0103）：日期、星期从周日开始、按读者自己的日期算，中文不变
   const bjMid = d=>Date.parse(d+'T00:00:00+08:00');
-  const todayISO = ()=>CAL.asof || new Date(Date.now() + 8*3600e3).toISOString().slice(0, 10);
+  const todayISO = ()=>CAL.asof || new Date(Date.now() + (uiEn() ? -new Date().getTimezoneOffset()*6e4 : 8*3600e3)).toISOString().slice(0, 10);
   const daysLeft = d=>Math.round((bjMid(d) - bjMid(todayISO()))/DAY);
-  const parts = d=>{ const [y, m, dd] = d.split('-').map(Number); return {y, m, d:dd, wd:WD[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]}; };
+  const parts = d=>{ const [y, m, dd] = d.split('-').map(Number); return {y, m, d:dd, wd:(uiEn() ? WDE : WD)[new Date(Date.UTC(y, m-1, dd)).getUTCDay()]}; };
   const iso = (y, m, d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
   const ymKey = (y, m)=>iso(y, m, 1).slice(0, 7);
-  const relLabel = n=>n===0 ? '今天' : n===1 ? '明天' : n<0 ? (-n)+' 天前' : '还有 '+n+' 天';
+  const relLabel = n=>uiEn() ? (n===0 ? 'today' : n===1 ? 'tomorrow' : n<0 ? (-n)+(n===-1 ? ' day ago' : ' days ago') : 'in '+n+' days') : n===0 ? '今天' : n===1 ? '明天' : n<0 ? (-n)+' 天前' : '还有 '+n+' 天';
   const rc = r=>'r-'+r;
-  const kindSum = items=>{ const c = {}; items.forEach(x=>{ c[x.kind] = (c[x.kind]||0) + 1; }); return Object.keys(KINDS).filter(k=>c[k]).map(k=>KINDS[k]+' '+c[k]).join(' · '); };
+  const kindSum = items=>{ const c = {}; items.forEach(x=>{ c[x.kind] = (c[x.kind]||0) + 1; }); return Object.keys(KIND2).filter(k=>c[k]).map(k=>LL(KINDS(k)+' '+c[k], KINDS(k)+(c[k]>1 ? ' ×'+c[k] : ''))).join(' · '); };
   /* 弹簧：response / damping 生成 CSS linear() 曲线（设计稿 05-motion） */
   function springCurve(response, damping, samples = 48){
     const k = Math.pow(2*Math.PI/response, 2), c = 4*Math.PI*damping/response; let x = 0, v = 0, t = 0; const dt = 1/1000, pts = [0];
@@ -15500,8 +15608,8 @@ const CGA = (()=>{
   }
   /* calendar.json 的一条 → 月历用的条目 */
   function toEntry(e){
-    const region = RNAME[e.group] && e.group!=='other' ? e.group : 'other';
-    const rname = region==='apac' || region==='other' ? (COUNTRY.find(c=>e.items.some(x=>x.name.includes(c))) || e.region || RNAME[region]) : RNAME[region];
+    const region = RN2[e.group] && e.group!=='other' ? e.group : 'other';
+    const rname = region==='apac' || region==='other' ? (COUNTRY.find(c=>e.items.some(x=>x.name.includes(c))) || e.region || RNAME(region)) : RNAME(region);
     const items = e.items.map(x=>({kind:KMAP[x.cat] || 'oth', law:x.name, note:x.e, id:x.id}));
     return {id:e.id, date:e.d, partial:!!e.partial, region, rname, items};
   }
@@ -15520,21 +15628,21 @@ const CGA = (()=>{
     st.ymOf = i=>{ const t = st.START.m - 1 + i; return {y:st.START.y + Math.floor(t/12), m:t%12 + 1}; };
     st.view = {y:t0.y, m:t0.m};
     if(LINEAR_OK) Object.entries(SP).forEach(([n, s])=>{ root.style.setProperty('--'+n, s.easing); root.style.setProperty('--'+n+'-d', s.duration+'ms'); });
-    const legend = ORDER.filter(r=>all.some(e=>e.region===r)).map(r=>'<span><i class="rdot '+rc(r)+'"></i>'+RNAME[r]+'</span>').join('');
+    const legend = ORDER.filter(r=>all.some(e=>e.region===r)).map(r=>'<span><i class="rdot '+rc(r)+'"></i>'+RNAME(r)+'</span>').join('');
     root.innerHTML =
       '<div class="a-nav"><div class="a-title" aria-live="polite"></div>'+
-        '<div class="a-arrows"><button type="button" class="icon-btn" data-prev aria-label="上个月">‹</button><button type="button" class="icon-btn" data-next aria-label="下个月">›</button></div>'+
-        '<button type="button" class="pill-btn" data-today>今天</button><div class="a-legend">'+legend+'</div><button type="button" class="a-next" data-gonext></button></div>'+
+        '<div class="a-arrows"><button type="button" class="icon-btn" data-prev aria-label="'+LL('上个月', 'Previous month')+'">‹</button><button type="button" class="icon-btn" data-next aria-label="'+LL('下个月', 'Next month')+'">›</button></div>'+
+        '<button type="button" class="pill-btn" data-today>'+LL('今天', 'Today')+'</button><div class="a-legend">'+legend+'</div><button type="button" class="a-next" data-gonext></button></div>'+
       '<div class="a-rail"><div class="a-lens"></div><div class="a-tip"></div><div class="a-rail-cols" style="--n:'+st.N+'"></div><div class="a-years"></div></div>'+
       '<button type="button" class="a-partial" hidden></button>'+
-      '<div class="a-main"><div class="a-card a-month"><div class="a-wd">'+['周一','周二','周三','周四','周五','周六','周日'].map(w=>'<span>'+w+'</span>').join('')+'</div>'+
-        '<div class="a-view" aria-label="月历，左右拖动或按 ← → 翻月"></div></div><aside class="a-card a-detail" aria-label="所选日期详情"></aside></div>';
+      '<div class="a-main"><div class="a-card a-month"><div class="a-wd">'+(uiEn() ? WDE : ['周一','周二','周三','周四','周五','周六','周日']).map(w=>'<span>'+w+'</span>').join('')+'</div>'+
+        '<div class="a-view" aria-label="'+LL('月历，左右拖动或按 ← → 翻月', 'Month view. Drag sideways or press the arrow keys to change month')+'"></div></div><aside class="a-card a-detail" aria-label="'+LL('所选日期详情', 'Selected date')+'"></aside></div>';
     const q = s=>root.querySelector(s);
     Object.assign(st, {titleBox:q('.a-title'), viewBox:q('.a-view'), detail:q('.a-detail'), railCols:q('.a-rail-cols'), lens:q('.a-lens'), years:q('.a-years'), tip:q('.a-tip'), partialBtn:q('.a-partial'), q});
     for(let i = 0; i < st.N; i++){
       const {y, m} = st.ymOf(i), col = document.createElement('div'); col.className = 'a-col'; col.dataset.i = i; col.innerHTML = '<b class="a-dotm"></b>';
       col.addEventListener('mouseenter', ()=>{ const n = st.list.filter(e=>e.date.startsWith(ymKey(y, m))).reduce((a, e)=>a + e.items.length, 0);
-        st.tip.textContent = y+' 年 '+m+' 月'+(n ? ' · '+n+' 项' : ''); st.tip.style.opacity = 1; st.tip.style.left = (col.offsetLeft + col.offsetWidth/2)+'px'; });
+        st.tip.textContent = ymT(y, m)+(n ? ' · '+nIt(n) : ''); st.tip.style.opacity = 1; st.tip.style.left = (col.offsetLeft + col.offsetWidth/2)+'px'; });
       col.addEventListener('mouseleave', ()=>{ st.tip.style.opacity = 0; });
       col.addEventListener('click', ()=>{ const f = st.list.find(e=>!e.partial && e.date.startsWith(ymKey(y, m))); go(y, m, f ? f.date : undefined); });
       st.railCols.appendChild(col);
@@ -15593,7 +15701,7 @@ const CGA = (()=>{
     const st = S, cols = st.railCols.children; if(!cols.length) return;
     st.lens.style.width = Math.max(14, cols[0].offsetWidth - 2)+'px'; placeLens();
     st.years.innerHTML = '';
-    for(let i = 0; i < st.N; i++){ const {y, m} = st.ymOf(i); if(m===1 || (i===0 && m<=9)){ const s = document.createElement('span'); s.textContent = m===1 ? y : y+'.'+m; s.style.left = cols[i].offsetLeft+'px'; st.years.appendChild(s); } }
+    for(let i = 0; i < st.N; i++){ const {y, m} = st.ymOf(i); if(m===1 || (i===0 && m<=9)){ const s = document.createElement('span'); s.textContent = m===1 ? y : LL(y+'.'+m, MONE[m-1].slice(0, 3)+' '+y); s.style.left = cols[i].offsetLeft+'px'; st.years.appendChild(s); } }
   }
   function placeLens(){ const st = S, c = st.railCols.children[st.mIndex(st.view.y, st.view.m)]; if(c) st.lens.style.transform = 'translateX('+(c.offsetLeft + 1)+'px)'; }
   function paintRail(){
@@ -15613,7 +15721,7 @@ const CGA = (()=>{
     const st = S;
     while(st.titleBox.children.length > 1) st.titleBox.firstElementChild.remove();   // 快速连续翻月：只留最新的一个做交接
     const old = st.titleBox.firstElementChild; if(old && old.getAnimations) old.getAnimations().forEach(a=>a.cancel());
-    const s = document.createElement('span'); s.textContent = y+' 年 '+m+' 月'; st.titleBox.appendChild(s);
+    const s = document.createElement('span'); s.textContent = ymT(y, m); st.titleBox.appendChild(s);
     if(old && dir){
       anim(old, [{transform:'translateY(0)', opacity:1}, {transform:'translateY('+(-dir*22)+'px)', opacity:0}]).onfinish = ()=>old.remove();
       anim(s, [{transform:'translateY('+(dir*22)+'px)', opacity:0}, {transform:'translateY(0)', opacity:1}]);
@@ -15621,7 +15729,7 @@ const CGA = (()=>{
   }
   function buildPage(y, m){
     const page = document.createElement('div'); page.className = 'a-page';
-    const first = Date.UTC(y, m-1, 1), off = (new Date(first).getUTCDay() + 6)%7, today = todayISO();
+    const first = Date.UTC(y, m-1, 1), off = (new Date(first).getUTCDay() + (uiEn() ? 0 : 6))%7, today = todayISO();
     for(let i = 0; i < 42; i++){
       const d = new Date(first + (i - off)*DAY), di = d.toISOString().slice(0, 10), cell = document.createElement('div');
       cell.className = 'a-cell'+(d.getUTCMonth() + 1!==m ? ' out' : '')+(di < today ? ' past' : '')+(di===today ? ' today' : '');
@@ -15640,9 +15748,9 @@ const CGA = (()=>{
     cell.classList.add('has', rc(e.region)); if(left >= 0 && left <= 30) cell.classList.add('soon'); if(left < 0) cell.classList.add('gone');
     cell.tabIndex = 0; cell.setAttribute('role', 'button');
     const p = parts(e.date);
-    cell.setAttribute('aria-label', p.y+' 年 '+p.m+' 月 '+p.d+' 日，'+evs.map(x=>x.rname).join('、')+'，'+n+' 项，'+relLabel(left));
-    cell.insertAdjacentHTML('beforeend', '<div class="a-ev">'+evs.map(x=>'<i class="rdot '+rc(x.region)+'"></i>').join('')+(evs.length > 1 ? '' : '<span class="a-rn">'+escH(e.rname)+' · </span>')+n+' 项</div>'+
-      '<div class="a-ev-k">'+kindSum(evs.flatMap(x=>x.items))+'</div><div class="a-left tnum">'+(left===0 ? '今天' : left < 0 ? '已过' : left+' 天')+'</div>');
+    cell.setAttribute('aria-label', uiEn() ? enDay(e.date)+', '+evs.map(x=>x.rname).join(', ')+', '+nIt(n)+', '+relLabel(left) : p.y+' 年 '+p.m+' 月 '+p.d+' 日，'+evs.map(x=>x.rname).join('、')+'，'+n+' 项，'+relLabel(left));
+    cell.insertAdjacentHTML('beforeend', '<div class="a-ev">'+evs.map(x=>'<i class="rdot '+rc(x.region)+'"></i>').join('')+(evs.length > 1 ? '' : '<span class="a-rn">'+escH(e.rname)+' · </span>')+nIt(n)+'</div>'+
+      '<div class="a-ev-k">'+kindSum(evs.flatMap(x=>x.items))+'</div><div class="a-left tnum">'+(left===0 ? LL('今天', 'Today') : left < 0 ? LL('已过', 'Passed') : LL(left+' 天', left+(left===1 ? ' day' : ' days')))+'</div>');
     if(animate) [...cell.querySelectorAll('.a-ev,.a-ev-k,.a-left')].forEach((x, i)=>anim(x, [{opacity:0, transform:'translateY(6px) scale(.96)'}, {opacity:1, transform:'none'}], 'sp', {delay:i*40, fill:'none'}));
   }
   function showMonth(y, m, dir){
@@ -15667,34 +15775,34 @@ const CGA = (()=>{
   function paintPartial(){
     const st = S, ym = ymKey(st.view.y, st.view.m), ev = st.partials.filter(e=>e.date===ym), n = ev.reduce((a, e)=>a + e.items.length, 0);
     st.partialBtn.hidden = !n;
-    if(n) st.partialBtn.innerHTML = ev.map(e=>'<i class="rdot '+rc(e.region)+'"></i>').join('')+'本月另有 <b>'+n+' 项</b>，日期未定（官方只给了月份）<span>查看 ›</span>';
+    if(n) st.partialBtn.innerHTML = ev.map(e=>'<i class="rdot '+rc(e.region)+'"></i>').join('')+LL('本月另有 <b>'+n+' 项</b>，日期未定（官方只给了月份）<span>查看 ›</span>', '<b>'+n+' more</b> this month with no day announced yet <span>View ›</span>');
   }
   /* ---------- 选中与详情 ---------- */
   function markSel(){ const st = S; st.viewBox.querySelectorAll('.a-cell').forEach(c=>c.classList.toggle('sel', c.dataset.date===st.sel)); }
-  const itemHtml = x=>'<li class="a-item"><span class="kpill k-'+x.kind+'">'+KINDS[x.kind]+'</span>'+
-    (x.id ? '<a class="law" href="/law/'+escH(x.id)+'" data-id="'+escH(x.id)+'">'+escH(x.law)+'</a>' : '<span class="law">'+escH(x.law)+'</span>')+'<span class="law-note">'+escH(x.note)+'</span></li>';
+  const itemHtml = x=>'<li class="a-item"><span class="kpill k-'+x.kind+'">'+KINDS(x.kind)+'</span>'+
+    (x.id ? '<a class="law" href="/law/'+escH(x.id)+LL('', '?lang=en')+'" data-id="'+escH(x.id)+'">'+escH(x.law)+'</a>' : '<span class="law">'+escH(x.law)+'</span>')+'<span class="law-note">'+escH(x.note)+'</span></li>';
   function select(d, dirHint){
     const st = S; if(d===st.sel && st.detail.firstChild) return;
     const prev = st.sel; st.sel = d; markSel();
     const dir = dirHint || (prev && d ? (d > prev ? 1 : -1) : 0), old = st.detail.querySelector('.a-dv:last-child'), h0 = st.detail.offsetHeight;
     const v = document.createElement('div'); v.className = 'a-dv';
     clearInterval(st.tick);
-    if(!d) v.innerHTML = '<div class="a-empty">'+(st.region ? '这个地区暂时没有即将到来的日期。' : '暂时没有即将到来的日期。')+'</div>';
+    if(!d) v.innerHTML = '<div class="a-empty">'+(st.region ? LL('这个地区暂时没有即将到来的日期。', 'No upcoming dates for this region.') : LL('暂时没有即将到来的日期。', 'No upcoming dates.'))+'</div>';
     else if(d.length===7){   // 只有年月
       const ev = st.partials.filter(e=>e.date===d), items = ev.flatMap(e=>e.items);
-      v.innerHTML = '<div class="a-eyebrow">'+ev.map(e=>'<span class="rchip '+rc(e.region)+'">'+escH(e.rname)+'</span>').join('')+'<span>合规日期 · 日期未定</span></div>'+
-        '<div class="a-date">'+(+d.slice(0,4))+' 年 '+(+d.slice(5,7))+' 月<small>月内，具体日子未定</small></div>'+
-        '<div class="a-sum">'+items.length+' 项 · '+kindSum(items)+'</div><ul class="a-items">'+items.map(itemHtml).join('')+'</ul>'+
-        '<div class="a-foot"><button type="button" data-pd disabled>‹ 上一个日期</button><button type="button" data-nd disabled>下一个日期 ›</button></div>';
+      v.innerHTML = '<div class="a-eyebrow">'+ev.map(e=>'<span class="rchip '+rc(e.region)+'">'+escH(e.rname)+'</span>').join('')+'<span>'+LL('合规日期 · 日期未定', 'Day not announced')+'</span></div>'+
+        '<div class="a-date">'+ymT(+d.slice(0,4), +d.slice(5,7))+'<small>'+LL('月内，具体日子未定', 'some time this month')+'</small></div>'+
+        '<div class="a-sum">'+nIt(items.length)+' · '+kindSum(items)+'</div><ul class="a-items">'+items.map(itemHtml).join('')+'</ul>'+
+        '<div class="a-foot"><button type="button" data-pd disabled>'+LL('‹ 上一个日期', '‹ Previous date')+'</button><button type="button" data-nd disabled>'+LL('下一个日期 ›', 'Next date ›')+'</button></div>';
     } else {
       const p = parts(d), left = daysLeft(d), evs = st.byDate.get(d), items = evs ? evs.flatMap(e=>e.items) : [];
-      v.innerHTML = '<div class="a-eyebrow">'+(evs ? evs.map(e=>'<span class="rchip '+rc(e.region)+'">'+escH(e.rname)+'</span>').join('') : '')+'<span>'+(evs ? '合规日期' : '这一天没有合规日期')+'</span></div>'+
-        '<div class="a-date">'+p.m+' 月 '+p.d+' 日<small>'+p.y+' · '+p.wd+'</small></div>'+
-        '<div class="a-count"><span class="a-big tnum" data-roll></span><span class="a-big-u">'+(left===0 ? '就是今天' : left < 0 ? '天前 · 已过去' : '天后')+'</span></div>'+
-        '<div class="a-tick tnum" data-tick></div>'+
-        (evs ? '<div class="a-sum">'+items.length+' 项 · '+kindSum(items)+'</div><ul class="a-items">'+items.map(itemHtml).join('')+'</ul>'
-          : '<div class="a-empty">换一天看看，或用下面的按钮跳到最近的日期。</div>')+
-        '<div class="a-foot"><button type="button" data-pd>‹ 上一个日期</button><button type="button" data-nd>下一个日期 ›</button></div>';
+      v.innerHTML = '<div class="a-eyebrow">'+(evs ? evs.map(e=>'<span class="rchip '+rc(e.region)+'">'+escH(e.rname)+'</span>').join('') : '')+'<span>'+(evs ? LL('合规日期', '') : LL('这一天没有合规日期', 'Nothing due on this day'))+'</span></div>'+
+        '<div class="a-date">'+LL(p.m+' 月 '+p.d+' 日', MONE[p.m-1]+' '+p.d)+'<small>'+p.y+' · '+p.wd+'</small></div>'+
+        '<div class="a-count"><span class="a-big tnum" data-roll></span><span class="a-big-u">'+(left===0 ? LL('就是今天', 'days left') : left < 0 ? LL('天前 · 已过去', left===-1 ? 'day ago' : 'days ago') : LL('天后', left===1 ? 'day left' : 'days left'))+'</span></div>'+
+        '<div class="a-tick tnum" data-tick'+LL('', ' hidden')+'></div>'+
+        (evs ? '<div class="a-sum">'+nIt(items.length)+' · '+kindSum(items)+'</div><ul class="a-items">'+items.map(itemHtml).join('')+'</ul>'
+          : '<div class="a-empty">'+LL('换一天看看，或用下面的按钮跳到最近的日期。', 'Pick another day, or use the buttons below.')+'</div>')+
+        '<div class="a-foot"><button type="button" data-pd>'+LL('‹ 上一个日期', '‹ Previous date')+'</button><button type="button" data-nd>'+LL('下一个日期 ›', 'Next date ›')+'</button></div>';
     }
     st.detail.appendChild(v);
     if(old){
@@ -15714,7 +15822,7 @@ const CGA = (()=>{
       if(from && from.length===String(left).length){ roll(r, from); requestAnimationFrame(()=>requestAnimationFrame(()=>roll(r, left))); } else roll(r, left);
       const tickEl = v.querySelector('[data-tick]');
       const tick = ()=>{
-        if(!tickEl.isConnected){ clearInterval(st.tick); return; }
+        if(!tickEl.isConnected || tickEl.hidden){ clearInterval(st.tick); return; }
         const ms = bjMid(d) - Date.now();
         if(CAL.asof || ms <= 0){ tickEl.textContent = daysLeft(d) < 0 ? '这一天已经过去' : CAL.asof ? '' : '北京时间 00:00 已到'; return; }
         const s = Math.floor(ms/1000), dd = Math.floor(s/86400), hh = Math.floor(s%86400/3600), mm = Math.floor(s%3600/60), ss = s%60, z = n=>String(n).padStart(2, '0');
@@ -15737,7 +15845,7 @@ const CGA = (()=>{
     st.nav = [...st.recent, ...st.list]; st.byDate = new Map();
     st.nav.forEach(e=>{ if(!st.byDate.has(e.date)) st.byDate.set(e.date, []); st.byDate.get(e.date).push(e); });
     const nx = st.list[0], b = st.q('[data-gonext]'); b.hidden = !nx;
-    if(nx){ const p = parts(nx.date); b.innerHTML = '下一个日期 <b>'+p.m+' 月 '+p.d+' 日</b> <span class="rchip '+rc(nx.region)+'">'+escH(nx.rname)+'</span> <span class="tnum">'+relLabel(daysLeft(nx.date))+'</span> ›'; }
+    if(nx){ const p = parts(nx.date); b.innerHTML = LL('下一个日期 <b>'+p.m+' 月 '+p.d+' 日</b>', 'Next: <b>'+enMD(nx.date)+'</b>')+' <span class="rchip '+rc(nx.region)+'">'+escH(nx.rname)+'</span> <span class="tnum">'+relLabel(daysLeft(nx.date))+'</span> ›'; }
   }
   function setRegion(r){
     const st = S; st.region = r; rebuild(); paintRail(); paintPartial();
@@ -15778,24 +15886,31 @@ const CGA = (()=>{
 /* 「即将到来」：页头（说明与计数、地区、订阅）照旧；下面是月历网格（CGA，2026-11-26 改版，原来的「刚刚过去 / 按月列表 / 更远的日期」不再用） */
 function renderCal(){
   const box = $('#calBox');
-  if(!ROUTES){ box.innerHTML = '<div class="tl-empty">合规日历需要经网站访问（本地文件打开时不可用）</div>'; return; }
-  if(!CAL.data) box.innerHTML = '<div class="tl-empty">加载中…</div>';
+  if(!ROUTES){ box.innerHTML = '<div class="tl-empty">'+LL('合规日历需要经网站访问（本地文件打开时不可用）', 'Open this page through the website.')+'</div>'; return; }
+  const lang = LL('zh', 'en'); if(!CAL.data || CAL.lang!==lang) box.innerHTML = '<div class="tl-empty">'+LL('加载中…', 'Loading…')+'</div>';
   calLoad().then(c=>{
-    if(!c){ box.innerHTML = '<div class="tl-empty">合规日历暂时加载不了，稍后再试</div>'; return; }
-    const base = location.origin, rg = TL.rg, icsPath = '/calendar.ics'+(rg ? '?region='+rg : ''), icsUrl = base+icsPath;
-    const RG = [['','全部'],['cn','中国'],['us','美国'],['eu','欧盟']];
+    if(lang!==LL('zh', 'en')) return;   // 取的时候换了语言
+    if(!c){ box.innerHTML = '<div class="tl-empty">'+LL('合规日历暂时加载不了，稍后再试', 'The calendar is unavailable right now. Please try again later.')+'</div>'; return; }
+    const E = lang==='en', base = location.origin, rg = TL.rg, iq = [E ? 'lang=en' : '', rg ? 'region='+rg : ''].filter(Boolean).join('&'), icsPath = '/calendar.ics'+(iq ? '?'+iq : ''), icsUrl = base+icsPath;
+    const RG = E ? [['','All'],['us','US'],['eu','EU'],['cn','China']].filter(x=>!x[0] || c.events.some(e=>e.group===x[0])) : [['','全部'],['cn','中国'],['us','美国'],['eu','欧盟']];
     const fut = c.events.filter(e=>(!rg || e.group===rg) && !e.past);
     const nLaws = new Set(fut.flatMap(e=>e.items.map(i=>i.id))).size;
     if(!$('#calA')) box.innerHTML = '<div id="calHd"></div><div class="cga" id="calA"></div><div class="cal-note" id="calNote"></div>';
     const sd = $('#calHd .cal-subd'), subOpen = sd ? sd.open : !matchMedia('(max-width:640px)').matches;   // 切地区时保持订阅框的展开 / 收起
-    $('#calHd').innerHTML =
+    const many = (n, w)=>n+' '+w+(n===1 ? '' : 's');
+    $('#calHd').innerHTML = E ?
+      '<div class="tl-views cal-en"><div class="mb-seg" id="calRg" role="group" aria-label="Region">'+RG.map(([v, t])=>'<button type="button" data-v="'+v+'"'+(v===rg ? ' class="on"' : '')+'>'+t+'</button>').join('')+'</div><span>'+many(fut.length, 'date')+' · '+many(nLaws, 'law')+'</span></div>'+
+      '<details class="cal-subd"'+(sd && sd.open ? ' open' : '')+'><summary>Add to my calendar<small>Outlook, Apple or Google; changes sync automatically</small></summary><div class="cal-sub"><code id="calIcs">'+escH(icsUrl)+'</code><button type="button" id="calCopy">Copy address</button>'+
+        '<a class="btn s" href="'+escH(icsUrl.replace(/^https?:/, 'webcal:'))+'">Open in calendar app</a>'+
+        '<span class="m">'+(rg ? 'This address covers '+escH(RG.find(x=>x[0]===rg)[1])+' only. Choose All for every region.' : 'Pick a region above to subscribe to that region only.')+'</span>'+
+        '<details><summary>How to subscribe</summary><ul><li>Outlook: Add calendar, Subscribe from web, then paste the address.</li><li>Apple Calendar: File, New Calendar Subscription, then paste the address.</li><li>Google Calendar: the + next to Other calendars, From URL.</li></ul></details></div></details>' :
       '<div class="mb-meta must"><span><span class="pm"><b>倒计时按北京时间算</b></span><span class="pm">日期以官方原文为准，推迟或取消会随复核更新</span></span><span class="r">'+fut.length+' 个日期 · '+nLaws+' 部法规</span></div>'+
       '<div class="tl-views" style="margin-bottom:10px"><div class="mb-seg" id="calRg">'+RG.map(([v, t])=>'<button type="button" data-v="'+v+'"'+(v===rg ? ' class="on"' : '')+'>'+t+'</button>').join('')+'</div></div>'+
       '<details class="cal-subd"'+(subOpen ? ' open' : '')+'><summary>📅 订阅到我的日历<small>Outlook、苹果、Google、飞书，日期更新自动同步</small></summary><div class="cal-sub"><code id="calIcs">'+escH(icsUrl)+'</code><button type="button" id="calCopy">复制地址</button>'+
         '<a class="btn s" href="'+escH(icsUrl.replace(/^https?:/, 'webcal:'))+'">用系统日历打开</a>'+
         '<span class="m">每个日期是一个全天事件，备注里有相关法规的链接。订阅之后，这里的日期有更新（新增、推迟、提前、取消）会自动同步到你的日历，一般半天到一天内刷新。'+(rg ? '当前只订阅'+escH(RG.find(x=>x[0]===rg)[1])+'的日期，切到「全部」可订阅所有地区。' : '可先在上面选地区，只订阅某一地区。')+'</span>'+
         '<details><summary>怎么订阅</summary><ul><li>Outlook：添加日历 → 从 Internet 订阅，粘贴上面的地址。</li><li>苹果日历：文件 → 新建日历订阅，粘贴地址；手机上点「用系统日历打开」。</li><li>Google 日历：其他日历旁的 + → 通过网址添加。</li><li>飞书等其他日历：找到「订阅日历」或「从网址添加」，粘贴地址。</li></ul></details></div></details>';
-    $('#calNote').innerHTML = '只有年月、没有具体日子的日期，在那个月的月历上方单独列出；刚过去 '+c.pastDays+' 天内的日期在月历里淡色显示。日期以官方原文为准；每周法规复核时会顺带检查日期有没有推迟、提前或取消，变动会记在法规详情的日期记录里。'+
+    $('#calNote').innerHTML = E ? 'Dates that have only a month are listed above that month. Dates from the last '+c.pastDays+' days stay visible in gray. We check every week for dates that were moved or cancelled; the official text prevails.' : '只有年月、没有具体日子的日期，在那个月的月历上方单独列出；刚过去 '+c.pastDays+' 天内的日期在月历里淡色显示。日期以官方原文为准；每周法规复核时会顺带检查日期有没有推迟、提前或取消，变动会记在法规详情的日期记录里。'+
       (!rg && !c.events.some(e=>e.group==='cn' && !e.past) ? '中国法规目前没有已公布的未来日期（收录的法规与标准都已施行或实施）。' : '');
     $('#calCopy').onclick = ()=>cnCopy($('#calCopy'), icsUrl);
     $('#calRg').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{
@@ -16369,7 +16484,7 @@ function gdRender(d){
   const ago = n=>n===0 ? LL('今天', 'today') : n<0 ? LL((-n)+' 天前', (-n)+(n===-1 ? ' day' : ' days')+' ago') : LL(n+' 天后', 'in '+n+(n===1 ? ' day' : ' days'));
   if(d.dates.length) h += '<ol class="gv-tl">'+d.dates.map(x=>'<li class="'+(x.past ? 'past' : x.days===0 ? 'now' : '')+'" style="--c:'+x.color+'"><i></i><div class="d">'+(x.d.slice(0, 4)===d.today.slice(0, 4) ? dSh(x.d) : dTx(x.d))+'<em>'+ago(x.days)+'</em></div>'+
     '<div class="t" title="'+escH(x.full)+'"><span class="gv-gt">'+escH(x.region)+'</span><a href="/law/'+escH(x.id)+'" data-law="'+escH(x.id)+'">'+escH(x.name)+'</a>'+LL('：', ': ')+escH(x.text)+(x.more ? LL('（同日还有 '+x.more+' 项）', ' (+'+x.more+' more that day)') : '')+'</div></li>').join('')+'</ol>'+
-    (!uiEn() && document.querySelector('.tabs .tab[data-tab="calendar"]') ? '<div class="gv-tl-foot"><a href="/calendar" data-gd-cal>看全部日期 ›</a></div>' : '');   // 合规日历只有中文：英文版不链
+    (document.querySelector('.tabs .tab[data-tab="calendar"]') ? '<div class="gv-tl-foot"><a href="/calendar'+LL('', '?lang=en')+'" data-gd-cal>'+LL('看全部日期 ›', 'See all dates ›')+'</a></div>' : '');
   const row = r=>'<li class="gv-lw"'+(r.full ? ' title="'+escH(LL('适用对象：', 'Scope: ')+r.full)+'"' : '')+'><div class="gv-lw-h"><a href="/law/'+escH(r.id)+'" data-law="'+escH(r.id)+'">'+escH(r.name)+'</a>'+
     (r.local ? '<span class="gv-loc">'+LL('地方：', 'Local: ')+escH(r.local)+'</span>' : '')+(r.state ? '<span class="gv-loc">'+escH(r.state)+'</span>' : '')+'<span class="gv-st">'+escH(r.status)+'</span></div>'+
     (r.short ? '<div class="gv-lw-w"><span class="k">'+LL('管你：', 'Applies to: ')+'</span>'+escH(r.short)+'</div>' : '')+'</li>';
@@ -16418,7 +16533,7 @@ $('#gdEntry').addEventListener('click', e=>{ if(plainClick(e)){ e.preventDefault
 /* ---------- 首页、和我有关、攻击手法地图（2026-12-25 P31225，Claude Design 定稿）----------
    画法与交互在 mobile/pg-*.js（render / mount，手机版同一份），数据从 /pg/<页>.json 取（server.js servePgJson）；首页内容服务器已写在 #hmBox 里，这里只接管交互。
    换语言时用同一份数据重画，不再请求 */
-const PG = {home:{box:'#hmBox'}, mine:{box:'#mnBox'}, attacks:{box:'#atBox'}, oversea:{box:'#osBox'}};
+const PG = {home:{box:'#hmBox'}, mine:{box:'#mnBox'}, attacks:{box:'#atBox'}, oversea:{box:'#osBox'}, penalty:{box:'#pnEn'}};
 const PG_ADD = {};   // 样式、脚本各只加一次；失败的可以重试
 const pgAdd = (u, css)=>PG_ADD[u] || (PG_ADD[u] = css && document.querySelector('link[href="'+u+'"]') ? Promise.resolve() : new Promise((ok, no)=>{
   const e = document.createElement(css ? 'link' : 'script'); if(css){ e.rel = 'stylesheet'; e.href = u; } else e.src = u;
@@ -16440,13 +16555,13 @@ function pgOpen(tab){
   });
 }
 /* 换语言：当前就在这三页时立刻重画，其余的切过去时再画 */
-function pgLang(){ const c = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active'), t = c && c.dataset.tab; if(PG[t] && (PG[t].H || PG[t].want)) pgOpen(t); }
+function pgLang(){ const c = document.querySelector('.tabs .tab.active.tab-hidden') || document.querySelector('.tabs .tab.active'), t = c && c.dataset.tab; if(t==='penalty'){ if(PG.penalty.H || PN.bound) loadPenalty(); } else if(PG[t] && (PG[t].H || PG[t].want)) pgOpen(t); }
 /* 首页在后台停久了：重取数据，图谱不动，其余几块换掉 */
 function pgRefresh(){ HL_AT = Date.now(); pgGet('home').then(d=>{ PG.home.d = d; if(PG.home.H) PG.home.H.refresh(d.data); }).catch(()=>{}); }
 /* 站内链接：事件、法规、动态卡片、其他页签都在站内打开，不整页重新加载 */
 document.addEventListener('click', e=>{
   const en = e.target.closest ? e.target.closest('a[data-plus]') : null; if(en && plainClick(e)){ e.preventDefault(); switchTab(en.dataset.plus); return; }
-  const a = e.target.closest ? e.target.closest('#hmBox a[href^="/"],#mnBox a[href^="/"],#atBox a[href^="/"],#osBox a[href^="/"]') : null; if(!a || !plainClick(e)) return;
+  const a = e.target.closest ? e.target.closest('#hmBox a[href^="/"],#mnBox a[href^="/"],#atBox a[href^="/"],#osBox a[href^="/"],#pnEn a[href^="/"]') : null; if(!a || !plainClick(e)) return;
   const u = new URL(a.href), m = /^\/(incidents|law)\/([\w-]+)$/.exec(u.pathname), it = u.pathname==='/safety' && u.searchParams.get('item'), t = u.pathname.slice(1);
   if(m && m[1]==='incidents'){ e.preventDefault(); IV_FROM = {tab:a.closest('#mnBox') ? 'mine' : a.closest('#atBox') ? 'attacks' : 'home', y:window.scrollY}; ivGo(a.getAttribute('href'), ()=>ivIncident(m[2])); }
   else if(m){ if(byId[m[2]]){ e.preventDefault(); openModal(m[2]); } }
@@ -17025,6 +17140,7 @@ function openTabFromHash(){
   if(/^graph=/.test(name)) name = agHashId() ? 'home' : '';   // 首页图谱的分享链接 /#graph=<点>（2026-12-12）：是首页；在别的页签只改了 # 后面（如 /laws#graph=<点>）也切回首页，网址换成 /#graph=<点>；图谱已加载而不认识这个点时按原网址打开、不处理
   if(location.pathname==='/attacks' && /^T\d{4}$/i.test(name)) name = '';   // 攻击手法的分享链接 /attacks#T0051：# 后面是手法，不是页签（2026-12-24）
   if(location.pathname==='/oversea' && /^(\w{2}|biz-\w+|q-go-\d+)$/.test(name)) name = '';   // 出海合规的分享链接（2026-12-26）
+  if(hashInPage()) name = '';   // /penalty#usny、/law/usny#pen：# 后面是页内的位置（2027-01-01）
   if(ROUTES && !name){   // 路径写法：/news、/weekly?issue=2026-09-28；/ai-law-explorer.html 等视为首页
     const p = decodeURIComponent(location.pathname.slice(1));
     name = /^[a-z0-9]+$/.test(p) ? p : (/^experts\/(p|u)\/[^/]+$/.test(p) ? 'experts' : '');   // 海外观点的详情、作者主页（2026-11-28）

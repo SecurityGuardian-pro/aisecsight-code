@@ -36,7 +36,7 @@
   const extA = (href, osrc, ok) => ' href="' + esc(href) + '" target="_blank" rel="noopener"' + (osrc != null ? ' data-osrc="' + esc(osrc) + '" data-ok="' + esc(ok || 'hl') + '"' : '');
 
   /* ---------- 法规库（十大 /top10 = /laws?t=top10、日历、问答是它的子页） ---------- */
-  const lawSub = cur => '<nav class="subnav" aria-label="' + LL('法规', 'Laws') + '">' + (EN ? [['laws', '/laws', 'Laws'], ['top10', '/top10', 'Top 10']] : [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['analysis', '/analysis', '关系'], ['qa', '/qa', '问答'], ['oversea', '/oversea', '出海']]).map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
+  const lawSub = cur => '<nav class="subnav" aria-label="' + LL('法规', 'Laws') + '">' + (EN ? [['laws', '/laws', 'Laws'], ['top10', '/top10', 'Top 10'], ['calendar', '/calendar', 'Calendar'], ['penalty', '/penalty', 'Penalties']] : [['laws', '/laws', '法规库'], ['top10', '/top10', '十大'], ['calendar', '/calendar', '日历'], ['analysis', '/analysis', '关系'], ['qa', '/qa', '问答'], ['oversea', '/oversea', '出海']]).map(([k, h, n]) => '<a href="' + h + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + n + '</a>').join('') + '</nav>';
   /* 「另有 N 部相关基础法（A、B、C 等）符合条件，已按「只看 AI 专门」隐藏。一起显示」：措辞同 m.js 与电脑版；没有藏的就留空位（hidden），筛选变了 m.js 写 */
   function aiHid(h) {
     const t = !h || !h.n ? '' : EN ? h.n + ' more related foundational law' + (h.n === 1 ? '' : 's') + ' (' + h.names.map(esc).join(', ') + (h.n > 3 ? ', etc.' : '') + ') match' + (h.n === 1 ? 'es' : '') + ' but ' + (h.n === 1 ? 'is' : 'are') + ' hidden by “AI-specific only”. <button type="button">Show them too</button>' : '另有 ' + h.n + ' 部相关基础法（' + h.names.map(esc).join('、') + (h.n > 3 ? ' 等' : '') + '）符合条件，已按「只看 AI 专门」隐藏。<button type="button">一起显示</button>';
@@ -46,7 +46,7 @@
   function lawChg(C) {
     if (!C || !(C.past || []).length) return '';
     const D = d => EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+d.slice(5, 7) - 1] + ' ' + (+d.slice(8)) : (+d.slice(5, 7)) + ' 月 ' + (+d.slice(8)) + ' 日';
-    const row = r => '<div class="lcr"><b>' + (r.h ? '<a' + extA(r.h.url) + '>' + esc(r.h.t) + '</a>' : esc(r.s)) + '</b>' + '<p>' + r.ids.map((id, i) => '<a href="/law/' + esc(id) + '">' + esc(r.names[i]) + '</a>').join(LL('、', ', ')) + '</p>' + (r.h ? '<small>' + esc(LL('据 ' + r.h.src + ' 报道', 'reported by ' + r.h.src)) + '</small>' : '') + '</div>';
+    const row = r => '<div class="lcr"><b>' + (r.h ? '<a' + extA(r.h.url) + '>' + esc(r.h.t) + '</a>' : esc(r.s.charAt(0).toUpperCase() + r.s.slice(1))) + '</b>' + '<p>' + r.ids.map((id, i) => '<a href="/law/' + esc(id) + '">' + esc(r.names[i]) + '</a>').join(LL('、', ', ')) + '</p>' + (r.h ? '<small>' + esc(LL('据 ' + r.h.src + ' 报道', 'reported by ' + r.h.src)) + '</small>' : '') + '</div>';
     const day = g => '<li' + (g.n > 0 ? ' class="up"' : '') + '><div class="lcd"><time datetime="' + g.d + '">' + D(g.d) + '</time><i data-d="' + g.d + '"></i></div>' + g.rows.slice(0, 3).map(row).join('') + '</li>';
     const P = C.past.slice().reverse(), rest = P.slice(2), up = C.up.filter(g => g.rows.some(r => r.ids.length));
     return '<section class="lcp" id="lawChg"><h2>' + LL('最近变化', 'Recent changes') + '<span>' + LL('近 14 天 ' + C.n + ' 部', C.n + ' in the last 14 days') + '</span></h2><ol>' + P.slice(0, 2).map(day).join('') + '</ol>' +
@@ -80,8 +80,8 @@
     /* 一图看懂（2026-12-03，同电脑版）：关键日期时间线 + 管谁 / 现在 / 最高罚；原来单独的「关键日期」「适用对象」两节、关键信息里的「下一个日期」并进这里
        （同一天还有别的法规时，选中那个日期的说明下面给合规日历的入口）。核心要点挪到概述前面（同电脑版），只放前 5 条，其余折叠 */
     const S = (z, e) => '<div class="sec">' + LL(z, e) + '</div>', row = (z, e, v) => '<dt>' + LL(z, e) + '</dt><dd>' + v + '</dd>';
-    const gl = M.gl && GL ? GL.html(M.gl, { m: true, penHref: '#pen', extra: !EN && M.next && M.next.more && M.next.raw ? { d: M.next.raw, html: '<a class="lk" href="/calendar">同一天还有 ' + M.next.more + ' 部 ›</a>' } : null }) : '';
-    h += gl;
+    const gl = M.gl && GL ? GL.html(M.gl, { m: true, penHref: '#pen', extra: M.next && M.next.more && M.next.raw ? { d: M.next.raw, html: '<a class="lk" href="/calendar">' + LL('同一天还有 ' + M.next.more + ' 部 ›', M.next.more + ' more law' + (M.next.more === 1 ? '' : 's') + ' that day ›') + '</a>' } : null }) : '';
+    h += gl + (M.bg || '');
     const li = p => '<li>' + esc(p) + '</li>', pts = M.points || [];
     if (pts.length) h += S('核心要点', 'Key points') + '<ul class="pts">' + pts.slice(0, 5).map(li).join('') + '</ul>' +
       (pts.length > 5 ? '<details class="acc pts-more"><summary>' + LL('还有 ' + (pts.length - 5) + ' 条要点', (pts.length - 5) + ' more key point' + (pts.length === 6 ? '' : 's')) + '</summary><ul class="pts">' + pts.slice(5).map(li).join('') + '</ul></details>' : '');
@@ -93,6 +93,7 @@
     if (!gl && (M.dates || []).length) h += S('关键日期', 'Key dates') + '<div class="tl">' + M.dates.map(x => '<div' + (x.fut ? ' class="fut"' : '') + '><b>' + esc(dT(x.d)) + '</b>' + (x.fut ? ' <span class="tag a">' + LL('将来', 'Upcoming') + '</span>' : '') + '<p>' + esc(x.e) + '</p></div>').join('') + '</div>';
     if (!gl && M.scope) h += S('适用对象', 'Who it applies to') + '<p class="prose">' + esc(M.scope) + '</p>';
     if ((M.duties || []).length) h += S('主要义务', 'Main obligations') + '<ul class="pts">' + M.duties.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>';
+    if (M.penEn) h += '<div class="sec" id="pen">Penalties' + (M.penEn.prop ? ' · bill, not in force' : '') + '</div><div class="pen-en">' + GL.penEn(M.penEn) + '<p><a class="lk" href="/penalty#' + esc(M.id) + '">Compare with other laws ›</a></p></div>';
     if (M.pen) h += '<div class="sec" id="pen">处罚条款 · ' + M.pen.n + ' 档</div>' + (M.pen.max ? '<div class="pen-max">' + esc(M.pen.max) + '</div>' : '') +
       '<details class="acc"><summary>看各档</summary>' + M.pen.tiers.map(t => '<div class="ref"><b>' + esc(t.v) + '</b>' + (t.art ? '<code>' + esc(t.art) + '</code>' : '') + (t.fine ? '<span>' + esc(t.fine) + '</span>' : '') + '</div>').join('') + '</details>';
     if (M.qa && M.qa.n) h += '<div class="sec">相关问答 · ' + M.qa.n + ' 道</div>' + M.qa.list.map(q => '<a class="rel" href="/qa/' + esc(q.slug) + '"><span class="q">问</span><span>' + esc(q.q) + (q.lv ? ' <span class="tag ' + ({ '初级': 'g', '中级': 'b', '高级': 'a' }[q.lv] || 'b') + '" style="vertical-align:1px">' + esc(q.lv) + '</span>' : '') + '</span>' + ICO.chev + '</a>').join('') + (M.qa.n > M.qa.list.length ? '<a class="rel" href="/qa?law=' + encodeURIComponent(M.id) + '&amp;rel=1" style="color:var(--g2);font-size:15px">全部 ' + M.qa.n + ' 道相关问答 ›</a>' : '');

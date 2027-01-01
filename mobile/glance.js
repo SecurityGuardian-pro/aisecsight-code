@@ -40,10 +40,35 @@
     sum: (n, f) => n + ' key dates' + (f ? ' · ' + f + ' still to come' : ' · all passed'),
     all: n => 'List all ' + n + ' dates', prev: 'Previous date', next: 'Next date', axis: 'Key-date timeline; use the arrow keys',
     eff: (st, d) => (st >= 2 ? 'In force ' : st === 1 ? 'Due ' : '') + usD(d), one: 'Key date',
+    pen: 'Maximum penalty', proposed: 'Bill', penAll: n => n > 1 ? 'See all ' + n + ' penalty levels ›' : 'See the penalty ›',
+    rank: (r, n) => 'No. ' + r + ' of ' + n + ' capped fines', rankTip: 'Laws with an overall cap on fines, ranked in US dollars. Bills and per-violation fines are left out.',
     rel: (diff, partial) => diff === 0 ? 'today' : diff > 0 ? (partial ? 'in about ' + Math.max(1, Math.round(diff / 30.4)) + ' months' : 'in ' + diff + (diff === 1 ? ' day' : ' days'))
       : -diff < 31 ? -diff + ' days ago' : -diff < 365 ? Math.floor(-diff / 30.4) + ' months ago' : fmt(-diff / 365, 1) + ' years ago',
     date: d => usD(d),
   });
+  /* 英文罚则正文：法规详情（电脑版、手机版）和英文处罚页的展开部分共用。p = pen-en.js model 里的一部 */
+  const penEn = p => '<p class="pe-s">' + esc(p.sum) + '</p><ul class="pe-t">' + p.t.map(t => '<li><p class="pe-v">' + esc(t.v) + '</p><p class="pe-f">' + esc(t.f) + '</p>' + (t.ind ? '<p class="pe-i"><b>Individuals:</b> ' + esc(t.ind) + '</p>' : '') +
+    (t.art || t.u ? '<p class="pe-a">' + (t.u ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener">' + esc(t.art || 'Official text') + '</a>' : esc(t.art)) + (t.from ? ' · from ' + usD(t.from) : '') + '</p>' : '') + '</li>').join('') + '</ul><p class="pe-e"><b>Enforced by:</b> ' + esc(p.enf) + '</p>';
+  /* 中国法规的一句背景（英文版，EN0103）：给不熟悉中国法律体系的读者讲清这份文件是哪一级、管不管罚。按文件种类写，不逐部写。
+     依据：《立法法》（2023）第 32、99、101 条；《行政处罚法》（2021）第 16 条；国发〔2021〕26 号（部门规章罚款上限）；《标准化法》（2017）第 2、25 条 */
+  const BG = [
+    [/^法律草案/, 'A bill before the National People’s Congress Standing Committee. Bills there normally go through three readings before a vote, so the text can still change.'],
+    [/^基础性法律|^法律$/, 'A national law, passed by the National People’s Congress Standing Committee. Laws rank above State Council regulations, department rules and local regulations.'],
+    [/^行政法规/, 'An administrative regulation from the State Council, China’s cabinet. It ranks below national laws and above department rules and local regulations.'],
+    [/^部门规章/, 'Departmental rules: binding rules from national ministries and regulators. They rank below laws and State Council regulations, and their own fines are normally limited to CNY 100,000, or CNY 200,000 where lives, health or financial security are harmed.'],
+    [/经济特区法规/, 'A local regulation from Shenzhen’s legislature, made under its special economic zone powers. It applies only in Shenzhen and may depart from national law where authorized.'],
+    [/^地方性法规/, 'A local regulation from a city legislature. It applies only in that city and ranks below national laws and State Council regulations.'],
+    [/^部门公告/, 'A draft list from two ministries. Technology listed as “prohibited” may not be exported; technology listed as “restricted” needs a license first.'],
+    [/^规范性文件/, 'A “normative document” from ministries. It ranks below laws and rules and cannot create penalties of its own; breaches are punished under other laws.'],
+    [/^政策文件/, 'A policy document. It sets out what the government wants to promote and creates no penalties.'],
+    [/^强制性国家标准/, 'A mandatory national standard (“GB”). Products and services that do not meet it may not be made, sold or provided in China.'],
+    [/^推荐性国家标准/, 'A recommended national standard: the “/T” in “GB/T” means following it is encouraged, not required.'],
+    [/^推荐性通信行业标准/, 'A recommended telecom-industry standard: the “/T” in “YD/T” means following it is encouraged, not required.'],
+    [/征求意见稿/, 'A draft guide from TC260, China’s national cybersecurity standards committee. Such guides are voluntary, and the text can still change.'],
+    [/^(治理框架|技术文件|网络安全标准实践指南)/, 'Guidance from TC260, China’s national cybersecurity standards committee. It is voluntary and is not a law.'],
+    [/^伦理规范/, 'Ethical guidelines from a national expert committee. They are not a law and carry no penalties.'],
+  ];
+  const bgEn = l => { const x = l && l.group === 'cn' && BG.find(b => b[0].test(l.type || '')); return x ? '<p class="gl-bg"><b>How this fits in China’s legal system</b>' + esc(x[1]) + '</p>' : ''; };
   const ICON = {
     who: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/></svg>',
     now: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -61,7 +86,13 @@
     const dates = (D.dates || []).map((x, i) => ({ d: String(x.d || ''), e: E && E.dates && E.dates[i] ? E.dates[i] : x.e }))
       .filter(x => /^\d{4}-\d{2}/.test(x.d)).map(x => Object.assign(x, { fut: x.d > today })).sort((a, b) => tOf(a.d) - tOf(b.d));
     let pen = null;
-    const P = !o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id);   // 处罚条款只有中文：英文模式不放（同电脑版）
+    const Q = o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id && x.t);   // 英文罚则（2027-01-01 EN0103，_dev/collector/pen-en.js 的 model）
+    if (Q) {
+      const cap = (o.pen.laws || []).filter(x => x.g === 'cap' && !x.prop && !x.skip && x.usd).map(x => ({ id: x.id, v: x.usd })).sort((a, b) => b.v - a.v), me = cap.find(x => x.id === l.id);
+      pen = { head: Q.max, sub: [Q.per, Q.or].filter(Boolean).join(' · '), text: Q.sum, amt: Q.g !== 'none', cny: Q.usdT ? 'about ' + Q.usdT : '', n: Q.t.length, proposed: Q.prop,
+        rank: me ? cap.filter(x => x.v > me.v).length + 1 : 0, of: cap.length, vals: me ? cap.map(x => x.v) : [] };
+    }
+    const P = !o.en && o.pen && (o.pen.laws || []).find(x => x.id === l.id);
     if (P) {
       const m = P.max_summary || {}, text = String(m.text || ''), rates = (o.pen.fx || {}).rates || {};
       const ranked = (o.pen.laws || []).filter(x => !x.proposed && x.max_summary && x.max_summary.max_amount != null && rates[x.max_summary.currency])
@@ -231,5 +262,5 @@
     });
   }
 
-  return { build, html, cells, bind, extra, layout };
+  return { build, html, cells, bind, extra, layout, penEn, bgEn };
 });

@@ -1,0 +1,24 @@
+/* AISecSight 英文处罚页（/penalty?lang=en，2027-01-01 EN0103）。类名都带 pe-；展开后的罚则正文和法规详情共用写法，.pe-s 等几条与 glance.css 相同（自测核对） */
+.pe-s,.pe-v,.pe-f,.pe-i,.pe-a,.pe-e{margin:0;font-size:15px;line-height:1.5;color:#14201a}.pe-s{text-wrap:pretty}
+:is(ul,.sec ul).pe-t{list-style:none;margin:10px 0 0;padding:0}:is(li,.sec ul li):is(.pe-t li){margin:0;padding:10px 0;border-top:1px solid #e2e9e5}.pe-v{font-weight:600}
+.pe-i,.pe-a,.pe-e{font-size:13px;color:#46554c}.pe-i,.pe-a{margin-top:2px}.pe-a a{color:#176b3b}.pe-e{padding-top:10px;border-top:1px solid #e2e9e5}
+.pe{box-sizing:border-box;max-width:980px;color:#14201a;font-size:15px;line-height:1.5}.pe *{box-sizing:border-box}.pe [hidden]{display:none!important}
+.pe-lead{margin:0;max-width:68ch;font-size:18px;line-height:1.5;text-wrap:pretty}
+.pe-rg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pe button{font:inherit;cursor:pointer}
+.pe-rg button{min-height:36px;padding:6px 14px;border:1px solid #d5ded8;border-radius:10px;background:#fff;color:#14201a;font-size:13px;font-weight:600}.pe-rg button span{margin-left:2px;font-weight:400;color:#5f6d65}.pe-rg button:hover{border-color:#9fc3ae}
+.pe-rg [aria-pressed=true]{background:#176b3b;border-color:#176b3b;color:#fff}.pe-rg [aria-pressed=true] span{color:#d9ecdf}
+.pe-g{margin-top:32px}.pe-g h2{margin:0;font-size:22px;line-height:1.3;font-weight:700}.pe-g>p{margin:2px 0 10px;font-size:13px;color:#5f6d65}
+.pe-r{border-top:1px solid #e2e9e5}.pe-g>div{border-bottom:1px solid #e2e9e5}
+.pe-r summary{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) minmax(0,300px);gap:20px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none}.pe-r summary::-webkit-details-marker{display:none}
+.pe-r summary:hover .pe-n{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.pe :focus-visible{outline:3px solid #176b3b;outline-offset:2px;border-radius:6px}
+.pe-n{font-weight:600;line-height:1.35}.pe-b{height:12px}.pe-b i{display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0;background:#c2410c}
+[data-g=per] .pe-b i{background:#b45309}
+.pe-m b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.pe-m em{font-style:normal;font-weight:400;font-size:13px;color:#46554c}.pe-m small{display:block;font-size:13px;line-height:1.4;color:#5f6d65}
+.pe-g:is([data-g=none],[data-g=prop]) summary{grid-template-columns:minmax(0,1fr) minmax(0,300px)}.pe-g:is([data-g=none],[data-g=prop]) .pe-b{display:none}
+.pe-d{max-width:760px;padding:0 4px 18px}.pe-d>p:last-child{margin:12px 0 0}.pe-d a{color:#176b3b}
+.pe-all{margin-top:10px;padding:8px 0;border:0;background:none;color:#176b3b;font-size:13px;font-weight:600}.pe-all:hover{text-decoration:underline}
+.pe-ft{margin:28px 0 0;font-size:13px;color:#5f6d65}
+@media (max-width:700px){
+ .pe{padding:14px 16px 24px}.pe-lead{font-size:17px}.pe-rg{flex-wrap:nowrap;overflow-x:auto;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}.pe-rg button{flex:none}
+ .pe-g:is([data-g]) summary{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 0}.pe-b{height:8px;margin:2px 0}.pe-d{padding:0 0 16px}
+}

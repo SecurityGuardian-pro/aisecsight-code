@@ -116,7 +116,7 @@ function tags(title, desc, url, base, type, img, en) {
 }
 /* 英文版页签（2026-11-27）：?lang=en 时 canonical 指向英文网址、标题与描述用英文、og:locale 为 en_US；中英两版互标 hreflang（x-default 指中文）。
    EN_TABS 与页面 isI18nTab 对应（法规库 list 与十大 top10 于 2026-11-28 加入；首页 home 2026-12-25 加入）；白皮书 2026-11-27 加入，安全动态、大事记 2026-11-28 加入（大事记单条页 /incidents/<编号> 的英文版只在页面里切换，head 仍是中文、不标 hreflang） */
-const EN_TABS = ['experts', 'weekly', 'recboard', 'board', 'capboard', 'offboard', 'agentboard', 'connect', 'wish', 'about', 'wp', 'safety', 'incidents', 'home', 'list', 'top10', 'guide', 'attacks', 'mine'];   // guide：法规向导 2026-12-09   // safety、incidents、首页（list）与十大（top10）2026-11-28 加入
+const EN_TABS = ['experts', 'weekly', 'recboard', 'board', 'capboard', 'offboard', 'agentboard', 'connect', 'wish', 'about', 'wp', 'safety', 'incidents', 'home', 'list', 'top10', 'guide', 'attacks', 'mine', 'calendar', 'penalty'];   // guide：法规向导 2026-12-09   // safety、incidents、首页（list）与十大（top10）2026-11-28 加入
 const META_EN = {
   experts: ['Expert Posts: what AI security and cybersecurity experts are saying', 'Recent security posts by experts such as Bruce Schneier, Simon Willison, Brian Krebs and Troy Hunt, with links to the originals.'],
   weekly: ['AI Security Weekly Brief: the week in review', 'Every Monday: the past week’s key AI security and governance news, law-related reports, laws under review and leaderboard changes. RSS available.'],
@@ -135,6 +135,8 @@ const META_EN = {
   top10: ['Top 10 AI Security Laws & Standards', 'The 10 AI security laws and standards most worth prioritizing, ranked by binding force, scope, relevance and actionability, with related laws.'],
   attacks: ['AI Attack Technique Map: how incidents happened and what to do', 'AI security incidents mapped to MITRE ATLAS techniques. See which incidents used each technique, how it was done and how to defend.'],
   mine: ['My Stack: AI vulnerabilities, incidents and law dates that concern you', 'Pick the AI tools you use to see related vulnerabilities, incidents and upcoming law dates. No sign-up; your choices stay in your browser.'],
+  calendar: ['AI Law Calendar: when each AI law and deadline takes effect', 'Upcoming effective dates, deadlines and reporting dates of AI laws in the US, EU, China and Asia. Subscribe from your calendar app.'],   // 2027-01-01 EN0103
+  penalty: ['AI Law Penalties: maximum fines compared, from the EU AI Act to US states', 'How much can an AI law fine you? Maximum penalties in the EU, US states, China and South Korea compared, with sources.'],
   guide: ['Law Finder: which AI laws apply to me? 3 questions, 30 seconds', 'Answer 3 questions to see which AI security laws you must follow or should consult, with each law’s scope and the next key dates. Not legal advice.'],
   wp: ['AI Security Reports: white papers and guides from NIST, ENISA, OWASP and more', 'AI security and governance white papers and research reports from TC260, CAICT, ENISA, OWASP, CSA and others, with links to the official originals.'],
 };

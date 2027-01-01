@@ -128,3 +128,8 @@
 .gl.m .gl-pen .gl-v{font-size:18px}
 .gl.m .gl-c small{font-size:13px}
 .gl.m .gl-go{font-size:14px;padding:4px 0}
+/* 英文罚则正文（GL.penEn）与中国法规的背景说明（GL.bgEn），2027-01-01 EN0103 */
+.pe-s,.pe-v,.pe-f,.pe-i,.pe-a,.pe-e{margin:0;font-size:15px;line-height:1.5;color:#14201a}.pe-s{text-wrap:pretty}
+:is(ul,.sec ul).pe-t{list-style:none;margin:10px 0 0;padding:0}:is(li,.sec ul li):is(.pe-t li){margin:0;padding:10px 0;border-top:1px solid #e2e9e5}.pe-v{font-weight:600}
+.pe-i,.pe-a,.pe-e{font-size:13px;color:#46554c}.pe-i,.pe-a{margin-top:2px}.pe-a a{color:#176b3b}.pe-e{padding-top:10px;border-top:1px solid #e2e9e5}
+.gl-bg{margin:14px 0;padding:12px 14px;border-radius:12px;background:#f4f6f5;font-size:13px;line-height:1.55;color:#374151}.gl-bg b{display:block;color:#14201a}
