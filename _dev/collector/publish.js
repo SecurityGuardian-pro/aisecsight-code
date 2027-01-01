@@ -924,9 +924,10 @@ const STORY_MERGE = [
     lead: /ebglaw\.com\/health-law-advisor\/colorados-new-ai-law/i },
   /* z. 人工智能法草案提请初次审议（2026-12-28）：各家写 AI law / AI bill / 综合性法律，分成了三张（11 家、7 家、1 家）。主条目用中国网刊的新华社报道（已核原文页）。
      公开征求意见、通过、全文解读是后面的事，不认，照样单列。
-     12-29：漏认带书名号的《人工智能法（草案）》、送审、opens first review、tables，腾讯网一篇评论带着 9 家初审报道另成一张，补上 */
-  { id: '2026-12 中国人工智能法草案提请初次审议', from: '2026-12-27', to: '2027-01-02',
-    re: /^(?![\s\S]*(将审议|征求意见|越南|韩国|日本|印度|欧盟|巴西|俄罗斯|Korea|Vietnam|India|public comment|解读|通过了|\bpass(es|ed)\b|\badopt(s|ed)\b))[\s\S]*(China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}draft (law on )?(AI|artificial intelligence)|China[\s\S]{0,40}(opens? (its )?first review|begins? reviewing|tables|submitted)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China.s first (AI|artificial intelligence) (law|bill) draft submitted|人工智能法[案律]?[（(]?草案[）)]?》?[\s\S]{0,20}(提请|提交|送审|初审|初次审议|首次审议)|(提请|提交|审议)[\s\S]{0,16}人工智能法[案律]?[（(]?草案|^(理解国内首部人工智能法的四个|人工智能法要来了))/i,
+     12-29：漏认带书名号的《人工智能法（草案）》、送审、opens first review、tables，腾讯网一篇评论带着 9 家初审报道另成一张，补上。
+     2027-01-01：新华网、科技日报等 7 家的专家解读「人工智能综合性立法正当其时 / 恰逢其时」又另成一张，AI 综述的标题和主卡几乎一样，也并进来 */
+  { id: '2026-12 中国人工智能法草案提请初次审议', from: '2026-12-27', to: '2027-01-04',
+    re: /^(?![\s\S]*(将审议|征求意见|越南|韩国|日本|印度|欧盟|巴西|俄罗斯|Korea|Vietnam|India|public comment|(?<!专家)解读|通过了|\bpass(es|ed)\b|\badopt(s|ed)\b))[\s\S]*(China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China[\s\S]{0,30}(submits?|mulls?|reviews?|deliberates?)[\s\S]{0,40}draft (law on )?(AI|artificial intelligence)|China[\s\S]{0,40}(opens? (its )?first review|begins? review(ing| of)|tables|submitted)[\s\S]{0,40}(\bAI\b|artificial intelligence)[ -](law|bill|legislation)|China.s first (AI|artificial intelligence) (law|bill) draft submitted|人工智能法[案律]?[（(]?草案[）)]?》?[\s\S]{0,20}(提请|提交|送审|初审|初次审议|首次审议)|(提请|提交|审议)[\s\S]{0,16}人工智能法[案律]?[（(]?草案|人工智能综合性立法[\s\S]{0,4}(正当其时|恰逢其时|时机已至)|^(理解国内首部人工智能法的四个|人工智能法要来了))/i,
     urlRe: /china\.org\.cn\/2026-12\/28\/content_118830026|news\.jkn\.co\.kr\/editions\/chinese\/post\/1203078|theblockbeats\.info\/flash\/385040|unite\.ai\/(zh-cn\/)?chinas-draft-ai-law-proposes-lifecycle-oversight/i,
     main: { url: 'http://www.china.org.cn/2026-12/28/content_118830026.shtml', source: '新华社（中国网）', tier: 'media', date: '2026-12-28T05:31:44.000Z',
       title: 'China\'s top legislature mulls draft AI law', titleZh: '人工智能法草案提请全国人大常委会初次审议',

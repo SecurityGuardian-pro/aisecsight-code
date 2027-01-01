@@ -784,12 +784,12 @@ function sendItemMissing(req, res, kind, tab) {
   res.writeHead(404, Object.assign({ 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' }, SEC_HEADERS));
   res.end(req.method === 'HEAD' ? undefined : html);
 }
-/* 单条内容（法规、合规问答、大事记）：页面或问答数据改了才重建索引；隐藏的页签不提供 */
+/* 单条内容（法规、合规问答、大事记）：页面或问答数据改了、或北京时间过了一天才重建索引；隐藏的页签不提供 */
 let ITEMS = { key: '' };
 function items() {
   const L = api.loadLaws(PAGE_FILE), qf = path.join(ROOT, 'data', 'qa-data.json');
   let qaAt = 0; try { qaAt = fs.statSync(qf).mtimeMs; } catch (e) { /* 没有问答数据 */ }
-  const key = L.at + '|' + qaAt;
+  const key = L.at + '|' + L.day + '|' + qaAt;   // 北京时间换了一天也重建：法规状态到生效日会变（2027-01-01：只看文件时间，手机版中文详情在生效日还写「已签署」）
   if (ITEMS.key === key) return ITEMS;
   let qa = []; try { qa = JSON.parse(fs.readFileSync(qf, 'utf8')).items || []; } catch (e) { /* 同上 */ }
   const inc = L.incidents || [], ids = seo.incidentIds(inc);
