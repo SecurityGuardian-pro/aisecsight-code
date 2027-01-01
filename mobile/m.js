@@ -178,9 +178,12 @@ const MO = (() => {
     const say = (v, f) => { const d = new Date(v), n = new Date(), h = d.getHours(), tm = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'), md = MO[d.getMonth()] + ' ' + d.getDate(), day = md + (d.getFullYear() !== n.getFullYear() ? ', ' + d.getFullYear() : '');
       return f === 't' ? tm : f === 'd' ? day : f === 'r' ? (ymd(d) === ymd(n) ? tm : day) : f === 'x' ? tm + ' · ' + md + ', ' + d.getFullYear() : day + ', ' + tm; };
     const set = () => $$('time[data-at]:not([data-ok])').forEach(x => { const s = say(x.dataset.at, x.dataset.f); if (x.textContent !== s) x.textContent = s; x.setAttribute('data-ok', ''); });
-    const box = $('#dynList'), same = new Date().getTimezoneOffset() === -480;
+    const box = $('#dynList');
     const regroup = () => {
-      if (!box || same) return;
+      if (!box) return;
+      /* 按读者当地的日期排：同一天里国际新闻在前、中文来源（data-lo）在后（EN0102）；顺序没变就不动 */
+      const cs = [...box.children].filter(c => c.classList.contains('ev')).map(c => { const t = c.querySelector('.ev-s time[data-at]'), d = new Date(t ? t.dataset.at : 0); return { c, k: ymd(d), l: +(c.dataset.lo || 0), t: +d }; }), st = cs.slice().sort((a, b) => (b.k - a.k) || (a.l - b.l) || (b.t - a.t));
+      if (st.some((x, i) => x !== cs[i])) st.forEach(x => box.appendChild(x.c));
       const now = new Date(), yd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1); let last = 0, n = 0, head = null;
       $$('#dynList > .day').forEach(x => x.remove());
       [...box.children].forEach(c => { const t = c.querySelector('.ev-s time[data-at]'); if (!t) return; const d = new Date(t.dataset.at), k = ymd(d), md = MO[d.getMonth()] + ' ' + d.getDate();

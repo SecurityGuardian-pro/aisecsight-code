@@ -164,7 +164,7 @@ function posterEn(kind, it, c) {
     c = { en: true, L, lawsEn, incEn }；b = 法规详情字段（对不上是 null） */
 function itemEn(kind, it, c) { const p = posterEn(kind, it, c); return p && (kind === 'law' ? Object.assign({ b: lawE(c, it).b }, p) : Object.assign({ name: p.e.t }, p)); }
 /** 报道来源的英文名：来源表 → 本来就是英文的照用 → 网站域名 */
-const srcT = (s, u) => { const n = require('./aigen').srcEn(s) || String(s || ''); return hasZh(n) && u ? host(u) || n : n; };
+const srcT = (s, u) => { const n = (require('./aigen').srcEn(s) || String(s || '')).replace(/\s*[（(](X|Bluesky|LinkedIn)[）)]$/, ' on $1').replace(/，经\s*/, ' via '); return hasZh(n) && u ? host(u) || n : n; };
 
 /* ---------- 数据整理 ---------- */
 const strip = s => String(s == null ? '' : s).replace(/<[^>]+>/g, '');
@@ -228,13 +228,17 @@ function safetyCard(i, c) {
     const zo = hasZh(i.title), rs = i.reasonEn || (hasZh(i.reason) ? '' : i.reason);
     Object.assign(o, { t: i.titleEn || i.title, tr: zo && (i.titleEn || i.summaryEn) ? (i.enBy === 'manual' ? 'h' : 'm') : '', en: i.titleZh || (i.titleEn ? i.title : ''), srcT: srcT(o.src, i.url),
       sum: strip(i.summaryEn || (hasZh(i.summary) ? '' : i.summary) || ''), reason: strip(rs || ''), ...(o.alt ? { alt: { u: o.alt.u, n: srcT(o.alt.n, o.alt.u) } } : {}), laws: o.laws.map(l => ({ id: l.id, name: lawNm(c, law.get(l.id)) })), also: o.also.map(a => Object.assign(a, { nT: srcT(a.n, a.u) })) });
+    /* EN0102：卡片上只放第一句；中文原文另有英文报道的，标题、来源、链接用英文那篇；lo = 只有中文来源 */
+    const alt = ED.enAlt(i); if (alt) Object.assign(o, { t: alt.title, tr: '', src: alt.source || host(alt.url), srcT: srcT(alt.source, alt.url), go: alt.url });
+    Object.assign(o, { one: ED.enOne(o.ai ? o.ai.p[0].t : o.sum), lo: ED.enLocal(i) ? 1 : 0 });
   }
   return o;
 }
 /* 漏洞「怎么办」（2026-12-23，见 vulnfix.js）：手机只有中文，取 fix.zh = { s 单行, l 链接, b 受影响版本, n 说明, m 其余漏洞 }；没有的老卡片为 null */
 const fxOf = (i, en) => { const z = i && i.fix && (en ? i.fix.en && ED.enWalk(JSON.parse(JSON.stringify(i.fix.en))) : i.fix.zh); return z && z.s ? { s: z.s, l: (z.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: z.b || [], n: z.n || '', m: (z.m || []).filter(y => y && y.s).map(y => ({ s: y.s, l: (y.l || []).filter(x => x && /^https?:\/\//.test(x.u || '')), b: y.b || [], n: y.n || '' })) } : null; };
 const govHotOf = daily => { const hot = new Set(((daily && daily.hot) || []).flatMap(x => [x.url, x.link && x.link.url]).filter(Boolean)); return i => hot.has(i.url) || (i.also || []).some(a => a && hot.has(a.url)); };
-const byDate = (a, b) => new Date(b.date) - new Date(a.date);
+const byDate = (a, b) => new Date(b.date) - new Date(a.date), byDateEn = (a, b) => { const x = bjDay(a.date), y = bjDay(b.date); return x === y ? (ED.enLocal(a) - ED.enLocal(b)) || byDate(a, b) : x < y ? 1 : -1; };   // 英文版同一天里国际新闻在前（EN0102）
+const oldestOf = a => a.reduce((m, x) => !m || new Date(x.date) < new Date(m) ? x.date : m, '');
 const tally = cards => { const n = { all: cards.length, gov: 0, agent: 0, vuln: 0, model: 0 }; cards.forEach(x => { n[{ '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln' }[x.g] || 'model']++; }); return n; };
 /**
  * 安全动态页。c：{ safety（model-safety-data.json）, news（ai-news-data.json）, daily, item（?item=）, tag（?tag= 或 /agent、/vuln）, I, L }
@@ -251,7 +255,7 @@ function safetyModel(c) {
      把它记作另有报道的卡片（当前列表 → 往期）。在往期里的（列表最多 40 条，新条目进来后其余的移到往期）单独钉在列表上方（pin）；
      今日看点、Agent 接口给的往期条目链接都会到这里 */
   const own = i => !!fk && hlUrlKey(i.url) === fk;
-  const all = (c.week ? weekAll(S.concat(gov), c, now, focused) : S.concat(gov)).sort(byDate), SA = (c.sarch && c.sarch.items) || [], NA = (c.narch && c.narch.items) || [];
+  const all = (c.week ? weekAll(S.concat(gov), c, now, focused) : S.concat(gov)).sort(c.en ? byDateEn : byDate), SA = (c.sarch && c.sarch.items) || [], NA = (c.narch && c.narch.items) || [];
   let f = fk ? all.find(own) : null, pinIt = null;
   if (fk && !f) {
     pinIt = SA.find(own) || ((x => x && Object.assign({}, x, { type: GOV_TYPE }))(NA.find(own)));
@@ -262,7 +266,7 @@ function safetyModel(c) {
   const cutN = c.first && all.length > c.first ? Math.max(c.first, f ? all.indexOf(f) + 1 : 0) : all.length, rest = all.length - cutN;
   const items = all.slice(0, cutN).map(i => safetyCard(i, c)), pin = pinIt ? safetyCard(pinIt, c) : null;
     return { today, items, pin, focusKey: f ? f.url : pin ? pin.k : '', tag: /^(gov|agent|vuln|model)$/.test(c.tag || '') ? c.tag : '', head: safetyHead(S, c, now),
-    counts: tally(rest ? all.map(i => ({ g: sGroup(i.type) })) : items), rest, more: !!c.hasArchive, oldest: items.length ? items[items.length - 1].date : '' };
+    counts: tally(rest ? all.map(i => ({ g: sGroup(i.type) })) : items), rest, more: !!c.hasArchive, oldest: !items.length ? '' : rest ? items[items.length - 1].date : oldestOf(items) };
 }
 /** 近 7 个北京日的全部条目：当前列表 + 被新条目挤到往期的，去重；更早的不列。规则同电脑版 scxWeekFill */
 function weekAll(base, c, now, focused) {
@@ -293,6 +297,7 @@ function safetyHead(S, c, now) {
   const hot = ((c.daily && c.daily.hot) || []).map(x => [x.url, x.link && x.link.url].concat((x.others || []).map(o => o && o[1])).filter(Boolean));
   /* 首页头条（今日看点第 1 条）不在这里重复：近 24 小时还有别的才让开（2026-12-24 HL1224b） */
   { const top = new Set((hot[0] || []).map(hlUrlKey)), rest = data.filter(i => !dynUrls(i).some(u => top.has(hlUrlKey(u)))); if (rest.some(i => i.ld !== -1 && ts(i) >= now - 864e5)) data = rest; }
+  if (c.en) { const w = data.filter(i => !ED.enLocal(i) && i.ld !== -1 && ts(i) >= now - 2 * 864e5); if (w.length) data = w; }   // 英文版：近两天有国际新闻就从里面选（同电脑版）
   let pick = null; const BD = c.en ? ['New today', 'Last 24 hours', 'Latest'] : ['今天新发生', '近 24 小时', '最新'];
   for (const urls of hot) {
     const ks = new Set(urls.map(hlUrlKey)), hits = data.filter(i => dynUrls(i).some(u => ks.has(hlUrlKey(u))));
@@ -304,7 +309,7 @@ function safetyHead(S, c, now) {
   const th = new Map(Object.entries((c.sthumbs && c.sthumbs.items) || {}).filter(([, v]) => v && v.src).map(([u, v]) => [hlUrlKey(u), v]));
   const im = dynUrls(pick.it).map(u => th.get(hlUrlKey(u))).find(Boolean);
   const x = safetyCard(pick.it, c);
-  return { k: x.k, t: x.ai ? x.ai.t : x.t, ai: !!x.ai, src: x.src, srcT: x.srcT, date: x.date, g: x.g, badge: pick.badge,   // 有 AI 综述的用 AI 标题，标「AI 生成」（2026-12-09，同电脑版今日头条）
+  return { one: x.one || '', lo: x.lo, n: x.n, tr: x.tr, k: x.k, t: x.ai ? x.ai.t : x.t, ai: !!x.ai, src: x.src, srcT: x.srcT, date: x.date, g: x.g, badge: pick.badge,   // 有 AI 综述的用 AI 标题，标「AI 生成」（2026-12-09，同电脑版今日头条）
     img: im && /^\/data\/thumbs\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/.test(im.src) ? { src: im.src, by: im.by || '', byT: c.en ? srcT(im.by, im.page) : '', page: /^https?:\/\//.test(im.page || '') ? im.page : x.url } : null };
 }
 /**
@@ -433,7 +438,7 @@ function safetyMore(c, before, last, week, shown) {
   if (week) {   // 近 7 天里首屏没放的那些（UN1230）；之后「看更早的」从最后一条接着取
     const all = safetyModel(Object.assign({}, c, { week: true, first: 0, item: '' })).items, k = shown | 0,
       i = k && all[k - 1] && all[k - 1].date === before ? k : all.findIndex(x => new Date(x.date) < new Date(before)), items = i < 0 ? [] : all.slice(i);
-    M = { items, more: true, oldest: items.length ? items[items.length - 1].date : before };
+    M = { items, more: true, oldest: items.length ? oldestOf(items) : before };
   }
   return { html: enLinks(c, RR(c).safetyList(M.items, bjDay(), '', last || '')), more: M.more, oldest: M.oldest, last: M.items.length ? bjDay(M.items[M.items.length - 1].date) : (last || '') };
 }
@@ -940,7 +945,7 @@ function weeklyHtml(c, W) {
   const md = x => en ? ED.enMD(String(x)) : String(x).slice(5).replace('-', '.'), rg = en ? ED.enRg(d.from, d.to) : md(d.from) + '–' + md(d.to);
   const lawLink = id => law.has(id) ? '<a href="/law/' + esc(id) + '">' + esc(lawNm(c, law.get(id))) + '</a>' : esc(id);
   const ttl = i => (en && i.en && i.en.title) || i.titleZh || i.title;   // 英文读 en（digest.enrichEn 生成），同电脑版
-  const src = i => en ? srcT(i.source, i.url) : i.source, trz = i => en && i.en && i.en.tr ? ' <small class="dim">Translated from Chinese</small>' : '';
+  const src = i => en ? srcT(i.source, i.url) : i.source, cn = i => !!(i.en && i.en.tr && /[一-鿿]/.test(String(i.source || '').replace(/博客|，经/g, ''))), trt = i => en && i.en && i.en.tr ? (cn(i) ? 'Translated from Chinese' : 'Translated summary') : '', trz = i => trt(i) ? ' <small class="dim">' + trt(i) + '</small>' : '', intl = a => en ? a.filter(i => !cn(i)).concat(a.filter(cn)) : a;   // 英文版国际新闻在前（EN0102，同电脑版）
   const ptOf = i => en ? (i.en && i.en.point) || '' : i.point || (/[\u4e00-\u9fff]/.test(i.summaryZh || '') ? String(i.summaryZh) : '').replace(/\s+/g, ' ').split(/[。！？]/)[0].slice(0, 70);
   const also = n => n ? X(' · 另有 ' + n + ' 家报道', ' · ' + n + ' more report' + (n > 1 ? 's' : '')) : '';
   const wkLk = i => i.link && /^https?:\/\//.test(i.link.url || '') ? i.link : null;
@@ -948,7 +953,7 @@ function weeklyHtml(c, W) {
   const rank = k => k === 'incident' ? 0 : k === 'safety' ? 1 : 2;
   const lead = (d.lead || [['gov', (d.news || [])[0]], ['safety', (d.safety || [])[0]], ['gov', (d.news || [])[1]]].filter(x => x[1]).map(([kind, it]) => Object.assign({ kind }, it))).slice().sort((a, b) => rank(a.kind) - rank(b.kind));
   const tone = i => { if (i.kind === 'incident') return 'vuln'; if (i.kind === 'gov') return 'gov'; const g = sGroup(i.type); return g === '智能体安全' ? 'agent' : g === '漏洞与事件' ? 'vuln' : 'model'; };
-  const kind = i => i.kind === 'incident' ? X(i.label || '事件', i.label === '漏洞' ? 'Vulnerability' : 'Incident') : i.kind === 'gov' ? X('治理', 'Governance') : i.label === '研究' ? X('研究', 'Research') : i.type && i.type !== '漏洞与事件' ? X(i.type, TY[i.type] || 'AI security') : X('安全', 'AI security');
+  const kind = i => i.kind === 'incident' ? X(i.label || '事件', i.label === '漏洞' ? 'Vulnerability' : 'Incident') : i.kind === 'gov' ? X('治理', 'Policy') : i.label === '研究' ? X('研究', 'Research') : i.type && i.type !== '漏洞与事件' ? X(i.type, TY[i.type] || 'AI security') : X('安全', 'AI security');
   const sev = i => i.kind === 'gov' || i.label === '研究' ? '' : i.sev === 'h' ? X('高危', 'High severity') : i.sev === 'm' ? X('中危', 'Medium severity') : '';
   const ab = i => { const l = wkLk(i); return l && ((l.abroad && !en) || l.dead) ? (l.abroad && !en ? '国内可能打不开' : X('可能失效', 'May be broken')) : ''; };
   /* AI 摘要（规则 5 起的期，WL1222）：有就代替看点、标「AI 生成」（data-aigc）；没有时用看点，规则 5 起的期看点是套话或半句的不显示（同电脑版 wkPt） */
@@ -959,23 +964,24 @@ function weeklyHtml(c, W) {
     '<h1 class="d-h">' + X('AI 安全每周要点', 'AI Security Weekly Brief') + '</h1><p class="d-sub">' + X(esc(bjFmt(d.generated)) + ' 生成 · 每周一 06:00 汇总上一周', 'Published ' + ED.at(d.generated, 'dt') + ' · a new issue every Monday') + '</p>' +
     (c.pdf ? '<p style="margin-top:10px"><a class="mini pri" rel="nofollow" data-pdf href="/weekly/' + esc(d.id) + '.pdf' + (en ? '?lang=en' : '') + '">' + X('下载 PDF', 'Download PDF') + ' ↓</a></p>' : '') + '</div>';   // PDF1229
   if (issues.length > 1) h += '<details class="acc bx"><summary>' + X('往期 · 共 ' + issues.length + ' 期', 'Past issues · ' + issues.length) + '</summary>' + issues.map(w => '<a class="rel" href="/weekly/' + esc(w.id) + '"' + (w.id === d.id ? ' aria-current="page"' : '') + '><span class="q" style="background:var(--gl);color:var(--g)">' + w.no + '</span><span>' + X('第 ' + w.no + ' 期', 'Issue ' + w.no) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(en ? ED.enRg(w.from, w.to) : w.from + ' ～ ' + w.to) + '</small></span>' + H.ICO.chev + '</a>').join('') + '</details>';
-  h += '<div class="sec">' + X('本周 ' + lead.length + ' 件事', lead.length + ' thing' + (lead.length > 1 ? 's' : '') + ' this week') + '</div>' + (lead.length ? '<p class="bnote" style="padding-top:2px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，这 ' + lead.length + ' 件最值得关注。', 'We tracked ' + st.safety + ' AI security and ' + st.news + ' governance stories this week. ' + (lead.length > 1 ? 'These ' + lead.length + ' matter' : 'This one matters') + ' most.') + '</p>' + lead.map((i, k) => { const l = wkLk(i), b = WAI.aiOf(d, i), pt = b ? '' : lpt(i), t = ttl(i);
+  h += '<div class="sec">' + X('本周 ' + lead.length + ' 件事', lead.length + ' thing' + (lead.length > 1 ? 's' : '') + ' this week') + '</div>' + (lead.length ? '<p class="bnote" style="padding-top:2px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，这 ' + lead.length + ' 件最值得关注。', 'We tracked ' + st.safety + ' AI security and ' + st.news + ' policy stories this week. ' + (lead.length > 1 ? 'These ' + lead.length + ' matter' : 'This one matters') + ' most.') + '</p>' + intl(lead).map((i, k) => { const l = wkLk(i), b = WAI.aiOf(d, i), pt = b ? '' : lpt(i), t = ttl(i);
       return '<article class="wlead" style="--c:' + WK_TONE[tone(i)] + '"><div class="wl-t"><b>' + String(k + 1).padStart(2, '0') + '</b>' + [kind(i), sev(i), md(bjDay(i.date)), ab(i)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join('') + (b ? aiTag(i, b) : '') + '</div>' +
-        '<h3>' + esc(t) + '</h3>' + (b ? '<p class="wl-x">' + esc(en ? WAI.textOf(b, 'en', r => { const n = srcT(r.source, r.url); return n !== r.source ? n : ''; }) : WAI.textOf(b, 'zh')) + '</p>' : pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + (en && i.en && i.en.tr ? '<p class="dim" style="font-size:13px">Translated from Chinese</p>' : '') + H.fxLine(fxOf(i, en)) + '<div class="wl-s"><span>' + (i.source ? X('来源：', 'Source: ') + esc(src(i)) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', X('阅读原文 ›', 'Read the source ›')) + '</div></article>'; }).join('') : '<p class="prose">' + X('本周暂无重大事件。', 'No major events this week.') + '</p>');
-  h += '<div class="sec">' + X('本周概览', 'At a glance') + ' · ' + rg + '</div><p class="prose" style="font-size:15px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，' + st.lawNews + ' 条报道涉及 ' + st.laws + ' 部已收录法规，' + st.review + ' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。', 'Each section below lists the most-followed items, ranked by recommendation score and number of outlets. Items marked “Translated from Chinese” were machine-translated.') + '</p>' +
-    '<div class="wtiles">' + [['#b42318', st.safety, X('条 AI 安全动态', 'AI security items')], ['#15803d', st.news, X('条 AI 治理动态', 'AI governance items')], ['#1d4ed8', st.laws, X('部已收录法规有新报道（' + st.lawNews + ' 条）', 'laws in the news (' + st.lawNews + ' reports)')], ['#b45309', st.review, X('部法规有重要进展', 'laws with major developments')]].map(([cl, n, t]) => '<div style="--c:' + cl + '"><b>' + (n == null ? '—' : n) + '</b><span>' + esc(t) + '</span></div>').join('') + '</div>';
+        '<h3>' + esc(t) + '</h3>' + (b && en ? '<p class="wl-x">' + esc(b.points[0].en) + '</p>' + (b.points.length > 1 ? '<details class="wl-m"><summary>More</summary><p>' + esc(b.points.slice(1).map(p => p.en).join(' ')) + '</p></details>' : '') : b ? '<p class="wl-x">' + esc(WAI.textOf(b, 'zh')) + '</p>' : pt && pt !== t ? '<p>' + esc(pt) + '</p>' : '') + (trt(i) ? '<p class="dim" style="font-size:13px">' + trt(i) + '</p>' : '') + H.fxLine(fxOf(i, en)) + '<div class="wl-s"><span>' + (i.source ? X('来源：', 'Source: ') + esc(src(i)) : '') + '</span>' + out((l || i).url, l ? l.src || '' : i.source || '', X('阅读原文 ›', 'Read the source ›')) + '</div></article>'; }).join('') : '<p class="prose">' + X('本周暂无重大事件。', 'No major events this week.') + '</p>');
+  h += '<div class="sec">' + X('本周概览', 'At a glance') + ' · ' + rg + '</div><p class="prose" style="font-size:15px">' + X('本周共 ' + st.safety + ' 条 AI 安全动态、' + st.news + ' 条治理动态，' + st.lawNews + ' 条报道涉及 ' + st.laws + ' 部已收录法规，' + st.review + ' 部法规有重要进展。下面每栏取本周最受关注的几条（按推荐度与报道家数排序）。', 'Each section below lists the most-followed items, ranked by recommendation score and number of outlets, international news first. Items marked “Translated from Chinese” were machine-translated.') + '</p>' +
+    '<div class="wtiles">' + [['#b42318', st.safety, X('条 AI 安全动态', 'AI security stories')], ['#15803d', st.news, X('条 AI 治理动态', 'policy stories')], ['#1d4ed8', st.laws, X('部已收录法规有新报道（' + st.lawNews + ' 条）', 'laws in the news (' + st.lawNews + ' reports)')], ['#b45309', st.review, X('部法规有重要进展', 'laws with major developments')]].map(([cl, n, t]) => '<div style="--c:' + cl + '"><b>' + (n == null ? '—' : n) + '</b><span>' + esc(t) + '</span></div>').join('') + '</div>';
   const revMap = new Map((d.review || []).map(x => [x.id, x]));
   const srcList = arr => '<ul class="wsrc">' + arr.map(e => '<li>' + out(e.url, e.source || '', esc(ttl(e))) + trz(e) + (e.source ? '<span>' + esc(src(e) + also(e.alsoCount)) + '</span>' : '') + '</li>').join('') + '</ul>';
   const wLaw = (x, items, flagged) => '<details class="wlaw"><summary><span>' + esc(law.has(x.id) ? lawNm(c, law.get(x.id)) : x.id) + (flagged ? ' <span class="tag a">⚠ ' + X('有重要进展', 'Major development') + '</span>' : '') + '</span><em>' + X(items.length + ' 条', items.length + ' report' + (items.length > 1 ? 's' : '')) + '</em></summary>' + srcList(items) + '<p class="wl-go"><a href="/law/' + esc(x.id) + '">' + X('看这部法规的详情', 'Law details') + ' ›</a></p></details>';
   const lawsD = (d.laws || []).map(x => { const rv = revMap.get(x.id), urls = new Set(x.items.map(e => e.url)); return wLaw(x, x.items.concat(rv ? rv.items.filter(e => !urls.has(e.url)) : []), !!rv); })
     .concat((d.review || []).filter(x => !(d.laws || []).some(l => l.id === x.id)).map(x => wLaw(x, x.items, true)));
   h += '<div class="sec">' + X('法规动态', 'Law news') + '</div>' + (lawsD.length ? '<p class="bnote" style="padding-top:2px">' + X('本周有新报道的法规；标 ⚠ 的有通过、生效、修订、推迟等重要进展，以官方原文为准。点开看报道。', 'Laws in the news this week; ⚠ marks a major development such as passage, entry into force, amendment or delay (check the official text). Tap a law for the reports.') + '</p><div class="wlaws">' + lawsD.join('') + '</div>' : '<p class="prose">' + X('本周没有报道提到已收录的法规。', 'No law in the library made the news.') + '</p>');
-  const rows = arr => arr.length ? '<ol class="wrows">' + arr.map((i, k) => { const pt = ptOf(i);
+  const rows = arr => arr.length ? '<ol class="wrows">' + intl(arr).map((i, k) => { const pt = ptOf(i);
       return '<li><span class="n">' + String(k + 1).padStart(2, '0') + '</span><div>' + out(i.url, i.source || '', esc(ttl(i)), 't') + trz(i) + (pt && pt !== ttl(i) ? '<p>' + esc(pt) + '</p>' : '') +
         '<span class="m">' + esc(en ? ED.enDay(bjDay(i.date)) : bjDay(i.date)) + ' · ' + (TIER_TEXT[i.tier] ? '<span class="tier t-' + i.tier + '">' + X(TIER_TEXT, TIER_TEXT_EN)[i.tier] + '</span>' : '') + esc((src(i) || '') + also(i.alsoCount)) + ((i.related || []).length ? X(' · 关联：', ' · Related: ') + i.related.map(lawLink).join(X('、', ', ')) : '') + '</span></div></li>'; }).join('') + '</ol>' : '<p class="prose">' + X('本周没有新条目。', 'Nothing new this week.') + '</p>';
-  h += '<div class="sec">' + X('AI 安全动态 · 前 ' + (d.safety || []).length + ' 条', 'AI security news · top ' + (d.safety || []).length) + '</div>' + rows(d.safety || []) + '<div class="sec">' + X('AI 治理动态 · 前 ' + (d.news || []).length + ' 条', 'AI governance news · top ' + (d.news || []).length) + '</div>' + rows(d.news || []);
+  const inLead = new Set(lead.map(i => i.url)), rest = a => (a || []).filter(i => !en || !inLead.has(i.url));   // 英文版不重复上面那几件事（同电脑版）
+  h += '<div class="sec">' + X('AI 安全动态 · 前 ' + (d.safety || []).length + ' 条', 'More AI security news') + '</div>' + rows(rest(d.safety)) + '<div class="sec">' + X('AI 治理动态 · 前 ' + (d.news || []).length + ' 条', 'More policy news') + '</div>' + rows(rest(d.news));
   const boards = (d.boards || []).length && c.bt && c.bt.wkBoards ? c.bt.wkBoards(d.boards, en, { esc, q: en ? '?lang=en' : '', name: b => en && b.tab ? c.bt.en['page.' + b.tab] || b.name : b.name, logo: x => (c.bt.wkVendor ? bAvatar(c.bt, c.bt.wkVendor(x)) : '') }) : '';   // 同电脑版 wkBoards（WB1230）
-  h += '<div class="sec">' + X('榜单变化', 'Board changes') + '</div><p class="bnote" style="padding-top:2px">' + (d.compareWith ? X('与 ' + esc(d.compareWith) + ' 期相比，前 10 名。▲ 上升几名，▼ 下降几名。', 'Top 10, compared with the issue of ' + esc(ED.enDay(d.compareWith)) + '. ▲ up, ▼ down, by how many places.') : X('前 10 名。', 'Top 10.')) + '</p>' + (boards || '<p class="prose">' + X('暂无榜单数据。', 'No board data yet.') + '</p>');
+  h += '<div class="sec">' + X('榜单变化', 'Rankings: who moved') + '</div><p class="bnote" style="padding-top:2px">' + (d.compareWith ? X('与 ' + esc(d.compareWith) + ' 期相比，前 10 名。▲ 上升几名，▼ 下降几名。', 'Top 10, compared with the issue of ' + esc(ED.enDay(d.compareWith)) + '. ▲ up, ▼ down, by how many places.') : X('前 10 名。', 'Top 10.')) + '</p>' + (boards || '<p class="prose">' + X('暂无榜单数据。', 'No board data yet.') + '</p>');
   const U = d.updates;
   const upd = !U ? [] : [
     (U.laws || []).length && '<li><b>' + X('新收录 ' + U.laws.length + ' 部法规与标准', U.laws.length + (U.laws.length > 1 ? ' laws and standards' : ' law or standard') + ' added') + '</b><ul class="wsrc">' + U.laws.map(x => '<li>' + lawLink(x.id) + '<span>' + esc(en ? (x.date ? 'Added ' + ED.enMD(x.date) : '') : [x.region, x.kind, x.date && x.date.slice(5).replace('-', '.') + ' 收录'].filter(Boolean).join(' · ')) + '</span></li>').join('') + '</ul></li>',

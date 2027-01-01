@@ -137,7 +137,7 @@
   const G_TONE = { '治理与监管': 'k k-gov', '智能体安全': 'k k-agent', '漏洞与事件': 'k k-vuln', '模型安全与评估': 'k k-model' };   // 类别颜色同首页、电脑版（2026-12-27 TC1227；原来治理黄、智能体绿，和首页对不上）
   const TIER = EN ? { gov: 'Official', org: 'Institution', media: 'Media' } : { gov: '官方', org: '机构', media: '媒体' };   // 同电脑版 TIER_TEXT
   const G_KEY = { '治理与监管': 'gov', '智能体安全': 'agent', '漏洞与事件': 'vuln', '模型安全与评估': 'model' };
-  const G_SHORT = EN ? { '治理与监管': 'Governance', '智能体安全': 'Agents', '漏洞与事件': 'Incidents', '模型安全与评估': 'Models' } : { '治理与监管': '治理', '智能体安全': '智能体', '漏洞与事件': '漏洞与事件', '模型安全与评估': '模型安全' }, G_MODEL = G_SHORT['模型安全与评估'];
+  const G_SHORT = EN ? { '治理与监管': 'Policy', '智能体安全': 'AI agents', '漏洞与事件': 'Incidents', '模型安全与评估': 'Model safety' } : { '治理与监管': '治理', '智能体安全': '智能体', '漏洞与事件': '漏洞与事件', '模型安全与评估': '模型安全' }, G_MODEL = G_SHORT['模型安全与评估'];
   const hm = v => { if (EN) return ED.at(v, 't'); const b = BJ(v); return p2(b.h) + ':' + p2(b.mi); };
   const dayKey = v => { const b = BJ(v); return b.y + '-' + p2(b.m) + '-' + p2(b.d); };
   const dayLabel = (k, today) => k === today ? LL('今天', 'Today') : k === new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10) ? LL('昨天', 'Yesterday') : LL(+k.slice(5, 7) + ' 月 ' + +k.slice(8) + ' 日', MD(k));
@@ -208,13 +208,17 @@
     if (f.m.length) return '<div class="ev-fxv"><b>' + LL('受影响版本', 'Affected versions') + '</b>' + f.m.map(y => '<p>' + esc(y.s) + (y.l.length ? ' · ' + fxLinks(y.l) : '') + '</p>' + one(y)).join('') + '</div>';
     const h = one(f); return h ? '<div class="ev-fxv"><b>' + LL('受影响版本', 'Affected versions') + '</b>' + h + '</div>' : '';
   }
+  /* 英文卡片（2027-01-01 EN0102，同电脑版英文新闻页）：类别、标题、一句话、来源和时间；其余点开看 */
+  const enBy = (x, f) => '<span class="ev-s">' + esc(x.srcT || x.src) + (x.n > 1 ? ' and ' + (x.n - 1) + (x.n === 2 ? ' other' : ' others') : '') + ' · ' + ED.at(x.date, f) + (x.ai ? ' · AI-written' + (x.lo ? ' from Chinese reports' : ' summary') : x.tr ? ' · ' + (x.lo ? 'Translated from Chinese' : 'Translated summary') : '') + '</span>';
+  const enTop = (x, t) => '<span class="ev-k ' + (G_TONE[x.g] || 'k k-model').slice(2) + '">' + (G_SHORT[x.g] || G_MODEL) + '</span><span class="ev-t">' + esc(t) + '</span>' + (x.one && x.one !== t ? '<span class="ev-one">' + esc(x.one) + '</span>' : '');
   function safetyCard(x, focus) {
-    return '<article class="ev' + (focus ? ' is-flash' : '') + '" data-g="' + (G_KEY[x.g] || 'model') + '"' + (x.en ? ' data-en="' + esc(x.en) + '"' : '') + (x.x ? ' data-x="' + esc(x.x) + '"' : '') + (focus ? ' id="focus"' : '') +
+    return '<article class="ev' + (focus ? ' is-flash' : '') + '"' + (EN && x.lo ? ' data-lo="1"' : '') + ' data-g="' + (G_KEY[x.g] || 'model') + '"' + (x.en ? ' data-en="' + esc(x.en) + '"' : '') + (x.x ? ' data-x="' + esc(x.x) + '"' : '') + (focus ? ' id="focus"' : '') +
       '>' +
+      (EN ? '<button class="ev-h" type="button" aria-expanded="' + !!focus + '">' + enTop(x, x.ai ? x.ai.t : x.t) + enBy(x, 't') + '</button>' :
       '<button class="ev-h" type="button" aria-expanded="' + !!focus + '"><span class="ev-m"><span class="tag ' + (G_TONE[x.g] || 'k k-model') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + (x.pick ? '<span class="tag a">' + LL('精选', 'Featured') + '</span>' : '') +
         /* 来源级别（同电脑版 tierChip：官方 = 政府、监管、立法与标准机构的原文；机构 = 企业与研究机构的自家发布；媒体 = 新闻媒体、个人博客、社交账号与转载） */
         (TIER[x.tier] ? '<span class="tier t-' + x.tier + '">' + TIER[x.tier] + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
-        '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + trMark(x)) + '</span></button>' + fxLine(x.fx) +
+        '<span class="ev-t">' + (x.ai ? esc(x.ai.t) : esc(x.t) + trMark(x)) + '</span></button>') + fxLine(x.fx) +
       '<div class="ev-b"' + (focus ? '' : ' hidden') + '>' +
         aiBlock(x) + fxMore(x.fx) + aiLaws(x) + (x.reason ? '<p class="ev-r"><b>' + LL('推荐理由', 'Why recommended') + '</b>' + esc(x.reason) + '</p>' : '') + srcList(x) +
         /* 报道家数与推荐度（同电脑版 scxMetaHtml；来源级别与来源名已在标题上方） */
@@ -233,6 +237,9 @@
   /* 今日头条（安全动态页顶）：有 AI 综述的多一个「AI 生成」标签，右边还有配图时来源名会被挤没，这时标签行折行、来源名放第二行（2026-12-09 复审截图） */
   function headCard(x) {
     if (!x) return '';
+    if (EN) return '<div class="sx-lead en ' + (G_TONE[x.g] || 'k k-model').slice(2) + (x.img ? ' im' : '') + '"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '">' + enTop(x, x.t) +
+      (x.img ? '<span class="sx-pic"><img src="' + esc(x.img.src) + '" width="240" height="136" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>' : '') + enBy(x, 'r') + '</a>' + (x.img ? '<p class="sx-by">Image: <a' + extA(x.img.page, x.img.by, 'safety') + '>' + esc(x.img.byT || x.img.by || 'source') + '</a></p>' : '') +
+      '<button class="sx-m" type="button" aria-expanded="false"><span>More</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>';
     return '<div class="sx-lead ' + (G_TONE[x.g] || 'k k-model').slice(2) + (x.img ? ' im' : '') + '"><a class="sx-a" href="/safety?item=' + esc(encodeURIComponent(x.k)) + '" data-k="' + esc(x.k) + '"><span class="sx-tx">' +
       '<span class="ev-m' + (x.ai ? ' wrap' : '') + '"><span class="tag now">' + esc(x.badge) + '</span><span class="tag ' + (G_TONE[x.g] || 'k k-model') + '">' + (G_SHORT[x.g] || G_MODEL) + '</span>' + (x.ai ? '<span class="tag ai">' + LL('AI 生成', 'AI-generated') + '</span>' : '') + '<span class="ev-s">' + esc(x.srcT || x.src) + ' · ' + hm(x.date) + '</span></span>' +
       '<span class="sx-t">' + esc(x.t) + '</span></span>' + (x.img ? '<span class="sx-pic"><img src="' + esc(x.img.src) + '" width="240" height="136" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>' : '') + '</a>' + (x.img ? '<p class="sx-by">' + LL('图：', 'Image: ') + '<a' + extA(x.img.page, x.img.by, 'safety') + '>' + esc(x.img.byT || x.img.by || LL('原文', 'source')) + '</a></p>' : '') +
@@ -242,10 +249,11 @@
   function safetyPage(M) {
     const C = M.counts || {};
     const chips = [['', LL('全部', 'All'), C.all], ['gov', G_SHORT['治理与监管'], C.gov], ['agent', G_SHORT['智能体安全'], C.agent], ['vuln', G_SHORT['漏洞与事件'], C.vuln], ['model', G_MODEL, C.model]];
+    if (EN) chips.splice(1, 4, chips[3], chips[2], chips[4], chips[1]);   // 事件在前，政策在后
+    const mine = '<a class="pl-entry" href="/mine"><b>' + LL('和我有关', 'My Stack') + '</b><span>' + LL('勾选你用的工具，列出相关的', 'Tick your tools, see what matters') + '</span><em aria-hidden="true">›</em></a>';
     return dynSub('safety') +
 
-      '<a class="pl-entry" href="/mine"><b>' + LL('和我有关', 'My Stack') + '</b><span>' + LL('勾选你用的工具，列出相关的', 'Tick your tools, see what matters') + '</span><em aria-hidden="true">›</em></a>' +
-      headCard(M.head) +
+      (EN ? headCard(M.head) + mine : mine + headCard(M.head)) +
       /* 搜索（标题、摘要、推荐理由、来源、类别，同电脑版）（2026-12-02 逐页对照补） */
       '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索安全动态', 'Search security news') + '</span><input id="dynQ" type="search" placeholder="' + LL('搜标题、摘要（如：越狱、智能体、漏洞）', 'Search titles and summaries') + '" autocomplete="off" enterkeyhint="search"></label>' +
       '<div class="chips" id="dynF" role="group" aria-label="' + LL('按类别', 'By category') + '">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-g="' + k + '" aria-pressed="' + (k === (M.tag || '')) + '">' + n + '<em>' + (c || 0) + '</em></button>').join('') + '</div>' +

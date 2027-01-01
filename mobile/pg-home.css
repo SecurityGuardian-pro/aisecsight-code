@@ -132,3 +132,6 @@ body:not(.hm-full) .hm-live .ag-root{padding:0!important;background:transparent!
 .hm .hm-lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mut);--up:#17663a;--dn:#b42318}.hm-lg span{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:820px){.hm-b2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.hm-rk .hm-lo,.hm .hm-bc .hm-gl{display:none}.hm-rk li{grid-template-columns:22px 42px 24px minmax(0,auto) minmax(0,1fr) auto;min-height:36px}.hm .hm-rk .hm-vl{width:24px;height:24px}.hm-bds .hm-hd{flex-wrap:wrap}}
+/* 英文比中文长：标题不截断，其余四条最多两行，那句话最多三行（2027-01-01 EN0102） */
+.hm:lang(en) .hm-tt span{-webkit-line-clamp:2;text-wrap:pretty}.hm:lang(en) .hm-on .hm-tt span{display:block;text-wrap:balance}.hm:lang(en) .hm-bd p{-webkit-line-clamp:4}
+@media(min-width:821px) and (max-height:980px){.hm:lang(en) .hm-it:nth-child(5){display:none}}/* 矮屏：标题占两行，留四条，法规日期才露得全 */

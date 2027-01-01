@@ -252,6 +252,7 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .ev-fxv ul{margin:2px 0 0;padding-left:1.1em}
 .ev-fxv p{margin-top:4px}
 .ev-fxv .n{color:var(--mute)}
+.wl-m{margin-top:4px;font-size:15px;line-height:1.6;color:var(--ink2)}.wl-m summary{display:inline-block;padding:6px 0;font-size:13px;font-weight:600;color:var(--g2)}
 .wlead .ev-fx{margin-top:8px;padding:0;font-size:13px}
 .ev-x{display:flex;gap:8px;margin-top:10px}
 .mini{min-height:44px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;color:var(--ink)}
@@ -822,6 +823,18 @@ html.pst-lock,html.pst-lock body{overflow:hidden}
 .sx-t{display:block;margin-top:7px;font-size:17px;line-height:1.5;font-weight:750}
 .sx-pic{flex:none;width:112px;height:64px;margin-top:2px;border-radius:10px;overflow:hidden;background:var(--line2)}
 .sx-pic img{display:block;width:100%;height:100%;object-fit:cover}
+/* 英文新闻（2027-01-01 EN0102）：类别、标题、一句话、来源时间，没有卡片框 */
+.ev-k{display:block;font-size:13px;line-height:1.4;font-weight:650;color:var(--c)}
+.ev-one{display:block;margin-top:5px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.ev-h[aria-expanded="true"] .ev-one,.sx-lead.en:has(.sx-m[aria-expanded="true"]) .ev-one{display:none}.sx-lead.en .ev-b{padding-left:16px;padding-right:16px}
+html[lang="en"] .ev-h{padding:14px 16px 13px}html[lang="en"] .ev-t{margin-top:3px;line-height:1.35;text-wrap:pretty}
+html[lang="en"] :is(.ev-h,.sx-a)>.ev-s{display:block;margin-top:7px;font-size:13px;line-height:1.45;color:var(--mute);white-space:normal}
+html[lang="en"] .ev-fx{margin-top:-4px}
+.sx-lead.en{margin:0;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:#fff;box-shadow:none}
+.sx-lead.en .sx-a,.sx-lead.en.im .sx-a{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;padding:16px 16px 12px}
+.sx-lead.en.im .sx-a{grid-template-columns:minmax(0,1fr) 124px}.sx-lead.en :is(.ev-k,.ev-t,.ev-s){grid-column:1/-1}
+.sx-lead.en .ev-t{margin-top:4px;font-size:24px;line-height:1.25;font-weight:750;text-wrap:balance}.sx-lead.en .ev-one{margin-top:8px;font-size:17px}
+.sx-lead.en.im .sx-pic{align-self:start;width:124px;height:78px;min-height:0;margin-top:11px;border-radius:8px}.sx-lead.en .sx-by{margin:-4px 0 0;padding:0 16px 10px;text-align:left}
 .sx-by{margin-top:-6px;padding:0 14px 10px;font-size:13px;color:var(--mute);text-align:right}
 .sx-by a{color:var(--g2)}
 /* 有配图（2026-12-28 NT1228）：标签与来源占满整行，标题和图并排、图跟标题一样高，出处紧贴在图下面 */

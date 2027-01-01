@@ -774,7 +774,9 @@ function safetyCands() {
   });
   const cut = Date.now() - 864e5, ts = it => new Date(it.date).getTime() || 0, byScore = (a, b) => ((b.score || 0) - (a.score || 0)) || (ts(b) - ts(a));
   const recent = a => a.filter(it => ts(it) >= cut).sort(byScore).slice(0, 3);
-  recent(safety).concat(recent(news), safety.slice().sort((a, b) => ts(b) - ts(a)).slice(0, 2))
+  /* 英文版头条从近两天里选（EN0102）：再加近两天推荐度前 6 的安全条目、前 3 的治理条目 */
+  const two = (a, n) => a.filter(it => ts(it) >= Date.now() - 2 * 864e5).sort(byScore).slice(0, n);
+  recent(safety).concat(recent(news), two(safety, 6), two(news, 3), safety.slice().sort((a, b) => ts(b) - ts(a)).slice(0, 2))
     .forEach(it => add(urlsOf(it), urlsOf(it).slice(0, 4)));
   return out;
 }
@@ -788,6 +790,13 @@ function safetyPick(urls) {
       if (dailyNeeds(t, now)) { pending = true; break; }
       if (usableSrc(t)) { const img = Object.assign({ src: t.src, by: t.by }, u !== c.cands[0] ? { page: u } : {}); c.keys.forEach(k => { if (!items[k]) items[k] = img; }); break; }
     }
+  }
+  /* 取过图的就留着（2027-01-01 TK0101）：条目还在页面上，就不因为掉出上面的候选名单而没了图。只查缓存，不多取网址 */
+  const rd = f => ((store.readJSON(path.join(store.DATA_DIR, f), null) || {}).items) || [];
+  for (const it of rd('model-safety-data.json').concat(rd('ai-news-data.json'))) {
+    if (!it || items[it.url] || !(new Date(it.date).getTime() >= now - 7 * 864e5)) continue;
+    const keys = [it.url].concat((it.also || []).map(a => a && a.url)).filter(u => /^https?:\/\//.test(u || '')), u = keys.slice(0, 4).find(k => urls[k] && usableSrc(urls[k]));
+    if (u) { const img = Object.assign({ src: urls[u].src, by: urls[u].by }, u !== keys[0] ? { page: u } : {}); keys.forEach(k => { if (!items[k]) items[k] = img; }); }
   }
   return { items, pending };
 }

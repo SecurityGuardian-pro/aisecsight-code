@@ -9,6 +9,7 @@
  */
 'use strict';
 const crypto = require('crypto');
+const ED = require('./endate');
 const AIB = require('./ai-brief'), aigen = require('./aigen');
 const { hlUrlKey } = require('./daily');
 const atlas = require('./atlas'), mine = require('./mine'), oversea = require('./oversea');
@@ -81,14 +82,14 @@ function home(o) {
   const safe = !hide.includes('safety');
   const hot = (dy.hot || []).slice(0, 5).map(x => {
     const it = find(x.card || x.url), b = it && it.aiBrief && AIB.packOk(it.aiBrief) ? it.aiBrief : null;
-    const say = lang => { const p = b && b.points && b.points[0]; if (!p) return ''; const r = AIB.line(b, p, lang, r => aigen.srcEn(r.source)); return strip(r.cite + r.text); };
+    const say = lang => { const p = b && b.points && b.points[0]; if (!p) return ''; const r = AIB.line(b, p, lang, r => aigen.srcEn(r.source)); return strip(lang === 'en' ? r.text : r.cite + r.text); };   // 英文只放那句话，来源就写在下面（EN0102）
     const lk = x.link && /^https?:\/\//.test(x.link.url || '') ? x.link.url : x.url;
     const tEn = (b && b.titleEn) || x.titleEn || (!hasZh(x.title) ? x.title : '');
     const im = x.img && /^\/data\/thumbs\/[a-f0-9]{16}\.jpg$/.test(x.img.src || '') ? { src: x.img.src, by: x.img.by || '', byEn: imgByEn(x.img.by || '', x.img.page || x.url) } : null;
     const inc = Array.isArray(x.hb) && x.hb[3] > 0 && !x.type;
     const xs = hide.includes('experts') ? [] : (x.experts || []).filter(e => e && e.who && e.name).slice(0, 3).map(e => ({ w: e.who, z: e.zh || e.name, e: String(e.name).replace(/（.*$/, '').trim(), a: AV_RE.test(e.avatar || '') ? e.avatar : '' }));
-    return { t: (b && b.title) || x.titleZh || x.title, tEn, p: say('zh') || strip(x.point || ''), pEn: b ? say('en') : '', s: strip(x.sum || ''), n: Math.max(x.n || 1, 1 + (x.also || []).length), cat: inc ? 0 : catOf(x.type),
-      u: x.card && safe ? '/safety?item=' + encodeURIComponent(x.card) : lk, g: 'news:' + hlUrlKey(x.card || x.url), img: im, ...srcNames(x), ex: xs };
+    return { t: (b && b.title) || x.titleZh || x.title, tEn, p: say('zh') || strip(x.point || ''), pEn: b ? say('en') : it ? ED.enOne([it.summaryEn, it.summary].find(s => s && !hasZh(s)) || '') : '', s: strip(x.sum || ''), n: Math.max(x.n || 1, 1 + (x.also || []).length), cat: inc ? 0 : catOf(x.type),
+      u: x.card && safe ? '/safety?item=' + encodeURIComponent(x.card) : lk, g: 'news:' + hlUrlKey(x.card || x.url), img: im, ...srcNames(x), ex: xs, ...(it && ED.enLocal(it) ? { lo: 1 } : {}) };
   });
   const byId = new Map((o.laws || []).map(l => [l.id, l]));
   const laws = (hide.includes('timeline') || !o.cal ? [] : o.cal.events || []).filter(e => !e.past && e.days >= 0).slice(0, 10).map(e => {

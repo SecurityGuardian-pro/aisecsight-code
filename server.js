@@ -598,6 +598,8 @@ let FC = { src: null, lib: null, c: new Map() };
 function firstLib() { if (FC.src) { const s = FC.src; FC.src = null; try { FC.lib = firstContent.create(s.code, s.parts, log, { tabs: s.tabs, hide: HIDE_TABS }); } catch (e) { log('首屏内容暂不直出：' + e.message); } } return FC.lib; }
 /* 只留现在还给看的图 */
 const okThumbs = j => ({ items: Object.fromEntries(Object.entries((j && j.items) || {}).filter(([, v]) => { const n = String((v && v.src) || '').split('/').pop(); return n && require('./_dev/collector/thumbs').fileAllowed(n) && fs.existsSync(path.join(ROOT, 'data', 'thumbs', n)); })) });
+/* 英文新闻页右栏的近期法规日期（EN0102），和首页日期带同一份 */
+const upLaws = () => { try { return mobile ? pgData('home').laws : null; } catch (e) { return null; } };
 function firstFill(tail, tab, en, plain, slug) {
   const lib = firstLib(); if (!lib || tab === 'home') return { tail, ok: false };
   const memo = (k, key, f) => { const h = FC.c.get(k); if (h && h.key === key) return h.v; const v = f(); FC.c.set(k, { key, v }); return v; };
@@ -606,7 +608,7 @@ function firstFill(tail, tab, en, plain, slug) {
   if (plain && tab === 'safety') {
     const fl = ['model-safety-data.json', 'ai-news-data.json', 'daily.json', 'safety-thumbs.json'], rd = f => store.readJSON(path.join(ROOT, 'data', f), null);
     r.safety = memo('safety|' + en, fl.concat('model-safety-archive.json', 'ai-news-archive.json').map(f => statMs('data/' + f)).join('|') + '|' + Math.floor(Date.now() / 6e4), () =>
-      lib.safety({ safety: rd(fl[0]), news: rd(fl[1]), daily: rd(fl[2]), thumbs: okThumbs(rd(fl[3])), week: JSON.parse(slimBody('arch-week') || 'null') }, en));
+      lib.safety({ safety: rd(fl[0]), news: rd(fl[1]), daily: rd(fl[2]), thumbs: okThumbs(rd(fl[3])), week: JSON.parse(slimBody('arch-week') || 'null'), up: en ? upLaws() : null }, en));
   }
   if (plain && tab === 'list') r.chg = lawChg(en);
   if (plain && tab === 'qa' && !en) r.qa = memo('qa|' + (slug || ''), '', () => lib.qa(slug));

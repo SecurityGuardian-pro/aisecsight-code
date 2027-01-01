@@ -4007,6 +4007,73 @@
     .gv-tl i{grid-row:span 2;margin:4px 0 0}
     .gv-cols{grid-template-columns:1fr}
   }
+  /* ===== 英文新闻页（2027-01-01 EN0102）：只在英文版生效。左边新闻流、右边日期和本周条数；没有卡片框、没有入场动画 ===== */
+  html[data-board-lang="en"] #scNe{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:48px;grid-template-areas:"tabs tabs" "lead side" "list side" "page side" "none side";grid-template-rows:auto auto auto auto 1fr;align-items:start}
+  html[data-board-lang="en"] #scNe :is(.scx-topw,.scx-top,.scx-tp){display:contents}
+  html[data-board-lang="en"] #scNe :is(.scx-tph,#scSegSort,#scSegTier,#sSrc,#sCount,#scDkc){display:none}
+  html[data-board-lang="en"] .scx-fbar{grid-area:tabs;flex-wrap:nowrap;gap:24px;margin:10px 0 20px;border-bottom:1px solid #dfe5e2}
+  html[data-board-lang="en"] #scSegType{flex:0 1 auto;padding:0;border-radius:0;background:none;box-shadow:none}
+  html[data-board-lang="en"] #scSegType .dyn-cats{gap:22px}
+  html[data-board-lang="en"] #scSegType .dyn-cats button{height:42px;padding:0;border-radius:0;font-size:15px;font-weight:400}
+  html[data-board-lang="en"] #scSegType .dyn-cats button.on{font-weight:600}
+  html[data-board-lang="en"] #scSegType .dyn-cats button::before,html[data-board-lang="en"] #scSegType small{display:none}
+  html[data-board-lang="en"] #scSegType .scx-thumb{top:auto;bottom:0;height:2px;border-radius:0;background:var(--scx-acc);box-shadow:none}
+  html[data-board-lang="en"] .scx-q{flex:0 1 220px;min-width:130px;margin:0 0 6px auto;height:34px;font-size:13px}
+  .sne-l{grid-area:lead;min-width:0} .sne-f .sne-l{display:none}
+  html[data-board-lang="en"] .scx-tl{grid-area:list;min-width:0;padding:0}
+  html[data-board-lang="en"] #safetyListPager{grid-area:page;min-width:0} html[data-board-lang="en"] #emptySafety{grid-area:none}
+  html[data-board-lang="en"] .scx-rail{display:none}
+  html[data-board-lang="en"] #scNe .scx-ev{padding:18px 0;border:0;border-bottom:1px solid #e6ebe8;border-radius:0;background:none;box-shadow:none;transform:none;transition:none;opacity:1;margin:0}
+  html[data-board-lang="en"] #scNe .scx-ev:hover .scx-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  html[data-board-lang="en"] #scNe .scx-ev.is-flash{animation:none;outline:3px solid #fde68a;outline-offset:6px}
+  html[data-board-lang="en"] #scNe .scx-lead{display:block;container:none;padding:0 0 22px;border-bottom:1px solid #cfd8d3}
+  html[data-board-lang="en"] #scNe .scx-lw{display:block}
+  html[data-board-lang="en"] #scNe .scx-lw.has-img{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;align-items:start}
+  html[data-board-lang="en"] #scNe .scx-lead .scx-lv{width:250px;margin-top:24px;border-radius:8px;box-shadow:none}
+  .sne-c.im{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:24px;align-items:start}
+  .sne-c.im .scx-lv{width:132px;height:88px;margin-top:4px;aspect-ratio:auto;border-radius:6px;box-shadow:none}
+  .sne-k{display:block;font-size:13px;line-height:1.4;font-weight:600;color:var(--c)}
+  html[data-board-lang="en"] #scNe .scx-t{max-width:none;margin:3px 0 0;padding:0;font-size:18px;line-height:1.35;font-weight:600;letter-spacing:0;text-wrap:pretty}
+  html[data-board-lang="en"] #scNe .scx-s{margin:4px 0 0;font-size:15px;line-height:1.5;color:#4b5852;-webkit-line-clamp:3;text-wrap:pretty}
+  html[data-board-lang="en"] #scNe .scx-lead .scx-t{margin-top:6px;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+  html[data-board-lang="en"] #scNe .scx-lead .scx-s{margin-top:8px;font-size:18px;line-height:1.5;color:#3b4842}
+  html[data-board-lang="en"] #scNe .scx-ef{margin-top:8px;align-items:baseline} html[data-board-lang="en"] #scNe .scx-dt{color:var(--scx-m);font-weight:400}
+  html[data-board-lang="en"] #scNe .scx-ev:hover .scx-dt{color:var(--scx-acc-s)}
+  html[data-board-lang="en"] #scNe .scx-lead.lopen{box-shadow:none}
+  html[data-board-lang="en"] .scx-day{margin-top:22px}
+  html[data-board-lang="en"] .scx-dh{position:static;margin:0;padding:0 0 2px;gap:8px;background:none} html[data-board-lang="en"] .scx-dh::before{display:none}
+  html[data-board-lang="en"] .scx-dh b{font-size:15px;font-weight:700;letter-spacing:0}
+  .sne-r{grid-area:side;display:flex;flex-direction:column;gap:30px;min-width:0;padding-top:2px} .sne-r>section{min-width:0} #sneUp:empty{min-height:250px}
+  .sne-r h4{margin:0 0 10px;font-size:15px;line-height:1.4;font-weight:700;color:var(--scx-ink)} .sne-r p{margin:0;font-size:13px;line-height:1.5;color:var(--scx-m)}
+  .sne-d{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px;padding:9px 0;border-top:1px solid #e6ebe8;font-size:15px;line-height:1.4;color:var(--scx-ink);text-decoration:none} .sne-d b{font-weight:600;color:#9a4a12} .sne-d small{display:block;font-size:13px;color:var(--scx-m)} .sne-d:hover span{text-decoration:underline;text-underline-offset:3px} .sne-d:hover small{text-decoration:none}
+  .sne-b{display:flex;gap:7px;height:84px} .sne-b button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:0;border:0;background:none;font:inherit;cursor:pointer} .sne-b button:disabled{cursor:default}
+  .sne-b i{display:block;flex:none;min-height:2px;border-radius:3px 3px 0 0;background:#b9d8c6} .sne-b .t i,.sne-b button:hover:not(:disabled) i,.sne-b button:focus-visible i{background:#1f8a4c} .sne-b small{flex:none;font-size:12px;line-height:16px;color:var(--scx-m)} .sne-b .t small{font-weight:700;color:var(--scx-ink)}
+  html[data-board-lang="en"] #scNe .scx-it.open:has(.sne-full) .scx-s{display:none}
+  html[data-board-lang="en"] #scNe .scx-lrin{margin:16px 0 0;border:0;border-radius:10px;background:#f5f8f6;box-shadow:none} .sne-f .scx-day:first-of-type{margin-top:0}
+  .sne-n{margin-top:6px!important;min-height:20px}
+  .sne-go{display:inline-block;margin-top:10px;padding:8px 14px;border:1px solid #1b7a45;border-radius:8px;font-size:15px;font-weight:600;color:#1b7a45;text-decoration:none} .sne-go:hover{background:#eef7f1}
+  .sne :is(.sne-d,.sne-go,.sne-b button):focus-visible{outline:2px solid #1f8a4c;outline-offset:2px}
+  @media(max-width:1080px){ html[data-board-lang="en"] #scNe{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "lead" "list" "page" "none" "side";grid-template-rows:none} .sne-r{margin-top:32px} html[data-board-lang="en"] .scx-fbar{flex-wrap:wrap;gap:4px 24px} html[data-board-lang="en"] .scx-q{margin-left:0} }
+  @media(max-width:640px){ html[data-board-lang="en"] #scNe .scx-lw.has-img{grid-template-columns:minmax(0,1fr)} html[data-board-lang="en"] #scNe .scx-lead .scx-lv{width:100%;margin:0} html[data-board-lang="en"] #scNe .scx-lead .scx-t{font-size:22px} .sne-c.im{grid-template-columns:minmax(0,1fr) 96px;gap:14px} .sne-c.im .scx-lv{width:96px;height:72px} }
+  /* ===== 英文版每周要点（EN0102） ===== */
+  .wkn{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:48px;align-items:start;margin-top:8px;color:#14201a}
+  .wkn h2{margin:36px 0 2px;padding-bottom:8px;border-bottom:1px solid #cfd8d3;font-size:18px;line-height:1.35;font-weight:700} .wkn h2.first{margin-top:14px}
+  .wkn-s{padding:18px 0;border-bottom:1px solid #e6ebe8} .wkn-s .k{display:block;font-size:13px;font-weight:600;color:var(--c)}
+  .wkn-s h3{margin:3px 0 0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.005em;text-wrap:pretty} .wkn-s:first-of-type h3{font-size:28px;line-height:1.25;text-wrap:balance}
+  .wkn :is(h3 a,.t){color:#14201a;text-decoration:none} .wkn :is(h3 a,.t):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .wkn p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#3b4842;text-wrap:pretty} .wkn-s:first-of-type>p{font-size:18px;line-height:1.5}
+  .wkn .m{margin-top:8px;font-size:13px;line-height:1.5;color:#5f6e66} .wkn .m a{color:#166534}
+  .wkn-s details{margin-top:4px} .wkn-s summary{display:inline-block;cursor:pointer;font-size:13px;color:#166534;list-style:none} .wkn-s summary::-webkit-details-marker{display:none} .wkn-s summary::after{content:" +"} .wkn-s details[open] summary::after{content:" –"} .wkn-s details p{margin-top:2px}
+  .wkn-l{margin:0;padding:0;list-style:none} .wkn-l li{padding:14px 0;border-bottom:1px solid #e6ebe8} .wkn-l .t{font-size:15px;line-height:1.4;font-weight:600} .wkn-l p{margin-top:3px;font-size:13px;color:#4b5852} .wkn-l .m{margin-top:5px;font-size:12px}
+  html[data-board-lang="en"] #wkRssBox{display:none}   /* 英文版订阅入口在右栏，公众号只有中文 */
+  .wkn .wkn-w summary{padding:14px 0} .wkn .wkn-w summary:hover{background:none} .wkn .wkn-w :is(.wkx-more,.wk-list){padding-left:0;padding-right:0} .wkn .wk-upd{padding:4px 0} .wkn .wk-upd a{color:#166534;text-decoration:none} .wkn .wk-upd a:hover{text-decoration:underline}
+  .wkn-w{border-top:0}
+  .wkn-r{display:flex;flex-direction:column;gap:30px;min-width:0;padding-top:16px} .wkn-r h4{margin:0 0 8px;font-size:15px;font-weight:700} .wkn-r p{margin:0 0 6px;font-size:13px;color:#5f6e66}
+  .wkn-b .wkb{gap:22px} .wkn-b .wkb-ts{grid-template-columns:minmax(0,1fr);gap:22px} .wkn-b :is(.wkb-t,.wkb-p,.wkb-rec){padding:0;border:0;border-radius:0;background:none} .wkn-b .wkb-h{margin:0 0 4px} .wkn-b .wkb-h b{font-size:15px;font-weight:700}
+  .wkn-b .wkb ol{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:minmax(0,1fr)} .wkn-b .wkb li{grid-template-columns:18px 44px 22px minmax(0,1fr);min-height:32px;font-size:13px} .wkn-b li small,.wkn-b .wkb-row .wkb-top{display:none}
+  html[data-board-lang="en"] .wkn-b .wkb-row{grid-template-columns:minmax(0,1fr) auto;padding:9px 0;border-top:1px solid var(--wkx-line)} .wkn-b .wkb-row>b{font-size:13px;font-weight:600} .wkn-b .wkb-out{padding-top:8px;font-size:12px}
+  .wkn-n div{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid #e6ebe8} .wkn-n b{min-width:42px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums} .wkn-n span{font-size:13px;color:#4b5852}
+  @media(max-width:1080px){ .wkn{grid-template-columns:minmax(0,1fr)} }
 </style>
 <link rel="alternate" type="application/rss+xml" title="AISecSight · AI 安全动态" href="/rss/safety.xml">
 <link rel="alternate" type="application/rss+xml" title="AISecSight · AI 治理动态" href="/rss/news.xml">
@@ -4263,6 +4330,7 @@
   <!-- AI 安全动态（2026-11-27 改版为方案 C「时间线」：便当格概览 + Dock 日期条 + 时间线（卡片原地展开）；结构由 scxRender 生成） -->
   <div id="panel-safety" style="display:none" data-page-node-id="safetypanel">
     <div class="mb-meta must" data-page-node-id="safetyintro"><span data-i18n-html="sf.meta"><span class="pm"><b>多源自动采集、自动归类</b>，细节以原文为准</span><span class="pm">标「译」的标题和摘要为机器翻译</span></span><span class="r"><span class="dyn-ts" id="safetyTs"></span><a class="rss-link" href="/rss/safety.xml" target="_blank" rel="noopener" title="订阅 AI 安全动态" data-i18n-title="sf.rssTip">RSS</a></span></div>
+    <div class="sne" id="scNe">
     <div class="scx-topw"><div class="scx-top"><div class="scx-bento" id="scBento"></div><div class="scx-tile scx-dkc" id="scDkc"></div></div></div>
     <section class="scx-tp" id="scTp" aria-labelledby="scTpH">
       <div class="scx-tph"><h3 id="scTpH" data-i18n="sf.tl">时间线</h3><span data-i18n="sf.tlSub">最新在前 · 点卡片看详情</span></div>
@@ -4280,6 +4348,7 @@
       <div class="scx-tl" id="safetyList"></div><div class="mb-pager plain" id="safetyListPager" hidden></div>
       <div class="empty" id="emptySafety" style="display:none" data-i18n="sf.empty">暂时没有条目，请稍后重试。</div>
     </section>
+    </div>
     <div class="mb-note pg-foot" data-i18n-html="sf.explain"><b>收录说明：</b>汇聚 AIHOT、厂商与机构安全博客、CISA / UK NCSC、arXiv cs.CR 与安全媒体，只收与 AI 相关的安全条目。同一事件多家报道合并为一条，优先保留官方或机构原文；近 48 小时内 3 家以上来源跟进的标「↑ 上升」。类型（智能体安全、漏洞与事件等）按关键词自动归类；每条标注信源级别：官方（政府、监管与标准机构原文）、机构（企业与研究机构自家发布）、媒体（新闻与转载），入选门槛依次提高。英文条目的标题和摘要为机器翻译（标题后标「译」），以原文为准。推荐度综合来源、时效与关键词，仅供参考；「精选」是 AIHOT 编辑精选的条目。模型评测成绩见各榜单页。各信源按自身节奏持续采集，抓取情况见<a href="/health">「源健康」</a>。
       <br><b>「治理与监管」标签：</b>原来的「AI 治理动态」（2026-11-20 并入）。官方来源（网信办、网安标委、美国联邦公报、NIST、欧盟委员会等）全部收录，新闻检索只收标题涉及政策、监管、立法、标准或治理的条目；同样只显示近 7 天，且只显示官方来源、推荐度较高（≥ 65 分；标题点名监管机构、法院或政府具体动作的 ≥ 55 分）或 AIHOT 精选的报道，和安全条目讲同一件事的只留一条；全部治理条目仍可通过搜索往期、RSS 与接口查到。单独订阅治理动态仍可用 <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>。</div>
   </div>
@@ -5104,6 +5173,14 @@ const enMD = d => { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(d || ''); return m ? 
 const enRg = (a, b) => a.slice(0,4)!==b.slice(0,4) ? enDay(a)+' – '+enDay(b) : enMD(a)+(a.slice(0,7)===b.slice(0,7) ? '–'+(+b.slice(8)) : ' – '+enMD(b))+', '+b.slice(0,4);
 const enDates = s => String(s).replace(/(^|[^\w\/.=&%-])(20\d\d-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)(?![\w-]|\/\d)/g, (m, a, d) => a+enDay(d));
 const enWalk = o => { for(const k in o){ const v = o[k]; if(typeof v==='string'){ if(!/^(d|u|url|h|h1|h2|id)$/.test(k)) o[k] = enDates(v); } else if(v && typeof v==='object') enWalk(v); } return o; };
+/* 英文新闻的写法（2027-01-01 EN0102）：enOne 取第一句（缩写的点不算句号）；enAlt：中文原文、另有英文报道时挑英文那篇（官方 > 机构 > 媒体，再按最早），没有返回 null。与 endate.js 同一份 */
+const EN_ABBR = /(?:^|[\s(“"])(?:[A-Z]|[A-Z]\.[A-Z]|Mr|Mrs|Ms|Dr|Prof|Gov|Sen|Rep|Gen|St|Inc|Corp|Ltd|Co|No|vs|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|a\.m|p\.m|e\.g|i\.e|al|approx|est)\.$/;
+const enOne = s => { s = String(s || '').replace(/#[^#]{2,90}#/g, ' ').replace(/\s+/g, ' ').trim(); const re = /[.!?]["”’)\]]*\s+(?=["“‘(\[]?[A-Z0-9])/g; let m; while((m = re.exec(s))){ const h = s.slice(0, m.index + m[0].length).trim(); if(h.length >= 45 && !EN_ABBR.test(h)) return h; } return s.replace(/\s+\S*(?:…|\.\.\.)$/, '…'); };
+const enAlt = it => { const zh = x => /[一-鿿]/.test(String(x || '')), T = {gov:0, org:1, media:2}; if(!zh(it.title)) return null; return (it.also || []).filter(a => a && /^https?:\/\//.test(a.url || '') && a.title && !zh(a.title) && !zh(a.source)).sort((a, b) => ((T[a.tier] == null ? 3 : T[a.tier]) - (T[b.tier] == null ? 3 : T[b.tier])) || (new Date(a.date) - new Date(b.date)))[0] || null; };
+/* 只有中文来源的（标题、来源名都是中文，也没有英文报道）：英文版排在国际新闻后面 */
+const enLocal = it => { const zh = x => /[一-鿿]/.test(String(x || '')); return zh(it.title) && zh(it.source && it.source.name || it.source) && !enAlt(it); };
+/* 多久以前：一天之内写「3 hours ago」，更早写日期 */
+const enAgo = v => { const t = new Date(v).getTime(), m = Math.round((Date.now() - t) / 6e4); return isNaN(t) ? '' : m < 2 ? 'Just now' : m < 60 ? m+' minutes ago' : m < 1410 ? (Math.round(m / 60) === 1 ? '1 hour ago' : Math.round(m / 60)+' hours ago') : enMD(bjDay(t)); };
 /* 界面上的时间：英文 8:05 AM / Jan 1, 8:05 AM（不是今年的带年份）；中文照旧 */
 const enTm = p => (p.h%12 || 12)+':'+p2(p.mi)+(p.h<12 ? ' AM' : ' PM');
 const dtTx = v => { if(!enUi()) return bjDateTime(v); const p = bjParts(v), n = bjParts(Date.now()); return p ? EN_MON[p.m-1]+' '+p.d+(p.y!==n.y ? ', '+p.y : '')+', '+enTm(p) : ''; };
@@ -8829,7 +8906,7 @@ async function showWeek(id){
   const wkBadge = i=>{ const l = wkLk(i); return l && ((l.abroad && !E) || l.dead) ? '<small class="lk-ab">'+(l.abroad && !E ? '国内可能打不开' : (E ? 'May be broken' : '可能失效'))+'</small>' : ''; };
   /* 本周几件事 → 首屏卡片（2026-11-28 新版页面；此前是带缩略图的列表）。颜色按类别：漏洞与事件、模型安全、智能体安全、治理（与安全动态页一致） */
   const wkxTone = i => { if(i.kind==='incident') return 'vuln'; if(i.kind==='gov') return 'gov'; const k = SAFETY_TAG_KEY[sGroup(i.type)]; return k && k!=='gov' ? k : 'model'; };
-  const wkxKind = i => i.kind==='incident' ? (E ? (i.label==='漏洞' ? 'Vulnerability' : 'Incident') : (i.label || '事件')) : i.kind==='gov' ? (E ? 'Governance' : '治理') : i.label==='研究' ? (E ? 'Research' : '研究') : i.type && i.type!=='漏洞与事件' ? (E ? TYPE_EN[i.type] || 'AI security' : i.type) : (E ? 'AI security' : '安全');
+  const wkxKind = i => i.kind==='incident' ? (E ? (i.label==='漏洞' ? 'Vulnerability' : 'Incident') : (i.label || '事件')) : i.kind==='gov' ? (E ? 'Policy' : '治理') : i.label==='研究' ? (E ? 'Research' : '研究') : i.type && i.type!=='漏洞与事件' ? (E ? TYPE_EN[i.type] || 'AI security' : i.type) : (E ? 'AI security' : '安全');
   const wkxSev = i => i.kind==='gov' || i.label==='研究' ? '' :   /* 研究（规则 5，论文与机构测试）不显示严重度 */ i.sev==='h' ? (E ? 'High severity' : '高危') : i.sev==='m' ? (E ? 'Medium severity' : '中危') : '';
   const wkxAb = i => { const l = wkLk(i); return l && ((l.abroad && !E) || l.dead) ? (l.abroad && !E ? '国内可能打不开' : (E ? 'May be broken' : '可能失效')) : ''; };
   /* AI 摘要（规则 5 起的期，WL1222 2026-12-22）：lead[i].ai 是 weekly-ai.js 存的成品（2–3 句，各句只存引用了哪几篇 r → refs）。有就代替看点、标「AI 生成」（data-aigc 同接口的 AIGC），
@@ -8923,7 +9000,28 @@ async function showWeek(id){
     .concat(reviewOnly.map(x=>wkxLaw(x, x.items, true)));
   const wkxBoards = (d.boards||[]).length ? wkBoards(d.boards, E, {esc: escH, q: E ? '?lang=en' : '', name: b=>E && b.tab ? t('page.'+b.tab) : b.name, logo: x=>'<span class="wkx-lg" data-v="'+escH(wkVendor(x))+'"></span>'}) : '';
   const nDyn = (d.safety||[]).length + (d.news||[]).length;
-  $('#wkBody').innerHTML = heroHtml + pressHtml +
+  /* ===== 英文版每周要点（2027-01-01 EN0102）：国外读者熟悉的邮件简报写法——标题加一句话，从上往下读；数字、榜单变化放右栏。不用轮播卡片（窄卡片会把长词切开）。数据、取舍与中文版同一份 ===== */
+  const wknBody = () => {
+    const TN = {vuln:'#b42318', model:'#1d4ed8', agent:'#7c3aed', gov:'#15803d'}, one = s => enOne(s).replace(/([^.!?…"”’)])$/, '$1.'), cn = i => !!(i.en && i.en.tr && /[一-鿿]/.test(String(i.source||'').replace(/博客|，经/g, ''))), trt = i => cn(i) ? ' · Translated from Chinese' : i.en && i.en.tr ? ' · Translated summary' : '';
+    const by = (i, n) => '<div class="m">'+escH(wkSrc(i.source||''))+(n ? ' and '+n+(n>1 ? ' others' : ' other') : '')+' · '+escH(md(lrDay(i.date)));
+    const big = (i, k) => { const ab = wkAi(i), pt = ab ? ab.points[0].en : one(wkPt(i)), t = ttl(i), rest = ab ? ab.points.slice(1).map(p => p.en).join(' ') : '', n = i.alsoCount || 0;
+      return '<article class="wkn-s" style="--c:'+TN[wkxTone(i)]+'"><span class="k">'+escH([wkxKind(i), wkxSev(i)].filter(Boolean).join(' · '))+'</span><h3><a href="'+escH(wkHref(i))+'" target="_blank" rel="noopener" data-osrc="'+escH(wkOsrc(i))+'">'+escH(t)+'</a></h3>'+
+        (pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+(rest ? '<details><summary>More</summary><p>'+escH(rest)+'</p></details>' : '')+
+        by(i, n)+(ab ? ' · <span data-aigc="'+escH(aiAigc(i.url, ab.at))+'" title="Summary AI-generated from '+ab.n+(ab.n===1 ? ' report' : ' reports')+'; the original reports prevail">AI-written summary</span>' : '')+trt(i)+(wkxAb(i) ? ' · '+wkxAb(i) : '')+'</div></article>'; };
+    const row = i => { const pt = one(ptOf(i)), t = ttl(i); return '<li><a class="t" href="'+escH(i.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(i.source||'')+'">'+escH(t)+'</a>'+(pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+
+      by(i, i.alsoCount||0)+trt(i)+((i.related||[]).length ? ' · Related: '+i.related.map(lawLink).join(', ') : '')+'</div></li>'; };
+    const intlFirst = a => a.filter(i => !cn(i)).concat(a.filter(cn)), seen = new Set(lead.map(i => dynUrlKey(i.url)));
+    const list = (h, a) => { a = intlFirst((a||[]).filter(i => !seen.has(dynUrlKey(i.url)))); return a.length ? '<section><h2>'+h+'</h2><ol class="wkn-l">'+a.map(row).join('')+'</ol></section>' : ''; };
+    const num = (n, w) => '<div><b>'+(n==null ? '—' : n)+'</b><span>'+w+'</span></div>';
+    return '<div class="wkn"><div class="wkn-a"><section><h2 class="first">'+(lead.length ? 'The week in '+lead.length+(lead.length===1 ? ' story' : ' stories') : 'No major events this week')+'</h2>'+intlFirst(lead).map(big).join('')+'</section>'+
+      list('More AI security news', d.safety)+list('More policy news', d.news)+
+      (wkxLaws.length ? '<section><h2>Laws in the news</h2><div class="wkx-law wkn-w">'+wkxLaws.join('')+'</div></section>' : '')+
+      (updRows.length ? '<section><h2>New on AISecSight</h2><ul class="wk-list wk-upd">'+updRows.join('')+'</ul></section>' : '')+'</div>'+
+      '<aside class="wkn-r" aria-label="This week in numbers"><section><h4>By the numbers</h4><div class="wkn-n">'+num(st.safety, 'AI security stories')+num(st.news, 'policy stories')+num(st.laws, st.laws===1 ? 'law in the news' : 'laws in the news')+num(st.review, st.review===1 ? 'law with a major development' : 'laws with major developments')+'</div></section>'+
+      (wkxBoards ? '<section class="wkn-b"><h4>Rankings: who moved</h4><p>'+(d.compareWith ? 'Top 10 vs. '+enDay(d.compareWith) : 'Top 10')+'</p>'+wkxBoards+'</section>' : '')+pressHtml+
+      '<section><h4>Get the brief</h4><p>A new issue every Monday. Free, no sign-up.</p><a class="sne-go" href="/rss/en/weekly.xml" target="_blank" rel="noopener">Follow by RSS</a></section></aside></div>';
+  };
+  $('#wkBody').innerHTML = E ? wknBody() : heroHtml + pressHtml +
     wkxSec((E ? 'At a glance · ' : '本周概览 · ')+md(d.from)+'–'+md(d.to), E ? 'What happened this week.' : '一周里发生了什么。', escH(sumTxt),
       '<div class="wkx-tiles">'+wkxTile('#b42318', st.safety, E ? 'AI security items' : '条 AI 安全动态')+wkxTile('#15803d', st.news, E ? 'AI governance items' : '条 AI 治理动态')+
       wkxTile('#1d4ed8', st.laws, E ? (st.laws===1 ? 'law' : 'laws')+' in the library in the news ('+st.lawNews+' report'+(st.lawNews===1 ? '' : 's')+')' : '部已收录法规有新报道（'+st.lawNews+' 条）')+wkxTile('#b45309', st.review, E ? (st.review===1 ? 'law with a major development' : 'laws with major developments') : '部法规有重要进展')+'</div>')+
@@ -10752,12 +10850,12 @@ en: {
 'page.about':'About','page.connect':'API & Agents',
 'short.about':'About','short.connect':'API',
 /* 安全动态 EN（2026-11-28） */
-'nav.safety':'News','page.safety':'AI Security News','short.safety':'News','sub.safety':'· Last 7 days · including AI governance, policy and regulation','hint.safety':'Multiple sources · same event merged',
+'nav.safety':'News','page.safety':'AI Security News','short.safety':'News','sub.safety':'· What happened this week in AI security and policy','hint.safety':'',
 'nav.incidents':'Incidents','page.incidents':'AI Security Incidents','short.incidents':'Incidents','sub.incidents':'· Major AI safety incidents since 2023','hint.incidents':'Human-verified · first-hand sources',
 'ft.disc':'For research and compliance reference only, not legal advice · <a class="ft-about" data-tab="about" href="/about?lang=en">About &amp; sources →</a>','mn.law':'Laws','mn.dyn':'News','mn.home':'Today','mn.views':'Views','mn.more':'More','mn.boards':'Boards','mn.find':'Search laws','mn.s.weekly':'One issue a week','mn.s.mine':'Tick the AI tools you use to see related vulnerabilities, incidents and law dates','mn.s.attacks':'How the logged incidents were carried out and how to defend','mn.s.wish':'Tell us what you would like to see','mn.s.connect':'Prompts, API and feeds for AI assistants','mn.s.about':'What we cover, how we check it, feeds and disclaimer',
 'nav.home':'Home','page.home':'AI Security, Worldwide','short.home':'Home','sub.home':'','nav.list':'Laws & Standards','page.list':'AI Security Laws & Standards','crumb.list':'AI Security Laws & Standards','short.list':'Laws','sub.list':'· {n} laws and standards ({m} AI-specific)','hint.list':'International — China — United States — EU — Asia-Pacific — Other countries','nav.top10':'Top 10 Laws & Standards','page.top10':'Top 10 AI Security Laws & Standards','short.top10':'Top 10','sub.top10':'· 10 key laws/standards','hint.top10':'Ranked by global influence','lw.t10intro':'<span class="pm"><b>National (federal), EU and international instruments only</b>; no state or local laws</span><span class="pm">Open one to see why it was picked and its key provisions</span>','lw.mapH':'Global coverage','lw.selX':'Clear country filter','lw.mapAria':'Map of global coverage of AI security laws','lw.search':'🔍 Search laws or keywords','lw.allRegion':'All jurisdictions','lw.allType':'All types','lw.allStatus':'All statuses','lw.t10Tip':'Show only the Top 10 AI security laws and standards, sorted by rank (URL /top10)','lw.t10':'🏆 Top 10 only','lw.aiTip':'Hide general data, cybersecurity and product laws (such as China’s Cybersecurity Law and the GDPR) that are included because they are directly cited in AI contexts','lw.ai':'AI-specific only','lw.lapsedTip':'Lapsed, repealed or shelved documents are hidden by default and not counted in statistics or the map','lw.lapsed':'Include lapsed / shelved','lw.sortDef':'Recently changed first','lw.sortNew':'Newest first','nav.attacks':'Attack Map','page.attacks':'AI Attack Technique Map','short.attacks':'Attack map','sub.attacks':'· Techniques behind real incidents','hint.attacks':'Definitions from MITRE ATLAS','nav.mine':'My Stack','page.mine':'My Stack','short.mine':'My stack','sub.mine':'· Only the tools you use and the regions you follow','hint.mine':'No sign-up. Choices stay in your browser','pl.atH':'Attack technique map','pl.atS':'How these incidents were carried out and what to do','pl.go':'Open ›','nav.guide':'Law Finder','page.guide':'Law Finder','short.guide':'Finder','sub.guide':'· 3 questions to see which laws to follow and consult','hint.guide':'Filtered by each law’s scope · not legal advice','gd.entryH':'Which laws apply to me?','gd.entryS':'3 questions, 30 seconds','gd.entryGo':'Start ›',
 'ic.meta':'<span class="pm"><b>Details not yet officially confirmed or without a primary source are flagged on the card</b></span><span class="pm">For daily security news, see <a data-tab="safety" href="/safety">AI Security News</a></span>',
-'ic.explain':'<b>Inclusion criteria:</b> any one of the following: caused actual losses or had wide impact; the first appearance of an attack method; first-hand sources from a vendor, government or research institution; prompted a regulatory or industry response. Benchmark results, product launches and research papers are not included; details still awaiting official confirmation or without a primary source are noted on the card.<br><b>How this page relates to others:</b> daily security news is in “AI Security News” (kept for 90 days), and only major events that stand the test of time are kept here; legislative and standards milestones are in “AI Security Law Timeline” (Chinese only).','sf.meta':'<span class="pm"><b>Collected and tagged automatically</b> from many sources; the original prevails</span><span class="pm">Chinese items are machine-translated</span>','sf.rssTip':'Subscribe to AI Security News','sf.explain':'<b>What is included:</b> AI-related security items from AIHOT, vendor and institutional security blogs, CISA / UK NCSC, arXiv cs.CR and security media. Multiple reports of the same event are merged into one, keeping the official or institutional original first; events followed by 3 or more sources within 48 hours are marked "↑ Rising". Categories (Agent security, Vulnerabilities & incidents, etc.) are assigned automatically by keywords. Each item is marked with its source level: Official (original text from government, regulatory and standards bodies), Institution (companies’ and research institutions’ own publications) and Media (news and reposts), with a higher bar for each step down. In English mode, items published in English are shown in their original wording; titles and summaries of Chinese items are machine-translated and marked as such, and the original prevails. The score combines source, recency and keywords and is for reference only; "Featured" items are picked by AIHOT editors. Model evaluation results are on the leaderboard pages. Each source is collected on its own schedule.<br><b>"Governance & regulation" tag:</b> formerly the separate "AI Governance News" page (merged in on 20 November 2026). Official sources (CAC, TC260, the US Federal Register, NIST, the European Commission, etc.) are all included; news searches only include items whose titles concern policy, regulation, legislation, standards or governance. Only the last 7 days are shown, and only items from official sources, with a high score (≥ 65; ≥ 55 when the title names a specific action by a regulator, court or government) or picked by AIHOT editors; when a governance item covers the same event as a security item, only one is kept. All governance items remain available through archive search, RSS and the API. Governance news alone is still available as <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>.','sf.tl':'Timeline','sf.tlSub':'Newest first · click a card for details','sf.ariaType':'Filter by category','sf.ariaSort':'Sort','sf.byTime':'By time','sf.byScore':'Score','sf.byScoreTip':'By score (high to low), within each day','sf.byHeat':'Heat','sf.byHeatTip':'By heat (number of reports), within each day','sf.ariaTier':'Source level','sf.tierTip':'Source levels: Official = original text from government, regulatory and standards bodies; Institution = companies’ and research institutions’ own publications; Media = news outlets, individuals and reposts','sf.tierAll':'All levels','sf.tierGov':'Official','sf.tierOrg':'Institution','sf.tierMedia':'Media','sf.search':'Search titles / summaries (e.g. jailbreak, agent, vulnerability, alignment)','sf.searchAria':'Search AI safety news','sf.srcAria':'Source','sf.empty':'No items right now. Please try again later.',
+'ic.explain':'<b>Inclusion criteria:</b> any one of the following: caused actual losses or had wide impact; the first appearance of an attack method; first-hand sources from a vendor, government or research institution; prompted a regulatory or industry response. Benchmark results, product launches and research papers are not included; details still awaiting official confirmation or without a primary source are noted on the card.<br><b>How this page relates to others:</b> daily security news is in “AI Security News” (kept for 90 days), and only major events that stand the test of time are kept here; legislative and standards milestones are in “AI Security Law Timeline” (Chinese only).','sf.meta':'<span class="pm">Duplicate coverage is merged. Select a story for the full summary and every source.</span>','sf.rssTip':'Subscribe to AI Security News','sf.explain':'<b>What is included:</b> AI-related security items from AIHOT, vendor and institutional security blogs, CISA / UK NCSC, arXiv cs.CR and security media. Multiple reports of the same event are merged into one, keeping the official or institutional original first; events followed by 3 or more sources within 48 hours are marked "↑ Rising". Categories (Agent security, Vulnerabilities & incidents, etc.) are assigned automatically by keywords. Each item is marked with its source level: Official (original text from government, regulatory and standards bodies), Institution (companies’ and research institutions’ own publications) and Media (news and reposts), with a higher bar for each step down. In English mode, items published in English are shown in their original wording; titles and summaries of Chinese items are machine-translated and marked as such, and the original prevails. The score combines source, recency and keywords and is for reference only; "Featured" items are picked by AIHOT editors. Model evaluation results are on the leaderboard pages. Each source is collected on its own schedule.<br><b>"Governance & regulation" tag:</b> formerly the separate "AI Governance News" page (merged in on 20 November 2026). Official sources (CAC, TC260, the US Federal Register, NIST, the European Commission, etc.) are all included; news searches only include items whose titles concern policy, regulation, legislation, standards or governance. Only the last 7 days are shown, and only items from official sources, with a high score (≥ 65; ≥ 55 when the title names a specific action by a regulator, court or government) or picked by AIHOT editors; when a governance item covers the same event as a security item, only one is kept. All governance items remain available through archive search, RSS and the API. Governance news alone is still available as <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>.','sf.tl':'Timeline','sf.tlSub':'Newest first · click a card for details','sf.ariaType':'Filter by category','sf.ariaSort':'Sort','sf.byTime':'By time','sf.byScore':'Score','sf.byScoreTip':'By score (high to low), within each day','sf.byHeat':'Heat','sf.byHeatTip':'By heat (number of reports), within each day','sf.ariaTier':'Source level','sf.tierTip':'Source levels: Official = original text from government, regulatory and standards bodies; Institution = companies’ and research institutions’ own publications; Media = news outlets, individuals and reposts','sf.tierAll':'All levels','sf.tierGov':'Official','sf.tierOrg':'Institution','sf.tierMedia':'Media','sf.search':'Search this week’s news','sf.searchAria':'Search AI safety news','sf.srcAria':'Source','sf.empty':'No items right now. Please try again later.',
 /* 白皮书 EN（2026-11-27） */
 'nav.wp':'Reports','page.wp':'AI Security Reports','short.wp':'Reports','sub.wp':'· From government agencies, labs and vendors worldwide','wp.lead':'AI security and governance reports from government agencies, labs and vendors worldwide.','wp.search':'🔍 Search titles, summaries or publishers (e.g. security, governance, ISO, NIST, CAICT)','wp.allType':'All categories','wp.sortTime':'By publication date (newest first)','wp.allSrc':'All publishers','wp.empty':'No reports right now. Please try again later.','wp.howSum':'How this page works','wp.how':'AI security and governance white papers, research reports and guides from organizations worldwide, including NIST, ENISA, the UK AI Security Institute, NCSC / CISA, ISACA, FPF, the Frontier Model Forum, OpenAI, Anthropic and Google, and from China, CAICT, TC260, Shanghai AI Lab, 360 and Huawei Cloud. Every entry links to a PDF on the publisher\'s own website, each downloaded and checked against its cover title and date; reports available only as web pages, behind a login or QR code, or only through media reposts are not listed for now. "Publisher" is the organization that actually issued the report, not a news outlet that reposted it. Academic papers, news reports and blog posts are not included; laws, standards, and frameworks or checklists already in the AI Security Laws & Standards library (such as the OWASP Top 10 lists and the NIST AI RMF) are in the library. Newly published reports found by the collector are added after their official PDF is verified. In English mode, reports published in English keep their original titles; titles and summaries of Chinese reports are translated by AISecSight.',
 /* 许愿池 EN（2026-11-27） */
@@ -11130,7 +11228,7 @@ function applyBoardStaticI18n(){
   syncBoardChrome();
   try{ if(typeof wishI18n==='function') wishI18n(); }catch(e){}   // 许愿池：卡片、更新记录随语言重画（WISH 还没声明时跳过）
   try{ if(typeof DYN_DATA!=='undefined' && DYN_DATA.wp){ fillDynDropdowns('wp'); renderDynamic('wp'); } }catch(e){}
-  try{ if(typeof DYN_DATA!=='undefined' && DYN_DATA.safety){ if(typeof SCX!=='undefined') SCX.bentoSig = ''; fillDynDropdowns('safety'); if(document.querySelector('.tabs .tab.active[data-tab="safety"]')){ renderDynamic('safety'); renderSafetyCats(); } } }catch(e){}   // 安全动态：时间线、统计、标签随语言重画。只在安全动态是当前页签时重画（2026-11-28）：原来进站时语言初始化会在后台画一遍隐藏的安全动态，连带下载两份往期（约 550KB），首页、海外观点等都受拖累；切到安全动态时 loadDynamic 会照样整页重画（2026-11-28）   // 白皮书：卡片与下拉框随语言重画（2026-11-27）
+  try{ if(typeof DYN_DATA!=='undefined' && DYN_DATA.safety){ if(typeof SCX!=='undefined') SCX.bentoSig = ''; if(DYN_RAW.safety) DYN_DATA.safety = safetyMerged(); fillDynDropdowns('safety'); if(document.querySelector('.tabs .tab.active[data-tab="safety"]')){ renderDynamic('safety'); renderSafetyCats(); } } }catch(e){}   // 安全动态：时间线、统计、标签随语言重画。只在安全动态是当前页签时重画（2026-11-28）：原来进站时语言初始化会在后台画一遍隐藏的安全动态，连带下载两份往期（约 550KB），首页、海外观点等都受拖累；切到安全动态时 loadDynamic 会照样整页重画（2026-11-28）   // 白皮书：卡片与下拉框随语言重画（2026-11-27）
   try{ if(typeof renderExperts==='function' && typeof EX!=='undefined' && EX.data) renderExperts(); }catch(e){}
   try{ if(typeof icLangChanged==='function') icLangChanged(); }catch(e){}   // 大事记：时间线、单条页随语言重画（2026-11-28）
   try{ pgLang(); }catch(e){ /* 进站时还没声明 */ }
@@ -12732,20 +12830,21 @@ Object.assign(SRC_EN, {'网易':'NetEase', '手机东方财富网':'Eastmoney (m
 Object.assign(SRC_EN, {'国家计算机病毒应急处理中心':'CVERC (China)', '星島頭條':'Sing Tao Headline', '中国经济网':'China Economic Net', '世界新聞網':'World Journal', '生物通':'eBioTrade', '南方财经网':'SFC Media', '中国信息安全':'China Information Security', '堪萨斯州长办公室':'Office of the Kansas Governor', '搜狐':'Sohu', '搜狐网':'Sohu', '财联社':'CLS (Cailian Press)', '荷兰数据保护局':'Dutch Data Protection Authority', '雷峰网':'Leiphone', '大纪元':'The Epoch Times', '爱范儿':'ifanr', '虎嗅网':'Huxiu', '投资界':'PEdaily', '手机新浪网':'Sina (mobile)', '驱动之家':'MyDrivers', '央广网':'CNR', '证券之星':'Stockstar', '京报网':'Beijing Daily', '智源社区':'BAAI Hub', '量子位':'QbitAI', 'InfoQ 中文':'InfoQ China', '东方财富':'Eastmoney', '凤凰网财经':'ifeng Finance', 'CSDN博客':'CSDN Blog', '人民网':'People\'s Daily Online', '光明网时政频道':'Guangming Online', '环球网科技':'Huanqiu Tech', '钛媒体APP':'TMTPost', '信息安全国家工程研究中心':'National Engineering Research Center for Information Security'});
 /* 2027-01-01 EN0101：英文版里还露着中文名的来源 */
 Object.assign(SRC_EN, {'财闻':'Caiwen', '通信世界网':'CWW (China)', 'BT财经':'BT Finance', 'ITBear科技资讯':'ITBear', '中国数字化转型网':'China Digital Transformation', '光明网新闻中心':'Guangming Online', '光明网科技频道':'Guangming Online', '光明网科技':'Guangming Online', '人民网国际频道':'People’s Daily Online', '人民网财经频道':'People’s Daily Online', '凤凰网科技':'Phoenix Tech', '观察者网':'Guancha', '环球网':'Huanqiu', '科技行者':'Techwalker', '早晨报':'Morning News (China)', '人民法治网':'People’s Rule of Law Online', '法国国际广播电台':'RFI', '云南网新闻频道':'Yunnan.cn', '中财网':'Cfi.cn', '商业新知':'Shangyexinzhi', '红板报':'Flipboard China', '钛媒体':'TMTPost', '亚马逊云服务 (AWS)':'AWS', '证券市场周刊':'Securities Market Weekly', '富途牛牛':'Futu', '移动支付网':'Mpaypass', '世纪新能源网':'NE21', '佛山新闻网':'Foshan News', '奥一网':'Oeeee', '至顶网':'ZDNet China', '加拿大都市网':'Dushi (Canada)', '巴士的報':'Bastille Post', '英为财情 Investing.com':'Investing.com', '千家网':'Qianjia', '中國評論新聞':'China Review News', '中国评论':'China Review', '中国国家电网':'State Grid (China)', '中国家电网':'CHEAA', '经济参考网':'Economic Information Daily', '广州日报新花城':'Guangzhou Daily', '微博':'Weibo', '重庆新闻网':'Chongqing News', '新浪网新闻中心':'Sina News', '泉州网':'Quanzhou News', '中国经济网国际频道':'China Economic Net', '东南网新闻中心':'Fjsen', '邢台网':'Xingtai News', '海外网资讯频道':'Haiwainet', '海外网':'Haiwainet', '链捕手ChainCatcher':'ChainCatcher', '新华网客户端':'Xinhuanet', '格隆汇':'Gelonghui', '台湾网':'Taiwan.cn', '中国网新闻中心':'China.org.cn', '中工网':'Workercn', '中国科技网':'China Science and Technology Network', '智能制造网':'Gkzhan', '北京日报':'Beijing Daily', '荆州新闻网':'Jingzhou News', '川观新闻':'Sichuan Observer', '信息化观察网':'Infoobs', '诗华日报':'See Hua Daily News', '大众网':'Dzwww', '流媒体网':'Lmtw', '科技日报':'Science and Technology Daily', '国家网信办':'Cyberspace Administration of China (CAC)', 'IT之家（RSS）':'IT Home', 'Hacker News：AI 热帖':'Hacker News', 'Hacker News 热门（buzzing.cc 中文翻译）':'Hacker News', 'Microsoft Research 博客':'Microsoft Research Blog', 'Microsoft AI：官方博客':'Microsoft AI Blog', 'Anthropic：Claude.dev 开发者博客':'Claude Developer Blog', 'Pydantic AI 官方文章':'Pydantic AI', 'Tomasz Tunguz 博客（VC 分析）':'Tomasz Tunguz', 'Claude 应用发布说明':'Claude release notes', 'SemiAnalysis 长文 RSS':'SemiAnalysis', 'Google AI（DEV 专栏）':'Google AI (DEV)', '安全学术圈':'Security Academia', '数字生命卡兹克':'Khazix', '卡兹克':'Khazix', '安全研究GoSSIP':'GoSSIP', '腾讯混元':'Tencent Hunyuan', '面壁智能 OpenBMB':'OpenBMB'});
-const srcNameEn = s => { if(!s) return s; if(SRC_EN[s]) return SRC_EN[s]; let m; if((m = /^(.+?) on MSN$/.exec(s)) && SRC_EN[m[1]]) return SRC_EN[m[1]]+' on MSN'; if((m = /^公众号：(.+)$/.exec(s))) return 'WeChat: '+(SRC_EN[m[1]] || m[1]); if((m = /^AIHOT 检索：(.+)$/.exec(s))) return 'AIHOT search: '+m[1]; if((m = /^(.+?)（(X|Bluesky|LinkedIn)）$/.exec(s))){ const nm = SRC_EN[m[1]] || m[1].replace(/（/g, ' (').replace(/）/g, ')').replace(/，\s*/g, ', '); return /[一-鿿]/.test(nm) ? s : nm+' ('+m[2]+')'; } if(/长文/.test(s)) return s.replace(/\s*长文\s*/g, ' Long read ').trim(); if((m = /^([\x20-\x7e’]+?)(?:：|（)[^：]*[\u4e00-\u9fff].*$/.exec(s))) return m[1].trim(); return s; };
+const srcNameEn = s => { if(!s) return s; if(SRC_EN[s]) return SRC_EN[s]; let m; if((m = /^(.+?)，经\s*(.+)$/.exec(s))) return srcNameEn(m[1])+' via '+srcNameEn(m[2]); if((m = /^(.+?) on MSN$/.exec(s)) && SRC_EN[m[1]]) return SRC_EN[m[1]]+' on MSN'; if((m = /^公众号：(.+)$/.exec(s))) return 'WeChat: '+(SRC_EN[m[1]] || m[1]); if((m = /^AIHOT 检索：(.+)$/.exec(s))) return 'AIHOT search: '+m[1]; if((m = /^(.+?)（(X|Bluesky|LinkedIn)）$/.exec(s))){ const nm = SRC_EN[m[1]] || m[1].replace(/（/g, ' (').replace(/）/g, ')').replace(/，\s*/g, ', '); return /[一-鿿]/.test(nm) ? s : nm+' on '+m[2]; } if(/长文/.test(s)) return s.replace(/\s*长文\s*/g, ' Long read ').trim(); if((m = /^([\x20-\x7e’]+?)(?:：|（)[^：]*[\u4e00-\u9fff].*$/.exec(s))) return m[1].trim(); return s; };
 const srcName = s => uiEn() ? srcNameEn(s) : s;
 /* 另有报道的标题：英文模式中文原题显示 titleEn、中文模式外文原题显示 titleZh，
    标题后标「Machine-translated」/「译」，悬停看原题；没有译文的显示原题。数据见 publish.js 的 alsoLang */
 const alsoT = a => (uiEn() ? a.titleEn : a.titleZh) || a.title || a.url || '';
 const alsoMark = a => !(uiEn() ? a.titleEn : a.titleZh) ? '' : uiEn() ? '<span class="tr-note" title="Machine-translated from Chinese; original title: '+escH(a.title||'')+'">Machine-translated</span>' : '<span class="tr-mark" title="机器翻译，原题：'+escH(a.title||'')+'">译</span>';   // 「长文」标签写 Long read（2026-12-06：AIHOT 的「SemiAnalysis 长文 RSS」）；中文媒体名照旧不译   // 「某人（身份）（X）」：身份是英文的直接换半角括号，中文身份查 SRC_EN（2026-12-06 英文版检查）
 const TYPE_EN = {'标准与框架':'Standards & frameworks', '安全白皮书':'Security white paper', 'AI治理':'AI governance', '合规':'Compliance', '研究报告':'Research report', '技术规范':'Technical specification',
-  '治理与监管':'Governance & regulation', '智能体安全':'Agent security', '漏洞与事件':'Vulnerabilities & incidents', '模型安全与评估':'Model safety & evaluation',
+  '治理与监管':'Policy', '智能体安全':'AI agents', '漏洞与事件':'Incidents & vulnerabilities', '模型安全与评估':'Model safety',
   '越狱与对抗':'Jailbreaks & adversarial attacks', '对齐与可控':'Alignment & control', '模型安全':'Model safety', '红队与评估':'Red teaming & evaluation', '数据隐私':'Data privacy', '内容与标识':'Content & labeling', '法规联动':'Law-related'};   // 安全动态的类别 2026-11-28
 const SCORE_LABEL_EN = {aihot:'Score: AIHOT’s AI rating (its model’s score for heat and value)', local:'Score: calculated from source authority, security keywords and publication time (rule-based, not an AI rating)', benchmark:'Benchmark score: CyberGym real-vulnerability reproduction Pass@1 success rate'};
 const scoreTip = k => uiEn() ? (SCORE_LABEL_EN[k] || 'Score: combines source, recency and keywords; for reference only') : (SCORE_LABEL[k] || '推荐度');
 const WD_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const tierText = t => uiEn() ? (TIER_TEXT_EN[t] || '') : (TIER_TEXT[t] || '');
 const nItems = n => uiEn() ? n+(n===1?' item':' items') : n+' 条';
+const WD_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const typeName = x => uiEn() ? (TYPE_EN[x] || x) : x;
 const lawNameUi = id => byId[id] ? (uiEn() && byId[id].en ? byId[id].en : byId[id].name) : '';
 const TIER_TIP = {gov:'官方：政府、监管、立法与标准机构的原文', org:'机构：企业与研究机构的自家发布（博客、论文、通报、榜单）', media:'媒体：新闻媒体、个人博客、社交账号与转载'};
@@ -13629,6 +13728,7 @@ function renderSafetyCats(){
   data.forEach(i=>{ const g = sGroup(i.type); if(g) cnt[g]=(cnt[g]||0)+1; });
   const foc = box.contains(document.activeElement) ? document.activeElement.dataset.t : null;   // 重画后焦点还给同一个标签（MO1224 第 12 条）
   const types = SAFETY_CAT_FIRST.filter(t=>cnt[t]).concat(Object.keys(cnt).filter(t=>!SAFETY_CAT_FIRST.includes(t)).sort((a,b)=>cnt[b]-cnt[a]));
+  if(uiEn()){ const o = ['漏洞与事件', '智能体安全', '模型安全与评估', GOV_TYPE]; types.sort((a, b) => (o.indexOf(a)+1 || 9) - (o.indexOf(b)+1 || 9)); }   // 英文版：事件在前，政策在后
   box.innerHTML = [['', L('全部','All'), data.length]].concat(types.map(t=>[t, typeName(t), cnt[t]])).map(([v,t,n])=>'<button type="button" data-t="'+escH(v)+'"'+((sel.value===v || SAFETY_TAG_KEY[v]) ? ' class="'+[sel.value===v ? 'on' : '', SAFETY_TAG_KEY[v] ? 'tone-'+SAFETY_TAG_KEY[v] : ''].filter(Boolean).join(' ')+'"' : '')+'>'+escH(t)+'<small>'+n+'</small></button>').join('');
   scxSegSync();
   if(foc!=null){ const b = [...box.querySelectorAll('button')].find(x=>x.dataset.t===foc); if(b) b.focus({preventScroll:true}); }
@@ -13814,6 +13914,7 @@ function scxMetaHtml(it){
 }
 function scxCardHtml(it, o){
   o = o || {};
+  if(uiEn()) return sneCard(it, o);
   const g = sGroup(it.type) || '模型安全与评估';
   const en = uiEn(), zhOrig = isZhS(it.title);   // 英文模式（2026-11-28）：英文原文直接显示；中文原文显示译文并标明
   const ab = aiOk(it.aiBrief) ? it.aiBrief : null;   // AI 事件综述（2026-12-09）：标题换成 AI 标题、摘要换成第一句，标「AI 生成」；原文标题与摘要在展开区
@@ -13847,6 +13948,59 @@ function scxCardEl(it, o){
   if(!o.lead && SCX.opened.has(k)) scxToggle(el, true);
   return el;
 }
+/* ---- 英文新闻页----
+   左边是新闻：头条（大标题 + 一句话）→ 按天排的列表（类别、标题、一句话、来源和时间），右边是近期法规日期、本周条数、每周要点。
+   同一天里国际新闻在前，中文来源的在后并注明译自中文；同一件事另有英文报道的，标题和链接用英文那篇（enAlt）；推荐度、来源级别放进展开区 */
+function sneOf(it){
+  const ab = aiOk(it.aiBrief) ? it.aiBrief : null, alt = enAlt(it), zh = isZhS(it.title) && !alt, cn = enLocal(it);
+  const full = ab ? '' : it.summaryEn || (isZhS(it.summary) ? '' : it.summary || '');
+  return {ab, alt, zh, cn, full, t: ab ? ab.titleEn || ab.title : alt ? alt.title : it.titleEn || it.title, s: enOne(ab ? ab.points[0].en : full), src: srcName((alt || it).source), n: (it.also || []).length};
+}
+function sneMeta(it, x){
+  const p = [escH(x.src)+(x.n ? ' and '+x.n+(x.n === 1 ? ' other' : ' others') : '')];
+  if(it.date) p.push('<time class="ago" datetime="'+escH(it.date)+'" title="'+escH(dtTx(it.date))+'">'+escH(enAgo(it.date))+'</time>');
+  if(x.ab) p.push('<span data-aigc="'+escH(aiAigc(it.url, x.ab.at))+'" title="Title and summary are AI-generated from '+x.ab.n+(x.ab.n === 1 ? ' report' : ' reports')+'; the original reports prevail">AI-written'+(x.cn ? ' from Chinese reports' : ' summary')+'</span>');
+  else if(x.zh) p.push('<span title="'+(it.enBy==='manual' ? 'Translated by AISecSight' : 'Machine-translated')+'; the original prevails">'+(x.cn ? 'Translated from Chinese' : 'Translated summary')+'</span>');
+  return '<span class="scx-mt">'+p.filter(Boolean).join(' · ')+'</span>';
+}
+function sneCard(it, o){
+  const x = sneOf(it), im = o.lead ? '' : scxLeadVis(it);
+  return '<div class="sne-c'+(im ? ' im' : '')+'"><div><span class="sne-k">'+escH(typeName(sGroup(it.type) || '模型安全与评估'))+'</span><h4 class="scx-t">'+escH(x.t)+'</h4>'+
+    (x.s && x.s !== x.t ? '<p class="scx-s">'+escH(x.s)+'</p>' : '')+(o.lead ? '' : fixFace(it))+
+    '<div class="scx-ef">'+sneMeta(it, x)+'<button type="button" class="scx-dt" aria-label="Details: '+escH(x.t)+'">Details '+SCX_ARROW+'</button></div></div>'+im+'</div>';
+}
+/* 右栏的近期法规日期：/pg/home.json 的 laws（首页那条日期带的同一份）；服务器直出时带着，站内切过来时再取 */
+function sneUpHtml(ls){
+  const RG = {cn:'China', us:'US', eu:'EU', apac:'Asia-Pacific', intl:'International'};
+  const a = (ls || []).filter(l => l && l.d >= bjDay(Date.now()) && (l.k > 1 || l.nameEn)).slice(0, 4); if(!a.length) return '';
+  return '<h4>Coming up</h4>'+a.map(l => { const m = l.k > 1, t = m ? (RG[l.r] || 'International')+': '+l.k+' laws' : l.nameEn;
+    return '<a class="sne-d" href="'+(m || !l.id ? '/laws?lang=en" data-scx-go="list"' : '/law/'+escH(l.id)+'?lang=en" data-sne-law="'+escH(l.id)+'"')+'><b>'+escH(enMD(l.d))+'</b><span>'+escH(t)+'<small>'+escH(m ? 'Due or in force' : l.whatEn || '')+'</small></span></a>'; }).join('');
+}
+function sneUpLoad(){
+  const put = () => { const b = $('#sneUp'); if(b && SCX.up){ const h = sneUpHtml(SCX.up); b.hidden = !h; if(h && b.innerHTML !== h) b.innerHTML = h; } };
+  if(SCX.up) return put();
+  if(!SCX.upP) SCX.upP = getData('/pg/home.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { SCX.up = (j && j.data && j.data.laws) || null; SCX.upP = null; if(SCX.up) put(); else { const b = $('#sneUp'); if(b && !b.firstChild) b.hidden = true; } });
+}
+function sneBento(m){
+  const {archSt, days, prev, c, head} = m, n = days.map(d => c[d].n), sum = n.reduce((a, b) => a+b, 0), ps = prev.reduce((a, d) => a+c[d].n, 0), mx = Math.max(1, ...n), p = ps ? Math.round((sum - ps) / ps * 100) : 0;
+  const cmp = archSt !== 'ok' || !ps ? '&nbsp;' : p > 0 ? 'Up '+p+'% from last week' : p < 0 ? 'Down '+(-p)+'% from last week' : 'Same as last week';
+  const old = typeof $ === 'function' && !SCX.up ? $('#sneUp') : null, up = SCX.up ? sneUpHtml(SCX.up) : old ? old.innerHTML : '';
+  const lv = head ? scxLeadVis(head.it) : '';
+  return '<div class="scx-grid"><div class="sne-l">'+(head ? '<article class="scx-ev scx-lead scx-c-'+scxTone(head.it)+(head.it.gov ? ' is-gov' : '')+'" data-k="'+escH(scxKey(head.it))+'"><div class="scx-lw'+(lv ? ' has-img' : '')+'">'+scxCardHtml(head.it, {lead:true})+lv+'</div></article>' : '')+'</div>'+
+    '<aside class="sne-r" aria-label="This week"><section id="sneUp"'+(SCX.up && !up ? ' hidden' : '')+'>'+up+'</section>'+
+    '<section><h4>'+(archSt === 'wait' ? 'Stories this week' : sum+' stories this week')+'</h4><div class="sne-b">'+days.map((d, i) => { const s = scxWd(d)+', '+enMD(d)+': '+n[i]+(n[i] === 1 ? ' story' : ' stories');
+      return '<button type="button" data-sne-day="'+d+'" data-s="'+escH(s)+'" aria-label="'+escH(s)+'"'+(n[i] ? '' : ' disabled')+(i === 6 ? ' class="t"' : '')+'><i style="height:'+(n[i] ? Math.max(4, Math.round(n[i] / mx * 62)) : 2)+'px"></i><small>'+escH(scxWd(d).slice(0, 1))+'</small></button>'; }).join('')+'</div><p class="sne-n" data-s="'+cmp+'">'+cmp+'</p></section>'+
+    '<section><h4>The Weekly Brief</h4><p>The stories that mattered, every Monday. Free, no sign-up.</p><a class="sne-go" href="/weekly?lang=en" data-scx-go="weekly">Read the latest issue</a></section></aside></div>';
+}
+function sneBind(panel){
+  const say = e => { const b = e.target.closest('.sne-b'); const n = panel.querySelector('.sne-n'); if(!n) return; const x = b && e.target.closest('[data-sne-day]'); n.textContent = x && e.type !== 'mouseout' && e.type !== 'focusout' ? x.dataset.s : n.dataset.s; };
+  ['mouseover', 'mouseout', 'focusin', 'focusout'].forEach(t => panel.addEventListener(t, say));
+  panel.addEventListener('click', e => {
+    const d = e.target.closest('[data-sne-day]'), l = e.target.closest('[data-sne-law]');
+    if(d){ const s = document.getElementById('scxD-'+d.dataset.sneDay); if(s) scxScrollTo(s.getBoundingClientRect().top + scrollY - scxTopPx() - 12); }
+    else if(l && plainClick(e)){ e.preventDefault(); openModal(l.dataset.sneLaw); }
+  });
+}
 /* ---- 便当格：头条、今日新增、今日按类别、近 7 天 ---- */
 
 /* 头条只从安全类条目里选：
@@ -13863,6 +14017,7 @@ function scxHeadline(data){
     if(rest.some(i => !i.gov && i.ld !== -1 && scxTs(i) >= Date.now() - 864e5)) data = rest; }
   /* 论文、收购、汇总稿、评论、产品发布不当头条（ld -1），真实事件与漏洞优先（ld 1）；一条合适的都没有才退回全部（2026-12-24 HL1224，见 lead-rule.js） */
   { const ok = data.filter(i => i.ld !== -1 && scxTs(i) >= Date.now() - 7 * 864e5); if(ok.length) data = ok; }
+  if(uiEn()){ const w = data.filter(i => !enLocal(i) && i.ld !== -1 && scxTs(i) >= Date.now() - 2 * 864e5); if(w.length) data = w; }   // 英文版：近两天有国际新闻就从里面选（EN0102）
   const today = bjDay(Date.now()), isToday = t => isFinite(t) && bjDay(t) === today;
   for(const urls of DYN_HOT_LIST){
     const ks = new Set(urls.map(dynUrlKey));
@@ -13974,6 +14129,7 @@ function scxBentoModel(){
   return {archSt, sig, data, days, prev, c, tn, tg, delta, head};
 }
 function scxBentoHtml(m, first){
+  if(uiEn()) return sneBento(m);
   const {archSt, days, prev, c, tn, tg, delta, head} = m;
   /* 近 7 天 */
   const tot = days.map(d => c[d].n), sum = tot.reduce((a,b) => a+b, 0), avg = sum / 7;
@@ -14015,6 +14171,7 @@ function scxBento(){
   const m = scxBentoModel(), {archSt, sig, days, c, tn, head} = m;
   if(sig === SCX.bentoSig) return;
   if(head) SCX.items.set(scxKey(head.it), head.it);
+  SCX.headK = head ? scxKey(head.it) : '';
   /* 服务器已写好第一屏：统计还在路上时先不动；数据与服务器用的是同一份就直接接手，不重画、不放入场动画 */
   if(box.dataset.ff){ SCX.ff = box.dataset.ff; box.removeAttribute('data-ff'); }
   if(SCX.ff && archSt === 'wait') return;
@@ -14024,6 +14181,7 @@ function scxBento(){
   setTimeout(scxLeadImgOk, 0);
   if(same) SCX.bigVal = tn; else box.innerHTML = scxBentoHtml(m, first);
   if(SCX.lead){ if(head && scxKey(head.it) === SCX.lead) scxLeadToggle(true, true); else SCX.lead = ''; }
+  if(uiEn()){ box.querySelectorAll('time.ago').forEach(x => { x.textContent = enAgo(x.dateTime); x.title = dtTx(x.dateTime); }); sneUpLoad(); return; }   // 服务器写的「几小时前」按现在改一遍
   /* 入场：首屏卡片上浮、弧线描边、分段条逐段展开、大数字缓动计数、柱子逐根长出、均值线随后画出 */
   const go = () => {
     box.classList.add('ready');
@@ -14061,6 +14219,7 @@ function scxTimeline(listEl, arr){
   listEl.innerHTML = '';
   if(!arr.length) return;
   const today = bjDay(Date.now()), yest = bjDay(Date.now() - 864e5);
+  if(uiEn() && !DYN_FOCUS_WANT && !dynItemParam() && !$('#scNe').classList.contains('sne-f')) arr.forEach(x => { if(scxKey(x) === SCX.headK) x.sneSkip = true; });
   const map = {}, days = [];
   arr.forEach(it => { const k = (it.date && bjDay(it.date)) || '未知'; if(!map[k]){ map[k] = []; days.push(k); } map[k].push(it); });
   days.sort((a, b) => a === '未知' ? 1 : b === '未知' ? -1 : b.localeCompare(a));   // 按天分组、新的在前；同一天之内保持所选排序
@@ -14072,9 +14231,10 @@ function scxTimeline(listEl, arr){
     const d = new Date(k+'T00:00:00Z'), ok = !isNaN(d);
     const md = ok ? (d.getUTCMonth()+1)+'/'+d.getUTCDate() : '';
     const en = uiEn(), mdS = ok ? (en ? MON_EN[d.getUTCMonth()]+' '+d.getUTCDate() : md) : '';
-    const big = k === today ? L('今天','Today') : k === yest ? L('昨天','Yesterday') : (ok ? mdS : L('日期未知','Date unknown'));
+    const big = k === today ? L('今天','Today') : k === yest ? L('昨天','Yesterday') : (ok ? (en ? WD_LONG[d.getUTCDay()] : mdS) : L('日期未知','Date unknown'));
     const sub = [(k === today || k === yest) ? mdS : '', ok ? scxWd(k) : ''].filter(Boolean).join(' ');
-    sec.innerHTML = '<div class="scx-dh"><b>'+big+'</b><span>'+escH(sub)+(sub ? ' · ' : '')+nItems(map[k].length)+'</span></div>';
+    if(en){ map[k] = map[k].filter(x => !x.sneSkip); const n0 = map[k].length; if(!n0) return; map[k] = map[k].filter(x => !enLocal(x)).concat(map[k].filter(enLocal)); }   // 英文版：国际新闻在前，中文来源的在后；头条不在列表里重复
+    sec.innerHTML = '<div class="scx-dh"><b>'+big+'</b><span>'+(en ? escH(ok ? scxWd(k)+', '+mdS : '') : escH(sub)+(sub ? ' · ' : '')+nItems(map[k].length))+'</span></div>';
     map[k].forEach(it => sec.appendChild(scxCardEl(it, {badge: it === newest ? L('最新','Latest') : ''})));
     listEl.appendChild(sec);
   });
@@ -14190,7 +14350,13 @@ function scxMoreHtml(it){
      再是别家报道、原文标题与摘要，信源表放到最后（2026-12-28 RD1228：先看解读，再看出处） */
   const ab = aiOk(it.aiBrief) ? it.aiBrief : null, al = aiLawsOf(it), aiNote = al && al.length ? (en ? it.aiLaws.noteEn || '' : it.aiLaws.note || '') : '';
   let h = '';
-  if(ab) h += '<h5>'+L('AI 综述（续）','AI summary (continued)')+'<span class="ai-lb">'+L('AI 生成','AI-generated')+'</span></h5><ul class="scx-aip" data-aigc="'+escH(aiAigc(it.url, ab.at))+'">'+ab.points.slice(1).map(p => '<li>'+aiSay(ab, p)+'</li>').join('')+'</ul>'+
+  if(en){   // 英文版（EN0102）：卡片上只有一句，展开先给全文
+    const x = sneOf(it);
+    if(ab) h += '<h5>AI-written summary</h5><ul class="scx-aip sne-full" data-aigc="'+escH(aiAigc(it.url, ab.at))+'">'+ab.points.map(p => '<li>'+aiSay(ab, p)+'</li>').join('')+'</ul>'+(ab.latest ? '<p class="scx-ainew"><b>Latest '+escH(ab.latest.date ? enDates(ab.latest.date) : '')+'</b>'+aiSay(ab, ab.latest)+'</p>' : '');
+    else if(x.full && x.full !== x.s) h += '<p class="scx-p sne-full">'+escH(x.full)+'</p>';
+    h += aiLawsFace(it);
+  }
+  else if(ab) h += '<h5>'+L('AI 综述（续）','AI summary (continued)')+'<span class="ai-lb">'+L('AI 生成','AI-generated')+'</span></h5><ul class="scx-aip" data-aigc="'+escH(aiAigc(it.url, ab.at))+'">'+ab.points.slice(1).map(p => '<li>'+aiSay(ab, p)+'</li>').join('')+'</ul>'+
     (ab.latest ? '<p class="scx-ainew"><b>'+L('最新进展 ','Latest ')+escH(ab.latest.date||'')+'</b>'+aiSay(ab, ab.latest)+'</p>' : '');
   /* 内容概述（2026-12-30 OV1230）：原文国内可能打不开、摘要又太短的，AI 读原文写的 3–4 句；只有中文 */
   if(!ab && it.outline && !en) h += '<h5>内容概述（续）<span class="ai-lb">AI 生成</span></h5><p class="scx-p" data-aigc="'+escH(aiAigc(it.url, it.outline.at))+'">'+escH(it.outline.zh.slice(1).join(''))+'</p><p class="scx-p scx-po">根据 '+escH(srcName(it.source||'') || host)+' 的原文整理，以原文为准</p>';
@@ -14209,7 +14375,7 @@ function scxMoreHtml(it){
   if(laws.length) h += '<h5>'+L('关联法规','Related laws')+'</h5><div class="scx-chips">'+laws.map(id => '<button type="button" class="scx-chip" data-law="'+escH(id)+'">'+escH(lawNameUi(id))+'</button>').join('')+'</div>';
   if(it.models && it.models.length) h += '<h5>'+L('涉及模型','Models')+'</h5><div class="scx-chips">'+it.models.map(m => '<span class="scx-chip">'+escH(m)+'</span>').join('')+'</div>';
   h += '<dl class="scx-facts">'+rows.map(r => '<div'+(r[2]==='incl' ? ' class="scx-incl-row" hidden' : '')+'><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('')+'</dl>';
-  const go = goOf(it), noCn = cnMaybe(go), alt = noCn ? cnAlt(it) : null;
+  const go = (en && (enAlt(it) || {}).url) || goOf(it), noCn = !en && cnMaybe(go), alt = noCn ? cnAlt(it) : null;
   h += '<div class="scx-sa">'+(it.url ? '<a class="scx-btn p" href="'+escH(go)+'" target="_blank" rel="noopener" data-osrc="'+escH(it.source||'')+'">'+L('阅读原文','Read original')+'</a>'+cnNote(go) : '')+
     (alt ? '<a class="scx-btn" href="'+escH(alt.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(alt.source||'')+'">'+L('看其他报道：','Another report: ')+escH(srcName(alt.source||'') || hostOfUrl(alt.url))+' ↗</a>' : '')+
     ((it.aihotUrl && it.aihotUrl !== it.url) ? '<a class="scx-btn" href="'+escH(it.aihotUrl)+'" target="_blank" rel="noopener" data-osrc="AIHOT">AIHOT ↗</a>' : '')+
@@ -14312,7 +14478,7 @@ function scxCopy(btn){
 /* ---- 一次性绑定 ---- */
 function scxBind(){
   if(SCX.bound) return; SCX.bound = true;
-  const panel = $('#panel-safety');
+  const panel = $('#panel-safety'); sneBind(panel);
   panel.addEventListener('click', e => {
     const go = e.target.closest('a[data-scx-go],a[data-scx-wk],a[data-scx-inc]');   // 站内收录的三种链接：站内跳转（中键、Ctrl 点照常新标签页）
     if(go && plainClick(e)){
@@ -14357,7 +14523,8 @@ function scxStatText(){
   const today = bjDay(Date.now()), n = (DYN_DATA.safety||[]).filter(i => i.date && bjDay(i.date) === today).length;
   const u = DYN_UPDATED.safety, ud = u && bjDay(u);
   const uw = u ? (ud === today ? fmtTime(u) : L((bjDateTime(u)||'').slice(5), dtTx(u))) : '—';
-  return uiEn() ? 'Today: '+n+' · updated '+uw : '今日 '+n+' 条 · 最近更新 '+uw;
+  if(uiEn()) return new Set((DYN_DATA.safety||[]).map(i => (i.source && i.source.name) || i.source)).size+' sources · updated '+uw;
+  return '今日 '+n+' 条 · 最近更新 '+uw;
 }
 function scxStat(){
   const el = $('#safetyTs'), u = DYN_UPDATED.safety; if(!el) return;
@@ -14366,12 +14533,14 @@ function scxStat(){
 }
 function scxRender(){
   scxBind();
+  if(uiEn()){ [['#sSort','time'], ['#sTier',''], ['#sSrc','']].forEach(([s, v]) => { const e = $(s); if(e) e.value = v; }); }   // 英文版没有这三个筛选，从中文切过来时还原
+  $('#scNe').classList.toggle('sne-f', !!($('#sType').value || $('#sSearch').value.trim()));
   const ui = DYN_VIEW.safety.ui, listEl = $(ui.list), emptyEl = $(ui.empty), countEl = $(ui.count);
   const arr = filterDyn('safety');
   const nArch = renderDynArchive('safety', arr, $('#safetyListPager') || listEl);
   scxBento();
   scxTimeline(listEl, arr);
-  scxDock(arr);
+  if(uiEn()) SCX.dks = []; else scxDock(arr);
   if(!arr.length){
     emptyEl.style.display = nArch ? 'none' : 'block';
     if(!nArch) wishHint(emptyEl, $('#sSearch') ? $('#sSearch').value.trim() : '');

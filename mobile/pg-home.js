@@ -12,7 +12,7 @@ const T={
  bAll:['榜单前 10 名都没有变化','No change in any top 10'],bCh:['{x}名次有变','Rank changes in {x}'],rec:['综合推荐','Overall pick'],recS:['本站按公开成绩算出，分数越高越推荐','our score from public results, higher is better'],recN:['模型安全推荐榜','Model Safety Picks'],wA:['安全 {n}%','Safety {n}%'],wF:['防御 {n}%','Defense {n}%'],recC:['共 {n} 个模型','{n} models'],recT:['推荐分 {s}：安全 {a}，防御 {f}','Score {s}: safety {a}, defense {f}'],safe:['安全类','Safety'],safeS:['名次越靠前，越安全','higher rank means safer'],atk:['攻击类','Offense'],atkS:['名次越靠前，攻击力越强，不代表安全','higher rank means stronger attacks, not safer'],
  g_board:['1 = 最安全','1 = safest'],g_capboard:['1 = 防御最强','1 = best defense'],g_atk:['1 = 攻击力最强','1 = strongest attacker'],same:['前 10 名没有变化','No change in top 10'],chN:['{n} 个名次有变','{n} changed'],isNew:['新进','New'],was:['原第 {p}','was {p}'],aUp:['上升 {n} 名','up {n}'],aDown:['下降 {n} 名','down {n}'],aSame:['名次没变','no change'],vs:['与 {d} 相比','vs {d}'],lUp:['上升','up'],lDown:['下降','down'],lSame:['没变','no change'],
  out:['掉出前 10：{x}','Left the top 10: {x}']};
-const CATS=[['漏洞与事件','漏洞','Incidents'],['智能体安全','智能体','Agents'],['模型安全','模型','Models'],['治理与监管','治理','Governance']];
+const CATS=[['漏洞与事件','漏洞','Incidents'],['智能体安全','智能体','AI agents'],['模型安全','模型','Model safety'],['治理与监管','治理','Policy']];
 const RG={cn:['中国','China'],us:['美国','US'],eu:['欧盟','EU'],apac:['亚太','APAC'],intl:['其他','Other']};
 const STEP=[['准备','Prepare'],['进入','Get in'],['执行','Execute'],['凭据','Keys'],['取数据','Steal'],['损失','Harm']],GRP={chat:['助手','Chat'],code:['编程','Code'],infra:['平台','Infra']};
 const C={cat:['#b42318','#7c3aed','#1d4ed8','#15803d'],catN:['#ff9a8a','#7dffb2','#ffc24a','#d4ec3c'],rg:{cn:'#dc2626',us:'#0d9488',eu:'#2563eb',apac:'#16a34a',intl:'#64748b'},yr:['#0e3a24','#2f9e69','#7d978a'],due:'#b45309',high:'#b42318',mut:'#53625a',ink:'#14201a'};
@@ -86,7 +86,9 @@ function mountStrip(el){const nav=el&&(el.matches('.hm-hz')?el:el.querySelector(
  if(io)io.observe(nav);document.addEventListener('visibilitychange',set);
  return()=>{if(io)io.disconnect();document.removeEventListener('visibilitychange',set);nav.classList.remove('hm-zstop')}}
 return{strip,mountStrip}})();
-function render(d,lang){
+/* 英文版：国际新闻在前，只有中文来源的（lo）在后（EN0102）；render 和 mount 都先过这一步，编号才对得上 */
+const forLang=(d,lang)=>lang==='en'&&d.hot&&d.hot.some(h=>h.lo)?Object.assign({},d,{hot:d.hot.filter(h=>!h.lo).concat(d.hot.filter(h=>h.lo))}):d;
+function render(d,lang){d=forLang(d,lang);
  const L=lang==='en'?1:0,Q=L?'?lang=en':'',CAL=L?'/laws?lang=en':'/calendar',t=(k,o)=>T[k][L].replace(/\{(\w+)\}/g,(m,x)=>o&&o[x]!=null?o[x]:''),rg=r=>RG[r][L],sep=L?', ':'、';
  const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
  /* 同一天的法规合成一条 */
@@ -200,7 +202,7 @@ const obs=[];
  /* 分享链接 /#graph=<点>：打开全图并选中这个点；/#graph（短链 /graph）只打开全图 */
  const goHash=()=>setTimeout(()=>{const m=/^#graph(?:=([^&]+))?$/.exec(location.hash);if(!m||dead||!vis())return;let id='';try{id=decodeURIComponent(m[1]||'')}catch(e){}full().then(g=>{if(g&&id&&(!g.nodeById||g.nodeById(id)))g.select(id)})},0);
  addEventListener('hashchange',goHash,sg);
- const key=data.v+lang;if(el.dataset.v!==key){el.innerHTML=render(data,lang);el.dataset.v=key}
+ data=forLang(data,lang);const key=data.v+lang;if(el.dataset.v!==key){el.innerHTML=render(data,lang);el.dataset.v=key}
  let offStrip=LS.mountStrip(el);
  exFit();
  el.addEventListener('click',e=>{const xa=e.target.closest('[data-ex]');if(xa){exHold=Date.now()+1e4;exGo(+xa.dataset.ex);return}const mt=!e.target.closest('a')&&e.target.closest('.hm-mt'),n=mt?mt.previousElementSibling:e.target.closest('[data-news]');
@@ -212,7 +214,7 @@ const obs=[];
  document.readyState==='complete'?auto():addEventListener('load',auto,sg);goHash();if(no3d){hint('hintNo');el.querySelectorAll('.hm-btn').forEach(b=>{b.hidden=true})}
  return el._pg={auto,loadMap,full,get g(){return G},
   /* 换新数据：图谱不动，其余几块换掉 */
-  refresh(d){if(d.v===data.v)return;data=d;const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});offStrip();offStrip=LS.mountStrip(el);exBusy=0;exFit();el.dataset.v=d.v+lang},
+  refresh(d){if(d.v===data.v)return;data=d=forLang(d,lang);const x=document.createElement('div');x.innerHTML=render(d,lang);['.hm-news','.hm-rise','.hm-exs','.hm-tiles','.hm-bds'].forEach(q=>{const a=el.querySelector(q),b=x.querySelector(q);if(a&&b){if(q==='.hm-rise')b.classList.add('hm-still');a.replaceWith(b)}});offStrip();offStrip=LS.mountStrip(el);exBusy=0;exFit();el.dataset.v=d.v+lang},
   off(){dead=true;offStrip();clearInterval(exT);ac.abort();obs.forEach(m=>m.disconnect());if(G&&G.destroy)try{G.destroy()}catch(e){}document.body.classList.remove('hm-full');el._pg=null}}}
 const api={render,mount,T};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.AISS_PG=Object.assign(window.AISS_PG||{},{home:api});

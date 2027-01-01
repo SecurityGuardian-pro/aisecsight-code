@@ -74,12 +74,12 @@ function create(code, parts, log, opt) {
       if (!d.safety || !(d.safety.items || []).length || !d.week || !Array.isArray(d.week.safety)) return null;
       return withData(d, `(() => {
         DYN_RAW.safety = __d.safety.items; DYN_UPDATED.safety = __d.safety.updated || ''; DYN_GOV = (__d.news && __d.news.items) || []; dynHotTake(__d.daily || {});
-        SCX.wk = __d.week; DYN_DATA.safety = safetyMerged();
+        SCX.wk = __d.week; SCX.up = __en ? __d.up || null : null; DYN_DATA.safety = safetyMerged();
         SCX.lth = new Map(); Object.entries((__d.thumbs && __d.thumbs.items) || {}).forEach(([u, v]) => { if(v && v.src) SCX.lth.set(dynUrlKey(u), v); });
         const m = scxBentoModel(), stat = scxStatText(); SCX.bigVal = m.tn;
         const html = scxBentoHtml(m, false).replace('scx-tile scx-week', 'scx-tile scx-week on').replace(/<img /, '<img fetchpriority="high" '), dock = scxDockHtml(DYN_DATA.safety);
-        DYN_RAW.safety = []; DYN_GOV = []; DYN_DATA.safety = []; SCX.wk = undefined; SCX.lth = null;
-        return { html, dock, stat, sig: m.sig, img: (/<img [^>]*src="([^"]+)"/.exec(html) || [])[1] || '' };
+        DYN_RAW.safety = []; DYN_GOV = []; DYN_DATA.safety = []; SCX.wk = undefined; SCX.lth = null; SCX.up = undefined;
+        return { html, dock: __en ? '' : dock, stat, sig: m.sig, img: (/<img [^>]*src="([^"]+)"/.exec(html) || [])[1] || '' };
       })()`);
     }),
     /** 合规问答第一屏：{ tree, list, art, crumb, name, i, n }。不带 slug 是全部题目 + 第一题；带 slug（/qa/<编号>）是那一题，列表留给程序（要滚到那一题的位置） */

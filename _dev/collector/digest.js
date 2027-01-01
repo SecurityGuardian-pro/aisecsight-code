@@ -377,7 +377,7 @@ function enPointOf(summary, title) {
   const t = String(summary || '').replace(/\s+/g, ' ').replace(/^(Summary|Abstract|TL;DR)[:：\s]+/i, '').trim();
   if (!t || /[一-鿿]/.test(t)) return '';
   let out = '';
-  for (const s of t.match(/[^.!?]+[.!?]+["”’)]?(?=\s|$)/g) || []) { if ((out + ' ' + s.trim()).trim().length > EN_POINT_MAX) break; out = (out + ' ' + s.trim()).trim(); }   // 句子自带前导空格，trim 免得两句之间两个空格
+  for (const s of t.match(/(?:[^.!?]|[.!?]+(?![.!?"”’)]*(?:\s|$)))+[.!?]+["”’)]?(?=\s|$)/g) || []) { if ((out + ' ' + s.trim()).trim().length > EN_POINT_MAX) break; out = (out + ' ' + s.trim()).trim(); }   // 句子自带前导空格，trim 免得两句之间两个空格
   /* 第一句就超长时不截断加「…」：返回空，由 enrichEn 把中文看点（整句）译成英文 */
   if (!out) out = t.length > EN_POINT_MAX ? '' : t;
   if (title && out.toLowerCase().replace(/\W+/g, '') === String(title).toLowerCase().replace(/\W+/g, '')) return '';
