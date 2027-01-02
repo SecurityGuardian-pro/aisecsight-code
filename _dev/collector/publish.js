@@ -11,7 +11,7 @@
 const path = require('path');
 const store = require('./store');
 const { SOURCES, NEWS_MUST, SAFETY_MUST, cadenceOf } = require('./sources');
-const { normTitleKey, identityOf, clean, isRumorRoundup, displayUrl, AI_STRICT_RE } = require('./parse');
+const { normTitleKey, identityOf, clean, isGamble, isRumorRoundup, displayUrl, AI_STRICT_RE } = require('./parse');
 const parse = require('./parse');
 const { weeklyNew, decideTimeline } = require('./collect');
 const translate = require('./translate');
@@ -301,7 +301,7 @@ const govOnlyByDoc = t => !GOV_TITLE_RE.test(String(t || '').replace(SOCIAL_GOV_
 const MANUAL_EXCLUDE = [
   // 线上的逐条编辑记录不在开源版里，每条的格式看下面怎么用它
 ];
-const manualExcluded = it => { const u = String(it.origUrl || it.url || ''); return MANUAL_EXCLUDE.some(m => (m.re ? m.re.test(u) : u.includes(m.url))); };
+const manualExcluded = it => { if (isGamble(it)) return true; /* 博彩软文，往期也清（GB0102） */ const u = String(it.origUrl || it.url || ''); return MANUAL_EXCLUDE.some(m => (m.re ? m.re.test(u) : u.includes(m.url))); };
 
 const MANUAL_TITLE_ZH = [
   // 线上的逐条编辑记录不在开源版里，每条的格式看下面怎么用它

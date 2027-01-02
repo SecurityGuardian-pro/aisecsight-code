@@ -136,6 +136,11 @@ const AI_STRICT_RE = /(人工智能|大模型|智能体|生成式|机器学习|�
 /* 标题须带 AI 词（2026-11-19 内容体检 4）：先知社区、SecurityWeek 等综合安全源，摘要里顺带提一句 AI 就进了库（「安卓安全基础之四大组件剖析」「Perforce Puppet RCE」）。
    这类源（sources.js aiTitle: true）只看标题与译文；比 AI_STRICT_RE 多认 AI 厂商、模型与 AI 框架的名字（「Dify 沙箱 RCE」「OpenAI Codex 越狱」） */
 const AI_TITLE_RE = new RegExp(AI_STRICT_RE.source + '|OpenAI|Anthropic|DeepMind|Codex|Dify|\bMCP\b|LangChain|LlamaIndex|Hugging ?Face|Ollama|vLLM|SGLang|Cursor|Grok|Mythos|Llama|Qwen|Kimi|\bGLM|Mistral|模型|对齐|蒸馏|Hy\d', 'i');
+/* 博彩平台借「网络安全」「监管」写的软文（GB0102，2027-01-02）：「PA视讯(中国大陆)集团在线视讯业务受监管重拳整治」「深度解析Pa真人游戏的网络安全与监管合规问题」，发在微博头条文章、腾讯新闻上，网址拦不住。
+   认「平台代号＋视讯 / 真人 / 旗舰厅」，单独的「视讯」（台湾说的视频）、「真人」（真人剧、真人攻击）、「AI 视讯」都是正常新闻，不认。只有这一条规则也用在往期上（publish.js manualExcluded）；
+   SPAM_RE 里的「成人」「开户」「贷款」在译文里会碰上正常新闻，不拿去清往期 */
+const GAMBLE_RE = /(?<![a-z])(?:pa|pg|ag|bg|og|dg|mg|bbin|ebet)\s*(?:视讯|視訊|真人|旗舰厅|旗艦廳)|(?:视讯|視訊|真人)旗舰厅|真人荷官|真人视讯/i;
+const isGamble = c => GAMBLE_RE.test((c.title || '') + ' ' + (c.titleZh || '') + ' ' + (c.summary || ''));
 const SPAM_RE = /(pg电子|PG电子|ng28|利博|博彩|赌博|赌场|彩票|棋牌|官网入口|娱乐城|太阳城|威尼斯人|开户|投注|色情|成人|贷款|办证|代写|网址多少|下载安装)/i;
 /* 屏蔽的站点：机器翻译转载的 SEO 站、个人评论频道（2026-10-09 起：pasqualepillitteri.it、venturesquare.net 中文版、观察者网风闻用户专栏）；
    2026-12-13 周日内容检查第 8 项加 zgeo.net：GEO 营销站「智脑时代 ZGEO」，把海外报道「本土化重构」后发布并附「GEO 质量评分」。库里已有的由 publish.js MANUAL_EXCLUDE 去掉 */
@@ -148,6 +153,7 @@ const SOURCE_ALIAS = {
 };
 
 function isJunk(c) {
+  if (isGamble(c)) return true;
   if (SPAM_RE.test((c.title || '') + ' ' + (c.summary || ''))) return true;
   const u = String(c.url || '') + ' ' + String(c.origUrl || '');   // Google News 条目补全原文地址后也要能拦
   return BLOCK_DOMAINS.some(d => u.includes(d));
@@ -513,6 +519,6 @@ const publicReason = s => { const t = String(s || '').trim(); return HANDLING_NO
 
 module.exports = {
   publicReason,
-  parse, parseBsky, parseFeed, parseHtmlList, parsePageList, parseGhsa, articleMeta, pageTime, pageDates, PAGE_DATE_AGREE_MS, parseEnDate, GHSA_PKG_RE, GHSA_TEXT_RE, clean, isJunk, isRumorRoundup, identityOf, normalizeUrl, displayUrl, normTitleKey, stripTags, cleanSummary, truncate, parseDate, decodeText, dropReadMore, hasReadMore,
+  parse, parseBsky, parseFeed, parseHtmlList, parsePageList, parseGhsa, articleMeta, pageTime, pageDates, PAGE_DATE_AGREE_MS, parseEnDate, GHSA_PKG_RE, GHSA_TEXT_RE, clean, isJunk, isGamble, isRumorRoundup, identityOf, normalizeUrl, displayUrl, normTitleKey, stripTags, cleanSummary, truncate, parseDate, decodeText, dropReadMore, hasReadMore,
   AI_RE, AI_STRICT_RE, AI_TITLE_RE, SOURCE_ALIAS,
 };
