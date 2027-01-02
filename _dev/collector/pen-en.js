@@ -19,7 +19,7 @@ function model(pen, en, byId) {
   for (const l of (pen && pen.laws) || []) {
     const e = E[l.id], L = byId.get(l.id); if (!e || !L || e.h !== fp(l)) continue;
     const m = l.max_summary || {}, v = usd(m.max_amount, m.currency, pen.fx);
-    laws.push({ id: l.id, name: L.en || L.name, reg: L.group, g: e.g, skip: e.skip ? 1 : 0, prop: l.proposed ? 1 : 0, max: e.max, or: e.or, per: e.per, sum: e.sum, enf: e.enf, usd: v == null ? null : Math.round(v), usdT: m.currency === 'USD' ? '' : usdText(v),
+    laws.push({ id: l.id, name: L.en || L.name, reg: L.group, g: e.g, skip: e.skip ? 1 : 0, prop: l.proposed ? 1 : 0, max: e.max, or: e.or, per: e.per, sum: e.sum, enf: e.enf, chk: l.checked || '', usd: v == null ? null : Math.round(v), usdT: m.currency === 'USD' ? '' : usdText(v),
       t: l.tiers.map((t, i) => ({ v: e.t[i].v, f: e.t[i].f, ind: e.t[i].ind || '', art: e.t[i].art || t.article, from: /^\d{4}-\d\d-\d\d$/.test(t.applies_from || '') ? t.applies_from : '', u: /^https?:\/\//.test(t.source_url || '') ? t.source_url : '' })) });
   }
   return { reviewed: (pen && pen.reviewed) || '', fx: (pen && pen.fx && pen.fx.date) || '', laws };

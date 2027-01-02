@@ -48,7 +48,7 @@
   });
   /* 英文罚则正文：法规详情（电脑版、手机版）和英文处罚页的展开部分共用。p = pen-en.js model 里的一部 */
   const penEn = p => '<p class="pe-s">' + esc(p.sum) + '</p><ul class="pe-t">' + p.t.map(t => '<li><p class="pe-v">' + esc(t.v) + '</p><p class="pe-f">' + esc(t.f) + '</p>' + (t.ind ? '<p class="pe-i"><b>Individuals:</b> ' + esc(t.ind) + '</p>' : '') +
-    (t.art || t.u ? '<p class="pe-a">' + (t.u ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener">' + esc(t.art || 'Official text') + '</a>' : esc(t.art)) + (t.from ? ' · from ' + usD(t.from) : '') + '</p>' : '') + '</li>').join('') + '</ul><p class="pe-e"><b>Enforced by:</b> ' + esc(p.enf) + '</p>';
+    (t.art || t.u ? '<p class="pe-a">' + (t.u ? '<a href="' + esc(t.u) + '" target="_blank" rel="noopener">' + esc(t.art || 'Official text') + '</a>' : esc(t.art)) + (t.from ? ' · from ' + usD(t.from) : '') + '</p>' : '') + '</li>').join('') + '</ul><p class="pe-e"><b>Enforced by:</b> ' + esc(p.enf) + '</p>' + (p.chk ? '<p class="pe-e"><b>Checked against the official text:</b> ' + usD(p.chk) + '</p>' : '');
   /* 中国法规的一句背景（英文版，EN0103）：给不熟悉中国法律体系的读者讲清这份文件是哪一级、管不管罚。按文件种类写，不逐部写。
      依据：《立法法》（2023）第 32、99、101 条；《行政处罚法》（2021）第 16 条；国发〔2021〕26 号（部门规章罚款上限）；《标准化法》（2017）第 2、25 条 */
   const BG = [

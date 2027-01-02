@@ -807,7 +807,7 @@ function qaListHtml(c) {
 const qaHayOf = x => [x.concl, x.pts.join(' '), qaStrip(x.q.src || '')].join(' ').toLowerCase().replace(/\s+/g, ' ');
 /** 问答搜索的其余字（结论、要点、出处）：{ 题目编号: 小写文字 } */
 const qaHay = c => Object.fromEntries(qaAll(c).rows.map(x => [x.slug, qaHayOf(x)]));
-/** 一道题的答案（整页 /qa/<编号>）：结论、要点、关联法规、加分点、本题所属法规的相关事件（最多 3 起）、出处、免责声明；上一题 / 下一题按列表顺序 */
+/** 一道题的答案（整页 /qa/<编号>）：结论、要点、关联法规、落地动作、这部法规的相关事件（最多 3 起）、出处、免责声明；上一题 / 下一题按列表顺序 */
 function qaPageHtml(c, it) {
   const A = qaAll(c), k = A.rows.findIndex(r => r.q === it), x = A.rows[k], law = c.I.law;
   if (!x) throw new Error('题库里没有这道题');
@@ -818,8 +818,8 @@ function qaPageHtml(c, it) {
   if (x.pts.length) h += '<div class="sec">要点</div><ol class="qpts">' + x.pts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ol>';
   if (x.refs.length) h += '<div class="sec">关联法规</div><div class="qrefs">' + x.refs.map(r => { const l = law.get(r.law), sum = r.sum || qaStrip(l && l.status);
     return '<a class="qref" href="/law/' + esc(r.law) + '"><small>' + esc(A.shortOf(r.law)) + '</small><b>' + esc(r.art || '法规详情') + '</b>' + (sum ? '<span>' + esc(sum) + '</span>' : '') + '</a>'; }).join('') + '</div>';
-  if (x.q.hint) h += '<div class="qhint"><b>加分点</b>' + esc(qaStrip(x.q.hint)) + '</div>';
-  if (inc.length) h += '<div class="sec">本题所属法规的相关 AI 安全事件</div>' + inc.map(v => '<a class="rel" href="/incidents/' + esc(v._id) + '"><span class="q i">事</span><span>' + esc(v.t) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(v.d) + '</small></span>' + H.ICO.chev + '</a>').join('');
+  if (x.q.hint) h += '<div class="qhint"><b>落地动作</b>' + esc(qaStrip(x.q.hint)) + '</div>';
+  if (inc.length) h += '<div class="sec">这部法规的相关 AI 安全事件</div>' + inc.map(v => '<a class="rel" href="/incidents/' + esc(v._id) + '"><span class="q i">事</span><span>' + esc(v.t) + '<small class="dim" style="display:block;font-weight:500;font-size:13px">' + esc(v.d) + '</small></span>' + H.ICO.chev + '</a>').join('');
   const src = x.q.src ? '<span>出处：' + esc(qaStrip(x.q.src)) + '</span>' : '', link = /^https?:\/\//.test(x.q.srcUrl || '') ? '<a' + H.extA(x.q.srcUrl, x.q.srcName || '', 'qa') + '>' + esc(x.q.srcName || '官方出处') + ' ↗</a>' : '';
   if (src || link) h += '<p class="qsrc">' + src + link + '</p>';
   h += '<p class="qdisc">' + QA_DISC + '</p>';

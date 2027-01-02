@@ -194,7 +194,7 @@ function handle(p, qs, ctx) {
       (!scope || (scope === 'ai') === (l.ai !== false)) &&
       (!ws.length || (L.search ? L.search.match(l, qRaw) : hasAll([l.id, l.name, l.en, l.region, l.type, l.status, l.authority, l.risk, l.desc].concat(l.points || []).join(' '), ws))));   // 与前端搜索框同一套（页面里的 LAW_SEARCH，2026-11-20）
     const limit = intParam(qs.get('limit'), 100, 100);
-    return json(200, envelope({ reviewedAt: L.lastReviewedAt || L.reviewedAt, fullReviewAt: L.reviewedAt }, { total: list.length, count: Math.min(list.length, limit), regions: GROUPS, kinds: KINDS, laws: list.slice(0, limit).map(brief) }));
+    return json(200, envelope({ reviewedAt: L.lastReviewedAt || L.reviewedAt, fullReviewAt: L.reviewedAt }, { total: list.length, active: activeLawCount(list), lapsed: list.length - activeLawCount(list), count: Math.min(list.length, limit), regions: GROUPS, kinds: KINDS, laws: list.slice(0, limit).map(brief) }));
   }
   if ((m = p.match(/^\/api\/v1\/laws\/([a-z0-9_]+)$/))) {
     const l = byId[m[1]];
@@ -399,7 +399,7 @@ function penaltyOut(x) {
       violation: t.violation, article: t.article, penaltyTypes: t.penalty_types, fine: t.fine ? t.fine.text : null, individual: t.individual,
       appliesFrom: t.applies_from, quote: t.quote, quoteZh: t.quote_zh, source: t.source_url, note: t.note,
     })),
-    notes: x.notes,
+    notes: x.notes, checkedAt: x.checked,
   };
 }
 

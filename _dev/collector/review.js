@@ -382,7 +382,8 @@ function buildLawNews(items, now, trCache) {
    公开页面不算新进展。标题里只要有一类没记过的变化（比如新出现「推迟」「征求意见」）就仍算。条目照留，周日内容检查照旧逐条核。
    detail = api.loadLaws().detail */
 const KINDS = [/发布|公布|印发|\bpublish|\breleas|\bissue[sd]?\b/i, /通过|\bpass(es|ed)?\b|\benact/i, /签署|\bsign(s|ed)?\b/i, /生效|施行|实施|takes? effect|in effect|in force|effective/i, /草案|审议|\bdraft/i, /征求意见|\bconsult|\bcomments?\b/i,
-  /撤诉|撤回|撤销|\bdrop(s|ped)?\b|\bdismiss|\bwithdr/i, /修订|修正|修改|\bamend|\brevis/i, /推迟|延期|延后|暂缓|\bdelay|\bpostpone|\bpaus/i, /判决|裁定|裁决|禁令|\binjunction|\bruling|\bruled\b|struck down|\bblock(s|ed)?\b/i, /废止|废除|\brepeal|\brescind/i, /否决|\bveto/i];
+  /撤诉|撤回|撤销|\bdrop(s|ped)?\b|\bdismiss|\bwithdr/i, /修订|修正|修改|\bamend|\brevis/i, /推迟|延期|延后|暂缓|\bdelay|\bpostpone|\bpaus/i, /判决|裁定|裁决|禁令|\binjunction|\bruling|\bruled\b|struck down|\bblock(s|ed)?\b/i, /废止|废除|\brepeal|\brescind/i, /否决|\bveto/i,
+  /二审|三审|[二三]次审议|表决|\b(second|third) reading|\bfinal vote/i];   // 后一轮审议和表决是新的一步（2027-01-02：初审刚记过时，二审会被当成重复）
 const kindsOf = t => KINDS.map((re, i) => (re.test(t) ? i : -1)).filter(i => i >= 0);
 function isRepeat(e, dates) {
   const ks = kindsOf((e.titleZh || '') + ' ' + (e.title || '')), t = new Date(e.date).getTime();

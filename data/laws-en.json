@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-02",
  "note": "法规与标准库的人工英译（2026-11-28）。h1、h2 是中文原文指纹（卡片字段、详情字段），与页面 lawSig1 / lawSig2 同一算法；中文改动后需同步更新译文与指纹。",
  "enum": {
   "region": {
@@ -1388,7 +1388,7 @@
   },
   "genai": {
    "h1": "cd915577",
-   "h2": "73ddd4df",
+   "h2": "1aae4bd2",
    "type": "Departmental rules",
    "status": "In force (2023-08-15)",
    "authority": "Cyberspace Administration of China and six other departments",
@@ -1449,7 +1449,7 @@
       "txt": "Those providing generative AI services with public opinion attributes or social mobilization capacity shall carry out security assessments in accordance with relevant state provisions, and complete algorithm filing, modification and cancellation procedures in accordance with the Provisions on the Administration of Algorithmic Recommendation of Internet Information Services."
      }
     ],
-    "note": "Effective 2023-08-15, issued jointly by seven departments (CAC, NDRC, Ministry of Education, Ministry of Science and Technology, MIIT, Ministry of Public Security and NRTA). Frequently tested: know by heart the five requirements in Article 7 and the “security assessment + algorithm filing” in Article 17."
+    "note": "Effective 2023-08-15, issued jointly by seven departments (CAC, NDRC, Ministry of Education, Ministry of Science and Technology, MIIT, Ministry of Public Security and NRTA). Start with two articles: the five training data requirements in Article 7, and the security assessment and algorithm filing in Article 17."
    }
   },
   "ndsr": {
@@ -1790,18 +1790,19 @@
    }
   },
   "ailaw": {
-   "h1": "c318bb5c",
-   "h2": "c4fd8e8f",
+   "h1": "e7594531",
+   "h2": "079540b9",
    "type": "Draft law",
-   "status": "Draft at first reading (NPC Standing Committee session Dec 28–31, 2026)",
+   "status": "Draft open for public comment (released Dec 31, 2026; comments close Jan 29, 2027)",
    "authority": "State Council / NPC Standing Committee",
    "risk": "—",
-   "desc": "On 2026-12-28 the draft was submitted to the 26th session of the 14th NPC Standing Committee for its first reading (the session runs to December 31). According to Xinhua, the draft has 6 chapters and 81 articles covering AI development, governance and international cooperation, and proposes a national coordination mechanism, tiered and categorized governance, and a system for preventing safety risks across the whole AI life cycle. As of December 28 this site had not found an officially published full text of the draft; the officially published text prevails. The 2026 legislative work plans of the State Council and the NPC Standing Committee had both called for comprehensive legislation on the healthy development of AI. Until the law passes, the existing dedicated rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
+   "desc": "On 2026-12-28 the draft was submitted to the 26th session of the 14th NPC Standing Committee for its first reading. The full text has been open for public comment on the NPC website since December 31, and comments close on 2027-01-29. The draft has 6 chapters and 81 articles. It applies to developing, providing and using AI in China, and to AI provided into China from abroad. Developers and providers must prevent extreme risks such as AI escaping control and highly autonomous cyberattacks, and providers of “key AI” have extra duties, including a safety lead, pre-launch testing and impact assessment. For especially serious breaches of the safety duties, organizations can be fined up to CNY 10 million. The draft has not passed, its effective date is blank, and its wording may change. Until it passes, the existing rules on algorithmic recommendation, deep synthesis, generative AI and other areas remain the main legal basis.",
    "points": [
-    "Submitted to the NPC Standing Committee for first reading on December 28",
-    "Per Xinhua: 6 chapters, 81 articles; tiered and categorized governance",
-    "Full text of the draft not yet published (as of December 28)",
-    "Existing dedicated rules remain the main basis"
+    "Open for public comment until January 29, 2027",
+    "Also applies to AI provided into China from abroad (Art. 3)",
+    "Extra duties for providers of key AI (Art. 57)",
+    "Fines up to CNY 10 million; authorities may order the AI destroyed (Art. 75)",
+    "Not passed yet; existing rules remain the main basis"
    ],
    "ms": [
     {
@@ -1816,13 +1817,24 @@
      "General Office of the State Council issues the State Council’s 2026 legislative work plan",
      "Both plans published",
      "Council of Chairpersons proposes that the 26th Standing Committee session review the State Council’s bill on the draft Artificial Intelligence Law",
-     "Draft submitted to the NPC Standing Committee for first reading (26th session of the 14th NPC Standing Committee, to December 31)"
+     "Draft submitted to the NPC Standing Committee for first reading (26th session of the 14th NPC Standing Committee, to December 31)",
+     "Full draft released; public comment period opens",
+     "Public comment period closes"
     ],
-    "scope": "",
-    "duties": []
+    "scope": "(Draft) Developing, providing and using AI in China; organizations and individuals abroad providing AI into China; activities abroad that harm China’s national security, public interests, or the rights of organizations and individuals in China can lead to legal liability (Art. 3)",
+    "duties": [
+     "(Draft) Developers and providers take technical safety measures such as access control and monitoring (Art. 38)",
+     "(Draft) Providers explain functions, limits on use and potential risks, with no false advertising (Art. 40)",
+     "(Draft) Providers keep logs of events that affect safety, so that they can be traced and accounted for (Art. 41)",
+     "(Draft) Providers of AI agents clearly state the scope of authorization and the risks (Art. 47)",
+     "(Draft) Prevent extreme risks such as loss of control, CBRN proliferation and highly autonomous cyberattacks (Art. 52)",
+     "(Draft) Self-assess whether safeguards work before release or a major update (Art. 53)",
+     "(Draft) Providers of key AI appoint a safety lead, run and report pre-launch tests and impact assessments, and give 30 days’ notice before ending a service (Art. 57)"
+    ]
    },
    "src": {
     "links": [
+     "NPC website: draft Artificial Intelligence Law open for comment (2026-12-31 to 2027-01-29; full text and comment form)",
      "Xinhua (China.org.cn): draft Artificial Intelligence Law submitted for first reading (2026-12-28)",
      "Xinhua: 77th Council of Chairpersons meeting proposes reviewing the draft Artificial Intelligence Law (2026-12-21)",
      "State Council annual legislative work plan (official release page)",
@@ -1833,11 +1845,21 @@
     "quotes": [
      {
       "art": "⚠️ Note on legislative status",
-      "txt": "The draft Artificial Intelligence Law was submitted to the 26th session of the NPC Standing Committee for its first reading on 2026-12-28 (the session runs to 12-31); as of 2026-12-28 no official full text has been published.",
-      "zh": "The only texts that can be cited publicly are academic proposals (such as the Chinese Academy of Social Sciences’ Model AI Law 2.0 and the multi-university Artificial Intelligence Law (scholars’ draft)); they <b>have no legal effect</b> and serve only as a reference for judging the direction of legislation. Day-to-day compliance should still be based on the existing Interim Measures for Generative AI Services, Provisions on Algorithm Recommendation, Provisions on Deep Synthesis, Measures for Labeling AI-Generated Synthetic Content and similar rules."
+      "txt": "The draft Artificial Intelligence Law had its first reading at the 26th session of the NPC Standing Committee, starting 2026-12-28. The full text has been open for public comment on the NPC website since 2026-12-31, closing 2027-01-29. The articles quoted below come from this draft.",
+      "zh": "Neither this draft nor the earlier academic proposals <b>have legal effect</b>, and later readings may change the text. Compliance work should still follow the rules in force: the Interim Measures for Generative AI Services, Provisions on Algorithm Recommendation, Provisions on Deep Synthesis, Measures for Labeling AI-Generated Synthetic Content and similar rules."
+     },
+     {
+      "art": "Draft Art. 52 (extreme risks)",
+      "txt": "AI developers and providers shall take strict measures to prevent the following extreme AI risks: (1) loss of control, such as autonomous escape or manipulation of humans; (2) proliferation of controlled biological, chemical, radiological and nuclear items; (3) carrying out, or helping to carry out, highly autonomous cyberattacks; (4) other extreme risks that may seriously endanger national security or the public interest, or harm human well-being.",
+      "zh": "The duty falls on all developers and providers, not only large companies."
+     },
+     {
+      "art": "Draft Art. 74 (open source)",
+      "txt": "Where an AI developer provides AI models or components as open source, free of charge and to unspecified recipients under a license agreement, and publicly explains their functions and safety risks, it may be exempt from tort liability for damage caused by others’ use of them, unless the developer acted intentionally or with gross negligence.",
+      "zh": "All three conditions must be met: free open-source release, a public explanation of functions and safety risks, and no intent or gross negligence."
      }
     ],
-    "note": "How to put it: when asked “does China have an AI law?”, the correct answer is that there is no comprehensive AI law yet; China governs AI through a combination of “dedicated rules + standards + higher-level laws (the Cybersecurity Law, Data Security Law and Personal Information Protection Law)”, and the draft Artificial Intelligence Law is before the NPC Standing Committee for review and has not passed."
+    "note": "How to describe the situation: China has no comprehensive AI law in force yet. Current rules are dedicated regulations, standards, and the Cybersecurity Law, Data Security Law and Personal Information Protection Law. The draft Artificial Intelligence Law is open for public comment and has not passed."
    }
   },
   "eo13859": {
@@ -2182,7 +2204,7 @@
   },
   "usnist": {
    "h1": "f473d1ce",
-   "h2": "cfb29f93",
+   "h2": "715a926f",
    "type": "Framework / standard",
    "status": "Published (2023-01; being revised under the White House AI Action Plan)",
    "authority": "NIST",
@@ -2242,15 +2264,15 @@
      {
       "art": "The four core functions",
       "txt": "GOVERN (organizational culture, policies, roles and accountability across the whole process) → MAP (establish context, uses, stakeholders and potential impacts) → MEASURE (analyze, benchmark and track risks with quantitative/qualitative methods) → MANAGE (allocate resources by priority, treat, monitor and respond).",
-      "zh": "To remember: <b>govern first, then map, then measure, and finally manage</b>; GOVERN cuts across everything, while the other three iterate in a cycle."
+      "zh": "The order is <b>govern, map, measure, manage</b>; GOVERN cuts across everything, while the other three iterate in a cycle."
      },
      {
       "art": "Seven characteristics of trustworthy AI",
       "txt": "Valid and Reliable · Safe · Secure and Resilient · Accountable and Transparent · Explainable and Interpretable · Privacy-Enhanced · Fair with Harmful Bias Managed.",
-      "zh": "Often asked as “what dimensions make up trustworthy AI”: just recite these seven, of which Valid and Reliable is the basis for the others."
+      "zh": "Check an AI system against each of these seven characteristics; Valid and Reliable is the basis for the others."
      }
     ],
-    "note": "Published on 2023-01-26; not mandatory, but adopted as the de facto baseline by 40+ countries and many companies. It is often used alongside ISO/IEC 42001 (AI management system, certifiable): the RMF covers “how to manage risk”, 42001 covers “how to build the system and get certified”."
+    "note": "Published on 2023-01-26; voluntary, not mandatory. It is often used alongside ISO/IEC 42001 (AI management system, certifiable): the RMF covers “how to manage risk”, 42001 covers “how to build the system and get certified”."
    }
   },
   "usgreat": {
@@ -2300,7 +2322,7 @@
   },
   "usco": {
    "h1": "9b6761b2",
-   "h2": "a89e7c47",
+   "h2": "44db17a1",
    "type": "State law",
    "status": "Signed (2026-05-14) · effective 2027-01-01",
    "authority": "Colorado Attorney General",
@@ -2377,7 +2399,7 @@
      {
       "art": "Enforcement and remedies",
       "txt": "A violation of the act is a deceptive trade practice under the Colorado Consumer Protection Act, enforced exclusively by the state Attorney General; <b>there is no private right of action</b>. A party that discovers and cures a violation through feedback, adversarial testing/red-teaming or internal review, and complies with the NIST AI RMF and ISO/IEC 42001, another recognized risk management framework or a framework designated by the Attorney General, may raise an affirmative defense (§6-1-1706(3)); developers and deployers that meet their obligations under the act are presumed to have used reasonable care (rebuttable, §6-1-1702(1), 1703(1)).",
-      "zh": "This provision turns the <b>NIST AI RMF into a statutory safe harbor</b>: a classic example of soft law hardening into law."
+      "zh": "This provision turns the <b>NIST AI RMF into a statutory safe harbor</b>, so a voluntary standard now affects legal liability."
      },
      {
       "art": "⭐ Major 2026 change: SB 26-189 repeals and re-enacts the law in its entirety (legislative summary, not statutory text)",
@@ -3615,7 +3637,7 @@
   },
   "owasp_llm": {
    "h1": "9e524716",
-   "h2": "c2b99ed6",
+   "h2": "896463c7",
    "type": "Security guidance / community standard",
    "status": "Published (2026-08, v2026)",
    "authority": "OWASP Foundation (open-source community)",
@@ -3663,7 +3685,7 @@
      },
      {
       "art": "2025 edition (for comparison)",
-      "zh": "Compared with v1.1 of 2023, the 2025 edition added System Prompt Leakage and Vector and Embedding Weaknesses, and broadened Model DoS into Unbounded Consumption; when asked about “version differences”, note that the numbering changed in the 2026 edition."
+      "zh": "Compared with v1.1 of 2023, the 2025 edition added System Prompt Leakage and Vector and Embedding Weaknesses, and broadened Model DoS into Unbounded Consumption; cite the edition you use, because the numbering changed in the 2026 edition."
      }
     ],
     "note": "OWASP is not law, but it is often written into corporate AI security baselines, technical requirements in tenders and plans for implementing Art. 15 of the EU AI Act (accuracy/robustness/cybersecurity); it is the “technical anchor for compliance”."
