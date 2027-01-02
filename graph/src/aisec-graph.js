@@ -106,6 +106,9 @@ const REGS = ['intl', 'eu', 'cn', 'us', 'apac', 'other'];
 const REG_ZOOM = 2, REG_MAIN = 3;  // 飞到法域：放大约 2 倍；把法域名字和它优先级最高的 3 部法规框进安全区
 
 const DEFAULTS = {
+  idleMs: 180000,   // 这么久没有鼠标、键盘、滚动就停在当前画面，动一下接着转
+  quality: 0,       // 起始画质（QUALITY 的序号）：刚出过显卡错误时页面给 2
+  onLost: null,     // 显卡上下文丢了：模块停下，页面自己决定什么时候再开
   linkBase: '',               // 站内链接前缀（站内用 ''）
   linkTarget: '_self',
   assetBase: null,            // 头像等站内资源前缀；null = 不加载头像（原型）
@@ -1035,7 +1038,7 @@ export function mount(host, data, options = {}) {
     hover: -1, selected: -1, pinnedHover: -1,
     replay: { active: false, playing: false, y: 2027.7, t0: 0, y0: 2015.6 },
     full: false,
-    quality: 0, // 0 全效果 / 1 降级 / 2 再降级
+    quality: opt.quality || 0, // 0 全效果 / 1 降级 / 2 再降级
     legendOpen: false, // 图例默认收起成一行
     regFly: null,      // 飞入的法域（点法域名字；法域筛选时同 region）
   };
@@ -1143,11 +1146,18 @@ export function mount(host, data, options = {}) {
   $('[data-r="desc"]').textContent = `${trimmed ? '安全洞察图谱（只收有真实关联的内容）' : '安全洞察图谱'}，共 ${fmtN(contentTotal)} 条内容、${fmtN(data.edges.length)} 条站内关联。法规是核心，${GROUPS.filter((g) => g.key !== 'law').map((g) => g.name).join('、')}围绕法规分布。可用上方搜索框查找任何内容；文字版的法规关系见「关系对照表」${opt.analysisUrl}。`;
 
   /* ---------------- 4.4 WebGL ---------------- */
-  let renderer;
+  let renderer, lost = false;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('tabindex', '0');
   canvas.setAttribute('aria-label', '安全洞察图谱三维视图：拖动旋转，按住 Ctrl 滚轮或双指缩放，点击查看详情');
   stage.insertBefore(canvas, stage.firstChild);
+  /* 显卡上下文丢了（驱动重置、浏览器的显卡进程崩溃）：不让浏览器马上还回来。原来 three 会立刻重建并重新编译全部着色器，
+     接着又崩，几分钟里连崩几次，Edge / Chrome 就把所有网站的 3D 都关掉，直到整个浏览器重启。
+     要赶在 three 自己的监听前面，所以写在建渲染器之前 */
+  canvas.addEventListener('webglcontextlost', (e) => {
+    if (!opt.onLost || destroyed) return;
+    e.stopImmediatePropagation(); cancelAnimationFrame(raf); raf = 0; lost = true; opt.onLost();
+  });
   try {
     if (opt.forceFallback) throw new Error('fallback');
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -3129,7 +3139,7 @@ export function mount(host, data, options = {}) {
     nUni.uScanA.value = MP.scanAmp * Math.sin(Math.PI * p) * (S.selected >= 0 ? 0.4 : 1);
   }
   let dirty = 2, started = false, introT0 = -1, visible = false, raf = 0, lastT = now(), destroyed = false;
-  function markDirty(hard) { dirty = Math.max(dirty, hard ? 2 : 1); if (!raf && visible && !document.hidden && !destroyed) raf = requestAnimationFrame(frame); }
+  function markDirty(hard) { dirty = Math.max(dirty, hard ? 2 : 1); if (!raf && !lost && visible && !document.hidden && !destroyed) raf = requestAnimationFrame(frame); }
   // 帧率窗口与自动降级状态（判据见文件开头 DEGRADE）
   // n / gap / work：本窗口的帧数、帧间隔总和、图谱自己每帧 JS 时间总和（ms，不含 GPU 实测时等 GPU 的那段；?fps=1 显示的 ms/帧）
   // busy / busyN：主线程为每帧忙的时间总和与帧数（见 DEGRADE heavy）；prevBusy：上一帧的
@@ -3311,8 +3321,14 @@ export function mount(host, data, options = {}) {
     const spinning = opt.autoRotate;
     // !raf（2026-12-14 修）：这一帧里已经有人 markDirty() 排过下一帧（如自动降级调 resize()）时不再排第二个。
     // 原来会多出一条主循环、之后每帧都画两遍（降两级就是三遍），帧率读数也跟着虚高
-    if (!raf && visible && !document.hidden && (animating || flowing || spinning || S.full)) raf = requestAnimationFrame(frame);
+    // 没人操作（idleMs）：停在这一帧，省显卡；镜头还在飞、开场、回放时不停
+    dozing = t - lastUser > opt.idleMs && !flight && !resetAnim && !drag && !replaying && introT0 < 0;   // 不看 camMoving：自动转动也算在里面
+    if (!raf && !dozing && visible && !document.hidden && (animating || flowing || spinning || S.full)) raf = requestAnimationFrame(frame);
   }
+  let lastUser = now(), dozing = false;
+  const WAKE = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'focus'];
+  function wake() { lastUser = now(); if (dozing) { dozing = false; lastT = now(); quiet(DEGRADE.backMs); resetWindow(); markDirty(); } }
+  for (const n of WAKE) window.addEventListener(n, wake, { passive: true, capture: true });
   let animating = true;
 
   // 进入视野：开始渲染；第一次进入时播放舒展
@@ -3342,7 +3358,7 @@ export function mount(host, data, options = {}) {
   }
   legendIcons = buildLegendIcons();   // ST1228：图例里的星体图标（画一次）
   updateLegend();   // 图例先画出来：全景取景要避开图例行（GR1220）
-  resize();
+  resize(); if (S.quality) applyQuality();
   homeDist = fitDist();
   cam.dist = cam.distGoal = homeDist * 1.08;
   flyTo(homeT, homeDist, 1200);
@@ -3409,7 +3425,7 @@ export function mount(host, data, options = {}) {
       opt.autoRotate = false; flyTo(c, homeDist / k, dur);
     },
     destroy() {
-      destroyed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      destroyed = true; cancelAnimationFrame(raf); for (const n of WAKE) window.removeEventListener(n, wake, { capture: true }); ro.disconnect(); io.disconnect();
       document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDocDown, true);
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('popstate', onPop);
       document.removeEventListener('scroll', onScroll, { capture: true }); if (busyMc) busyMc.port1.close();

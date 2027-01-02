@@ -81,7 +81,7 @@ const MO = (() => {
   );
   const HOME = {}, URL0 = location.pathname + location.search;   // UP1230：首页换数据的函数；打开时的网址（之后点筛选会改地址栏）
   let toastT = 0;
-  function toast(m) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); B.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+  function toast(m, ms) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); B.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2200); }
   const sameSite = u => { try { return !!u && new URL(u).origin === location.origin; } catch (e) { return false; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -761,7 +761,8 @@ const MO = (() => {
     const KEY = 'aissUp', AWAY = 10 * 60e3, main = $('#main'), vis = e => e.getClientRects().length > 0;
     const OPENS = '#main [aria-expanded="true"],#main details[open],[role="dialog"],#main [aria-pressed="true"]';
     const born = new Set($$(OPENS));   // 打开页面时本来就展开、选中的不算
-    let hv = B.dataset.hv, hid = 0, touched = false, asking = false, bar = null, barT = 0;
+    let hv = B.dataset.hv, hid = 0, touched = false, asking = false, bar = null, barT = 0, redone = false;
+    let leave = 0; document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (a && !a.target) setTimeout(() => { if (!e.defaultPrevented) leave = Date.now(); }, 0); }, true); addEventListener('beforeunload', () => { leave = Date.now(); });
     const LIVE = '#dynF .chip';   // 这组筛选写在网址里，重新载入不会丢
     main.addEventListener('input', e => { if (e.isTrusted) touched = true; }, true); main.addEventListener('change', e => { if (e.isTrusted) touched = true; }, true);
     main.addEventListener('click', e => { const b = e.isTrusted && e.target.closest('button,summary,[role="button"]'); if (b && !b.closest(LIVE + ',summary,[aria-expanded],[data-copy],[data-poster]')) touched = true; }, true);
@@ -780,6 +781,7 @@ const MO = (() => {
     (function back() {
       let s = null; try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (e) { /* 读不出 */ }
       if (!s || s.u !== location.pathname + location.search || Date.now() - s.t > 60e3) return;
+      redone = true;
       let n = 0, stop = false; const quit = () => { stop = true; }; addEventListener('touchstart', quit, { passive: true, once: true });
       const go = () => {
         if (stop) return; const a = s.k && marks().find(e => markOf(e) === s.k && vis(e));
@@ -787,10 +789,10 @@ const MO = (() => {
         if (s.k && !a && n++ < 12) setTimeout(go, 250);   // 安全动态 40 条以后的稍后才接上
       };
       go(); addEventListener('load', () => { go(); setTimeout(() => { go(); try { history.scrollRestoration = 'auto'; } catch (e) { /* 老浏览器 */ } }, 300); });
-      toast(LL('已更新到最新', 'Updated'));
+      if (!B.dataset.old) toast(LL('已更新到最新', 'Updated'));
     })();
     /* 换成最新的：首页只是内容变了就地换数据，其余重新载入 */
-    const swap = (v, top) => (HOME.fresh && v.split('.')[0] === hv.split('.')[0] ? HOME.fresh().then(() => { hv = v; if (top) scrollTo(0, 0); toast(LL('已更新到最新', 'Updated')); }) : Promise.reject()).catch(() => reload(top));
+    const swap = (v, top) => (HOME.fresh && v.split('.')[0] === hv.split('.')[0] ? HOME.fresh().then(() => { hv = v; if (top) scrollTo(0, 0); toast(LL('已更新到最新', 'Updated')); }) : Promise.reject()).catch(e => { if (Date.now() - leave < 30e3) return; if (e instanceof TypeError) showBar(v); else reload(top); });   // 正要去别的页（请求被浏览器掐断）：不抢着重开；网络断了：只出「有更新」（SW0102）
     const unbar = () => { clearTimeout(barT); if (bar) { bar.remove(); bar = null; } };
     function showBar(v) {
       unbar(); bar = document.createElement('button'); bar.type = 'button'; bar.className = 'upb'; bar.style.top = under() + 'px'; bar.textContent = LL('有更新，点一下刷新', 'New content. Tap to refresh');
@@ -800,6 +802,13 @@ const MO = (() => {
       if (asking) return; asking = true;
       ask().then(v => { if (v !== hv) { if (busy()) showBar(v); else swap(v); } }).catch(() => { if (!again) setTimeout(() => look(true), 4000); }).then(() => { asking = false; });   // 刚回来时网络常常还没接上，过 4 秒再问一次
     };
+    /* 网络慢，sw.js 先给了手机里存下的那一页（SW0102）：说一声是什么时候的，再一直问到连上为止；有新的就换。刚整页重开过一次又是旧的，不再自动重开，只出「有更新」 */
+    if (B.dataset.old) {
+      const o = new Date(+B.dataset.old + 8 * 36e5), n = new Date(Date.now() + 8 * 36e5), hm = o.toISOString().slice(11, 16), day = o.toISOString().slice(0, 10) === n.toISOString().slice(0, 10) ? '' : EN ? o.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ', ' : +o.toISOString().slice(5, 7) + ' 月 ' + +o.toISOString().slice(8, 10) + ' 日 ';
+      toast(LL('网络较慢，先显示 ' + day + hm + ' 的内容', 'Slow connection. Showing the copy from ' + day + hm + ' (Beijing)'), 4500);
+      let left = 20; const tell = () => ask().then(v => { left = 0; if (v === hv) return; if (redone || busy()) showBar(v); else swap(v); }).catch(() => { if (--left > 0) setTimeout(tell, 5000); });
+      tell();
+    }
     const come = () => { const t = hid; hid = 0; if (t && Date.now() - t >= AWAY) look(); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hid = hid || Date.now(); else come(); });
     addEventListener('pagehide', () => { hid = hid || Date.now(); }); addEventListener('pageshow', e => { if (e.persisted) come(); });
@@ -828,6 +837,15 @@ const MO = (() => {
       addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', end, { passive: true });
     }
   }
+
+  /* ---------- 网络慢时先看存下的那一页（SW0102，见 /sw.js）：页面载完、空下来再装；刚装上时这一页还没经过它，从浏览器缓存里拿一份存下，不再问服务器 ---------- */
+  if ('serviceWorker' in navigator && window.isSecureContext && window.caches) addEventListener('load', () => setTimeout(() => {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(() => {
+      if (had || !B.dataset.hv || /[?&](m|staff)=/.test(URL0)) return;
+      return fetch(URL0, { cache: 'force-cache', headers: { 'X-Aiss-Pre': '2' } }).then(r => { const v = r.ok && !r.redirected && r.headers.get('X-Aiss-V'); if (!v) return; const h = new Headers(r.headers); h.set('X-Aiss-At', String(Date.now())); ['Content-Encoding', 'Content-Length'].forEach(n => h.delete(n)); return r.blob().then(b => caches.open('aiss-pages-1').then(c => c.put(URL0, new Response(b, { headers: h })))); });
+    }).catch(() => { /* 装不上（无痕窗口、存满）：和以前一样等网络 */ });
+  }, 1500));
 
   /* ---------- 打开速度（同电脑版格式，见 ev.js t=perf）：程序代码是否重新下载看 /m/m.js；今日看点由服务器写进页面，时刻在页面里记下 ---------- */
   (function () {
