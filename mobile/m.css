@@ -255,6 +255,8 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .wl-m{margin-top:4px;font-size:15px;line-height:1.6;color:var(--ink2)}.wl-m summary{display:inline-block;padding:6px 0;font-size:13px;font-weight:600;color:var(--g2)}
 .wlead .ev-fx{margin-top:8px;padding:0;font-size:13px}
 .ev-x{display:flex;gap:8px;margin-top:10px}
+/* 导出 Excel / CSV（RV0102 第二批） */
+.expl{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:18px 16px 0;font-size:13px;color:var(--mute)}
 .mini{min-height:44px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;color:var(--ink)}
 .ev-h[aria-expanded="true"]{background:var(--gll)}
 /* 点进来的那条：左边橙条一直在，浅黄底 2 秒后退掉（一直是黄底时看不清里面分了几块） */

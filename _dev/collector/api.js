@@ -614,6 +614,7 @@ function llmsTxt(base, nLaws, reviewedAt, avail) {
     '- [AI 安全法规与标准库](' + base + '/laws): 全部法规与标准，可按法域、类型、状态筛选；单部法规的网址是 ' + base + '/law/{id}\n' +
     '- [AI 安全法规演进](' + base + '/timeline): 中国、美国、欧盟 AI 法规与标准的里程碑时间线与各年发布 / 修订热力图（可加美国州、中国地方立法）\n' +
     (avail.calendar ? '- [AI 合规日历](' + base + '/calendar): 接下来的生效、适用、截止与报告日期；可订阅到日历，地址 ' + base + '/calendar.ics\n' : '') +
+    '- 整表下载（Excel / CSV，英文加 ?lang=en，每行带核对日期和原文链接）：' + [['法规清单', 'laws', true], ['处罚表', 'penalties', avail.penalties !== false], ['大事记', 'incidents', avail.incidents]].filter(x => x[2]).map(x => x[0] + ' ' + base + '/export/' + x[1] + '.xlsx、.csv').join('；') + '\n' +
     (avail.oversea ? '- [出海合规](' + base + '/oversea): 公司在中国、产品给海外用户用，欧盟、韩国、越南和美国各州管不管得到、先做什么、最高罚多少\n' : '') +
     (avail.relations ? '- [AI 安全法规关系](' + base + '/analysis): 法规之间的影响、上下位、冲突、同源关系（按效力层级分栏的关系对照表）\n' : '') +
     (avail.penalties ? '- [处罚条款](' + base + '/penalty): 主要法规的罚则与最高处罚，外币按人民币汇率中间价折算\n' : '') +
@@ -643,4 +644,4 @@ function lawsEnAt(j) {
   const raw = ENRAW.get(j); for (const k of Object.keys(raw)) if (raw[k]) j.items[k].status = enDate.enDates(at(raw[k], Date.now()));
   return j;
 }
-module.exports = { handle, loadLaws, lawsEnAt, activeLawCount, VERSION, crc32, urlKey };   // urlKey：安全洞察图谱的动态 id 用同一套（graph.js，2026-12-12）
+module.exports = { handle, loadLaws, lawsEnAt, lawStage, activeLawCount, zipStore, VERSION, crc32, urlKey };   // urlKey：安全洞察图谱的动态 id 用同一套（graph.js，2026-12-12）

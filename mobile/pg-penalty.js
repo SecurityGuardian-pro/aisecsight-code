@@ -20,6 +20,7 @@ function render(d){const S=split(d),all=S.cap.concat(S.per,S.none),a=S.cap[0],b=
  group('per','Fines per violation','Counted for each violation, person or day, so they add up.',S.per,1)+
  group('none','No fine amount of their own','Breaches are handled under other laws, or the amount is not set yet.',S.none,0)+
  group('prop','Bills that are not law','What these bills proposed. Neither is in force.',S.prop,0)+
+ '<p class="expl"><span>Export all</span><a class="mini" rel="nofollow" data-pdf download href="/export/penalties.xlsx?lang=en">Excel ↓</a><a class="mini" rel="nofollow" data-pdf download href="/export/penalties.csv?lang=en">CSV ↓</a></p>'+
  '<p class="pe-ft">Each entry shows the date its amounts were last checked against the official text. The latest check was on '+day(d.reviewed)+'. Dollar figures use exchange rates of '+day(d.fx)+'. For reference only, not legal advice.</p>'}
 /* 交互：地区筛选（每组重新取前 5 条）、显示全部、分享链接 */
 function mount(el,d,o){if(el._pg)el._pg.off();const ac=new AbortController(),sg={signal:ac.signal};if(!el.querySelector('.pe-g'))el.innerHTML=render(d);

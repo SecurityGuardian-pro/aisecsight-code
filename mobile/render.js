@@ -52,6 +52,8 @@
     return '<section class="lcp" id="lawChg"><h2>' + LL('最近变化', 'Recent changes') + '<span>' + LL('近 14 天 ' + C.n + ' 部', C.n + ' in the last 14 days') + '</span></h2><ol>' + P.slice(0, 2).map(day).join('') + '</ol>' +
       (rest.length || up.length ? '<details class="lcm"><summary>' + LL('更早的变化与接下来的日期', 'Earlier changes' + (up.length ? ' and upcoming dates' : '')) + '</summary><ol>' + rest.map(day).join('') + up.map(day).join('') + '</ol></details>' : '') + '</section>';
   }
+  /* 免费导出（2027-01-02 RV0102 第二批）：全部条目，不受筛选影响；微信里下载会被拦，data-pdf 的提示同每周要点 PDF */
+  const expLine = k => '<p class="expl"><span>' + LL('导出全部', 'Export all') + '</span>' + [['xlsx', 'Excel'], ['csv', 'CSV']].map(x => '<a class="mini" rel="nofollow" data-pdf download href="/export/' + k + '.' + x[0] + LL('', '?lang=en') + '">' + x[1] + ' ↓</a>').join('') + '</p>';
   function lawsPage(M) {
     const sub = lawSub(M.t10 ? 'top10' : 'laws');
     const rows = (M.rows || []).map(l => '<a class="lawrow" href="/law/' + esc(l.id) + '" data-id="' + esc(l.id) + '" data-r="' + esc(l.region) + '" data-k="' + esc(l.k) + '"' + (M.t10 ? '' : ' data-kd="' + esc(l.kind) + '" data-st="' + l.st + '" data-ai="' + (l.ai ? 1 : 0) + '" data-t="' + l.t + '" data-ro="' + l.ro + '" data-i="' + l.i + '"' + (l.st === '@lapsed' || !l.ai ? ' hidden' : '')) + '><span class="nm">' + esc(l.name) + '</span><span class="mt">' + regionTag(l.region, l.regionT) + (l.rank ? '<span class="tag g">' + LL('十大', 'Top 10') + ' No.' + l.rank + '</span>' : '') + '<span>' + esc(l.kindT || l.kind) + '</span>·' + statusTag(l.status, l.statusT) + (l.eff && l.eff !== '—' ? '<span>' + esc(dT(String(l.eff).slice(0, 10))) + '</span>' : '') + '</span>' + ICO.chev + '</a>').join('');
@@ -69,7 +71,7 @@
         '<script type="application/json" id="lawGroups">' + JSON.stringify(M.groups || {}) + '</script></div></details>' +
       /* 默认同电脑版：只看 AI 专门、不列已失效 / 搁置；被「只看 AI 专门」挡住的相关基础法在列表上方提示「另有 N 部相关基础法…一起显示」（同电脑版 #aiHidden）。
          2026-12-19 LB1219 起默认列表也提示，由服务器写好（M.hid），筛选变了 m.js 照旧重算 */
-      '<div class="count"><span id="lawN" aria-live="polite">' + LL('共 ' + (M.nAi == null ? M.n : M.nAi) + ' 部', (M.nAi == null ? M.n : M.nAi) + ' laws') + '</span><span id="lawNote">' + LL('只看 AI 专门，不含已失效', 'AI-specific, lapsed not shown') + '</span></div>' + aiHid(M.hid) + '<div class="listcard" id="lawList">' + rows + '</div><p class="empty" id="lawNone" hidden>' + LL('没有找到，换个词试试', 'Nothing found. Try another word.') + '</p>';
+      '<div class="count"><span id="lawN" aria-live="polite">' + LL('共 ' + (M.nAi == null ? M.n : M.nAi) + ' 部', (M.nAi == null ? M.n : M.nAi) + ' laws') + '</span><span id="lawNote">' + LL('只看 AI 专门，不含已失效', 'AI-specific, lapsed not shown') + '</span></div>' + aiHid(M.hid) + '<div class="listcard" id="lawList">' + rows + '</div><p class="empty" id="lawNone" hidden>' + LL('没有找到，换个词试试', 'Nothing found. Try another word.') + '</p>' + expLine('laws');
   }
 
   /* ---------- 法规详情（整页；手机上不单独做「演进」「处罚」「关系」，它们在一部法规上的内容就是这里的关键日期、处罚条款、关联法规） ---------- */
@@ -285,7 +287,7 @@
       h += '<a class="inc" href="/incidents/' + esc(x.id) + '" data-c="' + esc(x.cat) + '"><span class="inc-d">' + esc(EN ? MD(x.d) : x.d.slice(5).replace('-', '/')) + '</span><span class="inc-b"><span class="inc-m">' + icTag(x.cat) + '<span>' + esc(x.regT || x.reg) + '</span>' + (i === 0 ? '<span class="tag r">' + LL('最新', 'Latest') + '</span>' : '') + '</span><span class="inc-t">' + esc(x.t) + '</span>' +
         (x.s ? '<span class="inc-s">' + esc(x.s) + '</span>' : '') + (x.note ? '<span class="inc-n">⚠ ' + (x.unv || /^未核实/.test(x.note) ? LL('部分数字未核实', 'Some figures unverified') : esc(x.note) + LL('，待官方确认', ' (awaiting official confirmation)')) + '</span>' : '') + (foot ? '<span class="inc-f">' + foot + '</span>' : '') + '</span>' + ICO.chev + '</a>';
     });
-    return h + '</div><p class="empty" id="icNone" hidden>' + LL('这一类还没有收录', 'None logged in this category yet') + '</p>';
+    return h + '</div><p class="empty" id="icNone" hidden>' + LL('这一类还没有收录', 'None logged in this category yet') + '</p>' + expLine('incidents');
   }
   /** 单起事件（整页）：M = { id, d, reg, cat, t, s, note, src:[{t,u}], x:{how,hit,resp,tips}, rel:[{id,name,qa}], sib:[{id,d,t}] } */
   function incidentPage(M) {

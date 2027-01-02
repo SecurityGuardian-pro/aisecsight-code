@@ -798,6 +798,23 @@ function serveGuideJson(req, res, sp) {
   let m; try { m = guideModel(sp, sp.get('lang') === 'en' ? 'en' : 'zh'); } catch (e) { log('法规向导生成失败：' + e.message); return send(res, 503, '法规向导暂时生成不了', null, { 'Cache-Control': 'no-store' }); }
   sendGenerated(req, res, JSON.stringify(m), MIME['.json'], 'guide');
 }
+/* 免费导出（2027-01-02 RV0102 第二批，见 _dev/collector/export.js）：/export/{laws|penalties|incidents}.{xlsx|csv}，英文加 ?lang=en。数据没改、没过一天就用上次生成的 */
+const EXPORTS = new Map();
+function serveExport(req, res, kind, ext, en) {
+  const X = require('./_dev/collector/export');
+  if (!X.KINDS[kind] || HIDE_TABS.includes(X.KINDS[kind][2])) return send(res, 404, 'Not Found');
+  const today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), base = siteBase(req), id = [kind, ext, en ? 1 : 0].join('.');
+  const ver = [today, base, statMs(PAGE_FILE)].concat(['penalties.json', 'penalties-en.json', 'laws-en.json', 'incidents-en.json'].map(f => statMs('data/' + f))).join('|');
+  let r = EXPORTS.get(id);
+  if (!r || r.ver !== ver) {
+    const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
+    try { r = X.build(kind, ext, Object.assign({ L: api.loadLaws(PAGE_FILE), pen: rd('penalties.json'), base, today, en }, en ? { penEnRaw: rd('penalties-en.json'), lawsEn: api.lawsEnAt(rd('laws-en.json')), incEn: enDate.incEn(rd('incidents-en.json')) } : {})); }
+    catch (e) { log('导出失败 ' + id + '：' + e.message); return send(res, 503, en ? 'The export is not available right now. Please try again later.' : '暂时导不出来，请稍后再试', null, { 'Cache-Control': 'no-store' }); }
+    r.ver = ver; EXPORTS.set(id, r);
+  }
+  res.writeHead(200, Object.assign({ 'Content-Type': r.type, 'Content-Length': r.body.length, 'Content-Disposition': 'attachment; filename="aisecsight-' + kind + '-' + today + '.' + ext + '"; filename*=UTF-8\'\'' + encodeURIComponent(r.name), 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }, SEC_HEADERS));
+  res.end(req.method === 'HEAD' ? undefined : r.body);
+}
 function serveCalendar(req, res, urlPath) {
   if (HIDE_TABS.includes('timeline')) return send(res, 404, 'Not Found');
   const sp = new URL(req.url || '/', 'http://x').searchParams;
@@ -1102,6 +1119,7 @@ const server = http.createServer((req, res) => {
   if (urlPath.startsWith('/m/')) return mobile ? serveMobileFile(req, res, urlPath) : send(res, 404, 'Not Found');
   const wantM = !!mobile && mobile.want(req, qsp);
   if (urlPath.startsWith('/rss/')) return serveRss(req, res, urlPath);
+  { const ex = urlPath.match(/^\/export\/([a-z]+)\.(xlsx|csv)$/); if (ex) return serveExport(req, res, ex[1], ex[2], qsp.get('lang') === 'en'); }
   /* 漏洞报告入口（2026-12-24 HL1224，RFC 9116）：走开源仓库的私密报告；没配 GITHUB_URL 的不提供。有效期按请求当天算，半年 */
   if (urlPath === '/.well-known/security.txt') {
     if (!/github\.com\/[\w.-]+\/[\w.-]+/.test(GITHUB_URL)) return send(res, 404, 'Not Found');

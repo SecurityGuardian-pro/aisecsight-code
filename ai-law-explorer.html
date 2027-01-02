@@ -1925,6 +1925,12 @@
   /* 2026-11-30：页顶大段说明改成一行「须知」（.mb-meta.must，每点一个 .pm，· 隔开）；详细说明挪到页底 .pg-foot 或「排名怎么算」里的 .mb-note.how */
   .mb-meta.must{align-items:baseline;font-size:13px;line-height:1.6;color:#4b5b52;margin-bottom:12px}
   .mb-meta.must > span:not(.r){position:relative;padding-left:21px}
+  /* 导出 Excel / CSV（RV0102 第二批） */
+  .exp{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:#56655d;white-space:nowrap}
+  .exp a{color:#1a7340;font-weight:600;text-decoration:none;padding:4px 0}
+  .cards-h .exp{margin-left:auto;font-weight:400}
+  .exp a:hover{text-decoration:underline}
+  .exp a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
   .mb-meta.must > span:not(.r)::before{content:"";position:absolute;left:0;top:.2em;width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f8a4c' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v6M12 7.6v.01'/%3E%3C/svg%3E") center/contain no-repeat}
   .mb-meta.must .pm b{color:#14201a;font-weight:700}
   .mb-meta.must .pm + .pm::before{content:"·";margin:0 .6em;color:#a3b1a9;font-weight:700}
@@ -4277,7 +4283,7 @@
       <div class="pn-chart" id="pnChart"></div>
       <div class="mb-note" id="pnChartNote"></div></div>
     <div class="mb-box" id="pnTableBox">
-      <div class="mb-box-h"><h3>罚则一览</h3><small id="pnCount"></small>
+      <div class="mb-box-h"><h3>罚则一览</h3><small id="pnCount"></small><span class="exp" data-exp="penalties"></span>
         <div class="sp"><input type="search" class="mb-search" id="pnSearch" placeholder="搜索法规 / 违法行为 / 条款">
           <select class="mb-sel" id="pnRegion"><option value="">全部法域</option></select>
           <select class="mb-sel" id="pnLaw"><option value="">全部法规</option></select>
@@ -7782,8 +7788,12 @@ function lawEnLoad(){
 function lawSubVars(tab){ return tab==='list' ? {n:ACTIVE_LAWS.length, m:ACTIVE_LAWS.filter(isAiLaw).length, k:LAWS.length-ACTIVE_LAWS.length} : undefined; }
 /* 首页大标题、筛选下拉框、地图列表与摘要、只看某国 */
 var LAW_UI_LANG;   // 法规库（连同英文首页的大标题、近日看点）上次按哪种语言画的：英文模式下在全球安全洞察等不分语言的页签换语言时 uiEn() 为否、会画成中文，切到法规库时据此补画（2026-12-12）
+/* 免费导出（2027-01-02 RV0102 第二批）：全部条目导成 Excel / CSV，不受页面筛选影响 */
+function expHtml(kind){ const en = uiEn(), q = en ? '?lang=en' : '', tip = en ? 'Download the full list, free' : '导出全部条目，免费，不用登录'; return '<span>'+(en ? 'Export' : '导出')+'</span>'+[['xlsx','Excel'],['csv','CSV']].map(x=>'<a href="/export/'+kind+'.'+x[0]+q+'" rel="nofollow" download title="'+tip+'">'+x[1]+'</a>').join(''); }
+function expSync(){ document.querySelectorAll('.exp[data-exp]').forEach(e=>{ e.innerHTML = expHtml(e.dataset.exp); }); }
 function lawStaticSync(){
   LAW_UI_LANG = uiEn() ? 'en' : 'zh';
+  expSync();
   lawFillFilters();
   if(LM_INIT){ lmSumSync(); lmListDraw(lmStats(), lmCount(), lmGlobeOn());   /* 与 drawLawMap 同一判断：电脑用地球（地球加载失败时 lmGlobeOn 改为否） */ lmSync(); const tg = $('#lmToggle'); if(tg) tg.textContent = $('#lawMap').classList.contains('closed') ? LL('展开地图', 'Show map') : LL('收起地图', 'Hide map'); }
   const pf = $('#pressFoot'); if(pf){ if(uiEn()) pf.hidden = true; else if(typeof renderPress==='function') renderPress(); }   // 页脚媒体报道是中文，英文模式不放
@@ -7820,7 +7830,7 @@ function renderCards(){
   const first = !t10 && $('#fSort').value!=='new', nCh = first ? list.filter(l=>CH.has(l.id)).length : 0;
   if(nCh) list.sort((a, b)=>{ const x = CH.get(a.id), y = CH.get(b.id); return (y ? 1 : 0)-(x ? 1 : 0) || (x ? y.d.localeCompare(x.d) : 0); });
   const chg = l=>{ const x = CH.get(l.id); return x ? '<div class="chg"><time datetime="'+x.d+'">'+lrMd(x.d)+'</time>'+escH(x.h ? (uiEn() ? x.h.title : (x.h.titleZh||x.h.title)) : x.s)+'</div>' : ''; },
-    head = i=>!nCh ? '' : i===0 ? '<div class="cards-h">'+LL('最近有变化', 'Recently changed')+'<small>'+LL(nCh+' 部', nCh)+'</small></div>' : i===nCh ? '<div class="cards-h">'+LL('其他法规', 'Other laws')+'<small>'+LL((list.length-nCh)+' 部，按法域排', (list.length-nCh)+', by jurisdiction')+'</small></div>' : '';
+    exp = '<span class="exp">'+expHtml('laws')+'</span>', head = i=>i===0 ? '<div class="cards-h">'+(nCh ? LL('最近有变化', 'Recently changed')+'<small>'+LL(nCh+' 部', nCh)+'</small>' : LL('法规', 'Laws')+'<small>'+LL(list.length+' 部', list.length)+'</small>')+exp+'</div>' : !nCh ? '' : i===nCh ? '<div class="cards-h">'+LL('其他法规', 'Other laws')+'<small>'+LL((list.length-nCh)+' 部，按法域排', (list.length-nCh)+', by jurisdiction')+'</small></div>' : '';
   /* 卡片底栏（2026-11-09，与大事记卡片一致）：左边关联法规数与相关问答数，右边「详情 ›」——手机没有悬停，靠它告诉读者整张卡片可以点开 */
   const nb = {}; RELS.forEach(e=>{ (nb[e.source] = nb[e.source] || new Set()).add(e.target); (nb[e.target] = nb[e.target] || new Set()).add(e.source); });
   const foot = l=>{ const r = nb[l.id] ? nb[l.id].size : 0, q = qaCountOf(l.id);
@@ -9450,6 +9460,7 @@ function pnTable(el, rows, page, key){
 }
 function renderPenalty(){
   const D = PN.data; if(!D) return;
+  expSync();
   const cur = D.laws.filter(l=>l.binding!==false && !l.proposed), prop = D.laws.filter(l=>l.proposed);
   const all = pnRows(cur);
   $('#pnStat').textContent = cur.length+' 部现行法规 · '+all.length+' 档罚则 · 最近核对 '+(D.reviewed||'—')+'（'+cur.filter(l=>l.checked===D.reviewed).length+' 部），其余见各行';
@@ -16243,7 +16254,7 @@ function icBuild(){
     '<div class="icb-ff"><span id="icShow"></span><button type="button" class="icb-clear" id="icClear">'+L('清除筛选', 'Clear filters')+'</button></div>'+
     '<nav class="icb-yrs" aria-label="'+L('跳转到年份', 'Jump to year')+'"><span class="icb-ind"></span>'+YEARS.map(y=>'<button type="button" data-y="'+y+'">'+y+'<span></span></button>').join('')+'</nav></aside>'+
     '<section class="icb-tl" aria-labelledby="icTlH"><div class="icb-mbar" aria-hidden="true"><span><span class="icb-roller" id="icRoll2"></span></span></div>'+
-    '<div class="icb-h"><h3 id="icTlH">'+L('事件时间线', 'Timeline')+'</h3><span>'+L('最新在前 · 点卡片看来源', 'Newest first · click a card for sources')+'</span></div><div class="icb-list" id="icList"><div class="icb-spine"></div><div class="icb-fill"></div>';
+    '<div class="icb-h"><h3 id="icTlH">'+L('事件时间线', 'Timeline')+'</h3><span>'+L('最新在前 · 点卡片看来源', 'Newest first · click a card for sources')+'</span><span class="exp">'+expHtml('incidents')+'</span></div><div class="icb-list" id="icList"><div class="icb-spine"></div><div class="icb-fill"></div>';
   YEARS.forEach(y=>{ const es = data.filter(e=>e.y===y);
     h += '<section class="icb-yr" data-year="'+y+'"><div class="icb-yh"><h4>'+y+'</h4><span></span></div>'+(es.length ? es.map(e=>icItemHtml(e, e===data[0])).join('') : '<div class="icb-yempty">'+L(y+' 年暂未收录事件。', 'No incidents recorded for '+y+' yet.')+'</div>')+'</section>'; });
   h += '<p class="icb-empty">'+L('所选类别没有事件。', 'No incidents in the selected categories.')+'</p></div><div class="mb-note">'+L('点卡片展开一手来源链接和「相关」标签（打开法规库里对应的法规、风险清单或行为准则）；卡片右下角「完整事件详情 ›」打开单条页面，有事件经过、分享图和复制链接。右侧点类别可多选筛选，点年份跳到那一年。', 'Click a card to show links to first-hand sources and “Related” tags (which open the matching law, risk list or code of practice in the law library); “Full incident details ›” at the bottom right of each card opens a page for that incident with what happened, its impact, the response and lessons. Click categories on the right to filter (multiple choice), or a year to jump to it.')+'</div></section>';
