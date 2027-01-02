@@ -965,7 +965,7 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 @media (hover:hover){.gl-dot:hover::after{transform:scale(1.3)}.gl-dot.on:hover::after{transform:scale(1.45)}}
 
 /* 选中日期的说明 */
-.gl-cap{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:4px;margin-top:4px;padding:8px 4px;background:#fff;border:1px solid var(--gl-line);border-radius:11px;min-height:62px}
+.gl-cap{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:4px;margin-top:4px;padding:4px 0;min-height:62px}
 .gl-nav{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--gl-gd);font:400 22px/1 system-ui,sans-serif;cursor:pointer;padding:0 0 3px}
 .gl-nav:hover:not(:disabled){background:#ecf6ef}
 .gl-nav:disabled{opacity:.25;cursor:default}
@@ -974,7 +974,7 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 .gl-cd b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 .gl-cd em,.gl-one em{font-style:normal;font-size:12px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
 .gl-cd em.fut,.gl-one em.fut{background:var(--gl-al);color:var(--gl-a)}
-.gl-ix{margin-left:auto;font-size:11px;color:#9aa59e;font-variant-numeric:tabular-nums}
+.gl-ix{margin-left:auto;font-size:11px;color:var(--gl-mute);font-variant-numeric:tabular-nums}
 .gl-ct p{margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
 .gl-x{margin-top:3px;font-size:13px}
 .gl-x[hidden]{display:none}
@@ -995,11 +995,13 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 .gl-one b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 
 /* 三格 */
-.gl-cells{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:10px;margin-top:12px}
+.gl-cells{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:14px 16px;margin-top:12px;padding-top:14px;border-top:1px solid var(--gl-line)}
 .gl-cells.c2{grid-template-columns:1.7fr 1fr}
 .gl-cells.c2.nowho{grid-template-columns:1fr 1.4fr}
 .gl-cells.c1{grid-template-columns:1fr}
-.gl-c{min-width:0;padding:10px 12px 11px;background:#fff;border:1px solid var(--gl-line);border-radius:12px}
+/* 三格之间只用一条细线隔开，不再各套一个框（2027-01-02 UI0102 第三批） */
+.gl-c{min-width:0}
+.gl-c+.gl-c{padding-left:16px;border-left:1px solid var(--gl-line)}
 .gl-k{display:flex;align-items:center;gap:5px;margin-bottom:7px;font-size:12px;font-weight:750;color:var(--gl-mute)}
 .gl-k svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .gl-tag{margin-left:4px;font-size:11px;font-weight:700;padding:0 6px;border-radius:5px;background:var(--gl-al);color:var(--gl-a)}
@@ -1008,7 +1010,7 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 .gl-v{display:block;font-size:17px;line-height:1.3;font-weight:850;color:var(--gl-ink)}
 .gl-c small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:var(--gl-mute)}
 .gl-st{display:flex;gap:3px;list-style:none;margin:0 0 9px;padding:0}
-.gl-st li{position:relative;flex:1;margin:0;padding:9px 0 0;font-size:11px;line-height:1.2;text-align:center;color:#a3ada7;white-space:nowrap}
+.gl-st li{position:relative;flex:1;margin:0;padding:9px 0 0;font-size:11px;line-height:1.2;text-align:center;color:var(--gl-mute);white-space:nowrap}
 .gl-st li::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:#e6ece8}
 .gl-st li.done::before{background:var(--gl-gl)}
 .gl-st li.cur{color:var(--gl-gd);font-weight:750}
@@ -1039,7 +1041,8 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 /* 电脑版在窄屏上（手机点了「电脑版」、窄窗口）：三格同手机版的排法 */
 @media (max-width:640px){
   .gl:not(.m){padding:12px 12px 12px}
-  .gl:not(.m) .gl-cells{grid-template-columns:1fr 1fr;gap:8px}
+  .gl:not(.m) .gl-cells{grid-template-columns:1fr 1fr;gap:14px 12px}
+  .gl:not(.m) .gl-who+.gl-c{padding-left:0;border-left:0}
   .gl:not(.m) .gl-cells .gl-who,.gl:not(.m) .gl-cells.c2 .gl-c:last-child:nth-child(2),.gl:not(.m) .gl-cells.c1 .gl-c{grid-column:1/-1}
   .gl:not(.m) .gl-cells.c2.nowho .gl-c{grid-column:auto}
   .gl:not(.m) .gl-all li{grid-template-columns:92px 1fr}
@@ -1058,7 +1061,8 @@ html[lang="en"] .ev-fx{margin-top:-4px}
 .gl.m .gl-all summary{font-size:14px;padding:4px 0}
 .gl.m .gl-all li{grid-template-columns:96px 1fr;font-size:14px}
 .gl.m .gl-all li b{font-size:14px}
-.gl.m .gl-cells{grid-template-columns:1fr 1fr;gap:8px}
+.gl.m .gl-cells{grid-template-columns:1fr 1fr;gap:14px 12px}
+.gl.m .gl-who+.gl-c{padding-left:0;border-left:0}
 .gl.m .gl-cells .gl-who,.gl.m .gl-cells.c2 .gl-c:last-child:nth-child(2),.gl.m .gl-cells.c1 .gl-c{grid-column:1/-1}
 .gl.m .gl-cells.c2.nowho{grid-template-columns:1fr 1fr}
 .gl.m .gl-cells.c2.nowho .gl-c{grid-column:auto}
