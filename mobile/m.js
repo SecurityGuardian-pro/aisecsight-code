@@ -100,6 +100,9 @@ const MO = (() => {
       return localStorage.getItem('aissStaff') === '1' ? '&st=1' : '';
     } catch (e) { return ''; }
   })();
+  /* 从主屏幕图标打开的没有地址栏，存储也和 Safari 分开，用不了 ?staff=1：「更多」页 3 秒内连点 5 下标题，等于在这里打开一次带标记的网址 */
+  if (location.pathname === '/more') { const h = $('.top .ttl'); let n = [];
+    if (h) { h.style.touchAction = 'manipulation'; h.addEventListener('click', () => { const t = Date.now(); n = n.filter(x => t - x < 3000).concat(t); if (n.length >= 5) { n = []; const u = new URL(location.href); u.searchParams.set('staff', '1'); location.replace(u.pathname + u.search); } }); } }
   /* 读者计数（2026-12-04，同电脑版 evVisit）：每条事件再带 u=当天随机号、r=之前 14 天来过；本机只存当天日期与当天随机号，第二天换新号，不能跨天认人；浏览器不让存时不带 */
   function evVisit() {
     try {

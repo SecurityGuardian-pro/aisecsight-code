@@ -349,8 +349,9 @@ function weeklyHead(d, base, no, lawName, en) {
    Allow: /guide?lang=en$：/guide 的 hreflang="en" 指向英文向导 /guide?lang=en，不能被挡；按最长匹配只放行正好是这个网址的，带别的参数的照样挡 */
 function robots(base) {
   return '# AISecSight 欢迎抓取：搜索引擎与 AI 爬虫（搜索与训练）均放行\n' +
-    'User-agent: *\nAllow: /\nDisallow: /api/refresh\nDisallow: /api/ev\nDisallow: /guide?\nAllow: /guide?lang=en$\n\n' +
-    AI_BOTS.map(b => 'User-agent: ' + b).join('\n') + '\nAllow: /\nDisallow: /api/refresh\nDisallow: /api/ev\nDisallow: /guide?\nAllow: /guide?lang=en$\n\n' +
+    /* /wish?from=<哪一页>（2027-01-02）：每个详情页底部的「去许愿」链接，网址各不相同、打开都是同一个许愿池；01-01 三家 AI 爬虫约三成的抓取花在这上面。/wish 本身照常抓 */
+    'User-agent: *\nAllow: /\nDisallow: /api/refresh\nDisallow: /api/ev\nDisallow: /wish?from=\nDisallow: /guide?\nAllow: /guide?lang=en$\n\n' +
+    AI_BOTS.map(b => 'User-agent: ' + b).join('\n') + '\nAllow: /\nDisallow: /api/refresh\nDisallow: /api/ev\nDisallow: /wish?from=\nDisallow: /guide?\nAllow: /guide?lang=en$\n\n' +
     'Sitemap: ' + base + '/sitemap.xml\n';
 }
 

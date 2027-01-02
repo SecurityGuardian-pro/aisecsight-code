@@ -294,6 +294,7 @@ body[data-sec="dyn"] .mn i.mn-law{background:#17663a}
 .bc-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:15px;font-weight:700;line-height:1.4}
 .bc-rk small{font-size:12px;color:var(--mute)}
 .bhist>.bcard:last-child{border-bottom:0}
+.bc-m .tag{height:auto;min-height:20px;padding-block:1px;line-height:1.35;white-space:normal;text-align:left}   /* 英文标签长（Includes a model with safety limits removed），375 宽放不下一行：折行，不压住右边的分数（2027-01-02） */
 .bc-v{display:block;font-size:13px;color:var(--mute);margin-top:1px}
 .bc-s{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.5}
 .bdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a05a;margin-right:5px;vertical-align:1px}
