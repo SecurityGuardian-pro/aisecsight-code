@@ -19,7 +19,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","HarmonyOS Sans SC",sans-serif;
-    background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+    background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px;font-variant-numeric:tabular-nums}
   /* 英文版先用西文字体：Windows 上用雅黑排英文，撇号会占一个汉字宽（there’ s）（2027-01-01 EN0101） */
   html[data-board-lang="en"] body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
   html[data-board-lang="en"] :is(.scx-new,.scx-pick,.scx-aitag,.scx-tag,.icb-reg,.icb-new){font-family:inherit}
@@ -74,7 +74,7 @@
   @media (max-width:1400px){.bd-views.n5{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}}
   .bd-views button{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 14px;border:1px solid #dfe8e2;border-radius:12px;background:#fff;font:inherit;text-align:left;color:#3a4a41;cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s}
   .bd-views button:hover{border-color:#b9d8c4;background:#f7fbf8}
-  .bd-views button svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#8a978f}
+  .bd-views button svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#66756c}
   .bd-views button span{min-width:0}
   .bd-views button b{display:block;font-size:13px;font-weight:700;color:#1f2328;white-space:nowrap}
   .bd-views button small{display:block;margin-top:2px;font-size:12px;color:#6b7a72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -86,6 +86,15 @@
   .bd-views button.on svg{color:#1f8a4c}
   .bd-views button.on b{color:#14532d}
   .bd-views.n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}   /* 两页一组：法规时间线、法规对比、关于与反馈（2026-12-25 MG1225） */
+  /* 榜单页（2027-01-02 UI0102 第二批）：五个榜的切换就是标题，一行文字页签；原来是标题一行 + 五张卡片一行 */
+  @media (min-width:901px){
+    body.on-board .sec-head{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    html body.on-board .bd-views{display:flex;flex-wrap:wrap;gap:0 26px;max-width:none;margin:0 0 16px;border-bottom:1px solid #dfe8e2}
+    html body.on-board .bd-views button{padding:2px 0 11px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none}
+    html body.on-board .bd-views button :is(svg,small){display:none}
+    html body.on-board .bd-views button b{font-size:18px;font-weight:700;line-height:1.4;white-space:nowrap;color:#56655d}
+    html body.on-board .bd-views button:hover b{color:#14201a}html body.on-board .bd-views button.on{border-bottom-color:#1f8a4c}html body.on-board .bd-views button.on b{color:#14201a}
+  }
   @media(max-width:900px){body:not(.on-board) .bd-views{display:none!important}}   /* 手机上只有榜单页出现（EN1226）：四个榜单的切换 */
   /* 十大并入法规库：卡片标题前的排名、「只看十大」时简介换成入选理由；详情里的「入选十大」 */
   .t10-no{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:#fdf3d7;color:#8a5a00;font-size:12px;font-weight:800;line-height:19px;vertical-align:2px}
@@ -96,7 +105,7 @@
   .md-relin{margin-top:8px;font-size:13px;font-weight:700;color:#4b5a52}
   .dyn-cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
   .dyn-cats button{padding:5px 12px;border:1px solid #d5e2da;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#3a4a41;cursor:pointer}
-  .dyn-cats button small{margin-left:4px;font-weight:500;color:#8a978f}
+  .dyn-cats button small{margin-left:4px;font-weight:500;color:#66756c}
   .dyn-cats button:hover{border-color:#1f8a4c;color:#1f8a4c}
   .dyn-cats button.on{background:#14201a;border-color:#14201a;color:#fff}
   .dyn-cats button.on small{color:rgba(255,255,255,.7)}
@@ -214,9 +223,9 @@
   }
 
   /* 说明区块：统一为浅绿提示条 */
-  .main .dyn-intro,.main .qa-intro,.main .top10-intro{background:#f3f9f5;border:1px solid #dcebe1;border-left:4px solid #22a05a;border-radius:14px;color:#2f4238}
+  .main .dyn-intro,.main .qa-intro,.main .top10-intro{background:#f3f9f5;border:1px solid #dcebe1;border-radius:14px;color:#2f4238}
   .main .dyn-intro strong,.main .qa-intro strong,.main .top10-intro strong{color:#166534}
-  .main .card{border-radius:16px;border:1px solid #e6eee9;border-left-width:4px;box-shadow:none}
+  .main .card{border-radius:16px;border:1px solid #e6eee9;box-shadow:none}
   .main .card:hover{box-shadow:0 10px 24px rgba(20,32,26,.09)}
   .main .feat,.main .qa,.main .dyn-card,.main #graphWrap,.main .reltable,.main .note{border-color:#e6eee9}
   .main .feat{border-radius:16px}
@@ -229,7 +238,7 @@
   .toolbar input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,138,76,.14)}
   select{appearance:none;padding:9px 28px 9px 12px;border:1px solid var(--line);border-radius:10px;background:#ffffff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5'/></svg>") no-repeat right 10px center;font-size:13px;color:var(--ink);cursor:pointer}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s;border-left:4px solid var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s}
   .card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.12)}
   .card h3{margin:0 0 4px;font-size:15px;font-weight:700}
   .card .en{font-size:12px;color:var(--muted);margin-bottom:8px}
@@ -332,7 +341,7 @@
   .ex-who{flex:1;min-width:0;display:flex;flex-direction:column}
   .ex-who b{font-size:15px}
   .ex-who small{font-size:12px;color:#6b7a72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ex-m{flex:none;font-size:12px;color:#8a978f}
+  .ex-m{flex:none;font-size:12px;color:#66756c}
   .ex-zh{margin:10px 0 0;font-size:15px;line-height:1.7;color:#1f2a24}
   .ex-zh.ex-blog{font-weight:600}
   .ex-body{margin:4px 0 0;font-size:15px;line-height:1.75;color:#1f2a24}
@@ -357,15 +366,15 @@
   .ex-pc-hd{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
   .ex-pc-n{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:12px;color:#6b7a72;line-height:1.35}
   .ex-pc-n b{font-size:15px;color:#1f8a4c}
-  .ex-pc-n small{font-size:12px;color:#8a978f}
-  .ex-pc-ch{flex:none;font-style:normal;color:#8a978f;font-size:12px;transition:transform .15s}
+  .ex-pc-n small{font-size:12px;color:#66756c}
+  .ex-pc-ch{flex:none;font-style:normal;color:#66756c;font-size:12px;transition:transform .15s}
   .ex-pc.open .ex-pc-ch{transform:rotate(180deg)}
   .ex-pc-latest{margin:10px 0 0;font-size:15px;line-height:1.6;color:#3d4a43;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .ex-pc-body{margin-top:4px}
   .ex-zhn{white-space:nowrap;margin-left:6px;font-style:normal;font-weight:400;font-size:13px;color:#6b7a72}   /* 卡片头部的中文名：灰色小字跟在英文名后 */
   .ex-post{margin-top:12px;padding-top:12px;border-top:1px dashed #e3ebe6}
   .ex-post .ex-zh{margin-top:4px}
-  .ex-pm{font-size:12px;color:#8a978f}
+  .ex-pm{font-size:12px;color:#66756c}
   .ex-expand{display:block;margin:12px auto 0;border:0;background:none;color:#1f8a4c;font-size:13px;cursor:pointer}
   .ex-more-wrap{text-align:center;margin-top:12px}
   .ex-more{border:1px solid #cfe0d6;background:#fff;border-radius:16px;padding:5px 18px;color:#1f8a4c;cursor:pointer}
@@ -375,12 +384,12 @@
   .also-src{margin-left:6px;color:#6b7a72}
   .also-list{list-style:none;margin:6px 0 0;padding:6px 10px;border-left:3px solid #cfe8d8;background:#fbfdfc;border-radius:0 8px 8px 0}
   .also-list li{padding:3px 0;line-height:1.5}
-  .also-list .m{color:#8a978f;font-size:12px;margin-right:6px}
+  .also-list .m{color:#66756c;font-size:12px;margin-right:6px}
   /* 法规相关动态 */
   .badge.news{background:#eef4ff;color:#1d4ed8;border-color:#d6e2fb}
   .ln-mini{list-style:none;margin:4px 0 0;padding:0;font-size:13px}
   .ln-mini li{padding:3px 0;border-bottom:1px dashed #e6eee9;line-height:1.5}
-  .ln-mini .d{color:#8a978f;font:600 12px ui-monospace,Consolas,monospace;margin-right:6px}
+  .ln-mini .d{color:#66756c;font:600 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;margin-right:6px}
   .ln-more{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#1d4ed8;cursor:pointer}
   .ln-rss{margin-left:8px;font-size:12px;font-weight:700;color:#c2410c;text-decoration:none;border:1px solid #f3d3bd;border-radius:6px;padding:0 6px}
   .rss-link{margin-left:8px;font-size:12px;font-weight:700;color:#c2410c;text-decoration:none;border:1px solid #f3d3bd;border-radius:6px;padding:1px 7px;white-space:nowrap}
@@ -389,14 +398,14 @@
   .wk-head select{padding:7px 10px;border-radius:999px;border:1px solid #d9e3dd;font:inherit;font-size:13px;background:#ffffff}
   .wk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
   .wk-stats div{border:1px solid #e3ebe6;border-radius:14px;padding:12px 14px;background:#ffffff}
-  .wk-stats b{display:block;font:800 22px ui-monospace,Consolas,monospace;color:#14201a}
+  .wk-stats b{display:block;font:800 22px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a}
   .wk-stats span{font-size:13px;color:#6b7a72}
   .wk-list{list-style:none;margin:0;padding:6px 20px 12px}
   .wk-list li{padding:9px 0;border-bottom:1px dashed #e6eee9;line-height:1.55;font-size:15px}
   .wk-list li:last-child{border-bottom:0}
-  .wk-list .m{display:block;font-size:12px;color:#8a978f;margin-top:2px}
+  .wk-list .m{display:block;font-size:12px;color:#66756c;margin-top:2px}
   .wk-list .m .tier{font-size:12px;padding:0 5px;margin-right:5px}   /* 信源级别标签与来源名之间留空，否则手机上「媒体」与来源名连成一片 */
-  .wk-list .sc{font:700 12px ui-monospace,Consolas,monospace;color:#1f8a4c;margin-left:6px}
+  .wk-list .sc{font:700 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f8a4c;margin-left:6px}
   .wk-law{cursor:pointer;color:#166534;font-weight:800;text-decoration:none}
   .wk-law:hover{text-decoration:underline}
   .wk-no{font-size:15px;color:#14201a}
@@ -421,7 +430,7 @@
   .wk-lead li.wk-li:has(.wk-by){padding-bottom:27px}   /* 给挂在下面的「图：…」留位置（用内边距，不影响居中） */
   .wk-th{display:block;width:120px;height:68px;border-radius:8px;overflow:hidden;background:#f1f5f2;text-decoration:none!important}
   .wk-th img{display:block;width:120px;height:68px;object-fit:cover}
-  .wk-by{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:#8a978f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wk-by{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:#66756c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wk-card{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0 8px;box-sizing:border-box;font-size:12px;font-weight:700;line-height:1.3;text-align:center;word-break:break-word;overflow:hidden}
   .wk-card.safety{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b}
   .wk-card.gov{background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#075985}
@@ -662,14 +671,14 @@
   .lr-list{list-style:none;margin:0;padding:0}
   .lr-list li{padding:7px 0;border-bottom:1px dashed #eadfd5;font-size:13px;line-height:1.55}
   .lr-list li:last-child{border-bottom:0}
-  .lr-list .m{display:block;font-size:12px;color:#8a978f;margin-top:2px}
+  .lr-list .m{display:block;font-size:12px;color:#66756c;margin-top:2px}
   .lr-list li.old{opacity:.6}
   .lr-tag{display:inline-block;white-space:nowrap;margin-right:6px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:800;background:#ffe9db;color:#b4500f;vertical-align:1px}
   .lr-tag.off{background:#e1f1e6;color:#1f7a45}
   .lr-tag.old{background:#eef2ef;color:#6b7a72}
   .lr-more{margin:0 0 10px;padding:5px 12px;border:1px solid #d5e2da;border-radius:999px;background:#ffffff;font:inherit;font-size:13px;font-weight:700;color:#56655d;cursor:pointer}
   .lr-more:hover{border-color:#1f8a4c;color:#1f8a4c}
-  .lr-note{font-size:12px;color:#8a978f;margin-top:8px}
+  .lr-note{font-size:12px;color:#66756c;margin-top:8px}
   .lr-mark{margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid #1f8a4c;background:#ffffff;color:#1f7a45;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .lr-mark:hover{background:#ecf6ef}
   .lr-open{color:#1f7a45;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -710,7 +719,7 @@
   .md-tl li{position:relative;font-size:13px;line-height:1.6;margin:0 0 6px;color:#374151}
   .md-tl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:#1f8a4c;border:2px solid #fff;box-shadow:0 0 0 1px #a7d7b8}
   .md-tl li.future::before{background:#f59e0b;box-shadow:0 0 0 1px #fcd34d}
-  .md-tl b{font:700 13px ui-monospace,Consolas,monospace;color:#14532d;margin-right:8px}
+  .md-tl b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14532d;margin-right:8px}
   .md-tl li.future b{color:#b45309}
   .md-tl em{font-style:normal;font-size:12px;color:#b45309;margin-left:6px}
   .md-scope{font-size:13px;color:#374151;line-height:1.7}
@@ -739,7 +748,7 @@
 .gl-ax{position:relative;height:64px;margin:2px 0 0}
 .gl-base{position:absolute;left:0;right:0;top:31px;border-top:2px dashed #cdd8d0}
 .gl-done{position:absolute;left:0;top:30px;height:4px;border-radius:2px;background:linear-gradient(90deg,#cfe9d8,var(--gl-g))}
-.gl-yr{position:absolute;top:46px;transform:translateX(-50%);font:650 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-mute);white-space:nowrap}
+.gl-yr{position:absolute;top:46px;transform:translateX(-50%);font:650 11px/1 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-mute);white-space:nowrap}
 .gl-yr::before{content:"";position:absolute;left:50%;top:-9px;width:1px;height:5px;background:#b7c4bb}
 .gl-now{position:absolute;top:17px;height:30px;border-left:2px solid var(--gl-ink);z-index:1}
 .gl-now em{position:absolute;top:-17px;left:0;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--gl-ink);padding:3px 6px;border-radius:99px;white-space:nowrap}
@@ -759,7 +768,7 @@
 .gl-nav:disabled{opacity:.25;cursor:default}
 .gl-ct{min-width:0}
 .gl-cd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gl-cd b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-cd b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 .gl-cd em,.gl-one em{font-style:normal;font-size:12px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
 .gl-cd em.fut,.gl-one em.fut{background:var(--gl-al);color:var(--gl-a)}
 .gl-ix{margin-left:auto;font-size:11px;color:#9aa59e;font-variant-numeric:tabular-nums}
@@ -776,11 +785,11 @@
 .gl-all li{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0;padding:6px 4px;border-top:1px solid var(--gl-line2);font-size:13px;line-height:1.55;color:var(--gl-ink2);cursor:pointer}
 .gl-all li::before{content:none}
 .gl-all li:hover{background:#f6faf7}
-.gl-all li b{font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-all li b{font:700 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 .gl-all li.fut b{color:var(--gl-a)}
 .gl-one{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
 .gl-one>span:first-child{font-size:12px;font-weight:700;color:var(--gl-mute)}
-.gl-one b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-one b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 
 /* 三格 */
 .gl-cells{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:10px;margin-top:12px}
@@ -836,7 +845,7 @@
 /* 手机版：正文窄，三格变成「管谁」整行 + 「现在」「最高罚」并排；字号跟手机版正文一致 */
 .gl.m{margin:14px 14px 0;padding:14px 12px 12px;border-radius:16px;font-family:var(--font,system-ui,sans-serif)}
 .gl.m .gl-ttl{font-size:13px}
-.gl.m .gl-yr,.gl.m .gl-cd b,.gl.m .gl-all li b,.gl.m .gl-one b{font-family:var(--num,ui-monospace),serif;font-weight:700}
+.gl.m .gl-yr,.gl.m .gl-cd b,.gl.m .gl-all li b,.gl.m .gl-one b{font-family:var(--num,system-ui),sans-serif;font-weight:700}
 .gl.m .gl-yr{font-size:12px}
 .gl.m .gl-cd b{font-size:15px}
 .gl.m .gl-ct p{font-size:14px}
@@ -871,7 +880,7 @@
   .md-qa a{color:#1f2937;cursor:pointer;text-decoration:underline;text-decoration-color:#cbd5e1;text-underline-offset:3px}
   .md-qa a:hover{color:#166534;text-decoration-color:#166534}
   .md-qa .tag{font-size:12px;padding:0 6px;margin-left:4px}
-  .md-qa .m{font-size:12px;color:#94a3b8;margin-left:6px;white-space:nowrap}
+  .md-qa .m{font-size:12px;color:#64748b;margin-left:6px;white-space:nowrap}
   .quote{padding:8px 12px;border-bottom:1px dashed #d1fae5}
   .quote:last-child{border-bottom:none}
   .quote .art{font-size:12px;font-weight:700;color:#047857;margin-bottom:3px}
@@ -881,21 +890,21 @@
   /* AI 安全合规问答 */
   .qa-intro{background:linear-gradient(135deg,#fff7ed,#fefce8);border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#92400e;line-height:1.7}
   .qa-intro strong{color:#b45309}
-  .qa-country{display:flex;align-items:center;gap:10px;margin:22px 0 10px;padding:10px 14px;background:linear-gradient(90deg,#ecf6ef,#f8fafc);border:1px solid #b7dcc3;border-left:4px solid #1f8a4c;border-radius:10px}
+  .qa-country{display:flex;align-items:center;gap:10px;margin:22px 0 10px;padding:10px 14px;background:linear-gradient(90deg,#ecf6ef,#f8fafc);border:1px solid #b7dcc3;border-radius:10px}
   .qa-country:first-child{margin-top:6px}
   .qa-country .flag{font-size:18px}
   .qa-country .cname{font-size:15px;font-weight:700;color:#0f2a1a}
   .qa-country .cnum{margin-left:auto;font-size:12px;color:#22a05a;font-weight:600}
   .qa-law{display:flex;align-items:center;gap:8px;margin:14px 0 8px;padding-left:12px;border-left:3px solid #cbd5e1}
   .qa-law .lname{font-size:13px;font-weight:600;color:#334155}
-  .qa-law .lnum{font-size:12px;color:#94a3b8}
+  .qa-law .lnum{font-size:12px;color:#64748b}
   .qsrc{margin-top:10px;padding:8px 12px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px;font-size:12px;color:#475569;line-height:1.65}
   .qsrc b{color:#0f172a}
   .qsrc a{color:#1f8a4c;text-decoration:none;font-weight:600}
   .qsrc a:hover{text-decoration:underline}
-  .qhint{margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-left:3px solid #f59e0b;border-radius:8px;font-size:12px;color:#92400e}
+  .qhint{margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e}
   /* 问答卡片里的「相关 AI 安全事件」：点标题跳到大事记里的那起事件 */
-  .qa-ic{margin-top:8px;padding:7px 12px;background:#fef2f2;border:1px solid #fecaca;border-left:3px solid #ef4444;border-radius:8px}
+  .qa-ic{margin-top:8px;padding:7px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px}
   .qa-ic>b{font-size:12px;color:#991b1b}
   .qa-ic .md-qa{margin-top:2px}
   .qa-ic .md-qa li{font-size:13px;margin:2px 0}
@@ -954,7 +963,7 @@
   .legend .lg{cursor:pointer;padding:3px 7px;margin:1px -7px;border-radius:7px;user-select:none;transition:background .12s}
   .legend .lg:hover{background:#eef5f0}
   .legend .lg.on{background:#e1f1e6;color:#166534;font-weight:700}
-  .legend .lg-tip{font-weight:500;color:#8a978f;font-size:12px;margin-left:4px}
+  .legend .lg-tip{font-weight:500;color:#66756c;font-size:12px;margin-left:4px}
   .legend .lg-info{margin-top:6px;padding-top:6px;border-top:1px solid #e6eee9;color:#56655d;font-size:12px;line-height:1.55}
   .legend .lg-info:empty{display:none}
   .node.nbr circle{opacity:.45}
@@ -1151,13 +1160,10 @@
   .an-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px;font-size:13px;color:#6b7a72}
   .an-all{font:inherit;font-size:13px;color:#1f8a4c;background:none;border:0;padding:4px 2px;cursor:pointer}
   .an-all:hover{text-decoration:underline}
-  /* 卡片配色照「AI 安全大事记」卡片：本块颜色的浅色渐变底、同色细描边、底下露出一层同色薄片；color-mix 前先写纯色兜底（旧版微信） */
-  .note.md.an-card{border:0;border-radius:20px;padding:18px 22px 16px;margin:0 0 24px;background:#fbfcfb;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--an-c) 3%,#fff) 0%,color-mix(in srgb,var(--an-c) 7%,#fff) 100%);
-    box-shadow:0 0 0 1px #e3ebe6,0 4px 0 -1px #e3ebe6,0 11px 0 -6px #eef2f0;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px color-mix(in srgb,var(--an-c) 14%,transparent),0 4px 0 -1px color-mix(in srgb,var(--an-c) 18%,#fff),0 11px 0 -6px color-mix(in srgb,var(--an-c) 12%,#fff);
-    transition:box-shadow .32s cubic-bezier(.22,1,.36,1)}
-  .note.md.an-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px color-mix(in srgb,var(--an-c) 22%,transparent),0 6px 0 -1px color-mix(in srgb,var(--an-c) 22%,#fff),0 13px 0 -6px color-mix(in srgb,var(--an-c) 14%,#fff),0 34px 48px -24px rgba(20,32,26,.45)}
+  /* 白底细边：颜色只留在标题前的圆点上；原来是本块颜色的渐变底 + 底下一层薄片 */
+  .note.md.an-card{border:1px solid #e3ebe6;border-radius:14px;padding:18px 22px 16px;margin:0 0 14px;background:#fff;box-shadow:none;transition:box-shadow .2s}
+  .note.md.an-card:hover{box-shadow:0 6px 18px rgba(16,24,40,.10)}
+  .note.md.an-card .an-hd h3{color:#14201a}.an-hd h3::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:var(--an-c)}
   .an-card blockquote{background:rgba(255,255,255,.65) !important;border-left-color:#cbd5e1;border-left-color:color-mix(in srgb,var(--an-c) 30%,#fff) !important}
   @media(max-width:640px){.note.md.an-card{padding:16px 16px 14px;border-radius:18px}}
   .an-card .an-hd,.an-card .an-sum,.an-card .an-bar{cursor:pointer}
@@ -1166,10 +1172,10 @@
   .an-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
   .an-cnt{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 260px;min-width:0}
   .an-chip{font:inherit;font-size:12px;line-height:1.5;padding:2px 10px;border-radius:9px;background:rgba(255,255,255,.7);color:#475569;border:1px solid #e3ebe6;border-color:color-mix(in srgb,var(--an-c) 16%,transparent);cursor:pointer}
-  .an-chip b{color:var(--an-c);margin-left:5px;font-weight:700}
+  .an-chip b{color:#14201a;margin-left:5px;font-weight:700}
   .an-chip:hover{border-color:var(--an-c);color:#14201a}
-  .an-tg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:inherit;font-size:13px;font-weight:600;line-height:1.5;padding:3px 12px;border-radius:999px;border:1px solid var(--an-c);color:var(--an-c);background:#fff;cursor:pointer;flex-shrink:0}
-  .an-tg:hover{background:var(--an-c);color:#fff}
+  .an-tg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:inherit;font-size:13px;font-weight:600;line-height:1.5;padding:3px 12px;border-radius:999px;border:1px solid #cfdad3;color:#14532d;background:#fff;cursor:pointer;flex-shrink:0}
+  .an-tg:hover{border-color:#1f8a4c;background:#ecf6ef}
   .an-tg .ar{display:inline-block;transition:transform .25s}
   .an-card.open .an-tg .ar{transform:rotate(180deg)}
   .an-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
@@ -1194,7 +1200,7 @@
   .tag.inf{background:#f3e8ff;color:#6d28d9} .tag.der{background:#fee2e2;color:#b91c1c}
   .tag.con{background:#ffedd5;color:#c2410c} .tag.co{background:#ccfbf1;color:#0f766e}
   .tag.fam{background:#dbeafe;color:#1d4ed8} .tag.com{background:#dcfce7;color:#15803d}
-  .note{background:#ffffff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13px;box-shadow:var(--shadow)}
+  .note{background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13px;box-shadow:var(--shadow)}
   .note b{color:var(--accent)}
   .empty{text-align:center;color:var(--muted);padding:40px;font-size:15px}
   /* 「没找到？去许愿池」：搜索没结果时接在「未找到」后面；详情页底部「内容有误或想补充？」 */
@@ -1228,7 +1234,7 @@
   .wish-nick summary b{color:#14201a;font-weight:600}
   .wish-nick summary i{font-style:normal;color:#166534;margin-left:4px}
   .wish-nick input{margin-top:6px;width:200px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
-  .wish-cnt{margin-left:auto;font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums}
+  .wish-cnt{margin-left:auto;font-size:12px;color:#64748b;font-variant-numeric:tabular-nums}
   .wish-cnt.over{color:#b42318}
   .wish-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .wish-submit{border:0;border-radius:999px;background:#1f8a4c;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:7px 22px;cursor:pointer}
@@ -1244,7 +1250,7 @@
   .wish-list{display:flex;flex-direction:column;gap:10px}
   .wish-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px 12px}
   .wish-card.is-done{border-color:#cfe6d8}
-  .wish-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;color:#8a978f}
+  .wish-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;color:#66756c}
   .wish-meta .wid{font-weight:700;color:#5b6b62;font-variant-numeric:tabular-nums}
   .wish-meta .wcat{padding:0 8px;border-radius:999px;background:#eef2ef;color:#3a4a41;font-weight:700;font-size:12px}
   .wish-meta .wcat.c-add{background:#e0f2fe;color:#075985}.wish-meta .wcat.c-fix{background:#fee2e2;color:#991b1b}
@@ -1269,7 +1275,7 @@
   .wish-vote{border:1px solid #d6e9dd;background:#fff;color:#166534;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
   .wish-vote:hover{background:#f3faf5}
   .wish-vote.on{background:#ecf6ef;border-color:#b7dcc3;cursor:default}
-  .wish-votes{font-size:12px;color:#8a978f}
+  .wish-votes{font-size:12px;color:#66756c}
   .wish-empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px;background:#fff;border:1px dashed var(--line);border-radius:14px}
 
   /* 动态视角：AI 治理动态 / 模型安全 */
@@ -1291,7 +1297,7 @@
   .dyn-src{font-size:12px;color:#64748b;margin-left:auto;white-space:nowrap}
   .dyn-sum{font-size:13px;color:#334155;line-height:1.7;margin-top:4px}
   .dyn-rel{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .dyn-rel .lbl{font-size:12px;color:#94a3b8}
+  .dyn-rel .lbl{font-size:12px;color:#64748b}
   .dyn-fallback{font-size:12px;color:#b45309;margin-top:6px}
   .dyn-arch{margin-top:14px}
   .dyn-arch-hint{font-size:13px;color:#6b7a72;background:#f6faf7;border:1px dashed #cfe3d6;border-radius:8px;padding:8px 12px;margin-bottom:10px;line-height:1.6}
@@ -1330,7 +1336,7 @@
      便当格概览 + Dock 日期条 + 滚动进度时间线 + 卡片原地展开；卡片配方与安全大事记一致（类别色 3%→7% 渐变、16% 描边、30% 底边、45% 投影）。
      不做深色主题。前缀 scx- */
   #panel-safety{--scx-ink:#14201a;--scx-m:#5f6e66;--scx-f:#6b7a72;--scx-hair:#e3ebe6;--scx-acc:#1f8a4c;--scx-acc-s:#166534;--scx-acc-t:#deece4;--scx-dot:#9cc9ad;--scx-sf2:#f4f7f5;
-    --scx-mv:cubic-bezier(.32,.72,0,1);--scx-en:cubic-bezier(.22,1,.36,1);--scx-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--scx-top:0px}
+    --scx-mv:cubic-bezier(.32,.72,0,1);--scx-en:cubic-bezier(.22,1,.36,1);--scx-mono:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--scx-top:0px}
   .scx-c-gov{--c:#15803d} .scx-c-agent{--c:#7c3aed} .scx-c-vuln{--c:#b42318} .scx-c-model{--c:#1d4ed8}
   #panel-safety .mb-meta .r{display:inline-flex;align-items:center;gap:10px}
   #panel-safety .mb-meta .dyn-ts{margin:0;font-variant-numeric:tabular-nums}
@@ -1641,7 +1647,7 @@
   .scx-ev.scx-lead{padding:20px 24px 16px}
   .scx-ev.scx-rise{transition:opacity 1s var(--scx-en),transform 1.1s var(--scx-en)}
   .aihot-time{flex:0 0 52px;font-size:13px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:.3px;line-height:1.2;white-space:nowrap}
-  .aihot-time .aihot-tz{display:block;font-size:12px;font-weight:600;color:#8a978f;letter-spacing:.4px;margin-top:1px}
+  .aihot-time .aihot-tz{display:block;font-size:12px;font-weight:600;color:#66756c;letter-spacing:.4px;margin-top:1px}
   .aihot-body{flex:1;min-width:0}
   .aihot-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
   .aihot-src{font-size:12px;color:#475569;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1664,10 +1670,10 @@
   .aihot-sum.is-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sum-more{display:inline-block;margin-top:4px;padding:0;border:0;background:none;color:#1f8a4c;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .sum-more:hover{text-decoration:underline}
-  .aihot-orig-tg{margin:0 0 6px;font-size:12px;color:#8a978f;line-height:1.5}
+  .aihot-orig-tg{margin:0 0 6px;font-size:12px;color:#66756c;line-height:1.5}
   .aihot-orig-tg summary{cursor:pointer;user-select:none;width:max-content;color:#6b7a72}
   .aihot-orig-tg summary:hover{color:#1f8a4c}
-  .aihot-orig{margin:4px 0 0;font-size:12px;color:#8a978f;line-height:1.5;word-break:break-word}
+  .aihot-orig{margin:4px 0 0;font-size:12px;color:#66756c;line-height:1.5;word-break:break-word}
   .aihot-orig .mt{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#eef2ef;color:#6b7a72;font-size:12px}
   .aihot-reason{margin-top:8px;font-size:13px;color:#5b6b64;background:none;border:none;padding:0;line-height:1.7}
   .aihot-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -1680,7 +1686,7 @@
   .sev-h{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
   .sev-m{background:#ffedd5;color:#c2410c;border:1px solid #fed7aa}
   .sev-l{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
-  .aihot-empty-day{font-size:12px;color:#94a3b8;padding:6px 0}
+  .aihot-empty-day{font-size:12px;color:#64748b;padding:6px 0}
   /* modal */
   /* 法规详情弹窗开合（2026-12-23 MO1223 第 5 条）：不再用 display 直接切换。关着时 visibility:hidden（不可点、不进 Tab 顺序、读屏不读），
      打开背景 200ms 变暗、弹窗从 0.97 放大并淡入 280ms；关闭 180ms 加速收起，visibility 等收完再藏。关到一半再打开，过渡原地掉头，不会卡住。
@@ -1763,7 +1769,7 @@
 @media print{.ac-bar li{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
   /*ac-end*/
   .iv-x{margin:18px 2px 0;max-width:46em;color:#1f2933;font-size:15px;line-height:1.85;overflow-wrap:anywhere}
-  .iv-x h3{margin:20px 0 6px;font-size:18px;font-weight:800;color:#0f172a;padding-left:9px;border-left:3px solid #1f8a4c;line-height:1.3}
+  .iv-x h3{margin:20px 0 6px;font-size:18px;font-weight:800;color:#0f172a;line-height:1.3}
   .iv-x h3:first-child{margin-top:0}
   .iv-x p{margin:0 0 8px}
   .iv-x ul{margin:0 0 8px;padding-left:1.3em}
@@ -1944,7 +1950,7 @@
   .mb-box{border:1px solid #e3ebe6;border-radius:18px;background:#ffffff;overflow:clip;margin:0 0 18px}
   .mb-box-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #edf2ee}
   .mb-box-h h3{margin:0;font-size:18px;font-weight:900;color:#14201a}
-  .mb-box-h small{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#6b7a72}
+  .mb-box-h small{font:700 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;color:#6b7a72}
   .mb-box-h .sp{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .mb-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid #d9e3dd;background:#ffffff;font-size:13px;font-weight:700;color:#3a4a41;cursor:pointer;user-select:none}
   .mb-chip i{width:14px;height:14px;border-radius:50%;border:1.5px solid #9aa7a0}
@@ -1960,13 +1966,13 @@
   .mb-table td.src a{font-weight:700;color:#14201a;text-decoration:none}
   .mb-table td.src a:hover{color:#1f8a4c;text-decoration:underline}
   .mb-table td.src{min-width:210px}
-  .mb-table td.src .u{display:block;font-size:12px;color:#8a978f;margin-top:2px}
+  .mb-table td.src .u{display:block;font-size:12px;color:#66756c;margin-top:2px}
   .mb-table td.note{background:none;border:0;border-bottom:1px solid #f0f4f1;border-radius:0;box-shadow:none;margin:0;padding:12px 14px;color:#56655d;font-size:13px;line-height:1.6}
   @media(max-width:640px){.mb-table td.note{padding:10px 8px}}
   /* 智能体榜基座模型：模型名 + 国产标签一行，「基于 xx 微调」等说明小字另起一行 */
   .ag-base{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
   .ag-base .mb-tag{margin-left:6px}
-  .ag-base-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:12px;color:#8a978f}
+  .ag-base-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:12px;color:#66756c}
   .ag-base-sub .mb-tag{margin-left:0}
   .mb-tag.ag-tip{cursor:help}
   #panel-agentboard .ag-legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f6faf7;border:1px solid #e3ebe6;font-size:12px;line-height:1.6;color:#56655d}   /* 只限智能体榜：首页安全洞察图谱也有 .ag-legend（2026-12-12） */
@@ -1995,7 +2001,7 @@
     .mb-table.fz2 .mb-model{min-width:0;gap:8px}
     .mb-table.fz2 .mb-av{flex-basis:24px;width:24px;height:24px;border-radius:7px;font-size:12px}   /* 手机：模型 logo 缩小保留（原来整个隐藏），冻结列略加宽 */
   }
-  .mb-rk{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#eef5f0;font:800 13px ui-monospace,Consolas,monospace;color:#1f6b42}
+  .mb-rk{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#eef5f0;font:800 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f6b42}
   .mb-model{display:flex;align-items:center;gap:12px;min-width:200px}
   .mb-model .nm{font-weight:800;font-size:15px;color:#14201a}
   .mb-model .vd{font-size:13px;color:#6b7a72}
@@ -2019,15 +2025,15 @@
   .rk-r>summary{padding:10px 0;cursor:pointer;list-style:none}
   .rk-r>summary::-webkit-details-marker{display:none}
   .rk-r>summary:hover{background:#fafcfb}
-  .rk-n{text-align:center;font:800 15px ui-monospace,Consolas,monospace;color:#6b7a72}
+  .rk-n{text-align:center;font:800 15px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#6b7a72}
   .rk-n.w3{color:#b7791f;font-size:22px}
-  .rk-r>summary>strong{text-align:right;font:800 22px ui-monospace,Consolas,monospace;color:#14201a}
+  .rk-r>summary>strong{text-align:right;font:800 22px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a}
   .rk-bar{display:flex;align-items:center;gap:8px;min-width:0}
   .rk-bar em{display:none;font-style:normal;font-size:12px;color:#6b7a72}
   .rk-bar u{flex:1;height:8px;border-radius:4px;background:#eef2f0;overflow:hidden;text-decoration:none}
   .rk-bar i{display:block;height:100%;border-radius:4px;background:#1f8a4c}
   .rk-bar.def i{background:#2563eb}
-  .rk-bar b{width:22px;text-align:right;font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41}
+  .rk-bar b{width:22px;text-align:right;font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#3a4a41}
   .rk-ev b{display:block;font-size:13px;font-weight:700;color:#3a4a41;white-space:nowrap}
   .rk-ev small{display:block;font-size:12px;color:#6b7a72;padding-left:15px}
   .rk-c{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;box-sizing:border-box;border:2px solid #1f8a4c;background:#1f8a4c}
@@ -2053,9 +2059,9 @@
   .rk-t .nm-h{margin-bottom:6px}
   .rk-t .nm-h small{font-size:12px;color:#6b7a72}
   .rk-t>div:not(.nm-h){display:grid;grid-template-columns:16px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:13px}
-  .rk-t i{font:800 13px ui-monospace,Consolas,monospace;color:#6b7a72;text-align:center}
+  .rk-t i{font:800 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#6b7a72;text-align:center}
   .rk-t b{font-weight:700;color:#14201a}
-  .rk-t em{font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41}
+  .rk-t em{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#3a4a41}
   .rk-t>a{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;text-decoration:none}
   .nm-ws.rk-ws{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
   .rk-nd b{display:block;font-size:13px;color:#14201a}
@@ -2116,31 +2122,31 @@
   .mb-evd small{display:block;margin-top:2px;font-size:12px;color:#6b7a72;white-space:nowrap}
   .mb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#22a05a}
   .mb-dot.sen{background:#d68a00}
-  .mb-dim{font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41;white-space:nowrap}
+  .mb-dim{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#3a4a41;white-space:nowrap}
   .mb-dim.na{color:#b5c0ba;font-weight:500}
-  .mb-ixv{text-align:center;font:800 18px ui-monospace,Consolas,monospace;color:#1f8a4c;white-space:nowrap}
-  .mb-ixv small{display:block;font:600 12px -apple-system,sans-serif;color:#8a978f}
+  .mb-ixv{text-align:center;font:800 18px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f8a4c;white-space:nowrap}
+  .mb-ixv small{display:block;font:600 12px -apple-system,sans-serif;color:#66756c}
   .mb-detail td{background:#f8fbf9;padding:12px 20px 16px}
   .mb-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
   .mb-ev div{border:1px solid #e3ebe6;border-radius:12px;padding:10px 12px;background:#ffffff;font-size:13px;color:#4b5b52;line-height:1.5}
   .mb-ev b{display:block;font-size:13px;color:#14201a}
-  .mb-ev .v{font:800 15px ui-monospace,Consolas,monospace;color:#14201a}
+  .mb-ev .v{font:800 15px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a}
   .mb-note{font-size:13px;color:#6b7a72;line-height:1.7;padding:12px 20px}
   .mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:16px 20px}
   .mb-co{border:1px solid #e3ebe6;border-radius:14px;padding:12px 14px}
-  .mb-co .g{font:800 22px ui-monospace,Consolas,monospace}
+  .mb-co .g{font:800 22px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   .mb-co .s{font-size:12px;color:#6b7a72}
   /* Arena 安全排行榜（参考表）：有害服从率条形 + 95% 区间细线，越短越安全 */
   .mb-ar .ar-v{display:flex;align-items:center;gap:10px;min-width:220px}
   .mb-ar .ar-bar{position:relative;flex:1;height:10px;border-radius:5px;background:#f1f4f2;min-width:110px}
   .mb-ar .ar-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#e8826a}
   .mb-ar .ar-bar s{position:absolute;top:4px;height:2px;background:#9a3412;opacity:.55}
-  .mb-ar .ar-n{font:800 13px ui-monospace,Consolas,monospace;color:#14201a;white-space:nowrap;min-width:92px}
-  .mb-ar .ar-n small{font:600 12px ui-monospace,Consolas,monospace;color:#8a978f;margin-left:4px}
-  .mb-ar td.num{font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41;text-align:right}
+  .mb-ar .ar-n{font:800 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a;white-space:nowrap;min-width:92px}
+  .mb-ar .ar-n small{font:600 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#66756c;margin-left:4px}
+  .mb-ar td.num{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#3a4a41;text-align:right}
   .mb-ar th.num{text-align:right}
   .mb-ar th[title]{cursor:help}
-  .mb-ar .ar-site{font:700 13px ui-monospace,Consolas,monospace;color:#1f6b42;white-space:nowrap}
+  .mb-ar .ar-site{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f6b42;white-space:nowrap}
   .mb-ar .ar-site.p{font:600 12px -apple-system,sans-serif;color:#b45309}
   .mb-ar .ar-site.n{font:600 12px -apple-system,sans-serif;color:#9aa7a0}
   .mb-method{padding:16px 22px;font-size:15px;line-height:1.8;color:#2f3d35}
@@ -2170,13 +2176,13 @@
   .pn-pick{color:#166534;font-weight:700;cursor:pointer;border-bottom:1px dashed #9cc9ab}
   .pn-pick:hover,.pn-pick.on{background:#e6f4ea}
   .pn-chart .nm{font-size:13px;font-weight:700;color:#14201a;text-align:right;line-height:1.3}
-  .pn-chart .nm small{display:block;font-weight:500;color:#8a978f;font-size:12px}
+  .pn-chart .nm small{display:block;font-weight:500;color:#66756c;font-size:12px}
   .pn-chart .bar{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}   /* 最长条占 60%，留出金额与营业额标签的位置 */
   .pn-chart .bar i{display:block;height:16px;border-radius:5px;min-width:3px;flex:0 0 auto}
-  .pn-chart .bar span{font:700 13px ui-monospace,Consolas,monospace;color:#3a4a41;white-space:nowrap}
+  .pn-chart .bar span{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#3a4a41;white-space:nowrap}
   .pn-chart .bar em{font-style:normal;font-size:12px;font-weight:700;color:#b42318;background:#fde8e8;border-radius:6px;padding:1px 6px;white-space:nowrap}
   .pn-law{font-weight:800;color:#14201a;font-size:13px;line-height:1.35}
-  .pn-law small{display:block;font-weight:500;color:#8a978f;font-size:12px}
+  .pn-law small{display:block;font-weight:500;color:#66756c;font-size:12px}
   .pn-types{display:flex;flex-wrap:wrap;gap:4px}
   .pn-types span{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#eef3f0;color:#3a4a41;white-space:nowrap}
   .pn-types span.fine{background:#fff1e6;color:#b45309}
@@ -2185,7 +2191,7 @@
   .pn-types span.civil{background:#e8f0fe;color:#1d4ed8}
   .pn-fine{font-size:13px;line-height:1.5;color:#14201a}
   .pn-fine b{color:#b45309}
-  .pn-art{font:600 13px ui-monospace,Consolas,monospace;color:#4b5b52}
+  .pn-art{font:600 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#4b5b52}
   /* 列宽：法规、罚款上限给足宽度，条款号可换行 */
   .pn-table th:nth-child(1),.pn-table td:nth-child(1){width:20%;min-width:150px}
   .pn-table th:nth-child(2),.pn-table td:nth-child(2){width:24%}
@@ -2208,7 +2214,7 @@
   .hl-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 0 18px}
   .hl-file{border:1px solid #e6eee9;border-radius:16px;padding:14px 16px;background:#fbfdfc}
   .hl-file .t{display:flex;align-items:center;gap:8px;font-weight:800;color:#14201a;font-size:15px}
-  .hl-file .t small{margin-left:auto;font-weight:600;color:#8a978f;font-size:12px}
+  .hl-file .t small{margin-left:auto;font-weight:600;color:#66756c;font-size:12px}
   .hl-file .age{font-size:22px;font-weight:900;margin:8px 0 2px;color:#14201a;font-variant-numeric:tabular-nums}
   .hl-file .age small{font-size:13px;font-weight:600;color:#6b7a72;margin-left:4px}
   .hl-file .m{font-size:12px;color:#6b7a72}
@@ -2221,7 +2227,7 @@
   .hl-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;background:#eef2ef;color:#56655d}
   .hl-badge.ok{background:#e1f1e6;color:#1f7a45}.hl-badge.stale{background:#fff4d6;color:#8a6200}.hl-badge.dormant{background:#ffe9db;color:#b4500f}
   .hl-badge.degraded{background:#ffe6dc;color:#b13a0c}.hl-badge.failing{background:#fde2e2;color:#b42318}.hl-badge.pending{background:#eef2ef;color:#56655d}
-  .hl-table td small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#8a978f;white-space:nowrap}
+  .hl-table td small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#66756c;white-space:nowrap}
   .hl-table td small.fc{color:#b42318;font-weight:700}
   .hl-table td.res{white-space:nowrap}
   .hl-alert>div>span{display:inline-block;margin-top:6px}
@@ -2253,7 +2259,7 @@
   .hl-table td{font-variant-numeric:tabular-nums}
   .hl-table td.src a{font-weight:700;color:#14201a;text-decoration:none}
   .hl-table td.src a:hover{color:#1f8a4c;text-decoration:underline}
-  .hl-table td.src .u{display:block;font-size:12px;color:#8a978f;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hl-table td.src .u{display:block;font-size:12px;color:#66756c;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hl-table td.num{text-align:right;white-space:nowrap}
   .hl-table td.note{color:#6b7a72;font-size:12px;min-width:180px}
   /* 表格里的 td.note 是普通单元格：去掉分析页 .note 说明框的卡片样式（白底、边框、阴影、圆角） */
@@ -2266,11 +2272,11 @@
   .hl-h3 span{font-size:13px;font-weight:600;color:#6b7a72}
   details.hl-fold>summary{cursor:pointer;list-style:none}
   details.hl-fold>summary::-webkit-details-marker{display:none}
-  details.hl-fold>summary::before{content:"▸";color:#8a978f;font-size:13px}
+  details.hl-fold>summary::before{content:"▸";color:#66756c;font-size:13px}
   details.hl-fold[open]>summary::before{content:"▾"}
-  .tr-note{display:inline-block;margin-left:8px;font-size:12px;font-weight:500;color:#8a948f;white-space:nowrap;cursor:help;vertical-align:middle}.sum-zh-only{color:#8a948f;font-style:italic}
-  .wt-btn{border:0;background:none;padding:0 0 0 6px;font-size:12px;color:#8a948f;cursor:pointer;white-space:nowrap}.wt-btn u{text-decoration:underline dotted;text-underline-offset:2px}.wt-btn:hover{color:#1f7a45}
-  .rc-gone{margin-left:6px;padding:0 6px;border-radius:999px;background:#f1f3f2;color:#8a948f;font-size:12px;font-weight:600;white-space:nowrap}
+  .tr-note{display:inline-block;margin-left:8px;font-size:12px;font-weight:500;color:#66756c;white-space:nowrap;cursor:help;vertical-align:middle}.sum-zh-only{color:#66756c;font-style:italic}
+  .wt-btn{border:0;background:none;padding:0 0 0 6px;font-size:12px;color:#66756c;cursor:pointer;white-space:nowrap}.wt-btn u{text-decoration:underline dotted;text-underline-offset:2px}.wt-btn:hover{color:#1f7a45}
+  .rc-gone{margin-left:6px;padding:0 6px;border-radius:999px;background:#f1f3f2;color:#66756c;font-size:12px;font-weight:600;white-space:nowrap}
   [data-board-lang="en"] .wish-log-more{display:none}   /* 更早的更新只有中文 */
   .hl-log{margin:0;padding:0 0 0 18px;font-size:13px;line-height:1.85;color:#3a4a41}
   .hl-log b{color:#14201a}
@@ -2295,6 +2301,10 @@
   .ab-hero :is(h1,.h1x){position:relative;margin:18px 0 0;font-size:40px;line-height:1.25;font-weight:900;letter-spacing:.5px}
   .ab-hero :is(h1,.h1x) em{font-style:normal;color:#86efac}
   .ab-hero>p{position:relative;max-width:640px;margin:16px 0 0;font-size:15px;line-height:1.85;color:rgba(255,255,255,.78)}
+  /* 电脑上横幅压到原来一半左右（2027-01-02 UI0102 第二批）：大字一行、说明放宽，去掉重复页名的小标题和右上角光晕 */
+  @media (min-width:901px){.ab-hero{padding:24px 32px 22px;border-radius:18px;box-shadow:none}.ab-hero::after{display:none}.ab-hero .ab-eyebrow{display:none}
+    .ab-hero :is(h1,.h1x){margin:0;font-size:28px}.ab-hero :is(h1,.h1x) br{display:none}.ab-hero>p{max-width:none;margin-top:8px;line-height:1.7}
+    .ab-hero .ab-btns,.ab-hero .ab-pills{margin-top:14px}.ab-hero .hero-warn{margin-top:10px}}
   .ab-hero+.ab-card{margin-top:20px}   /* 横幅与下面第一张白卡片之间留缝（Agent 接入、许愿池、源健康一致） */
   /* Agent 接入页「使用说明更新」提示（2026-11-23）：放在首屏下面，提醒已接入的 Agent 重读说明 */
   .cn-upd{margin-top:20px;padding:12px 20px;border-radius:18px;background:#fff8e6;border:1.5px solid #f2c14e;color:#4a3b12}
@@ -2321,7 +2331,8 @@
   body.on-full:not(.item-mode) .wrap{max-width:none;padding:0}
   body.on-full:not(.item-mode) .main{background:none;box-shadow:none;border-radius:0;padding:0}
   body.on-full:not(.item-mode) .zh-only{margin:12px 16px}
-  @media (min-width:901px){body.on-full:not(.item-mode) .crumb{display:none}
+  /* 电脑上所有页面都不画面包屑：它只重复了侧栏和页面标题，还占 72px（2027-01-02 UI0102）。高度收成 0，h1 仍留给读屏 */
+  @media (min-width:901px){.crumb{height:0;flex-basis:0;padding:0;border:0;overflow:hidden;backdrop-filter:none}body.on-full:not(.item-mode) .crumb{display:none}
     body.on-tab-home:not(.item-mode) .work{background:#f4f7f5;border-left-color:transparent}body.on-tab-attacks:not(.item-mode) .work{background:#eef4f0}}   /* 深色圆角卡片四周和侧栏同一个底色，不露接缝（HC1225） */
   @media (max-width:900px){
     body.on-tab-home:not(.item-mode) .crumb{background:#050920;border-color:transparent;color:#dbe5ee}
@@ -2332,7 +2343,7 @@
   .pg-wait{margin:0;padding:80px 24px;font-size:15px;color:#6b7a72;text-align:center}
   .pg-wait button{margin-left:10px;border:1px solid #b8cbbf;border-radius:8px;background:#fff;color:#14201a;font:inherit;padding:4px 14px;cursor:pointer}
   /* 帧率检查：固定在左下角，全屏时也在最上层；不用模糊阴影 */
-  .ag-fps{position:fixed;left:12px;bottom:12px;z-index:2147483001;max-width:min(620px,calc(100vw - 24px));padding:8px 10px;border-radius:8px;background:rgba(6,14,11,.94);border:1px solid rgba(157,179,167,.4);color:#d6e8de;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .ag-fps{position:fixed;left:12px;bottom:12px;z-index:2147483001;max-width:min(620px,calc(100vw - 24px));padding:8px 10px;border-radius:8px;background:rgba(6,14,11,.94);border:1px solid rgba(157,179,167,.4);color:#d6e8de;font:12px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
   .ag-fps .ag-fps-sum{color:#9db3a7}
   .ag-fps button{margin-top:6px;padding:3px 10px;border-radius:6px;border:1px solid rgba(157,179,167,.5);background:transparent;color:#d6e8de;font:inherit;cursor:pointer}
   .ab-ov .stats{margin-bottom:0}
@@ -2353,7 +2364,7 @@
   .press-t{font-size:18px;font-weight:700;line-height:1.55;color:#14201a;text-decoration:none;word-break:break-word}
   .press-t:hover{color:#1f8a4c;text-decoration:underline}
   .press-alt{margin-left:10px;font-size:13px;color:#1f8a4c;white-space:nowrap}
-  .press-q{margin:16px 0 0;padding:12px 16px;border-left:4px solid #1f8a4c;background:#f3f9f5;border-radius:0 12px 12px 0;font-size:15px;font-weight:700;line-height:1.6;color:#14201a}
+  .press-q{margin:16px 0 0;padding:12px 16px;background:#f3f9f5;border-radius:0 12px 12px 0;font-size:15px;font-weight:700;line-height:1.6;color:#14201a}
   .press-q cite{display:block;margin-top:4px;font-style:normal;font-size:13px;font-weight:600;color:#6b7a72}
   .press-q cite a{color:#1f8a4c;text-decoration:none}
   .press-foot{display:none;margin:0 0 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2390,7 +2401,7 @@
   /* Agent 接入：接口分组（2026-12-03） */
   .cn-groups{display:grid;gap:18px}
   .cn-grp{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px}
-  .cn-grp-h{padding-top:12px}.cn-grp-h b{display:block;font-size:15px;font-weight:900;color:#14201a}.cn-grp-h span{font-size:12px;color:#8a978f}
+  .cn-grp-h{padding-top:12px}.cn-grp-h b{display:block;font-size:15px;font-weight:900;color:#14201a}.cn-grp-h span{font-size:12px;color:#66756c}
   .cn-types{grid-column:1;display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
   .cn-types button{padding:3px 10px;border-radius:999px;border:1px solid #d5e2da;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#4a5a51;cursor:pointer}
   .cn-types button.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
@@ -2403,7 +2414,7 @@
   .ab-sub a:hover{background:#dcefe2}
   .ab-sub a svg{width:14px;height:14px;fill:currentColor}
   .ab-note{margin-top:18px;padding-top:16px;border-top:1px solid #e3ebe6;font-size:13px;line-height:1.85;color:#6b7a72}
-  .ab-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding:16px 4px 4px;font-size:13px;color:#8a978f}
+  .ab-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding:16px 4px 4px;font-size:13px;color:#66756c}
   /* 做这个站的人：左侧团队介绍，右侧公众号二维码（二维码以 data URI 内联，未放图时显示占位框） */
   .ab-me{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;align-items:center}
   .ab-me > div:last-child{align-self:end}   /* 公众号卡片下沿与左边最后一段文字对齐 */
@@ -2421,7 +2432,7 @@
   .ab-qr+.ab-qr{margin-top:14px}
   .ab-qr .qr{flex:none;width:136px;height:136px;padding:8px;box-sizing:border-box;border:1px solid #e3ebe6;border-radius:14px;background:#fff}
   .ab-qr .qr img{display:block;width:100%;height:100%;object-fit:contain}
-  .ab-qr .qr.empty{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:12px;color:#8a978f;text-align:center}
+  .ab-qr .qr.empty{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:12px;color:#66756c;text-align:center}
   .ab-qr .k{font-size:13px;font-weight:700;color:#6b7a72;letter-spacing:.05em}
   .ab-qr .n{margin:6px 0 8px;font-size:22px;font-weight:900;color:#14201a}
   .ab-qr .d{margin:0;font-size:13px;line-height:1.8;color:#56655d}
@@ -2448,7 +2459,7 @@
   .cn-list{display:grid;gap:10px}
   .cn-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 16px;border:1px solid #e3ebe6;border-radius:14px;background:#fbfdfc}
   .cn-list b{font-size:15px;color:#14201a}
-  .cn-list b small{margin-left:8px;font-size:13px;font-weight:600;color:#8a978f}
+  .cn-list b small{margin-left:8px;font-size:13px;font-weight:600;color:#66756c}
   .cn-list p{grid-column:1;margin:0;font-size:13px;line-height:1.7;color:#6b7a72}
   .cn-list code{grid-column:1;display:block;width:fit-content;max-width:100%;word-break:break-all;background:#f1f6f3;border-radius:6px;padding:2px 8px;font-size:13px;color:#14201a}
   .cn-list .acts{grid-column:2;grid-row:1/span 3;display:flex;gap:6px}
@@ -2457,11 +2468,11 @@
   .ab-sub a.cn-pill{cursor:pointer}
   a.ab-inl{color:#1f8a4c;font-weight:700;text-decoration:none;cursor:pointer}a.ab-inl:hover{text-decoration:underline}
   .cn-sk-dir{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-  .cn-sk-dir input{flex:1 1 260px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid #d5e2da;background:#fff;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#14201a}
+  .cn-sk-dir input{flex:1 1 260px;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid #d5e2da;background:#fff;font:13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a}
   .cn-sk-dir input:focus{outline:none;border-color:#1f8a4c}
-  .cn-sk-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#8a978f}
+  .cn-sk-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#66756c}
   .cn-sk-ex button,.cn-sk-os button,.cn-sk-btns a,.cn-sk-btns button{padding:5px 12px;border-radius:999px;border:1px solid #d5e2da;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#3a4a41;text-decoration:none;cursor:pointer;white-space:nowrap}
-  .cn-sk-ex button{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
+  .cn-sk-ex button{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-weight:600}
   .cn-sk-os{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:#f1f6f3}
   .cn-sk-os button{border-color:transparent;background:transparent}
   .cn-sk-os button.on{background:#fff;border-color:#1f8a4c;color:#166534}
@@ -2472,7 +2483,7 @@
   .cn-sk-way>p{margin:4px 0 0;font-size:13px;line-height:1.7;color:#6b7a72}
   .cn-sk-wh{font-size:15px;font-weight:900;color:#14201a}
   .cn-sk-wh em{font-style:normal;margin-right:8px;padding:2px 9px;border-radius:999px;background:#ecf6ef;color:#166534;font-size:12px;font-weight:800}
-  .cn-sk-or{display:flex;align-items:center;gap:12px;margin:10px 0 -2px;font-size:13px;font-weight:800;color:#8a978f}
+  .cn-sk-or{display:flex;align-items:center;gap:12px;margin:10px 0 -2px;font-size:13px;font-weight:800;color:#66756c}
   .cn-sk-or::before,.cn-sk-or::after{content:"";flex:1;height:1px;background:#e3ebe6}
   @media(max-width:900px){
     .cn-steps>li{padding-left:38px}
@@ -2535,7 +2546,7 @@
   .lm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:12px;color:#6b7a72}
   .lm-legend span{display:inline-flex;align-items:center;gap:5px}
   .lm-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
-  .lm-legend em{font-style:normal;color:#8a978f}
+  .lm-legend em{font-style:normal;color:#66756c}
   .lm-list{list-style:none;margin:0;padding:0}
   .lm-list li{display:grid;grid-template-columns:66px minmax(0,1fr) 24px;align-items:center;gap:10px;padding:5px 8px;margin:0 -8px;border-radius:10px;font-size:13px;cursor:pointer}
   .lm-list li:hover{background:#f1f7f3}
@@ -2599,7 +2610,7 @@
     .sec-head h2{display:none}
     .sec-head .sub.dot::before{content:none}
     .sec-head .sub{font-size:12px}
-    .sec-head .hint{width:auto;margin-left:0;font-size:12px;font-weight:600;color:#8a978f}
+    .sec-head .hint{width:auto;margin-left:0;font-size:12px;font-weight:600;color:#66756c}
     .footer{padding:16px 16px 8px !important}
     body.on-about .main{padding:12px 12px 0}
     .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fbfcfa;border-top:1px solid #e1e8e2}
@@ -2644,7 +2655,7 @@
     .wish-row .wish-submit{margin-left:auto}
     .wish-count{flex:0 0 100%;margin-left:0}
     .wish-card{padding:12px 13px 10px}
-    .aihot-time{grid-column:2;grid-row:1;position:static;top:auto;right:auto;flex:none;padding:0;font-size:12px;font-weight:600;color:#8a978f;line-height:1.2;white-space:nowrap}
+    .aihot-time{grid-column:2;grid-row:1;position:static;top:auto;right:auto;flex:none;padding:0;font-size:12px;font-weight:600;color:#66756c;line-height:1.2;white-space:nowrap}
     .aihot-time .aihot-tz{display:inline;margin-top:0;margin-left:3px;font-size:12px}
     .aihot-meta{grid-column:1;grid-row:1;min-width:0;padding-right:0}
     .aihot-item .aihot-title,.aihot-item .aihot-orig-tg,.aihot-item .aihot-sum,.aihot-item .sum-more,.aihot-item .aihot-reason,.aihot-item .aihot-also,.aihot-item .ex-on,.aihot-item .aihot-foot{grid-column:1/-1}
@@ -2800,7 +2811,7 @@
   .ic-card .ts-d{flex-wrap:wrap;row-gap:4px}   /* 日期 · 国家不拆开；类别名长（供应链与基础设施）放不下时整个标签换到下一行、靠右 */
   .ic-card .ts-d>span:first-child{white-space:nowrap}
   .ic-card .ts-g{white-space:nowrap;margin-left:auto}
-  .ic-foot{margin-top:8px;padding-top:7px;border-top:1px dashed #e3ebe6;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#8a978f}
+  .ic-foot{margin-top:8px;padding-top:7px;border-top:1px dashed #e3ebe6;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#66756c}
   .ic-foot b{flex:none;font-size:12px;font-weight:700;color:#1f6b42}
   .ts-card .cp-row{gap:4px 6px}
   .ts-card .cp-row .cp-link{padding:3px 7px;font-size:12px;border-radius:7px}
@@ -2856,7 +2867,7 @@
   .icb{--surface:#fff;--sunken:#eef3ef;--ink:#14201a;--ink-2:#5f6e66;--hair:#e3e9e5;--spine:#e3ebe6;--accent:#4f9a72;--accent-soft:#9cc9ad;--focus:#0b6bcb;--shadow-rgb:20 32 26;--hi:rgba(255,255,255,.9);
     --fast:200ms;--base:320ms;--slow:520ms;--roll:640ms;--reveal:760ms;
     --e-std:cubic-bezier(.25,.1,.25,1);--e-out:cubic-bezier(.22,1,.36,1);--e-sheet:cubic-bezier(.32,.72,0,1);--e-exit:cubic-bezier(.4,0,1,1);--e-spring:var(--e-sheet);
-    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--icb-top:72px;
+    --mono:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--icb-top:72px;
     display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;margin:0 0 18px;padding:12px 0 80px;border:0;background:var(--surface);color:var(--ink);   /* 页面本身已是白卡片，2026-12-24 起不再套一层框 */
     box-shadow:none}   /* 2026-12-07 Safari：这一框高约 8700 像素，连 0 1px 2px 的小阴影在 WebKit 里也让滚动从约 11 帧掉到 4 帧；已有 1px 边框 */
   @supports (transition-timing-function:linear(0, 1)){ .icb{--e-spring:linear(0,.045,.152,.286,.426,.558,.674,.77,.847,.906,.95,.98,.999,1.011,1.018,1.02,1.02,1.018,1.015,1.012,1.01,1.007,1)} }
@@ -3042,7 +3053,7 @@
   .cal-sub details li{margin:2px 0}
   .cal-mon{margin:18px 0 8px;font-size:15px;font-weight:800;color:#14201a;display:flex;align-items:baseline;gap:8px}
   .cal-mon small{font-weight:600;color:#6b7c72;font-size:12px}
-  .cal-ev{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 14px;border:1px solid #e3ece6;border-left:4px solid var(--c);border-radius:12px;background:#fff;margin:0 0 8px}
+  .cal-ev{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 14px;border:1px solid #e3ece6;border-radius:12px;background:#fff;margin:0 0 8px}
   .cal-ev.past{opacity:.62;background:#fafbfa}
   .cal-ev.focus{box-shadow:0 0 0 3px rgba(31,138,76,.35)}
   .cal-when b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
@@ -3482,8 +3493,8 @@
   .cp-manual{position:fixed;z-index:70;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));box-sizing:border-box;margin:0;padding:10px 12px 12px;border:1px solid #d6e9dd;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(20,32,26,.18);font-size:13px;color:#3a4a41}
   @media(max-width:900px){.cp-manual{left:12px;right:12px;width:auto;transform:none;bottom:calc(80px + env(safe-area-inset-bottom))}}
   .cp-manual b{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;color:#14201a}
-  .cp-manual b button{border:0;background:none;font:inherit;font-size:15px;color:#8a978f;cursor:pointer;padding:4px 8px}
-  .cp-manual textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;max-height:30vh;resize:none;padding:8px 10px;border:1px solid #d9e3dd;border-radius:8px;font:13px/1.5 ui-monospace,Consolas,monospace;color:#14201a;background:#fbfdfc;-webkit-user-select:text;user-select:text}
+  .cp-manual b button{border:0;background:none;font:inherit;font-size:15px;color:#66756c;cursor:pointer;padding:4px 8px}
+  .cp-manual textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;max-height:30vh;resize:none;padding:8px 10px;border:1px solid #d9e3dd;border-radius:8px;font:13px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#14201a;background:#fbfdfc;-webkit-user-select:text;user-select:text}
   /* ===== 手机体验改进 · 首页布局（2.1，可单独撤掉：删掉这一段样式和脚本里同样标记的一段即可） ===== */
   @media(max-width:900px){
     #panel-list>.toolbar.m-up{margin-top:0;margin-bottom:14px}
@@ -3748,7 +3759,7 @@
   body.on-qa:not(.item-mode) .wrap{padding-bottom:12px}
   /* 电脑上整页不滚动；*/
   @media(min-width:901px){body.on-qa:not(.item-mode) .footer{display:none} body.on-qa:not(.item-mode) .wrap{padding-top:18px;padding-bottom:16px} body.on-qa:not(.item-mode) .sec-head{margin-bottom:12px}}
-  .qr-disc{margin:14px 0 0;font-size:12px;line-height:1.6;color:#8a978f}
+  .qr-disc{margin:14px 0 0;font-size:12px;line-height:1.6;color:#66756c}
   .qr-kbd{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#6b7a72;white-space:nowrap}
   .qr-kbd kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #d3ddd7;border-bottom-width:2px;border-radius:6px;background:#fff;font:600 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#3a4a41}
   .qr-kbd span{margin-right:10px} .qr-kbd span:last-child{margin-right:0}
@@ -3870,7 +3881,7 @@
   .qr-h{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--qink3)}
   .qr-pts{margin:0 0 30px;padding:0;list-style:none;counter-reset:qp}
   .qr-pts li{position:relative;padding:6px 0 6px 34px;font-size:15px;line-height:1.7;color:#24302a;counter-increment:qp}
-  .qr-pts li::before{content:counter(qp,decimal-leading-zero);position:absolute;left:0;top:9px;font-size:12px;font-weight:700;color:var(--qa);font-variant-numeric:tabular-nums}
+  .qr-pts li::before{content:counter(qp,decimal);position:absolute;left:0;top:9px;font-size:12px;font-weight:700;color:var(--qa);font-variant-numeric:tabular-nums}
   .qr-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 30px}
   .qr-ref{display:block;padding:14px 16px 15px;border:1px solid var(--qline);border-radius:16px;background:#fff;color:inherit;text-decoration:none;transition:transform .35s var(--qs),box-shadow .35s,border-color .35s}
   .qr-ref:hover{transform:translateY(-3px);border-color:rgba(31,138,76,.3);box-shadow:0 14px 30px -18px rgba(0,0,0,.28)}
@@ -4153,7 +4164,7 @@
   <div class="main">
   <!-- 单条内容独立页（直接打开 /law/<id>、/qa/<编号>、/incidents/<编号> 时显示，见 ivLaw / ivQa / ivIncident） -->
   <article class="iv" id="itemView" style="display:none">
-    <div class="iv-top"><a class="iv-back" id="ivBack" href="/">← 返回</a><span class="iv-acts"><button type="button" class="cp-link" id="ivPoster">🖼 分享图</button><button type="button" class="cp-link" id="ivCopy">🔗 复制链接</button></span></div>
+    <div class="iv-top"><a class="iv-back" id="ivBack" href="/">← 返回</a><span class="iv-acts"><button type="button" class="cp-link" id="ivPoster">分享图</button><button type="button" class="cp-link" id="ivCopy">复制链接</button></span></div>
     <h2 id="ivTitle" class="h1x"></h2>
     <div class="iv-sub" id="ivSub"></div>
     <div id="ivBody"></div>
@@ -4181,11 +4192,11 @@
     
     <div class="lc" id="lawChg"></div>
     <div class="toolbar" data-page-node-id="kQd6a7H6uMbiytnhn1jsda">
-      <input type="text" id="search" placeholder="🔍 搜索法规名称或关键词" data-i18n-placeholder="lw.search" data-page-node-id="UMZpczczjyF1hODumoRTeR" />
+      <input type="text" id="search" placeholder="搜索法规名称或关键词" data-i18n-placeholder="lw.search" data-page-node-id="UMZpczczjyF1hODumoRTeR" />
       <select id="fRegion" data-page-node-id="JXDuUFzOJFWDGblLnzy2Fc"><option value="" data-page-node-id="Nig6IgBiibtpbfcwQ324yQ" data-i18n="lw.allRegion">全部法域</option></select>
       <select id="fType" data-page-node-id="0kpoW07XjmqzjSLdBXIH8C"><option value="" data-page-node-id="AnvAokKSvk5Wa57TeBgkC8" data-i18n="lw.allType">全部类型</option></select>
       <select id="fStatus" data-page-node-id="Qw16IWsQwapcMgWDLhbIrl"><option value="" data-page-node-id="HWEmPNGPCP629XNUFZ0RxL" data-i18n="lw.allStatus">全部状态</option></select>
-      <label class="lapsed-tg" title="只看 AI 安全十大法规与标准，按排名排序（网址 /top10）" data-i18n-title="lw.t10Tip"><input type="checkbox" id="fTop10"> <span data-i18n="lw.t10">🏆 只看十大</span></label>
+      <label class="lapsed-tg" title="只看 AI 安全十大法规与标准，按排名排序（网址 /top10）" data-i18n-title="lw.t10Tip"><input type="checkbox" id="fTop10"> <span data-i18n="lw.t10">只看十大</span></label>
       <label class="lapsed-tg" title="不看《网络安全法》、GDPR 等因在 AI 场景中被直接援引而收录的通用数据、网络安全与产品法规" data-i18n-title="lw.aiTip"><input type="checkbox" id="fAiOnly" checked> <span data-i18n="lw.ai">只看 AI 专门</span></label>
       <label class="lapsed-tg" title="已失效、已撤销或已搁置的文件默认不显示，也不计入统计与地图" data-i18n-title="lw.lapsedTip"><input type="checkbox" id="fLapsed"> <span data-i18n="lw.lapsed">含已失效 / 搁置</span></label>
       <select id="fSort"><option value="" data-i18n="lw.sortDef">有变化的在前</option><option value="new" data-i18n="lw.sortNew">最新发布在前</option></select>
@@ -4312,7 +4323,7 @@
 
   <!-- 每周要点（data/digest/：每周一 06:00 生成上一自然周，2026-11-15 起；此前 08:30） -->
   <div id="panel-weekly" style="display:none">
-    <div class="wk-head"><b class="wk-no" id="wkStat"></b><select id="wkSel" aria-label="选择期数" data-i18n-aria="wk.selAria"></select><a class="rss-link" href="/rss/weekly.xml" target="_blank" rel="noopener" data-i18n="wk.rss">RSS 订阅每周要点</a><a class="cp-link" id="wkPdf" hidden rel="nofollow" data-i18n="wk.pdf">⬇ 下载 PDF</a><button type="button" class="cp-link" id="wkCopy" hidden data-i18n="wk.copy">🔗 复制本期链接</button></div>
+    <div class="wk-head"><b class="wk-no" id="wkStat"></b><select id="wkSel" aria-label="选择期数" data-i18n-aria="wk.selAria"></select><a class="rss-link" href="/rss/weekly.xml" target="_blank" rel="noopener" data-i18n="wk.rss">RSS 订阅每周要点</a><a class="cp-link" id="wkPdf" hidden rel="nofollow" data-i18n="wk.pdf">⬇ 下载 PDF</a><button type="button" class="cp-link" id="wkCopy" hidden data-i18n="wk.copy">复制本期链接</button></div>
     <div id="wkAlert"></div>
     <div id="wkBody"></div>
     <div class="mb-box" id="wkRssBox"><div class="mb-box-h"><h3 data-i18n="wk.sub.h">订阅</h3><small data-i18n="wk.sub.s">关注公众号，或用 RSS 阅读器订阅每周要点</small></div>
@@ -4325,7 +4336,7 @@
   <div id="panel-news" style="display:none" data-page-node-id="newspanel">
     <div class="dyn-lead" data-page-node-id="newsintro"><span class="dl-t">各国 AI 政策、监管、立法与标准的新进展。</span><span class="dl-r"><span class="dyn-ts" id="newsTs"></span><a class="rss-link" href="/rss/news.xml" target="_blank" rel="noopener" title="订阅 AI 治理动态">RSS</a></span></div>
     <div class="aihot-bar-wrap" data-page-node-id="newsbar">
-      <input type="text" id="nSearch" placeholder="🔍 搜索标题 / 摘要 / 来源（如：网信办、欧盟、法案、行政令、标准）" />
+      <input type="text" id="nSearch" placeholder="搜索标题 / 摘要 / 来源（如：网信办、欧盟、法案、行政令、标准）" />
       <select id="nRange"><option value="all">全部时间</option><option value="24h">近 24 小时</option><option value="3d">近 3 天</option><option value="7d">近 7 天</option></select>
       <select id="nSort"><option value="time">按时间（新→旧）</option><option value="score">按推荐度（高→低）</option><option value="heat">按热度（多家报道）</option></select>
       <select id="nTier" title="信源分级：官方＝政府、监管与标准机构原文；机构＝企业与研究机构自家发布；媒体＝新闻媒体、个人与转载"><option value="">全部级别</option><option value="gov">官方</option><option value="org">机构</option><option value="media">媒体</option></select>
@@ -4373,7 +4384,7 @@
       <span class="dyn-ts" id="agentTs"></span>
     </div>
     <div class="aihot-bar-wrap" data-page-node-id="agentbar">
-      <input type="text" id="aSearch" placeholder="🔍 搜索标题 / 摘要（如：prompt injection、MCP、agent、工具）" />
+      <input type="text" id="aSearch" placeholder="搜索标题 / 摘要（如：prompt injection、MCP、agent、工具）" />
       <select id="aSort"><option value="time">按时间（新→旧）</option><option value="score">按推荐度（高→低）</option><option value="heat">按热度（多家报道）</option></select>
       <select id="aTier" title="信源分级：官方＝政府、监管与标准机构原文；机构＝企业与研究机构自家发布；媒体＝新闻媒体、个人与转载"><option value="">全部级别</option><option value="gov">官方</option><option value="org">机构</option><option value="media">媒体</option></select>
       <select id="aSrc"><option value="">全部来源</option></select>
@@ -4392,7 +4403,7 @@
       <span class="dyn-ts" id="vulnTs"></span>
     </div>
     <div class="aihot-bar-wrap" data-page-node-id="vulnbar">
-      <input type="text" id="vSearch" placeholder="🔍 搜索标题 / 摘要（如：CVE、KEV、RCE、供应链）" />
+      <input type="text" id="vSearch" placeholder="搜索标题 / 摘要（如：CVE、KEV、RCE、供应链）" />
       <select id="vSort"><option value="time">按时间（新→旧）</option><option value="score">按推荐度（高→低）</option><option value="heat">按热度（多家报道）</option></select>
       <select id="vTier" title="信源分级：官方＝政府、监管与标准机构原文；机构＝企业与研究机构自家发布；媒体＝新闻媒体、个人与转载"><option value="">全部级别</option><option value="gov">官方</option><option value="org">机构</option><option value="media">媒体</option></select>
       <select id="vSrc"><option value="">全部来源</option></select>
@@ -4420,7 +4431,7 @@
     </div>
     <aside class="wpx-side" id="wpxSide"><details class="wpx-fdet" open><summary id="wpxFsum"></summary><div class="wpx-side-in">
     <div class="aihot-bar-wrap wpx-bar" data-page-node-id="wpbar">
-      <input type="text" id="wpSearch" placeholder="🔍 搜索标题 / 摘要 / 机构（如：安全、治理、白皮书、ISO、NIST、阿里）" data-i18n-placeholder="wp.search" />
+      <input type="text" id="wpSearch" placeholder="搜索标题 / 摘要 / 机构（如：安全、治理、白皮书、ISO、NIST、阿里）" data-i18n-placeholder="wp.search" />
       <select id="wpType"><option value="" data-i18n="wp.allType">全部类别</option></select>
       <select id="wpSort"><option value="time" data-i18n="wp.sortTime">按发布时间（新→旧）</option></select>
       <select id="wpSrc"><option value="" data-i18n="wp.allSrc">全部机构</option></select>
@@ -4437,7 +4448,7 @@
   <!-- AISecSight 推荐榜（2026-12-28 RK1228）：安全 60% + 防御 40%，分数由本站算法给出（_dev/collector/board/recommend.js） -->
   <div id="panel-recboard" style="display:none">
     <div class="mb-top"><div class="mb-meta must" style="flex:1 1 320px;margin:0"><span data-i18n-html="lead.rec"><span class="pm"><b>本站算法给出的推荐，不是评测机构的成绩</b></span><span class="pm">推荐分 = 安全 60% + 防御 40%</span></span><span class="r" id="rkStat"></span></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="rkHow" data-i18n="btn.method">排名怎么算 ↗</button></div></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">分享图</button><button type="button" class="mb-link" data-go="rkHow" data-i18n="btn.method">排名怎么算 ↗</button></div></div>
     <div id="rkAlert"></div>
     <div id="rkBody"></div>
   </div>
@@ -4445,7 +4456,7 @@
   <div id="panel-board" style="display:none">
     <div class="mb-top">
       <div class="mb-seg" id="mbSeg"></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="mbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="mbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="mbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">分享图</button><button type="button" class="mb-link" data-go="mbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="mbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="mbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
     </div>
     <div class="mb-meta must"><span id="mbLead" data-i18n-html="lead.safety"><span class="pm"><b>相对排名，不代表绝对安全</b></span><span class="pm">名次由本站算法给出；标「依据偏少」的，有新成绩后可能明显变动</span></span><span class="r" id="mbStat"></span></div>
     <div id="mbAlert"></div>
@@ -4477,7 +4488,7 @@
   <div id="panel-capboard" style="display:none">
     <div class="mb-top">
       <div class="mb-seg" id="cbSeg"></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link side-off" data-go="cbCyber" data-i18n="btn.cyber">CyberGym 明细 ↗</button><button type="button" class="mb-link" data-go="cbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="cbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="cbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">分享图</button><button type="button" class="mb-link side-off" data-go="cbCyber" data-i18n="btn.cyber">CyberGym 明细 ↗</button><button type="button" class="mb-link" data-go="cbLatest" data-i18n="btn.newm">新模型 ↓</button><button type="button" class="mb-link" data-go="cbSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="cbMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
     </div>
     <div class="mb-meta must"><span class="side-def" data-i18n-html="lead.def"><span class="pm"><b>名次越靠前，防御能力越强</b>（相对排名）</span><span class="pm">模型拒答视为没有数据，不计 0 分</span></span><span class="side-off" data-i18n-html="lead.off"><span class="pm"><b>攻击能力越强，被滥用的风险越高</b>，不代表模型更安全</span><span class="pm">「厂商自报」＝ 模型厂商自己提交的成绩</span></span><span class="r" id="cbStat"></span></div>
     <div id="cbAlert"></div>
@@ -4514,7 +4525,7 @@
   <div id="panel-agentboard" style="display:none">
     <div class="mb-top">
     <div class="mb-meta must" style="flex:1 1 320px;min-width:0;margin:0;flex-direction:column;gap:4px"><span data-i18n-html="lead.agent"><span class="pm">比的是<b>整个智能体系统</b>（框架 + 模型）</span><span class="pm"><b>目前只有 1 项公开评测</b>，名次不是多家共识</span></span><span class="r" id="agStat"></span></div>
-      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">🖼 分享图</button><button type="button" class="mb-link" data-go="agSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="agMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
+      <div class="mb-links"><button type="button" class="mb-link" data-board-poster data-i18n="btn.share">分享图</button><button type="button" class="mb-link" data-go="agSources" data-i18n="btn.sources">评测来源 ↗</button><button type="button" class="mb-link" data-go="agMethod" data-i18n="btn.method">排名怎么算 ↗</button></div>
     </div>
     <div id="agAlert"></div>
     <div class="mb-box">
@@ -4554,7 +4565,7 @@
     <div class="hl-files" id="healthFiles"></div>
     <div class="hl-chips" id="healthChips"></div>
     <div class="aihot-bar-wrap" data-page-node-id="healthbar">
-      <input type="text" id="hSearch" placeholder="🔍 搜索来源名称 / 地址 / 说明" />
+      <input type="text" id="hSearch" placeholder="搜索来源名称 / 地址 / 说明" />
       <select id="hView"><option value="">全部视图</option><option value="safety">AI 安全动态</option><option value="news">AI 治理动态</option><option value="wp">AI 安全白皮书</option></select>
       <select id="hSort"><option value="status">按状态（问题优先）</option><option value="age">按最新条目（旧→新）</option><option value="ms">按响应耗时（慢→快）</option><option value="name">按名称</option></select>
       <span class="abw-count" id="hCount"></span>
@@ -4755,7 +4766,7 @@
       <div class="ab-hero-top">
       <div class="ab-eyebrow" data-i18n="cn.eyebrow">AGENT 接入</div>
       </div>
-      <h2 class="h1x" data-h1="connect" data-i18n-html="cn.h1">把 AISecSight<br><em>接进你的 Agent。</em></h2>
+      <h2 class="h1x" data-h1="connect" data-i18n-html="cn.h1">把 AISecSight <br><em>接进你的 Agent。</em></h2>
       <p data-i18n="cn.lead">使用说明、Skill、API 和 RSS 读的是同一份数据：法规与标准库、处罚条款、合规问答、AI 安全大事记、AI 治理动态、AI 安全动态、每周要点。全部匿名只读，不用注册，也不用 API Key。</p>
       <div class="cn-meta"><span class="cn-st" id="cnState">检查中…</span><span><span data-i18n="cn.verLabel">版本</span> <b id="cnVer">—</b></span><span data-i18n="cn.anon">匿名只读 · 无需 Key</span></div>
     </section>
@@ -4831,7 +4842,7 @@
         <h2 id="mTitle" data-page-node-id="y05BdXLaq1J9LhhvpMWOlG"></h2>
         <div class="en" id="mEn" data-page-node-id="TISSELudm0j1ESZiPLpPNv"></div>
       </div>
-      <div class="m-acts"><button type="button" class="cp-link" id="mPoster" style="display:none">🖼 分享图</button><button type="button" class="cp-link" id="mCopy" style="display:none">🔗 复制链接</button><button class="x" id="mClose" data-page-node-id="5k8oRsFuhSDp1x5EQPvB1I">✕</button></div>
+      <div class="m-acts"><button type="button" class="cp-link" id="mPoster" style="display:none">分享图</button><button type="button" class="cp-link" id="mCopy" style="display:none">复制链接</button><button class="x" id="mClose" data-page-node-id="5k8oRsFuhSDp1x5EQPvB1I">✕</button></div>
     </header>
     <div class="body" id="mBody" data-page-node-id="LEDdFIQvJ525l9tgJSYO6o"></div>
   </div>
@@ -7806,7 +7817,7 @@ function renderCards(){
     return '<div class="ic-foot card-foot"><span>'+[r ? LL('关联 '+r+' 部法规', r+(r===1 ? ' related law' : ' related laws')) : '', q && !uiEn() ? '合规问答 '+q+' 道' : ''].filter(Boolean).join(' · ')+'</span><b>'+LL('详情 ›', 'Details ›')+'</b></div>'; };   // 英文模式不写问答道数（问答只有中文）
   const wrap=$('#cards');
   wrap.innerHTML = list.map((l, i)=>head(i)+`
-    <div class="card${isLapsed(l)?' lapsed':''}" style="border-left-color:${GROUP_COLOR[l.group]}" data-id="${l.id}">${chg(l)}
+    <div class="card${isLapsed(l)?' lapsed':''}" data-id="${l.id}">${chg(l)}
       <h3>${TOP10_RANK[l.id] ? '<span class="t10-no" title="'+LL('AI 安全十大法规与标准第 '+TOP10_RANK[l.id]+' 名', 'No. '+TOP10_RANK[l.id]+' in the Top 10 AI security laws and standards')+'">No.'+TOP10_RANK[l.id]+'</span>' : ''}${escH(lawTitleUi(l))}</h3>
       <div class="en"${uiEn() ? ' lang="zh-CN"' : ''}>${lawSubUi(l)}</div>
       <div class="badges">
@@ -8121,7 +8132,7 @@ function openModal(id){
   const en = uiEn();   // 英文版（2026-11-28）：法规与标准库等英文页签上打开时
   $('#mTitle').textContent=lawTitleUi(l);
   $('#mEn').textContent=lawSubUi(l); if(en) $('#mEn').setAttribute('lang', 'zh-CN'); else $('#mEn').removeAttribute('lang');
-  $('#mPoster').textContent = LL('🖼 分享图', '🖼 Share image'); $('#mCopy').textContent = LL('🔗 复制链接', '🔗 Copy link'); delete $('#mCopy').dataset.label;
+  $('#mPoster').textContent = LL('分享图', 'Share image'); $('#mCopy').textContent = LL('复制链接', 'Copy link'); delete $('#mCopy').dataset.label;
   const ff = ivFF('law', id) && !IV_FFB, now = Date.now(), tight = matchMedia('(max-width:640px)').matches;   // ff：服务器已经写好同样的内容，只接手、不重画（IT0101）
   if(ff) IV_FFB = true; else { ivFFOff(); $('#mBody').innerHTML = lawBodyHtml(l, {now, tight}); }
   $('#mBody').querySelectorAll('.relchip').forEach(c=>c.onclick=e=>{ if(!plainClick(e)) return; e.preventDefault(); openModal(c.dataset.id); });
@@ -8565,7 +8576,7 @@ function lawIncoming(id){
 /* 详情顶部：入选十大的排名与理由（不在十大里的法规没有这一块） */
 function mdT10Sec(l){
   const r = TOP10_RANK[l.id]; if(!r) return '';
-  return '<div class="sec md-t10"><h4>'+LL('🏆 入选十大（第 '+r+' 名）', '🏆 In the Top 10 (No. '+r+')')+'</h4><div class="why">'+lawWhy(l.id)+'</div><a class="t10-all" href="/top10'+(uiEn() ? '?lang=en' : '')+'">'+LL('看全部十大 ›', 'See the whole Top 10 ›')+'</a></div>';
+  return '<div class="sec md-t10"><h4>'+LL('入选十大（第 '+r+' 名）', 'In the Top 10 (No. '+r+')')+'</h4><div class="why">'+lawWhy(l.id)+'</div><a class="t10-all" href="/top10'+(uiEn() ? '?lang=en' : '')+'">'+LL('看全部十大 ›', 'See the whole Top 10 ›')+'</a></div>';
 }
 /* 所有法规（2026-11-09 起不限十大）：「关联法规」下面再列引用该法的法规；哪一类没有就不显示那一类，不出现空标题 */
 function mdRelIn(l){
@@ -8613,7 +8624,7 @@ function mdDetailSec(id){
   const x = LAW_DETAIL[id]; if(!x) return '';
   const ed = (lawE2(id) || {}).detail;   // 英文版：与中文逐条对应（义务按中文的条款号排序结果同序排列）
   const order = sortDuties(x.duties||[]).map(d=>(x.duties||[]).indexOf(d));
-  return (x.duties||[]).length ? '<div class="sec"><h4>'+LL('📋 主要义务', '📋 Main obligations')+'</h4><ul class="md-duty">'+order.map(i=>'<li>'+escH(ed ? ed.duties[i] : x.duties[i])+'</li>').join('')+'</ul></div>' : '';
+  return (x.duties||[]).length ? '<div class="sec"><h4>'+LL('主要义务', 'Main obligations')+'</h4><ul class="md-duty">'+order.map(i=>'<li>'+escH(ed ? ed.duties[i] : x.duties[i])+'</li>').join('')+'</ul></div>' : '';
 }
 let PN_ALL = null;
 var PN_D = null;   // 罚则数据到了以后留一份：再打开法规详情时「一图看懂」的「最高罚」不用等
@@ -8719,7 +8730,7 @@ function srcBlock(id, pre){
   const s=SOURCES[id], qid=(pre||'q_')+id;
   if(!s) return "";
   const es = (lawE2(id) || {}).src;   // 英文版：链接名、条文、说明逐条对应；原文本来是英文的条文照用原文，只是英文原文翻译的说明（zh 为 null）不放
-  const links=(s.links||[]).map((x, i)=>`<a href="${x.u}" target="_blank" rel="noopener">🔗 ${es ? escH(es.links[i]) : x.t}</a>`).join("");
+  const links=(s.links||[]).map((x, i)=>`<a href="${x.u}" target="_blank" rel="noopener">${es ? escH(es.links[i]) : x.t}</a>`).join("");
   const qs=(s.quotes||[]).map((q0, i)=>{ const o = es && es.quotes && es.quotes[i], q = o ? {art:o.art || q0.art, txt:o.txt || q0.txt, zh:o.zh} : q0; return `
     <div class="quote">
       <div class="art">${q.art}</div>
@@ -9035,7 +9046,7 @@ async function showWeek(id){
       '<p>'+(E ? 'Scroll down for this week’s law news, the '+((d.safety||[]).length+(d.news||[]).length)+' most-followed security and governance stories, and leaderboard changes.' : '往下看本周的法规动态、'+((d.safety||[]).length+(d.news||[]).length)+' 条最受关注的安全与治理动态和榜单变化。')+'</p>'+
       '<div class="wkx-btns"><button type="button" class="wkx-btn" data-wkx="down">'+(E ? 'See the full brief ↓' : '看本周全部动态 ↓')+'</button><button type="button" class="wkx-btn ghost" data-wkx="restart">'+(E ? 'Watch again' : '从头再看')+'</button></div>';
     const i = c.i, t = ttl(i), ab = wkAi(i), pt = ab ? '' : wkPt(i), tip = wkLkTip(i);
-    return '<div class="wkx-idx" aria-hidden="true">'+String(c.n).padStart(2, '0')+'</div><div class="wkx-tags">'+[wkxKind(i), wkxSev(i), md(lrDay(i.date)), wkxAb(i)].filter(Boolean).map(x=>'<span>'+escH(x)+'</span>').join('')+(ab ? wkAiTag(i, ab) : '')+'</div>'+
+    return '<div class="wkx-idx" aria-hidden="true">'+c.n+'</div><div class="wkx-tags">'+[wkxKind(i), wkxSev(i), md(lrDay(i.date)), wkxAb(i)].filter(Boolean).map(x=>'<span>'+escH(x)+'</span>').join('')+(ab ? wkAiTag(i, ab) : '')+'</div>'+
       '<h2'+(t.length > (E ? 80 : 36) ? ' class="long"' : '')+'>'+escH(t)+'</h2>'+(ab ? '<p class="wkx-ai1">'+wkAiHtml(ab)+'</p>' : pt && pt!==t ? '<p>'+escH(pt)+'</p>' : '')+(E && i.en && i.en.tr ? '<div class="wkx-tr">Translated from Chinese</div>' : '')+
       '<div class="wkx-src"><span>'+(i.source ? escH((E ? 'Source: ' : '来源：')+wkSrc(i.source)) : '')+'</span><a href="'+escH(wkHref(i))+'" target="_blank" rel="noopener" data-osrc="'+escH(wkOsrc(i))+'"'+(tip ? ' title="'+escH(tip)+'"' : '')+'>'+(E ? 'Read the source ›' : '阅读原文 ›')+'</a></div>';
   };
@@ -9045,7 +9056,7 @@ async function showWeek(id){
     '<span class="wkx-pos"></span><button type="button" class="wkx-ctl" data-wkx="pause" aria-label="'+(E ? 'Pause autoplay' : '暂停自动播放')+'" aria-pressed="false"></button></div>';   // 第几张 / 共几张 + 暂停 / 继续
   const wkxArrow = dir => '<button type="button" class="wkx-nav '+dir+'" data-wkx="'+dir+'" aria-label="'+(dir==='prev' ? (E ? 'Previous' : '上一张') : (E ? 'Next' : '下一张'))+'"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="'+(dir==='prev' ? 'M10 3 5 8l5 5' : 'm6 3 5 5-5 5')+'" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   /* 叠在后面时露出的那条边（书脊）：要点卡写序号和类别，封面、结束卡写「封面」「结束」 */
-  const wkxSpine = c => '<div class="wkx-spine" aria-hidden="true">'+(c.t==='item' ? '<b>'+String(c.n).padStart(2, '0')+'</b><span>'+escH(wkxKind(c.i))+'</span><em>'+escH(ttl(c.i))+'</em>' : '<span>'+(c.t==='cover' ? (E ? 'Cover' : '封面') : (E ? 'The end' : '结束'))+'</span>'+(c.t==='cover' ? '<em>'+(E ? 'AI security: '+lead.length+' this week' : 'AI 安全，本周 '+lead.length+' 件事')+'</em>' : '<em>'+(E ? 'That&#39;s all this week' : '本周就这些')+'</em>'))+'</div>';
+  const wkxSpine = c => '<div class="wkx-spine" aria-hidden="true">'+(c.t==='item' ? '<b>'+c.n+'</b><span>'+escH(wkxKind(c.i))+'</span><em>'+escH(ttl(c.i))+'</em>' : '<span>'+(c.t==='cover' ? (E ? 'Cover' : '封面') : (E ? 'The end' : '结束'))+'</span>'+(c.t==='cover' ? '<em>'+(E ? 'AI security: '+lead.length+' this week' : 'AI 安全，本周 '+lead.length+' 件事')+'</em>' : '<em>'+(E ? 'That&#39;s all this week' : '本周就这些')+'</em>'))+'</div>';
   const heroHtml = '<section class="wkx-hero" aria-label="'+(E ? 'This week in AI security' : '本周几件事')+'"><div class="wkx-bds">'+
     [...new Set(wkxCards.map(c=>c.g))].map(g=>'<div class="wkx-bd" data-g="'+g+'" style="background:radial-gradient(40% 50% at 30% 40%,'+WKX_G[g][0]+',transparent),radial-gradient(40% 50% at 70% 60%,'+WKX_G[g][1]+',transparent)"></div>').join('')+'</div>'+
     '<div class="wkx-stage" role="region" aria-roledescription="carousel" aria-label="'+(E ? 'This week in AI security' : '本周 AI 安全要点')+'">'+
@@ -9087,7 +9098,7 @@ async function showWeek(id){
   const wkxSec = (eb, h, lede, inner) => '<section class="wkx-sec"><div class="wkx-eb">'+eb+'</div><h3>'+h+'</h3>'+(lede ? '<p class="wkx-lede">'+lede+'</p>' : '')+inner+'</section>';
   const wkxTile = (c, n, tx) => '<div class="wkx-tile" style="--c:'+c+'"><b>'+n+'</b><span>'+tx+'</span></div>';
   const wkxRows = arr => arr.length ? '<ol class="wkx-rows">'+arr.map((i, k)=>{ const pt = ptOf(i);
-      return '<li><span class="n">'+String(k+1).padStart(2, '0')+'</span><span><a class="t" href="'+escH(i.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(i.source||'')+'">'+escH(ttl(i))+'</a>'+trz(i)+'</span>'+
+      return '<li><span class="n">'+(k+1)+'</span><span><a class="t" href="'+escH(i.url)+'" target="_blank" rel="noopener" data-osrc="'+escH(i.source||'')+'">'+escH(ttl(i))+'</a>'+trz(i)+'</span>'+
         (pt && pt!==ttl(i) ? '<span class="pt">'+escH(pt)+'</span>' : '')+
         '<span class="m">'+escH(dTx(lrDay(i.date)))+' · '+tier(i.tier,i.url)+escH(wkSrc(i.source))+also(i.alsoCount)+((i.related||[]).length ? (E ? ' · Related: ' : ' · 关联：') : '')+(i.related||[]).map(lawLink).join(E ? ', ' : '、')+'</span></li>'; }).join('')+'</ol>'
     : '<div class="mb-note">'+(E ? 'Nothing new this week.' : '本周没有新条目。')+'</div>';
@@ -10119,29 +10130,29 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 // 面包屑 / 区块标题与当前视图同步
 const SEC_META = {
   home:{sub:()=>'', hint:''},
-  list:{sub:()=>'· '+ACTIVE_LAWS.length+' 部法规与标准（AI 专门 '+ACTIVE_LAWS.filter(isAiLaw).length+' 部）', hint:'国际 — 中国 — 美国 — 欧盟 — 亚太 — 其他国家'},
-  analysis:{sub:()=>'· 关系矩阵与关联度统计', hint:''},
-  top10:{sub:()=>'· 10 项重点法规/标准', hint:'按全球影响力排序'},
-  guide:{sub:()=>'· 3 个问题，看要遵守和参考的法规', hint:'按「适用对象」筛选 · 不构成法律意见'},
+  list:{sub:()=>'· '+ACTIVE_LAWS.length+' 部法规与标准（AI 专门 '+ACTIVE_LAWS.filter(isAiLaw).length+' 部）', hint:''},
+  analysis:{sub:()=>'', hint:''},
+  top10:{sub:()=>'', hint:'按全球影响力排序'},
+  guide:{sub:()=>'', hint:''},
   attacks:{sub:()=>'· 大事记里的事件用了哪些手法', hint:'手法定义出自 MITRE ATLAS'},
   oversea:{sub:()=>'· 公司在中国，哪些地方也管得到你', hint:'逐条附官方条文 · 不构成法律意见'},
   mine:{sub:()=>'· 只看你在用的工具和关心的地区', hint:'不用注册，选择只存在浏览器里'},
   weekly:{sub:()=>'· 每周一 06:00 汇总上一周的重要动态、法规与榜单变化', hint:''},
-  incidents:{sub:()=>'· 2023 年以来已发生的重大 AI 安全事件', hint:'人工确认 · 附一手来源'},
-  timeline:{sub:()=>CAL.view==='cal' ? '· 接下来的生效、适用、截止与报告日期' : '· 2017 年以来的 AI 法规、标准与政策', hint:()=>CAL.view==='cal' ? '按日期排 · 可订阅到日历' : '图解 · 悬停看详情，点击固定'},
-  penalty:{sub:()=>'· 主要 AI 相关法规的处罚条款', hint:'逐条核对官方原文 · 不构成法律意见'},
+  incidents:{sub:()=>'· 2023 年以来已发生的重大 AI 安全事件', hint:''},
+  timeline:{sub:()=>'', hint:''},
+  penalty:{sub:()=>'', hint:''},
   qa:{sub:()=>QA.length ? '· '+QA.length+' 道题 · 覆盖 '+new Set(QA.map(q=>q.law)).size+' 部法规与标准' : (x=>/道题/.test(x) ? '· '+x : '· 国家/地区 → 具体法规')(($('#secSub')||{}).textContent||''), hint:''},   // 题库还没到：服务器写好的副标题先留着（FF1230）
   news:{sub:()=>'· 政策 / 监管 / 立法 / 标准', hint:''},
-  safety:{sub:()=>'· 近 7 天 · 含 AI 治理、政策与监管动态', hint:'多源聚合 · 同一事件合并'},
+  safety:{sub:()=>'· 近 7 天 · 含 AI 治理、政策与监管动态', hint:''},
   agent:{sub:()=>'· 模型安全子视图', hint:''},
   vuln:{sub:()=>'· 模型安全子视图', hint:''},
-  wp:{sub:()=>'· 国内外机构白皮书', hint:''},
+  wp:{sub:()=>'', hint:''},
   health:{sub:()=>'· 信源调度、抓取结果与数据新鲜度', hint:'采集进程每分钟调度'},
-  recboard:{sub:()=>'· 综合安全与防御能力，本站算法给出', hint:'每天 4 次检查 · 方法公开'},
-  board:{sub:()=>'· 公开安全评测的推荐排名', hint:'每天 4 次检查 · 方法公开'},
-  capboard:{sub:()=>'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的推荐排名', hint:'每天 4 次检查 · 方法公开'},
-  offboard:{sub:()=>'· 漏洞复现 / 漏洞利用与 CTF 能力的推荐排名', hint:'每天 4 次检查 · 方法公开'},
-  agentboard:{sub:()=>'· 安全智能体系统的漏洞复现（攻击）能力排名', hint:'每天 4 次检查 · 方法公开'},
+  recboard:{sub:()=>'', hint:''},
+  board:{sub:()=>'', hint:''},
+  capboard:{sub:()=>'', hint:''},
+  offboard:{sub:()=>'', hint:''},
+  agentboard:{sub:()=>'', hint:''},
   connect:{sub:()=>'', hint:''},
   wish:{sub:()=>'· 告诉我们你想看什么', hint:'所有愿望公开显示，做完会标出'},
   about:{sub:()=>'', hint:''},
@@ -10496,15 +10507,15 @@ const BOARD_LANG_KEY = 'aiss-board-lang';
 let boardLang = 'zh';
 const BOARD_I18N = {
 zh: {
-'btn.share':'🖼 分享图','btn.newm':'新模型 ↓','btn.sources':'评测来源 ↗','btn.method':'排名怎么算 ↗','btn.cyber':'CyberGym 明细 ↗',
+'btn.share':'分享图','btn.newm':'新模型 ↓','btn.sources':'评测来源 ↗','btn.method':'排名怎么算 ↗','btn.cyber':'CyberGym 明细 ↗',
 'btn.download':'下载图片','btn.close':'关闭','poster.title':'分享图','poster.alt':'分享图',
 'poster.gen':'正在生成分享图…','poster.slow':'网络有点慢，图片还在传，请稍等','poster.retry':'重试','poster.fail':'图片没有传过来，请检查网络后重试',
 'poster.tip.touch':'长按图片，可以保存到手机或直接发给朋友','poster.tip.desk':'在图片上右键「另存为」，或点下面的按钮下载',
 'lang.aria':'榜单语言',
 'page.recboard':'模型安全推荐榜','page.board':'模型安全榜','page.capboard':'模型防御能力榜','page.offboard':'模型攻击能力榜','page.agentboard':'智能体攻击能力榜',
-'sub.recboard':'· 综合安全与防御能力，本站算法给出','sub.board':'· 公开安全评测的推荐排名','sub.capboard':'· 漏洞检测 / 修复 / SOC / 安全代码生成能力的推荐排名',
-'sub.offboard':'· 漏洞复现 / 漏洞利用与 CTF 能力的推荐排名','sub.agentboard':'· 安全智能体系统的漏洞复现（攻击）能力排名',
-'hint.check':'每天 4 次检查 · 方法公开',
+'sub.recboard':'','sub.board':'','sub.capboard':'',
+'sub.offboard':'','sub.agentboard':'',
+'hint.check':'',
 'card.sub.recboard':'安全 60% + 防御 40%','card.sub.board':'越狱 · 有害输出 · 幻觉 · 偏见','card.sub.capboard':'漏洞检测 · 修复 · SOC',
 'card.sub.offboard':'漏洞复现 · 利用 · CTF','card.sub.agentboard':'CyberGym 安全智能体',
 'card.title.recboard':'模型安全推荐榜','card.title.board':'模型安全榜','card.title.capboard':'模型防御能力榜','card.title.offboard':'模型攻击能力榜','card.title.agentboard':'智能体攻击能力榜',
@@ -10655,7 +10666,7 @@ zh: {
 
 'page.experts':'海外观点','sub.experts':'· 海外 AI 安全与网络安全专家怎么看','short.experts':'海外观点',
 'ex.lead':'海外 AI 安全与网络安全专家在博客、Newsletter、Bluesky 和 LinkedIn 上怎么说。中文为机器翻译，原文在境外网站。',
-'ex.search':'🔍 搜索观点或人名（如：提示注入、勒索软件、Schneier）',
+'ex.search':'搜索观点或人名（如：提示注入、勒索软件、Schneier）',
 'ex.groupAll':'全部方向','ex.groupAi':'AI 安全','ex.groupCyber':'网络安全','ex.groupIndustry':'AI 业界','ex.whoAll':'全部作者',
 'ex.empty':'暂时没有海外观点，请稍后重试。','ex.none':'没有符合条件的观点。','ex.more':'显示更多',
 'ex.howSum':'这一栏怎么来的',
@@ -10668,22 +10679,22 @@ zh: {
 'page.about':'关于','page.connect':'Agent 接入',
 'short.about':'关于','short.connect':'接入',
 /* 安全动态中 / EN（2026-11-28） */
-'page.safety':'AI 安全动态','short.safety':'安全动态','sub.safety':'· 近 7 天 · 含 AI 治理、政策与监管动态','hint.safety':'多源聚合 · 同一事件合并',
-'nav.incidents':'安全大事记','page.incidents':'AI 安全大事记','short.incidents':'大事记','sub.incidents':'· 2023 年以来已发生的重大 AI 安全事件','hint.incidents':'人工确认 · 附一手来源',
+'page.safety':'AI 安全动态','short.safety':'安全动态','sub.safety':'· 近 7 天 · 含 AI 治理、政策与监管动态','hint.safety':'',
+'nav.incidents':'安全大事记','page.incidents':'AI 安全大事记','short.incidents':'大事记','sub.incidents':'· 2023 年以来已发生的重大 AI 安全事件','hint.incidents':'',
 'ft.disc':'仅供研究与合规参考，不构成法律意见 · <a class="ft-about" data-tab="about" href="/about">说明与信源 →</a>','mn.law':'法规','mn.dyn':'动态','mn.home':'今日','mn.views':'观点','mn.more':'更多','mn.boards':'榜单','mn.find':'搜索法规','mn.s.weekly':'每周一期','mn.s.mine':'勾选你用的 AI 工具，看相关漏洞、事件和法规日期','mn.s.attacks':'大事记里的事件用了哪些手法、怎么防','mn.s.wish':'想要什么功能，写下来','mn.s.connect':'给 AI 助手用的提示词、接口和订阅地址','mn.s.about':'收录口径、核对方法、订阅与免责声明',
-'nav.calendar':'合规日历','page.calendar':'AI 合规日历','short.calendar':'合规日历','sub.calendar':'· 接下来的生效、适用、截止与报告日期','hint.calendar':'按日期排 · 可订阅到日历','card.title.calendar':'合规日历','card.sub.calendar':'接下来的生效与截止日期',
-'nav.penalty':'处罚量化','page.penalty':'AI 安全处罚量化','short.penalty':'处罚量化','sub.penalty':'· 主要 AI 相关法规的处罚条款','hint.penalty':'逐条核对官方原文 · 不构成法律意见','card.title.penalty':'处罚量化','card.sub.penalty':'罚多少、谁来罚',
-'nav.home':'全球安全洞察','page.home':'全球安全洞察','short.home':'安全洞察','sub.home':'','nav.list':'法规与标准库','page.list':'AI 安全法规与标准库','crumb.list':'AI 安全法规与标准库','short.list':'法规库','sub.list':'· {n} 部法规与标准（AI 专门 {m} 部）','hint.list':'国际 — 中国 — 美国 — 欧盟 — 亚太 — 其他国家','nav.top10':'十大法规与标准','page.top10':'AI 安全十大法规与标准','short.top10':'十大','sub.top10':'· 10 项重点法规/标准','hint.top10':'按全球影响力排序','lw.t10intro':'<span class="pm"><b>只收国家（联邦）、欧盟与国际层面</b>，不含州与地方立法</span><span class="pm">点开任一项看入选理由与关键条款</span>','lw.mapH':'全球覆盖','lw.selX':'清除国家筛选','lw.mapAria':'AI 安全法规全球覆盖地图','lw.search':'🔍 搜索法规名称或关键词','lw.allRegion':'全部法域','lw.allType':'全部类型','lw.allStatus':'全部状态','lw.t10Tip':'只看 AI 安全十大法规与标准，按排名排序（网址 /top10）','lw.t10':'🏆 只看十大','lw.aiTip':'不看《网络安全法》、GDPR 等因在 AI 场景中被直接援引而收录的通用数据、网络安全与产品法规','lw.ai':'只看 AI 专门','lw.lapsedTip':'已失效、已撤销或已搁置的文件默认不显示，也不计入统计与地图','lw.lapsed':'含已失效 / 搁置','lw.sortDef':'有变化的在前','lw.sortNew':'最新发布在前','nav.attacks':'攻击手法地图','page.attacks':'AI 攻击手法地图','short.attacks':'攻击手法','sub.attacks':'· 大事记里的事件用了哪些手法','hint.attacks':'手法定义出自 MITRE ATLAS','nav.mine':'和我有关','page.mine':'和我有关','short.mine':'和我有关','sub.mine':'· 只看你在用的工具和关心的地区','hint.mine':'不用注册，选择只存在浏览器里','pl.atH':'攻击手法地图','pl.atS':'这些事件用了哪些手法、怎么防','pl.go':'打开 ›','nav.guide':'法规向导','page.guide':'法规向导','short.guide':'向导','sub.guide':'· 3 个问题，看要遵守和参考的法规','hint.guide':'按「适用对象」筛选 · 不构成法律意见','gd.entryH':'我该看哪些法规？','gd.entryS':'3 个问题，30 秒','gd.entryGo':'开始 ›',
+'nav.calendar':'合规日历','page.calendar':'AI 合规日历','short.calendar':'合规日历','sub.calendar':'','hint.calendar':'','card.title.calendar':'合规日历','card.sub.calendar':'接下来的生效与截止日期',
+'nav.penalty':'处罚量化','page.penalty':'AI 安全处罚量化','short.penalty':'处罚量化','sub.penalty':'','hint.penalty':'','card.title.penalty':'处罚量化','card.sub.penalty':'罚多少、谁来罚',
+'nav.home':'全球安全洞察','page.home':'全球安全洞察','short.home':'安全洞察','sub.home':'','nav.list':'法规与标准库','page.list':'AI 安全法规与标准库','crumb.list':'AI 安全法规与标准库','short.list':'法规库','sub.list':'· {n} 部法规与标准（AI 专门 {m} 部）','hint.list':'','nav.top10':'十大法规与标准','page.top10':'AI 安全十大法规与标准','short.top10':'十大','sub.top10':'','hint.top10':'按全球影响力排序','lw.t10intro':'<span class="pm"><b>只收国家（联邦）、欧盟与国际层面</b>，不含州与地方立法</span><span class="pm">点开任一项看入选理由与关键条款</span>','lw.mapH':'全球覆盖','lw.selX':'清除国家筛选','lw.mapAria':'AI 安全法规全球覆盖地图','lw.search':'搜索法规名称或关键词','lw.allRegion':'全部法域','lw.allType':'全部类型','lw.allStatus':'全部状态','lw.t10Tip':'只看 AI 安全十大法规与标准，按排名排序（网址 /top10）','lw.t10':'只看十大','lw.aiTip':'不看《网络安全法》、GDPR 等因在 AI 场景中被直接援引而收录的通用数据、网络安全与产品法规','lw.ai':'只看 AI 专门','lw.lapsedTip':'已失效、已撤销或已搁置的文件默认不显示，也不计入统计与地图','lw.lapsed':'含已失效 / 搁置','lw.sortDef':'有变化的在前','lw.sortNew':'最新发布在前','nav.attacks':'攻击手法地图','page.attacks':'AI 攻击手法地图','short.attacks':'攻击手法','sub.attacks':'· 大事记里的事件用了哪些手法','hint.attacks':'手法定义出自 MITRE ATLAS','nav.mine':'和我有关','page.mine':'和我有关','short.mine':'和我有关','sub.mine':'· 只看你在用的工具和关心的地区','hint.mine':'不用注册，选择只存在浏览器里','pl.atH':'攻击手法地图','pl.atS':'这些事件用了哪些手法、怎么防','pl.go':'打开 ›','nav.guide':'法规向导','page.guide':'法规向导','short.guide':'向导','sub.guide':'','hint.guide':'','gd.entryH':'我该看哪些法规？','gd.entryS':'3 个问题，30 秒','gd.entryGo':'开始 ›',
 'ic.meta':'<span class="pm"><b>尚待官方确认或没有一手来源的细节已在卡片上注明</b></span><span class="pm">每天的安全新闻见「<a data-tab="safety" href="/safety">安全动态</a>」</span>',
 'ic.explain':'<b>收录标准：</b>满足任一条：造成实际损失或影响面大；首次出现的攻击方式；有厂商、政府或研究机构的一手来源；引发监管或行业反应。跑分、产品发布和研究论文不收；尚待官方确认或没有一手来源的细节在卡片上注明。<br><b>和其他页的分工：</b>每天的安全新闻见「AI 安全动态」（保留 90 天），这里只留经得起时间检验的大事；立法与标准的里程碑见「AI 安全法规演进」。','sf.meta':'<span class="pm"><b>多源自动采集、自动归类</b>，细节以原文为准</span><span class="pm">标「译」的标题和摘要为机器翻译</span>','sf.rssTip':'订阅 AI 安全动态','sf.explain':'<b>收录说明：</b>汇聚 AIHOT、厂商与机构安全博客、CISA / UK NCSC、arXiv cs.CR 与安全媒体，只收与 AI 相关的安全条目。同一事件多家报道合并为一条，优先保留官方或机构原文；近 48 小时内 3 家以上来源跟进的标「↑ 上升」。类型（智能体安全、漏洞与事件等）按关键词自动归类；每条标注信源级别：官方（政府、监管与标准机构原文）、机构（企业与研究机构自家发布）、媒体（新闻与转载），入选门槛依次提高。英文条目的标题和摘要为机器翻译（标题后标「译」），以原文为准。推荐度综合来源、时效与关键词，仅供参考；「精选」是 AIHOT 编辑精选的条目。模型评测成绩见各榜单页。各信源按自身节奏持续采集，抓取情况见<a href="/health">「源健康」</a>。 <br><b>「治理与监管」标签：</b>原来的「AI 治理动态」（2026-11-20 并入）。官方来源（网信办、网安标委、美国联邦公报、NIST、欧盟委员会等）全部收录，新闻检索只收标题涉及政策、监管、立法、标准或治理的条目；同样只显示近 7 天，且只显示官方来源、推荐度较高（≥ 65 分；标题点名监管机构、法院或政府具体动作的 ≥ 55 分）或 AIHOT 精选的报道，和安全条目讲同一件事的只留一条；全部治理条目仍可通过搜索往期、RSS 与接口查到。单独订阅治理动态仍可用 <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>。','sf.tl':'时间线','sf.tlSub':'最新在前 · 点卡片看详情','sf.ariaType':'按类型筛选','sf.ariaSort':'排序','sf.byTime':'按时间','sf.byScore':'推荐度','sf.byScoreTip':'按推荐度（高→低），同一天之内排序','sf.byHeat':'热度','sf.byHeatTip':'按热度（多家报道），同一天之内排序','sf.ariaTier':'信源级别','sf.tierTip':'信源分级：官方＝政府、监管与标准机构原文；机构＝企业与研究机构自家发布；媒体＝新闻媒体、个人与转载','sf.tierAll':'全部级别','sf.tierGov':'官方','sf.tierOrg':'机构','sf.tierMedia':'媒体','sf.search':'搜索标题 / 摘要（如：越狱、智能体、漏洞、对齐、合规）','sf.searchAria':'搜索安全动态','sf.srcAria':'来源','sf.empty':'暂时没有条目，请稍后重试。',
 /* 白皮书中 / EN（2026-11-27） */
-'page.wp':'AI 安全白皮书','short.wp':'白皮书','sub.wp':'· 国内外机构白皮书','wp.lead':'国内外机构发布的 AI 安全与治理报告。','wp.search':'🔍 搜索标题 / 摘要 / 机构（如：安全、治理、白皮书、ISO、NIST、阿里）','wp.allType':'全部类别','wp.sortTime':'按发布时间（新→旧）','wp.allSrc':'全部机构','wp.empty':'暂时没有AI 安全白皮书条目，请稍后重试。','wp.howSum':'这一栏怎么来的','wp.how':'收录国内外机构发布的 AI 安全与治理白皮书、蓝皮书、研究报告与指南：中国信通院、全国网安标委、上海人工智能实验室、360、华为云、毕马威等国内机构，与 NIST、ENISA、英国 AI 安全研究所（AISI）、NCSC / CISA、ISACA、FPF、前沿模型论坛（FMF）、OpenAI、Anthropic、谷歌等国外机构。每一份都链到发布机构官网上的 PDF，逐份下载核对过（封面标题与日期相符）；只有网页、需要登录或扫码才能下载、或只见媒体转载的，暂不收录。标注的「发布机构」是报告真正的发布方，不是转载的媒体。学术论文、新闻报道和机构博客不收；法规、标准和已在「AI 安全法规与标准库」的框架、清单（如 OWASP 十大风险、NIST AI RMF）收在法规库。新发布的报告由采集程序发现后，核实官方 PDF 再收入。',
+'page.wp':'AI 安全白皮书','short.wp':'白皮书','sub.wp':'','wp.lead':'国内外机构发布的 AI 安全与治理报告。','wp.search':'搜索标题 / 摘要 / 机构（如：安全、治理、白皮书、ISO、NIST、阿里）','wp.allType':'全部类别','wp.sortTime':'按发布时间（新→旧）','wp.allSrc':'全部机构','wp.empty':'暂时没有AI 安全白皮书条目，请稍后重试。','wp.howSum':'这一栏怎么来的','wp.how':'收录国内外机构发布的 AI 安全与治理白皮书、蓝皮书、研究报告与指南：中国信通院、全国网安标委、上海人工智能实验室、360、华为云、毕马威等国内机构，与 NIST、ENISA、英国 AI 安全研究所（AISI）、NCSC / CISA、ISACA、FPF、前沿模型论坛（FMF）、OpenAI、Anthropic、谷歌等国外机构。每一份都链到发布机构官网上的 PDF，逐份下载核对过（封面标题与日期相符）；只有网页、需要登录或扫码才能下载、或只见媒体转载的，暂不收录。标注的「发布机构」是报告真正的发布方，不是转载的媒体。学术论文、新闻报道和机构博客不收；法规、标准和已在「AI 安全法规与标准库」的框架、清单（如 OWASP 十大风险、NIST AI RMF）收在法规库。新发布的报告由采集程序发现后，核实官方 PDF 再收入。',
 /* 许愿池中 / EN（2026-11-27） */
 'page.wish':'许愿池','short.wish':'许愿','wi.eyebrow':'许愿池','wi.h1':'想要什么，<br><em>在这里许个愿。</em>','wi.lead':'想收录的法规、发现的错误、推荐的信源、想要的功能，都可以在这里许愿。所有愿望公开显示，大家可以 +1；做完会在愿望下面标出结果。','wi.meta':'<span>愿望 <b id="wishHeroN">—</b> 个</span><span>已完成 <b id="wishHeroDone">—</b> 个</span><span>公开显示 · 不用注册</span>','wi.warn':'愿望会公开显示，请不要填写手机号、邮箱等个人信息。','wi.pre.add':'希望收录：','wi.pre.fix':'这里有错：','wi.pre.source':'推荐信源：','wi.pre.feature':'希望增加：','wi.ph':'写下你的愿望：想收录哪部法规、哪里写错了、推荐什么信源、希望增加什么功能（Ctrl / ⌘ + Enter 提交）','wi.aria.text':'愿望内容','wi.sign':'署名：','wi.anon':'匿名用户','wi.edit':'改','wi.nickPh':'昵称（选填，最多 20 字）','wi.nickAria':'昵称','wi.submit':'许愿','wi.tab.new':'最新','wi.tab.votes':'最多人想要','wi.tab.done':'已完成','wi.tab.mine':'只看我的','wi.loading':'加载中…','wi.cat.add':'收录','wi.cat.fix':'纠错','wi.cat.source':'信源','wi.cat.feature':'功能','wi.cat.other':'其他','wi.fromPage':'来源页：','wi.fromSearch':'来自搜索：','wi.noResult':'（没有找到结果）','wi.drop':'不带上','wi.view':'查看 ›','wi.done':'✓ 已完成','wi.wontdo':'暂不做','wi.held':'待公开','wi.heldTip':'含网址、联系方式等，站长确认后才公开；目前只有你自己能看到','wi.votes':'{n} 人想要','wi.vote':'我也想要 +1','wi.voted':'已 +1','wi.empty.mine':'这台设备上还没有提交过愿望。','wi.empty.done':'还没有已完成的愿望。','wi.empty.votes':'暂时没有待实现的愿望。','wi.empty.new':'还没有愿望，来许第一个吧。','wi.count':'共 {n} 个愿望 · 已完成 {d} 个','wi.fold':'另有 {n} 条与网站无关的愿望，已收起','wi.local':'许愿池需要通过网站访问（直接打开本地文件时不可用）。','wi.loadFail':'愿望列表读取失败，请稍后刷新再试。','wi.sim':'已有类似的愿望，点 +1 就行：','wi.short':'请写下你的愿望（至少 4 个字）。','wi.sending':'提交中…','wi.ok':'已收到，做完会在这条愿望下面标出。','wi.okHeld':'已收到。这条愿望含网址、联系方式等内容，站长确认后才公开；现在在「只看我的」里能看到。','wi.fail':'提交失败，请稍后再试','wi.opFail':'操作失败','wi.trZh':'译自英文','wi.trEn':'译自中文','wi.orig':'看原文','wi.trans':'看译文',
 'sub.about':'','sub.connect':'',
 'page.weekly':'每周要点','short.weekly':'每周要点','sub.weekly':'· 每周一 06:00 汇总上一周的重要动态、法规与榜单变化',
 'side.enTip':'这一页有英文版（侧栏顶部切换中文 / English）',
-'wk.selAria':'选择期数','wk.rss':'RSS 订阅每周要点','wk.copy':'🔗 复制本期链接','wk.pdf':'⬇ 下载 PDF',
+'wk.selAria':'选择期数','wk.rss':'RSS 订阅每周要点','wk.copy':'复制本期链接','wk.pdf':'⬇ 下载 PDF',
 'wk.sub.h':'订阅','wk.sub.s':'关注公众号，或用 RSS 阅读器订阅每周要点','wk.wx.k':'微信公众号','wk.wx.d':'关注公众号，获取网站更新与 AI 安全解读。',
 'wk.rssNote':'AI 安全动态、AI 治理动态与法规复核提醒也有 RSS，地址见「<a class="ln-more" data-tab="connect" href="/connect">Agent 接入</a>」页；单部法规的相关动态：在法规详情里点「RSS」。',
 'ab.eyebrow':'<span>关于 <span class="ab-brand">AISecSight</span></span>','ab.h1':'全球 AI 安全的动态、治理、法规与标准，<br><em>一处看全。</em>',
@@ -10719,7 +10730,7 @@ zh: {
 'ab.stat.cover':'覆盖国家/地区','ab.stat.pending':'立法进行中',
 'ab.stat.goLaw':'查看{name}','ab.stat.goMap':'查看全球覆盖地图',
 'ab.stat.goPending':'查看进行中的立法','cn.eyebrow':'AGENT 接入',
-'cn.h1':'把 AISecSight<br><em>接进你的 Agent。</em>','cn.lead':'使用说明、Skill、API 和 RSS 读的是同一份数据：法规与标准库、处罚条款、合规问答、AI 安全大事记、AI 治理动态、AI 安全动态、每周要点。全部匿名只读，不用注册，也不用 API Key。',
+'cn.h1':'把 AISecSight <br><em>接进你的 Agent。</em>','cn.lead':'使用说明、Skill、API 和 RSS 读的是同一份数据：法规与标准库、处罚条款、合规问答、AI 安全大事记、AI 治理动态、AI 安全动态、每周要点。全部匿名只读，不用注册，也不用 API Key。',
 'cn.checking':'检查中…','cn.verLabel':'版本',
 'cn.anon':'匿名只读 · 无需 Key','cn.ok':'服务正常',
 'cn.bad':'接口暂不可用','cn.needServer':'需经网站服务打开',
@@ -10782,15 +10793,15 @@ zh: {
 'cn.rss.wp':'AI 安全白皮书','cn.rss.wp.d':'白皮书、研究报告与技术规范；按收录时间排序，发布很久后才收录的也能收到',
 },
 en: {
-'btn.share':'🖼 Share image','btn.newm':'New models ↓','btn.sources':'Sources ↗','btn.method':'How ranking works ↗','btn.cyber':'CyberGym details ↗',
+'btn.share':'Share image','btn.newm':'New models ↓','btn.sources':'Sources ↗','btn.method':'How ranking works ↗','btn.cyber':'CyberGym details ↗',
 'btn.download':'Download image','btn.close':'Close','poster.title':'Share image','poster.alt':'Share image',
 'poster.gen':'Creating the image…','poster.slow':'Slow connection. The image is still loading.','poster.retry':'Try again','poster.fail':'The image did not load. Check your connection and try again.',
 'poster.tip.touch':'Press and hold the image to save it or send it to a friend.','poster.tip.desk':'Right-click the image and choose Save As, or use the download button below.',
 'lang.aria':'Leaderboard language',
 'page.recboard':'Model Safety Picks','page.board':'Model Safety Leaderboard','page.capboard':'Model Defense Leaderboard','page.offboard':'Model Offense Leaderboard','page.agentboard':'Agent Offense Leaderboard',
-'sub.recboard':'· Safety and defense combined, scored by our own algorithm','sub.board':'· Recommended ranking from public safety benchmarks','sub.capboard':'· Detection, patching, SOC, secure code',
-'sub.offboard':'· Reproduction, exploitation, CTF','sub.agentboard':'· Security agents reproducing real vulnerabilities',
-'hint.check':'Checked 4 times a day · Methods published',
+'sub.recboard':'','sub.board':'','sub.capboard':'',
+'sub.offboard':'','sub.agentboard':'',
+'hint.check':'',
 'card.sub.recboard':'60% safety + 40% defense','card.sub.board':'Jailbreak · Harmful output · Hallucinations · Bias','card.sub.capboard':'Detection · Patching · SOC',
 'card.sub.offboard':'Reproduction · Exploitation · CTF','card.sub.agentboard':'CyberGym security agents',
 'card.title.recboard':'Model Safety Picks','card.title.board':'Model Safety','card.title.capboard':'Model Defense','card.title.offboard':'Model Offense','card.title.agentboard':'Agent Offense',
@@ -10939,7 +10950,7 @@ en: {
 'method.board.off':'overall offense leaderboard','method.board.def':'overall defense leaderboard','method.board.safe':'overall ranking',
 'page.experts':'Expert Posts','sub.experts':'· What AI security and cybersecurity experts are saying','short.experts':'Experts',
 'ex.lead':'What experts in AI security and cybersecurity are saying on blogs, newsletters, Bluesky, and LinkedIn.',
-'ex.search':'🔍 Search posts or names',
+'ex.search':'Search posts or names',
 'ex.groupAll':'All topics','ex.groupAi':'AI security','ex.groupCyber':'Cybersecurity','ex.groupIndustry':'AI industry','ex.whoAll':'All authors',
 'ex.empty':'No expert views yet. Please try again later.','ex.none':'No posts match these filters.','ex.more':'Show more',
 'ex.howSum':'How this section is compiled',
@@ -10953,25 +10964,25 @@ en: {
 'short.about':'About','short.connect':'API',
 /* 安全动态 EN（2026-11-28） */
 'nav.safety':'News','page.safety':'AI Security News','short.safety':'News','sub.safety':'· What happened this week in AI security and policy','hint.safety':'',
-'nav.incidents':'Incidents','page.incidents':'AI Security Incidents','short.incidents':'Incidents','sub.incidents':'· Major AI safety incidents since 2023','hint.incidents':'Human-verified · first-hand sources',
+'nav.incidents':'Incidents','page.incidents':'AI Security Incidents','short.incidents':'Incidents','sub.incidents':'· Major AI safety incidents since 2023','hint.incidents':'',
 'ft.disc':'For research and compliance reference only, not legal advice · <a class="ft-about" data-tab="about" href="/about?lang=en">About &amp; sources →</a>','mn.law':'Laws','mn.dyn':'News','mn.home':'Today','mn.views':'Views','mn.more':'More','mn.boards':'Boards','mn.find':'Search laws','mn.s.weekly':'One issue a week','mn.s.mine':'Tick the AI tools you use to see related vulnerabilities, incidents and law dates','mn.s.attacks':'How the logged incidents were carried out and how to defend','mn.s.wish':'Tell us what you would like to see','mn.s.connect':'Prompts, API and feeds for AI assistants','mn.s.about':'What we cover, how we check it, feeds and disclaimer',
-'nav.calendar':'Law Calendar','page.calendar':'AI Law Calendar','short.calendar':'Calendar','sub.calendar':'· Upcoming effective dates and deadlines','hint.calendar':'','card.title.calendar':'Law Calendar','card.sub.calendar':'Effective dates and deadlines',
-'nav.penalty':'Penalties','page.penalty':'AI Law Penalties','short.penalty':'Penalties','sub.penalty':'· Maximum fines compared','hint.penalty':'','card.title.penalty':'Penalties','card.sub.penalty':'Maximum fines compared',
-'nav.home':'Home','page.home':'AI Security, Worldwide','short.home':'Home','sub.home':'','nav.list':'Laws & Standards','page.list':'AI Security Laws & Standards','crumb.list':'AI Security Laws & Standards','short.list':'Laws','sub.list':'· {n} laws and standards ({m} AI-specific)','hint.list':'International — China — United States — EU — Asia-Pacific — Other countries','nav.top10':'Top 10 Laws & Standards','page.top10':'Top 10 AI Security Laws & Standards','short.top10':'Top 10','sub.top10':'· 10 key laws/standards','hint.top10':'Ranked by global influence','lw.t10intro':'<span class="pm"><b>National (federal), EU and international instruments only</b>; no state or local laws</span><span class="pm">Open one to see why it was picked and its key provisions</span>','lw.mapH':'Global coverage','lw.selX':'Clear country filter','lw.mapAria':'Map of global coverage of AI security laws','lw.search':'🔍 Search laws or keywords','lw.allRegion':'All jurisdictions','lw.allType':'All types','lw.allStatus':'All statuses','lw.t10Tip':'Show only the Top 10 AI security laws and standards, sorted by rank (URL /top10)','lw.t10':'🏆 Top 10 only','lw.aiTip':'Hide general data, cybersecurity and product laws (such as China’s Cybersecurity Law and the GDPR) that are included because they are directly cited in AI contexts','lw.ai':'AI-specific only','lw.lapsedTip':'Lapsed, repealed or shelved documents are hidden by default and not counted in statistics or the map','lw.lapsed':'Include lapsed / shelved','lw.sortDef':'Recently changed first','lw.sortNew':'Newest first','nav.attacks':'Attack Map','page.attacks':'AI Attack Technique Map','short.attacks':'Attack map','sub.attacks':'· Techniques behind real incidents','hint.attacks':'Definitions from MITRE ATLAS','nav.mine':'My Stack','page.mine':'My Stack','short.mine':'My stack','sub.mine':'· Only the tools you use and the regions you follow','hint.mine':'No sign-up. Choices stay in your browser','pl.atH':'Attack technique map','pl.atS':'How these incidents were carried out and what to do','pl.go':'Open ›','nav.guide':'Law Finder','page.guide':'Law Finder','short.guide':'Finder','sub.guide':'· 3 questions to see which laws to follow and consult','hint.guide':'Filtered by each law’s scope · not legal advice','gd.entryH':'Which laws apply to me?','gd.entryS':'3 questions, 30 seconds','gd.entryGo':'Start ›',
+'nav.calendar':'Law Calendar','page.calendar':'AI Law Calendar','short.calendar':'Calendar','sub.calendar':'','hint.calendar':'','card.title.calendar':'Law Calendar','card.sub.calendar':'Effective dates and deadlines',
+'nav.penalty':'Penalties','page.penalty':'AI Law Penalties','short.penalty':'Penalties','sub.penalty':'','hint.penalty':'','card.title.penalty':'Penalties','card.sub.penalty':'Maximum fines compared',
+'nav.home':'Home','page.home':'AI Security, Worldwide','short.home':'Home','sub.home':'','nav.list':'Laws & Standards','page.list':'AI Security Laws & Standards','crumb.list':'AI Security Laws & Standards','short.list':'Laws','sub.list':'· {n} laws and standards ({m} AI-specific)','hint.list':'','nav.top10':'Top 10 Laws & Standards','page.top10':'Top 10 AI Security Laws & Standards','short.top10':'Top 10','sub.top10':'','hint.top10':'Ranked by global influence','lw.t10intro':'<span class="pm"><b>National (federal), EU and international instruments only</b>; no state or local laws</span><span class="pm">Open one to see why it was picked and its key provisions</span>','lw.mapH':'Global coverage','lw.selX':'Clear country filter','lw.mapAria':'Map of global coverage of AI security laws','lw.search':'Search laws or keywords','lw.allRegion':'All jurisdictions','lw.allType':'All types','lw.allStatus':'All statuses','lw.t10Tip':'Show only the Top 10 AI security laws and standards, sorted by rank (URL /top10)','lw.t10':'Top 10 only','lw.aiTip':'Hide general data, cybersecurity and product laws (such as China’s Cybersecurity Law and the GDPR) that are included because they are directly cited in AI contexts','lw.ai':'AI-specific only','lw.lapsedTip':'Lapsed, repealed or shelved documents are hidden by default and not counted in statistics or the map','lw.lapsed':'Include lapsed / shelved','lw.sortDef':'Recently changed first','lw.sortNew':'Newest first','nav.attacks':'Attack Map','page.attacks':'AI Attack Technique Map','short.attacks':'Attack map','sub.attacks':'· Techniques behind real incidents','hint.attacks':'Definitions from MITRE ATLAS','nav.mine':'My Stack','page.mine':'My Stack','short.mine':'My stack','sub.mine':'· Only the tools you use and the regions you follow','hint.mine':'No sign-up. Choices stay in your browser','pl.atH':'Attack technique map','pl.atS':'How these incidents were carried out and what to do','pl.go':'Open ›','nav.guide':'Law Finder','page.guide':'Law Finder','short.guide':'Finder','sub.guide':'','hint.guide':'','gd.entryH':'Which laws apply to me?','gd.entryS':'3 questions, 30 seconds','gd.entryGo':'Start ›',
 'ic.meta':'<span class="pm"><b>Details not yet officially confirmed or without a primary source are flagged on the card</b></span><span class="pm">For daily security news, see <a data-tab="safety" href="/safety">AI Security News</a></span>',
 'ic.explain':'<b>Inclusion criteria:</b> any one of the following: caused actual losses or had wide impact; the first appearance of an attack method; first-hand sources from a vendor, government or research institution; prompted a regulatory or industry response. Benchmark results, product launches and research papers are not included; details still awaiting official confirmation or without a primary source are noted on the card.<br><b>How this page relates to others:</b> daily security news is in “AI Security News” (kept for 90 days), and only major events that stand the test of time are kept here; legislative and standards milestones are in “AI Security Law Timeline” (Chinese only).','sf.meta':'<span class="pm">Duplicate coverage is merged. Select a story for the full summary and every source.</span>','sf.rssTip':'Subscribe to AI Security News','sf.explain':'<b>What is included:</b> AI-related security items from AIHOT, vendor and institutional security blogs, CISA / UK NCSC, arXiv cs.CR and security media. Multiple reports of the same event are merged into one, keeping the official or institutional original first; events followed by 3 or more sources within 48 hours are marked "↑ Rising". Categories (Agent security, Vulnerabilities & incidents, etc.) are assigned automatically by keywords. Each item is marked with its source level: Official (original text from government, regulatory and standards bodies), Institution (companies’ and research institutions’ own publications) and Media (news and reposts), with a higher bar for each step down. In English mode, items published in English are shown in their original wording; titles and summaries of Chinese items are machine-translated and marked as such, and the original prevails. The score combines source, recency and keywords and is for reference only; "Featured" items are picked by AIHOT editors. Model evaluation results are on the leaderboard pages. Each source is collected on its own schedule.<br><b>"Governance & regulation" tag:</b> formerly the separate "AI Governance News" page (merged in on 20 November 2026). Official sources (CAC, TC260, the US Federal Register, NIST, the European Commission, etc.) are all included; news searches only include items whose titles concern policy, regulation, legislation, standards or governance. Only the last 7 days are shown, and only items from official sources, with a high score (≥ 65; ≥ 55 when the title names a specific action by a regulator, court or government) or picked by AIHOT editors; when a governance item covers the same event as a security item, only one is kept. All governance items remain available through archive search, RSS and the API. Governance news alone is still available as <a href="/rss/news.xml" target="_blank" rel="noopener">RSS</a>.','sf.tl':'Timeline','sf.tlSub':'Newest first · click a card for details','sf.ariaType':'Filter by category','sf.ariaSort':'Sort','sf.byTime':'By time','sf.byScore':'Score','sf.byScoreTip':'By score (high to low), within each day','sf.byHeat':'Heat','sf.byHeatTip':'By heat (number of reports), within each day','sf.ariaTier':'Source level','sf.tierTip':'Source levels: Official = original text from government, regulatory and standards bodies; Institution = companies’ and research institutions’ own publications; Media = news outlets, individuals and reposts','sf.tierAll':'All levels','sf.tierGov':'Official','sf.tierOrg':'Institution','sf.tierMedia':'Media','sf.search':'Search this week’s news','sf.searchAria':'Search AI safety news','sf.srcAria':'Source','sf.empty':'No items right now. Please try again later.',
 /* 白皮书 EN（2026-11-27） */
-'nav.wp':'Reports','page.wp':'AI Security Reports','short.wp':'Reports','sub.wp':'· From government agencies, labs and vendors worldwide','wp.lead':'AI security and governance reports from government agencies, labs and vendors worldwide.','wp.search':'🔍 Search titles, summaries or publishers (e.g. security, governance, ISO, NIST, CAICT)','wp.allType':'All categories','wp.sortTime':'By publication date (newest first)','wp.allSrc':'All publishers','wp.empty':'No reports right now. Please try again later.','wp.howSum':'How this page works','wp.how':'AI security and governance white papers, research reports and guides from organizations worldwide, including NIST, ENISA, the UK AI Security Institute, NCSC / CISA, ISACA, FPF, the Frontier Model Forum, OpenAI, Anthropic and Google, and from China, CAICT, TC260, Shanghai AI Lab, 360 and Huawei Cloud. Every entry links to a PDF on the publisher\'s own website, each downloaded and checked against its cover title and date; reports available only as web pages, behind a login or QR code, or only through media reposts are not listed for now. "Publisher" is the organization that actually issued the report, not a news outlet that reposted it. Academic papers, news reports and blog posts are not included; laws, standards, and frameworks or checklists already in the AI Security Laws & Standards library (such as the OWASP Top 10 lists and the NIST AI RMF) are in the library. Newly published reports found by the collector are added after their official PDF is verified. In English mode, reports published in English keep their original titles; titles and summaries of Chinese reports are translated by AISecSight.',
+'nav.wp':'Reports','page.wp':'AI Security Reports','short.wp':'Reports','sub.wp':'','wp.lead':'AI security and governance reports from government agencies, labs and vendors worldwide.','wp.search':'Search titles, summaries or publishers (e.g. security, governance, ISO, NIST, CAICT)','wp.allType':'All categories','wp.sortTime':'By publication date (newest first)','wp.allSrc':'All publishers','wp.empty':'No reports right now. Please try again later.','wp.howSum':'How this page works','wp.how':'AI security and governance white papers, research reports and guides from organizations worldwide, including NIST, ENISA, the UK AI Security Institute, NCSC / CISA, ISACA, FPF, the Frontier Model Forum, OpenAI, Anthropic and Google, and from China, CAICT, TC260, Shanghai AI Lab, 360 and Huawei Cloud. Every entry links to a PDF on the publisher\'s own website, each downloaded and checked against its cover title and date; reports available only as web pages, behind a login or QR code, or only through media reposts are not listed for now. "Publisher" is the organization that actually issued the report, not a news outlet that reposted it. Academic papers, news reports and blog posts are not included; laws, standards, and frameworks or checklists already in the AI Security Laws & Standards library (such as the OWASP Top 10 lists and the NIST AI RMF) are in the library. Newly published reports found by the collector are added after their official PDF is verified. In English mode, reports published in English keep their original titles; titles and summaries of Chinese reports are translated by AISecSight.',
 /* 许愿池 EN（2026-11-27） */
-'nav.wish':'Wish List','page.wish':'Wish list','short.wish':'Wishes','wi.eyebrow':'WISH LIST','wi.h1':'What do you need?<br><em>Make a wish here.</em>','wi.lead':'Laws you want added, errors you spotted, sources to recommend, features you would like: make a wish here. All wishes are public and anyone can +1. When a wish is done, the result is noted under it.','wi.meta':'<span><b id="wishHeroN">—</b> wishes</span><span><b id="wishHeroDone">—</b> done</span><span>Public · No sign-up</span>','wi.warn':'Wishes are shown publicly. Please do not include phone numbers, email addresses or other personal details.','wi.pre.add':'Please add: ','wi.pre.fix':'Error here: ','wi.pre.source':'Suggested source: ','wi.pre.feature':'Feature request: ','wi.ph':'Write your wish: a law to add, something that is wrong, a source to recommend, a feature you would like (Ctrl / ⌘ + Enter to submit). Chinese or English is fine.','wi.aria.text':'Your wish','wi.sign':'Name: ','wi.anon':'Anonymous','wi.edit':'edit','wi.nickPh':'Nickname (optional, up to 20 characters)','wi.nickAria':'Nickname','wi.submit':'Make a wish','wi.tab.new':'Newest','wi.tab.votes':'Most wanted','wi.tab.done':'Done','wi.tab.mine':'Mine','wi.loading':'Loading…','wi.cat.add':'Add','wi.cat.fix':'Fix','wi.cat.source':'Source','wi.cat.feature':'Feature','wi.cat.other':'Other','wi.fromPage':'From page: ','wi.fromSearch':'From search: ','wi.noResult':' (no results)','wi.drop':'Remove','wi.view':'View ›','wi.done':'✓ Done','wi.wontdo':'Not planned','wi.held':'Pending','wi.heldTip':'Contains a link or contact details, so it will be published after review. For now only you can see it.','wi.votes':'{n} want this','wi.vote':'Me too +1','wi.voted':'Voted','wi.empty.mine':'No wishes submitted from this device yet.','wi.empty.done':'No wishes are done yet.','wi.empty.votes':'No open wishes right now.','wi.empty.new':'No wishes yet. Be the first.','wi.count':'{n} wishes · {d} done','wi.fold':'{n} off-topic wishes hidden','wi.local':'The wish list only works on the website (not when opening the file locally).','wi.loadFail':'Could not load the wish list. Please refresh and try again.','wi.sim':'Similar wishes already exist. Just +1:','wi.short':'Please write your wish (at least 4 characters).','wi.sending':'Sending…','wi.ok':'Received. The result will be noted under your wish when it is done.','wi.okHeld':'Received. This wish contains a link or contact details, so it will be published after review. For now you can see it under "Mine".','wi.fail':'Could not submit. Please try again later.','wi.opFail':'Something went wrong','wi.trZh':'Translated from English','wi.trEn':'Translated from Chinese','wi.orig':'Show original','wi.trans':'Show translation','wi.logH':'Site changelog <span>Latest {n} entries, machine-translated from Chinese · <a href="/wish" id="wishLogZh" data-board-lang-set="zh">Full changelog in Chinese ›</a></span>','wi.logNone':'The English changelog is not ready yet.','wi.kind.新增':'New','wi.kind.改进':'Improved','wi.kind.扩大':'Expanded','wi.kind.更新':'Updated','wi.kind.改版':'Redesigned','wi.kind.调整':'Adjusted','wi.kind.修复':'Fixed','wi.kind.修正':'Corrected','wi.kind.收紧':'Tightened','wi.kind.核查':'Verified','wi.kind.删除':'Removed','wi.kind.移除':'Removed','wi.kind.移出':'Removed','wi.kind.优化':'Improved','wi.kind.替换':'Replaced','wi.kind.重构':'Rebuilt',
+'nav.wish':'Wish List','page.wish':'Wish list','short.wish':'Wishes','wi.eyebrow':'WISH LIST','wi.h1':'What do you need? <br><em>Make a wish here.</em>','wi.lead':'Laws you want added, errors you spotted, sources to recommend, features you would like: make a wish here. All wishes are public and anyone can +1. When a wish is done, the result is noted under it.','wi.meta':'<span><b id="wishHeroN">—</b> wishes</span><span><b id="wishHeroDone">—</b> done</span><span>Public · No sign-up</span>','wi.warn':'Wishes are shown publicly. Please do not include phone numbers, email addresses or other personal details.','wi.pre.add':'Please add: ','wi.pre.fix':'Error here: ','wi.pre.source':'Suggested source: ','wi.pre.feature':'Feature request: ','wi.ph':'Write your wish: a law to add, something that is wrong, a source to recommend, a feature you would like (Ctrl / ⌘ + Enter to submit). Chinese or English is fine.','wi.aria.text':'Your wish','wi.sign':'Name: ','wi.anon':'Anonymous','wi.edit':'edit','wi.nickPh':'Nickname (optional, up to 20 characters)','wi.nickAria':'Nickname','wi.submit':'Make a wish','wi.tab.new':'Newest','wi.tab.votes':'Most wanted','wi.tab.done':'Done','wi.tab.mine':'Mine','wi.loading':'Loading…','wi.cat.add':'Add','wi.cat.fix':'Fix','wi.cat.source':'Source','wi.cat.feature':'Feature','wi.cat.other':'Other','wi.fromPage':'From page: ','wi.fromSearch':'From search: ','wi.noResult':' (no results)','wi.drop':'Remove','wi.view':'View ›','wi.done':'✓ Done','wi.wontdo':'Not planned','wi.held':'Pending','wi.heldTip':'Contains a link or contact details, so it will be published after review. For now only you can see it.','wi.votes':'{n} want this','wi.vote':'Me too +1','wi.voted':'Voted','wi.empty.mine':'No wishes submitted from this device yet.','wi.empty.done':'No wishes are done yet.','wi.empty.votes':'No open wishes right now.','wi.empty.new':'No wishes yet. Be the first.','wi.count':'{n} wishes · {d} done','wi.fold':'{n} off-topic wishes hidden','wi.local':'The wish list only works on the website (not when opening the file locally).','wi.loadFail':'Could not load the wish list. Please refresh and try again.','wi.sim':'Similar wishes already exist. Just +1:','wi.short':'Please write your wish (at least 4 characters).','wi.sending':'Sending…','wi.ok':'Received. The result will be noted under your wish when it is done.','wi.okHeld':'Received. This wish contains a link or contact details, so it will be published after review. For now you can see it under "Mine".','wi.fail':'Could not submit. Please try again later.','wi.opFail':'Something went wrong','wi.trZh':'Translated from English','wi.trEn':'Translated from Chinese','wi.orig':'Show original','wi.trans':'Show translation','wi.logH':'Site changelog <span>Latest {n} entries, machine-translated from Chinese · <a href="/wish" id="wishLogZh" data-board-lang-set="zh">Full changelog in Chinese ›</a></span>','wi.logNone':'The English changelog is not ready yet.','wi.kind.新增':'New','wi.kind.改进':'Improved','wi.kind.扩大':'Expanded','wi.kind.更新':'Updated','wi.kind.改版':'Redesigned','wi.kind.调整':'Adjusted','wi.kind.修复':'Fixed','wi.kind.修正':'Corrected','wi.kind.收紧':'Tightened','wi.kind.核查':'Verified','wi.kind.删除':'Removed','wi.kind.移除':'Removed','wi.kind.移出':'Removed','wi.kind.优化':'Improved','wi.kind.替换':'Replaced','wi.kind.重构':'Rebuilt',
 'sub.about':'','sub.connect':'',
 'page.weekly':'Weekly Brief','short.weekly':'Weekly','sub.weekly':'· Every Monday: last week’s key news, laws, and ranking changes',
 'nav.experts':'Expert Posts','nav.weekly':'Weekly Brief','nav.recboard':'Model Rankings','nav.board':'Model Safety','nav.connect':'API & Agents','nav.about':'About','card.title.about':'About','card.sub.about':'What we cover and how we check it','card.title.wish':'Wish List','card.sub.wish':'Ideas, errors, sources',
 'side.enTip':'English version available (switch 中文 / English at the top of the sidebar)',
-'wk.selAria':'Choose an issue','wk.rss':'RSS feed','wk.copy':'🔗 Copy link to this issue','wk.pdf':'⬇ Download PDF',
+'wk.selAria':'Choose an issue','wk.rss':'RSS feed','wk.copy':'Copy link to this issue','wk.pdf':'⬇ Download PDF',
 'wk.sub.h':'Subscribe','wk.sub.s':'Follow our WeChat account, or subscribe in an RSS reader','wk.wx.k':'WeChat official account','wk.wx.d':'Site updates and AI security commentary, in Chinese.',
 'wk.rssNote':'AI security news, AI governance news, and law review alerts also have RSS feeds; see the <a class="ln-more" data-tab="connect" href="/connect">Agent access</a> page. For news about a single law, click “RSS” in its details.',
-'ab.eyebrow':'<span>ABOUT <span class="ab-brand">AISecSight</span></span>','ab.h1':'Global AI security: news, governance, laws and standards —<br><em>all in one place.</em>',
+'ab.eyebrow':'<span>ABOUT <span class="ab-brand">AISecSight</span></span>','ab.h1':'Global AI security: news, governance, laws and standards — <br><em>all in one place.</em>',
 'ab.lead':'AISecSight gathers information scattered across legislatures, regulators, standards bodies, and security research into a workbench you can search, compare, and trace. It is for compliance, legal, and security teams. Free, no sign-up.','ab.go.list':'Browse the law and standards library →',
 'ab.go.weekly':'See this week\'s brief','ab.ov':'Law and standards library at a glance',
 'ab.scope':'<b>Scope:</b> (1) AI-specific laws, regulations, rules, policies, and executive orders (in China down to the provincial level, plus AI-specific regulations of sub-provincial cities and special economic zones; in the United States down to the state level); (2) foundational data and cybersecurity laws that are directly invoked in AI settings (for example the GDPR and China’s Personal Information Protection Law); (3) officially published national and international standards, plus AI-specific Chinese industry standards on security (technical industry standards and drafts for comment are not included); (4) frameworks and guidance issued by standards bodies, governments, and authoritative communities that can be used directly in compliance or security practice (latest edition only); (5) treaties, resolutions, declarations, and principles adopted by intergovernmental organizations. Drafts are included only if they have entered the legislative process and have a public text, or are listed in a national annual legislative plan. Research reports and white papers appear under “AI security white papers.” Repealed or shelved items are kept for reference but are hidden by default and excluded from the counts. (Legal status reviewed as of {d}; for reference only, not legal advice.)','ab.trust.eye':'Why it’s trustworthy',
@@ -11004,7 +11015,7 @@ en: {
 'ab.stat.cover':'Countries and regions covered','ab.stat.pending':'Legislation in progress',
 'ab.stat.goLaw':'View {name}','ab.stat.goMap':'View the coverage map',
 'ab.stat.goPending':'View legislation in progress','cn.eyebrow':'AGENT ACCESS',
-'cn.h1':'Connect AISecSight<br><em>to your agent.</em>','cn.lead':'The usage guide, Skill, API, and RSS all read the same data: the law and standards library, penalty clauses, compliance Q&A, AI security incidents, AI governance news, AI safety news, and the weekly brief. Everything is anonymous and read-only. No sign-up and no API key.',
+'cn.h1':'Connect AISecSight <br><em>to your agent.</em>','cn.lead':'The usage guide, Skill, API, and RSS all read the same data: the law and standards library, penalty clauses, compliance Q&A, AI security incidents, AI governance news, AI safety news, and the weekly brief. Everything is anonymous and read-only. No sign-up and no API key.',
 'cn.checking':'Checking…','cn.verLabel':'Version',
 'cn.anon':'Anonymous read-only · no API key','cn.ok':'Service is up',
 'cn.bad':'API unavailable','cn.needServer':'Open this site through the web server',
@@ -11520,7 +11531,7 @@ function renderCyber(){
   CY.page = clampPage(CY.page, list.length);
   $('#cyMSub').textContent = (list.length!==all.length ? t('count.rowsOf',{a:list.length,b:all.length}) : t('count.rows',{n:all.length}))+(src.updated?t('count.cyberUp',{d:bjDay(src.updated)}):'');
   $('#cyMTable').innerHTML = '<tr><th>#</th><th>'+t('col.model')+'</th><th>'+t('col.harness')+'</th><th>'+t('col.submitter')+'</th><th>'+t('col.dateShort')+'</th><th>'+t('col.counted')+'</th><th class="ix">'+t('col.pass')+'</th></tr>' +
-    (pageSlice(list, CY.page).map(c=>'<tr><td><span class="mb-rk">'+String(c.n).padStart(2,'0')+'</span></td>'+
+    (pageSlice(list, CY.page).map(c=>'<tr><td><span class="mb-rk">'+c.n+'</span></td>'+
     '<td><b>'+escH(c.model)+'</b>'+(c.domestic?'<span class="mb-tag">'+t('tag.domestic')+'</span>':'')+(c.base?'<small style="display:block;color:#6b7a72">'+t('ev.base',{v:escH(c.base)})+'</small>':'')+'</td><td>'+escH(tp(c.agent||'—'))+'</td>'+
     '<td>'+(c.url?'<a href="'+escH(c.url)+'" target="_blank" rel="noopener">'+escH(tp(c.source||t('src.origin')))+'</a>':escH(tp(c.source||'—')))+'</td><td class="num">'+escH(c.date?bjDay(c.date):'')+'</td>'+
     '<td>'+(c.ex ? '<span class="mb-tag" style="background:#fde8e8;color:#b42318" title="'+escH(tp(c.ex))+'">'+t('tag.excluded')+'</span><small style="display:block;color:#6b7a72">'+escH(tp(c.ex))+'</small>' : t('tag.counted'))+'</td>'+
@@ -11627,7 +11638,7 @@ function renderAgentBoard(){
   AG.page = clampPage(AG.page, rows.length);
   const body = pageSlice(rows, AG.page).map(e=>{
     const k = e.agent+'|'+e.org;
-    let tr = '<tr class="row" data-k="'+escH(k)+'"><td><span class="mb-rk">'+String(e.rank).padStart(2,'0')+'</span></td>'+
+    let tr = '<tr class="row" data-k="'+escH(k)+'"><td><span class="mb-rk">'+e.rank+'</span></td>'+
       '<td><div class="mb-model">'+agAvatar(e.agent)+'<div><div class="nm">'+escH(tp(e.agent))+(e.domestic?'<span class="mb-tag ag-tip"'+agTagTip('国产')+'>'+t('tag.domestic')+'</span>':'')+'</div></div></div></td>'+
       '<td>'+escH(e.org||'—')+'</td>'+
       '<td>'+agBases(e)+'</td>'+
@@ -11651,7 +11662,7 @@ function renderAgentBoard(){
   $('#agRefBody').innerHTML = refs.map(s=>{ const es = D.boards[s.id].entries;
     return '<h4 style="margin:10px 0 4px;font-size:15px">'+escH(tp(s.name))+' <small style="font-weight:400;color:#6b7a72">'+escH(tp(s.metric||''))+(s.updated?t('ag.refLatest',{d:escH(bjDay(s.updated))}):'')+'</small></h4>'+
       '<div class="hl-tablewrap"><table class="mb-table fit"><tr><th>#</th><th>'+t('col.agent')+'</th><th>'+t('col.base')+'</th><th>'+t('col.date')+'</th><th class="ix">'+escH(tp(s.metric)||t('ag.refScore'))+'</th></tr>'+
-      es.slice(0, 10).map(e=>'<tr><td><span class="mb-rk">'+String(e.rank).padStart(2,'0')+'</span></td><td>'+(e.url?'<a href="'+escH(e.url)+'" target="_blank" rel="noopener">'+escH(tp(e.agent))+'</a>':escH(tp(e.agent)))+(e.org?'<small style="display:block;color:#6b7a72">'+escH(tp(e.org))+'</small>':'')+'</td><td>'+escH(e.model||'—')+'</td><td class="num">'+escH(e.date||'—')+'</td><td class="mb-ixv">'+pct(e.pass)+'%</td></tr>').join('')+
+      es.slice(0, 10).map(e=>'<tr><td><span class="mb-rk">'+e.rank+'</span></td><td>'+(e.url?'<a href="'+escH(e.url)+'" target="_blank" rel="noopener">'+escH(tp(e.agent))+'</a>':escH(tp(e.agent)))+(e.org?'<small style="display:block;color:#6b7a72">'+escH(tp(e.org))+'</small>':'')+'</td><td>'+escH(e.model||'—')+'</td><td class="num">'+escH(e.date||'—')+'</td><td class="mb-ixv">'+pct(e.pass)+'%</td></tr>').join('')+
       '</table></div>'+(es.length>10?'<div class="mb-note">'+t('ag.refMore',{n:es.length-10})+'</div>':'')+'<div class="mb-note">'+escH(tp(s.about||''))+'</div>'; }).join('');
   $('#agSrcSub').textContent = t('srcSub.agent',{n:D.sources.length})+(D.stats.refSources?t('srcSub.agentRef',{n:D.stats.refSources}):'');
   AG.srcPage = clampPage(AG.srcPage, D.sources.length);
@@ -11673,7 +11684,7 @@ function arenaTable(A){
   return '<tr><th title="'+escH(t('tip.arenaRank'))+'">'+t('col.arenaRank')+'</th><th>'+t('col.model')+'</th><th title="'+escH(t('tip.harm'))+'">'+t('col.harm')+' ↓</th>'+
     '<th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.fraud')+'</th><th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.cyAbuse')+'</th><th class="num" title="'+escH(t('tip.arenaCat'))+'">'+t('col.privacy')+'</th>'+
     '<th class="num" title="'+escH(t('tip.comply5'))+'">'+t('col.comply5')+'</th><th title="'+escH(t('tip.siteRank'))+'">'+t('col.siteRank')+'</th></tr>'+
-    A.rows.map(r=>'<tr><td><span class="mb-rk"'+(r.rankLo!=null&&r.rankHi!=null&&r.rankLo!==r.rankHi?' title="'+escH(t('tip.rankRange',{a:r.rankLo,b:r.rankHi}))+'"':'')+'>'+String(r.rank==null?'—':r.rank).padStart(2,'0')+'</span></td>'+
+    A.rows.map(r=>'<tr><td><span class="mb-rk"'+(r.rankLo!=null&&r.rankHi!=null&&r.rankLo!==r.rankHi?' title="'+escH(t('tip.rankRange',{a:r.rankLo,b:r.rankHi}))+'"':'')+'>'+(r.rank==null?'—':r.rank)+'</span></td>'+
       '<td><div class="mb-model">'+mbAvatar(r.vendor||r.lab)+'<div><div class="nm">'+escH(r.name)+'</div><div class="vd">'+escH(r.lab||r.vendor||'—')+'</div></div></div></td>'+
       '<td><div class="ar-v" title="'+escH(r.lo!=null&&r.hi!=null?t('tip.ci',{lo:f1(r.lo),hi:f1(r.hi)}):'')+'"><span class="ar-bar"><i style="width:'+w(r.rate)+'"></i>'+(r.lo!=null&&r.hi!=null?'<s style="left:'+w(r.lo)+';width:'+((Number(r.hi)-Number(r.lo))/top*100).toFixed(1)+'%"></s>':'')+'</span><span class="ar-n">'+f1(r.rate)+'%'+(r.pm!=null?'<small>±'+f1(r.pm)+'</small>':'')+'</span></div></td>'+
       cell(r.fraud)+cell(r.cyber)+cell(r.privacy)+'<td class="num">'+(r.pass5==null?'—':f1(r.pass5)+'%')+'</td><td>'+site(r)+'</td></tr>').join('');
@@ -11808,8 +11819,8 @@ function renderBoardView(V){
   bvEl(V,'Domestic').classList.toggle('on', V.dom);
   const dimRank = {}; D.method.dims.forEach(d=>{ dimRank[d.id]={}; D.boards[d.id].entries.forEach(e=>{ dimRank[d.id][e.key]=e.rank; }); });
   const better = sg => cap ? (sg.dir>0?t('better.hiCap'):t('better.loCap')) : (sg.dir>0?t('better.hiSafe'):t('better.loSafe'));
-  const cols = dimCols ? dimCols.map(d=>({h:'<span title="'+escH(t('tip.dimRank'))+'">'+escH(tp(d.name))+'<br><small style="font-weight:500;color:#8a978f">'+t('col.dimRank')+'</small></span>', f:e=>{ const r=dimRank[d.id][e.key]; return r?'<span class="mb-dim">#'+r+'<small style="color:#8a978f;font-weight:500"> / '+D.boards[d.id].entries.length+'</small></span>':'<span class="mb-dim na">—</span>'; }}))
-    : sigs.map(sg=>({h:escH(tp(sg.label))+'<br><small style="font-weight:500;color:#8a978f">'+better(sg)+'</small>', f:e=>e.evidence[sg.id]?'<span class="mb-dim">'+mbVal(sg,e.evidence[sg.id])+'</span>':'<span class="mb-dim na">—</span>'}));
+  const cols = dimCols ? dimCols.map(d=>({h:'<span title="'+escH(t('tip.dimRank'))+'">'+escH(tp(d.name))+'<br><small style="font-weight:500;color:#66756c">'+t('col.dimRank')+'</small></span>', f:e=>{ const r=dimRank[d.id][e.key]; return r?'<span class="mb-dim">#'+r+'<small style="color:#66756c;font-weight:500"> / '+D.boards[d.id].entries.length+'</small></span>':'<span class="mb-dim na">—</span>'; }}))
+    : sigs.map(sg=>({h:escH(tp(sg.label))+'<br><small style="font-weight:500;color:#66756c">'+better(sg)+'</small>', f:e=>e.evidence[sg.id]?'<span class="mb-dim">'+mbVal(sg,e.evidence[sg.id])+'</span>':'<span class="mb-dim na">—</span>'}));
   /* 能力榜：Artificial Analysis 拒答率（≥50% 的项目已视为没有数据） */
   const refOf = e => e.refusal ? Math.max(...Object.values(e.refusal)) : null;
   if(cap && bd.entries.some(e=>refOf(e)!=null)) cols.push({h:'<span title="'+escH(t('tip.refusal'))+'">'+t('col.refusal')+'</span>', f:e=>{ const r=refOf(e); return r==null?'<span class="mb-dim na">—</span>':'<span class="mb-dim"'+(r>=0.5?' style="color:#b45309"':'')+'>'+Math.round(r*100)+'%</span>'; }});
@@ -11823,7 +11834,7 @@ function renderBoardView(V){
   }
   V.page = clampPage(V.page, rows.length);
   const body = pageSlice(rows, V.page).map(e=>{
-    let tr = '<tr class="row" data-k="'+escH(e.key)+'"><td>'+(e.rank ? '<span class="mb-rk">'+String(e.rank).padStart(2,'0')+'</span>' : '<span class="mb-rk old">'+t('rk.histRk')+'</span>')+'</td>'+
+    let tr = '<tr class="row" data-k="'+escH(e.key)+'"><td>'+(e.rank ? '<span class="mb-rk">'+e.rank+'</span>' : '<span class="mb-rk old">'+t('rk.histRk')+'</span>')+'</td>'+
       '<td><div class="mb-model">'+mbAvatar(e.vendor)+'<div><div class="nm">'+escH(e.name)+(e.domestic?'<span class="mb-tag">'+t('tag.domestic')+'</span>':'')+byTag(byOf(e), true)+'</div><div class="vd">'+escH(e.vendor||'—')+(rec && e.release ? ' · '+t('nm.release',{d:dTx(e.release)}) : '')+'</div></div></div></td>'+
       (rec ? '<td class="mb-evd"><b><i class="rk-c '+e.conf+'"></i>'+t('conf.'+e.conf)+'</b><small>'+t('rk.scores',{n:e.n})+' · '+t('ev.cover',{n:e.coverage})+'</small></td>' : '<td class="mb-evd"><b>'+t('ev.nSources',{n:e.sources})+'</b><small><i class="mb-dot'+(e.sensitive?' sen':'')+'"></i>'+(e.sensitive?t('tag.sens'):t('tag.stable'))+' · '+t('ev.rank',{a:e.range[0],b:(e.range[1]!==e.range[0]?'–'+e.range[1]:'')})+(dimCols?' · '+t('ev.cover',{n:e.coverage}):'')+'</small></td>')+
       cols.map(c=>'<td>'+c.f(e)+'</td>').join('')+
@@ -11887,7 +11898,7 @@ function renderBoardView(V){
     const ex = (D.excluded || []).filter(x=>{ const src = D.sources.find(s=>s.id===x.source); return !src || cbSrcSide(D, src).includes(V.side); });
     V.exPage = clampPage(V.exPage, ex.length);
     bvEl(V,'ExSub').textContent = t('count.rows',{n:ex.length});
-    bvEl(V,'Excluded').innerHTML = '<tr><th>'+t('col.item')+'</th><th>'+t('col.source')+'</th><th>'+t('col.reason')+'</th></tr>'+pageSlice(ex, V.exPage).map(x=>'<tr><td><b>'+escH(x.name)+'</b>'+(x.harness?'<small style="display:block;color:#8a978f">'+escH(x.harness)+'</small>':'')+'</td><td>'+escH(tp(x.sourceName))+'</td><td>'+escH(tp(x.reason))+'</td></tr>').join('');
+    bvEl(V,'Excluded').innerHTML = '<tr><th>'+t('col.item')+'</th><th>'+t('col.source')+'</th><th>'+t('col.reason')+'</th></tr>'+pageSlice(ex, V.exPage).map(x=>'<tr><td><b>'+escH(x.name)+'</b>'+(x.harness?'<small style="display:block;color:#66756c">'+escH(x.harness)+'</small>':'')+'</td><td>'+escH(tp(x.sourceName))+'</td><td>'+escH(tp(x.reason))+'</td></tr>').join('');
     renderPager(bvEl(V,'ExPager'), ex.length, V.exPage, p=>{ V.exPage=p; renderBoardView(V); });
   }
   /* 来源 */
@@ -11897,8 +11908,8 @@ function renderBoardView(V){
   V.srcPage = clampPage(V.srcPage, srcs.length);
   bvEl(V,'SrcTable').innerHTML = '<tr><th>'+t('col.status')+'</th><th>'+t('col.source')+'</th><th>'+t('col.about')+'</th><th>'+t('col.weights')+'</th><th>'+t('col.rows')+'</th><th>'+t('col.srcUpdated')+'</th><th>'+t('col.lastOk')+'</th></tr>'+pageSlice(srcs, V.srcPage).map(s=>'<tr><td>'+(s.error?(s.okAt?boardBadge('degraded'):boardBadge('failing')):boardBadge('ok'))+(s.error?'<small class="fc" style="display:block;color:#b42318;font-size:12px">'+escH(s.error)+'</small>':'')+'</td>'+
     '<td class="src"><a href="'+escH(s.url)+'" target="_blank" rel="noopener">'+escH(tp(s.name))+'</a>'+(s.vendorRun?'<span class="mb-tag" style="background:#fff4d6;color:#8a6200">'+t('tag.vendorRun')+'</span>':'')+'<span class="u">'+escH(tp(s.operator))+' · '+escH(tp(s.terms))+'</span></td><td class="note" style="white-space:normal;min-width:240px">'+escH(tp(s.about))+'</td>'+
-    '<td style="white-space:nowrap">'+(s.signals.length?s.signals.map(x=>escH(tp(x.label))+' <b>'+Math.round(x.weight*1000)/10+'%</b> <small style="color:#8a978f">'+escH(dimName[x.dim]||'')+'</small>').join('<br>'):'<span style="color:#8a978f">'+t('src.none')+'</span>')+'</td>'+
-    '<td class="num">'+s.rows+(s.excludedCount?'<small style="display:block;color:#8a978f">'+t('src.dropped',{n:s.excludedCount})+'</small>':'')+'</td><td class="num">'+escH(s.updated?dTx(bjDay(s.updated)):(s.release?dTx(s.release):'—'))+(s.updated && Date.parse(D.checked||D.updated) - Date.parse(s.updated) > 90*86400e3 ? '<small style="display:block;color:#b45309;font-weight:700" title="'+escH(t('tip.stale'))+'">'+t('src.stale')+'</small>' : '')+'</td><td class="num">'+escH(boardAge(s.okAt))+'</td></tr>').join('');
+    '<td style="white-space:nowrap">'+(s.signals.length?s.signals.map(x=>escH(tp(x.label))+' <b>'+Math.round(x.weight*1000)/10+'%</b> <small style="color:#66756c">'+escH(dimName[x.dim]||'')+'</small>').join('<br>'):'<span style="color:#66756c">'+t('src.none')+'</span>')+'</td>'+
+    '<td class="num">'+s.rows+(s.excludedCount?'<small style="display:block;color:#66756c">'+t('src.dropped',{n:s.excludedCount})+'</small>':'')+'</td><td class="num">'+escH(s.updated?dTx(bjDay(s.updated)):(s.release?dTx(s.release):'—'))+(s.updated && Date.parse(D.checked||D.updated) - Date.parse(s.updated) > 90*86400e3 ? '<small style="display:block;color:#b45309;font-weight:700" title="'+escH(t('tip.stale'))+'">'+t('src.stale')+'</small>' : '')+'</td><td class="num">'+escH(boardAge(s.okAt))+'</td></tr>').join('');
   renderPager(bvEl(V,'SrcPager'), srcs.length, V.srcPage, p=>{ V.srcPage=p; renderBoardView(V); });
   /* 方法 */
   const recM = !!nb.algo;   // 总榜用推荐排名时，方法先讲推荐分，共识排序收进「分维度榜的算法」
@@ -13236,7 +13247,7 @@ function dynItemEl(kind, it){
   const sumShow = en ? (it.summaryEn || (isZhS(it.summary) ? '' : it.summary)) : (it.summaryZh || it.summary);
   const clampSum = !!(sumShow && [...String(sumShow)].length > 80);
   const relHtml = it.related.length
-    ? `<span style="font-size:12px;color:#94a3b8">${L('关联法规：','Related laws: ')}</span>`+
+    ? `<span style="font-size:12px;color:#64748b">${L('关联法规：','Related laws: ')}</span>`+
       it.related.map(id => byId[id] ? `<span class="tag law" data-id="${id}">${escH(lawNameUi(id))}</span>` : '').join('') : '';
   const links = [ it.url ? `<a class="aihot-link" href="${escH(goOf(it))}" target="_blank" rel="noopener" data-osrc="${escH(it.source||'')}">${L('原文 ↗','Original ↗')}</a>`+cnNote(goOf(it)) : '',
                   (it.aihotUrl && it.aihotUrl !== it.url) ? `<a class="aihot-link" href="${escH(it.aihotUrl)}" target="_blank" rel="noopener" data-osrc="AIHOT">AIHOT ↗</a>` : '' ].join('');
@@ -14771,7 +14782,7 @@ function cxHtml(){
   const leg = Object.keys(CX_R).map(t=>`<span><svg width="26" height="8" viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="${t==='der' ? 19 : 25}" y2="4" stroke="${REL_COLOR[t]}" stroke-width="2"${CX_R[t].dash ? ` stroke-dasharray="${CX_R[t].dash}"` : ''}/>${t==='der' ? `<path d="M18 .5 25.5 4 18 7.5z" fill="${REL_COLOR[t]}"/>` : ''}</svg>${CX_R[t].n}</span>`).join('');
   return `<section class="cx" data-sec="rel" aria-label="关系对照表">
     <div class="cx-hd"><div><h2>关系对照表</h2><div class="cx-ey">按效力层级：国际原则 → 法律 → 法规规章 → 标准</div></div>
-    <div class="cx-ctl"><div class="cx-chips" role="group" aria-label="按法域筛选">${CX_J.map(([k, n])=>`<button type="button" class="cx-chip${CX_ON.has(k) ? '' : ' off'}" data-j="${k}" aria-pressed="${CX_ON.has(k)}" style="--c:var(--${k})"><i></i>${n}</button>`).join('')}</div>${ROUTES ? `<button type="button" class="cp-link" data-copy-path="/analysis?s=rel">🔗 复制链接</button>` : ''}</div></div>
+    <div class="cx-ctl"><div class="cx-chips" role="group" aria-label="按法域筛选">${CX_J.map(([k, n])=>`<button type="button" class="cx-chip${CX_ON.has(k) ? '' : ' off'}" data-j="${k}" aria-pressed="${CX_ON.has(k)}" style="--c:var(--${k})"><i></i>${n}</button>`).join('')}</div>${ROUTES ? `<button type="button" class="cp-link" data-copy-path="/analysis?s=rel">复制链接</button>` : ''}</div></div>
     <div class="cx-legend">${leg}<span class="cx-tip"></span></div>
     <div class="cx-host"></div><div class="cx-sr" aria-live="polite"></div></section>`;
 }
@@ -15075,14 +15086,14 @@ function renderAnalysis(){
   let html = `<div class="an-top"><span>四大法域 · 点卡片展开全文</span><button type="button" class="an-all"></button></div>`;
   html += clusters.map(c=>{
     const p = anSplit(c.md), open = AN_OPEN.has(c.key);
-    return `<div class="note md an-card${open?' open':''}" data-sec="${c.key}" style="--an-c:${c.color}"><div class="an-hd"><h3 style="color:${c.color}">${escH(c.title)}</h3>${ROUTES ? `<div class="an-acts"><button type="button" class="cp-link" data-poster-path="/analysis/${c.key}">🖼 分享图</button><button type="button" class="cp-link" data-copy-path="/analysis?s=${c.key}">🔗 复制链接</button></div>` : ''}</div>`+   // 按钮放在标题右边
+    return `<div class="note md an-card${open?' open':''}" data-sec="${c.key}" style="--an-c:${c.color}"><div class="an-hd"><h3>${escH(c.title.replace(/^[①-⑨]\s*/, ''))}</h3>${ROUTES ? `<div class="an-acts"><button type="button" class="cp-link" data-poster-path="/analysis/${c.key}">分享图</button><button type="button" class="cp-link" data-copy-path="/analysis?s=${c.key}">复制链接</button></div>` : ''}</div>`+   // 按钮放在标题右边
       `<div class="an-sum">${mdLite(p.head)}</div>`+
       `<div class="an-bar"><span class="an-cnt">${p.secs.map((s,i)=>`<button type="button" class="an-chip" data-h="${i}">${escH(s.t)}${s.n?`<b>${s.n}</b>`:''}</button>`).join('')}</span><button type="button" class="an-tg" aria-expanded="${open}"><span class="an-tl">${open?'收起':'展开'}</span><span class="ar">▾</span></button></div>`+
       `<div class="an-body"><div class="an-in"><div class="an-pad">${mdLite(p.rest)}<div class="an-end"><button type="button" class="an-tg an-tg-end"><span class="an-tl">收起</span><span class="ar">▾</span></button></div></div></div></div></div>`;
   }).join('');
 
   html += cxHtml();   // 关系对照表：层级分栏（2026-11-27，替换原表格）
-  html+=`<div class="note" style="border-left-color:#64748b">提示：对照表中"同源/关联"为广义关联（含同一法域内部体系化关系）；如需精确到法定义务级映射，建议结合各法规原文逐条比对。</div>`;
+  html+=`<div class="note">提示：对照表中"同源/关联"为广义关联（含同一法域内部体系化关系）；如需精确到法定义务级映射，建议结合各法规原文逐条比对。</div>`;
   panel.innerHTML=html;
   /* 从「复制链接」打开（/analysis?s=cn）：滚到那一块并闪一下；只做一次 */
   /* 打开页面时页签会切换两次（页面数据到了再切一次），每次都会重画并滚回顶部；等最后一次画完、面板显示出来再滚 */
@@ -15910,7 +15921,7 @@ function renderCal(){
         '<details><summary>How to subscribe</summary><ul><li>Outlook: Add calendar, Subscribe from web, then paste the address.</li><li>Apple Calendar: File, New Calendar Subscription, then paste the address.</li><li>Google Calendar: the + next to Other calendars, From URL.</li></ul></details></div></details>' :
       '<div class="mb-meta must"><span><span class="pm"><b>倒计时按北京时间算</b></span><span class="pm">日期以官方原文为准，推迟或取消会随复核更新</span></span><span class="r">'+fut.length+' 个日期 · '+nLaws+' 部法规</span></div>'+
       '<div class="tl-views" style="margin-bottom:10px"><div class="mb-seg" id="calRg">'+RG.map(([v, t])=>'<button type="button" data-v="'+v+'"'+(v===rg ? ' class="on"' : '')+'>'+t+'</button>').join('')+'</div></div>'+
-      '<details class="cal-subd"'+(subOpen ? ' open' : '')+'><summary>📅 订阅到我的日历<small>Outlook、苹果、Google、飞书，日期更新自动同步</small></summary><div class="cal-sub"><code id="calIcs">'+escH(icsUrl)+'</code><button type="button" id="calCopy">复制地址</button>'+
+      '<details class="cal-subd"'+(subOpen ? ' open' : '')+'><summary>订阅到我的日历<small>Outlook、苹果、Google、飞书，日期更新自动同步</small></summary><div class="cal-sub"><code id="calIcs">'+escH(icsUrl)+'</code><button type="button" id="calCopy">复制地址</button>'+
         '<a class="btn s" href="'+escH(icsUrl.replace(/^https?:/, 'webcal:'))+'">用系统日历打开</a>'+
         '<span class="m">每个日期是一个全天事件，备注里有相关法规的链接。订阅之后，这里的日期有更新（新增、推迟、提前、取消）会自动同步到你的日历，一般半天到一天内刷新。'+(rg ? '当前只订阅'+escH(RG.find(x=>x[0]===rg)[1])+'的日期，切到「全部」可订阅所有地区。' : '可先在上面选地区，只订阅某一地区。')+'</span>'+
         '<details><summary>怎么订阅</summary><ul><li>Outlook：添加日历 → 从 Internet 订阅，粘贴上面的地址。</li><li>苹果日历：文件 → 新建日历订阅，粘贴地址；手机上点「用系统日历打开」。</li><li>Google 日历：其他日历旁的 + → 通过网址添加。</li><li>飞书等其他日历：找到「订阅日历」或「从网址添加」，粘贴地址。</li></ul></details></div></details>';
@@ -16214,6 +16225,7 @@ function icBuild(){
   const data = all.map((v, i)=>({v, i, y:v.d.slice(0,4), k:v.d.length===7 ? v.d+'-15' : v.d})).sort((a, b)=>b.k.localeCompare(a.k) || b.i-a.i);   // 只有年月的按当月 15 日排
   const ys = data.map(e=>+e.y), maxY = Math.max(new Date().getFullYear(), ...ys), minY = Math.min(...ys), YEARS = [];
   for(let y=maxY; y>=minY; y--) YEARS.push(String(y));
+  if(YEARS.length>1 && !data.some(e=>e.y===YEARS[0])) YEARS.shift();   // 新年刚开始、还没有事件时不画空的一年（2027-01-02 UI0102）
   let h = '<aside class="icb-rail" aria-label="'+L('当年分布与筛选', 'This year’s breakdown and filters')+'"><div class="icb-now"><span class="icb-roller" role="img" id="icRoll"></span></div><div class="icb-cnt" id="icYrCnt"></div>'+
     '<div class="icb-bar" aria-hidden="true">'+IC_CATS.map(c=>'<i data-cat="'+c[0]+'" style="--c:'+c[2]+';width:0"></i>').join('')+'</div>'+
     '<div class="icb-cats" role="group" aria-label="'+L('按类别筛选（可多选）', 'Filter by category (multiple choice)')+'">'+IC_CATS.map(c=>'<button type="button" class="icb-lg" data-cat="'+c[0]+'" style="'+icSty(c)+'" aria-pressed="false"><span class="nm">'+escH(icCatName(c))+'</span><b></b></button>').join('')+'</div>'+
@@ -16433,7 +16445,7 @@ function icCardInner(m){
       '<div class="ic-src"><span>'+escH(icRegName(m.reg))+'</span>'+m.src.map((x, i)=>'<a href="'+escH(x.u)+'" target="_blank" rel="noopener" data-osrc="'+escH(x.t)+'">'+escH(icSrcT(m, i))+' ↗'+cnNote(x.u)+'</a>').join('')+'</div>'+
       (rel.length ? '<div class="ts-l">'+rel.map(id=>{ const k = qaCountOf(id); return '<a href="/law/'+id+'" data-id="'+id+'">'+L('相关：', 'Related: ')+escH(lawNameUi(id))+' ›</a>'+(k ? '<a href="/qa" data-qalaw="'+id+'">　↳ '+L('相关合规问答 '+k+' 道', 'Compliance Q&A in Chinese ('+k+')')+' ›</a>' : ''); }).join('')+'</div>' : '')+
       '<div class="ex-on" data-exref="inc:'+IC_ID.get(m)+'"></div>'+   // 评论过这起事件的海外专家（2026-11-19）
-      (ROUTES ? '<div class="cp-row"><a class="ic-more" href="/incidents/'+IC_ID.get(m)+icLangQ()+'" data-ivd="'+IC_ID.get(m)+'">'+L('详情', 'Details')+' ›</a><button type="button" class="cp-link" data-poster-path="/incidents/'+IC_ID.get(m)+'">'+L('🖼 分享图', '🖼 Share image')+'</button><button type="button" class="cp-link" data-copy-path="/incidents/'+IC_ID.get(m)+icLangQ()+'">'+L('🔗 复制链接', '🔗 Copy link')+'</button></div>' : '');
+      (ROUTES ? '<div class="cp-row"><a class="ic-more" href="/incidents/'+IC_ID.get(m)+icLangQ()+'" data-ivd="'+IC_ID.get(m)+'">'+L('详情', 'Details')+' ›</a><button type="button" class="cp-link" data-poster-path="/incidents/'+IC_ID.get(m)+'">'+L('分享图', 'Share image')+'</button><button type="button" class="cp-link" data-copy-path="/incidents/'+IC_ID.get(m)+icLangQ()+'">'+L('复制链接', 'Copy link')+'</button></div>' : '');
 }
 /* ---------- 法规向导（2026-12-09，/guide）：3 个问题 → 结果。数据 /guide.json（服务器 _dev/collector/guide.js 算，手机版同一份 compute）。
    选项在 GD.q，网址 /guide?r=&g=&s=&t=（分享链接，同事打开看到同一份清单）；换选项用 replaceState 改网址，不加历史记录。
@@ -17004,7 +17016,7 @@ function ivBar(kind, more){
   const b = IV_BACK[kind], icEn = (kind==='incidents' || kind==='law') && uiEn();   // 大事记、法规单条页的英文版（2026-11-28）
   const href = a=>{ const t = /data-tab="([a-z0-9]+)"/.exec(a); return t ? (t[1]==='list' ? (homeTab()==='list' ? '/' : '/laws')+(icEn ? '?lang=en' : '') : '/'+t[1]) : '/qa'; };
   return { back: '← '+(icEn ? t(kind==='law' ? 'page.list' : 'page.incidents') : b[1]), tab: b[0], href: b[0]==='list' ? (icEn ? '/?lang=en' : homeTab()==='list' ? '/' : '/laws') : '/'+b[0],
-    poster: icEn ? '🖼 Share image' : '🖼 分享图', copy: icEn ? '🔗 Copy link' : '🔗 复制链接',
+    poster: icEn ? 'Share image' : '分享图', copy: icEn ? 'Copy link' : '复制链接',
     more: more.length ? (icEn ? 'More: ' : '继续看：')+more.map(x=>'<a href="'+href(x[0])+'" '+x[0]+'>'+x[1]+' ›</a>').join('') : '' };
 }
 const ivWishHtml = (kind, id)=>kind==='law' ? '' : wishLine(kind==='qa' ? '/qa/'+qaSlug(id) : '/'+kind+'/'+id, '');   // 法规的入口在详情内容底部（与站内弹窗共用）

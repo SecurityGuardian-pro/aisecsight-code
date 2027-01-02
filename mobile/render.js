@@ -55,7 +55,7 @@
   function lawsPage(M) {
     const sub = lawSub(M.t10 ? 'top10' : 'laws');
     const rows = (M.rows || []).map(l => '<a class="lawrow" href="/law/' + esc(l.id) + '" data-id="' + esc(l.id) + '" data-r="' + esc(l.region) + '" data-k="' + esc(l.k) + '"' + (M.t10 ? '' : ' data-kd="' + esc(l.kind) + '" data-st="' + l.st + '" data-ai="' + (l.ai ? 1 : 0) + '" data-t="' + l.t + '" data-ro="' + l.ro + '" data-i="' + l.i + '"' + (l.st === '@lapsed' || !l.ai ? ' hidden' : '')) + '><span class="nm">' + esc(l.name) + '</span><span class="mt">' + regionTag(l.region, l.regionT) + (l.rank ? '<span class="tag g">' + LL('十大', 'Top 10') + ' No.' + l.rank + '</span>' : '') + '<span>' + esc(l.kindT || l.kind) + '</span>·' + statusTag(l.status, l.statusT) + (l.eff && l.eff !== '—' ? '<span>' + esc(dT(String(l.eff).slice(0, 10))) + '</span>' : '') + '</span>' + ICO.chev + '</a>').join('');
-    if (M.t10) return sub + '<p class="intro">' + LL('按约束力与是否生效、影响范围、与 AI 安全的直接程度、时效、可操作性排序，只收国家（联邦）、欧盟与国际层面。', 'Ranked by binding force and effect, reach, direct relevance to AI security, timeliness and practicability. National (federal), EU and international level only.') + '</p><div class="count"><span>' + LL('十大 ' + M.rows.length + ' 项', 'Top ' + M.rows.length) + '</span><span></span></div><div class="listcard">' + rows + '</div>';
+    if (M.t10) return sub + '<p class="intro">' + LL('按约束力、影响范围和可操作性排序，只收国家（联邦）、欧盟与国际层面。', 'Ranked by binding force and effect, reach, direct relevance to AI security, timeliness and practicability. National (federal), EU and international level only.') + '</p><div class="listcard">' + rows + '</div>';
     /* 法规向导入口（2026-12-09）：法规库第一屏一行，点进 /guide */
     return sub + '<a class="gd-entry" href="/guide"><b>' + LL('我该看哪些法规？', 'Which laws apply?') + '</b><span>' + LL('3 个问题，30 秒', '3 questions, 30 seconds') + '</span><em aria-hidden="true">›</em></a>' + lawChg(M.chg) + '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索法规', 'Search laws') + '</span><input id="lawQ" type="search" placeholder="' + LL('搜法规、标准、关键词', 'Search laws, standards, keywords') + '" value="' + esc(M.q || '') + '" autocomplete="off" enterkeyhint="search"></label>' +
       '<div class="chips" id="lawR" role="group" aria-label="' + LL('按地区', 'By region') + '">' + [[LL('全部', 'All'), M.nAi == null ? M.n : M.nAi]].concat(M.regions || []).map(([r, n, lb], i) => '<button class="chip" type="button" aria-pressed="' + (i === 0) + '" data-r="' + (i === 0 ? '' : esc(r)) + '">' + esc(lb || r) + '<em>' + n + '</em></button>').join('') + '</div>' +
@@ -275,7 +275,7 @@
    *  每起同电脑版时间线卡片：摘要（手机上先显示三行，全文在详情页）、待官方确认的注记、底部「N 个来源 · 关联 N 部法规 · 💬 N 位海外专家评论」，最新一起标「最新」 */
   function incidentsPage(M) {
     const chips = [['', LL('全部', 'All'), M.n]].concat(IC_CATS.filter(c => M.counts[c[0]]).map(c => [c[0], icName(c), M.counts[c[0]]]));
-    let h = dynSub('incidents') + '<p class="intro">' + LL('共收录 ' + M.n + ' 起 AI 安全事件，最新的在前；每起写明经过、影响、处置与防范要点，并附一手来源。', M.n + ' AI security incidents, newest first, each with what happened, impact, response, safeguards and first-hand sources.') + '</p>' +
+    let h = dynSub('incidents') + '<p class="intro">' + LL('共收录 ' + M.n + ' 起 AI 安全事件，都附一手来源。', M.n + ' AI security incidents, newest first, each with what happened, impact, response, safeguards and first-hand sources.') + '</p>' +
       '<a class="pl-entry" href="/attacks"><b>' + LL('攻击手法地图', 'Attack map') + '</b><span>' + LL('这些事件用了哪些手法', 'How the incidents happened') + '</span><em aria-hidden="true">›</em></a>' +
       '<div class="chips" id="icF" role="group" aria-label="' + LL('按类别', 'By category') + '">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-c="' + k + '" aria-pressed="' + (k === (M.cat || '')) + '">' + esc(n) + '<em>' + c + '</em></button>').join('') + '</div><div id="icList">';
     let y = '';
@@ -321,7 +321,7 @@
   /** 整页：M = { n, counts:{pick,intl,cn}, items, focusKey } */
   function wpPage(M) {
     const C = M.counts || {}, lb = v => (M.lb && M.lb[v]) || v, chips = [['', LL('全部', 'All'), M.n], ['pick', LL('精选', 'Picks'), C.pick], ['intl', LL('国际', 'International'), C.intl], ['cn', LL('国内', 'China'), C.cn]].filter(c => c[2]);
-    return dynSub('wp') + '<p class="intro">' + LL('共 ' + M.n + ' 份 AI 安全白皮书、指南、框架与研究报告，最新的在前；点开看摘要、原文与本站备份。', M.n + ' AI security white papers, guides, frameworks and reports, newest first. Tap one for the summary and the original.') + '</p>' +
+    return dynSub('wp') + '<p class="intro">' + LL('点开看摘要、原文与本站备份。', M.n + ' AI security white papers, guides, frameworks and reports, newest first. Tap one for the summary and the original.') + '</p>' +
       /* 搜索（标题、摘要、机构）与按类别、发布方、国家 / 地区、年份筛选（同电脑版 wpxFacets：组内任一、组间同时满足，数字按其他几组已选的条件算；2026-12-02 逐页对照补） */
       '<label class="search">' + ICO.search + '<span class="sr">' + LL('搜索白皮书', 'Search white papers') + '</span><input id="wpQ" type="search" placeholder="' + LL('搜标题、摘要、机构（如：NIST、治理）', 'Search titles, summaries, publishers') + '" autocomplete="off" enterkeyhint="search"></label>' +
       '<div class="chips" id="wpF" role="group" aria-label="' + LL('筛选', 'Filter') + '">' + chips.map(([k, n, c]) => '<button class="chip" type="button" data-w="' + k + '" aria-pressed="' + (k === '') + '">' + n + '<em>' + c + '</em></button>').join('') + '</div>' +

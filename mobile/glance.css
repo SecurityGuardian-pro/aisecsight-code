@@ -12,7 +12,7 @@
 .gl-ax{position:relative;height:64px;margin:2px 0 0}
 .gl-base{position:absolute;left:0;right:0;top:31px;border-top:2px dashed #cdd8d0}
 .gl-done{position:absolute;left:0;top:30px;height:4px;border-radius:2px;background:linear-gradient(90deg,#cfe9d8,var(--gl-g))}
-.gl-yr{position:absolute;top:46px;transform:translateX(-50%);font:650 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-mute);white-space:nowrap}
+.gl-yr{position:absolute;top:46px;transform:translateX(-50%);font:650 11px/1 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-mute);white-space:nowrap}
 .gl-yr::before{content:"";position:absolute;left:50%;top:-9px;width:1px;height:5px;background:#b7c4bb}
 .gl-now{position:absolute;top:17px;height:30px;border-left:2px solid var(--gl-ink);z-index:1}
 .gl-now em{position:absolute;top:-17px;left:0;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--gl-ink);padding:3px 6px;border-radius:99px;white-space:nowrap}
@@ -32,7 +32,7 @@
 .gl-nav:disabled{opacity:.25;cursor:default}
 .gl-ct{min-width:0}
 .gl-cd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gl-cd b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-cd b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 .gl-cd em,.gl-one em{font-style:normal;font-size:12px;font-weight:650;padding:1px 8px;border-radius:99px;background:#ecf6ef;color:var(--gl-gd)}
 .gl-cd em.fut,.gl-one em.fut{background:var(--gl-al);color:var(--gl-a)}
 .gl-ix{margin-left:auto;font-size:11px;color:#9aa59e;font-variant-numeric:tabular-nums}
@@ -49,11 +49,11 @@
 .gl-all li{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0;padding:6px 4px;border-top:1px solid var(--gl-line2);font-size:13px;line-height:1.55;color:var(--gl-ink2);cursor:pointer}
 .gl-all li::before{content:none}
 .gl-all li:hover{background:#f6faf7}
-.gl-all li b{font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-all li b{font:700 12px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 .gl-all li.fut b{color:var(--gl-a)}
 .gl-one{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--gl-ink2)}
 .gl-one>span:first-child{font-size:12px;font-weight:700;color:var(--gl-mute)}
-.gl-one b{font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gl-gd)}
+.gl-one b{font:700 13px system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--gl-gd)}
 
 /* 三格 */
 .gl-cells{display:grid;grid-template-columns:1.35fr 1fr 1.2fr;gap:10px;margin-top:12px}
@@ -109,7 +109,7 @@
 /* 手机版：正文窄，三格变成「管谁」整行 + 「现在」「最高罚」并排；字号跟手机版正文一致 */
 .gl.m{margin:14px 14px 0;padding:14px 12px 12px;border-radius:16px;font-family:var(--font,system-ui,sans-serif)}
 .gl.m .gl-ttl{font-size:13px}
-.gl.m .gl-yr,.gl.m .gl-cd b,.gl.m .gl-all li b,.gl.m .gl-one b{font-family:var(--num,ui-monospace),serif;font-weight:700}
+.gl.m .gl-yr,.gl.m .gl-cd b,.gl.m .gl-all li b,.gl.m .gl-one b{font-family:var(--num,system-ui),sans-serif;font-weight:700}
 .gl.m .gl-yr{font-size:12px}
 .gl.m .gl-cd b{font-size:15px}
 .gl.m .gl-ct p{font-size:14px}
